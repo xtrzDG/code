@@ -121,13 +121,13 @@ describe("redactText", () => {
     expect(redactText('Unexpected body {"next":"/b/x?q=O\'Brien","n":1}')).toBe('Unexpected body {"next":"/b/x","n":1}');
     expect(redactText("(see https://app.example.com/c/demo?q=(Anna)Rossi)")).toBe("(see https://app.example.com/c/demo");
     // Every address of a word, not only the first.
-    expect(redactText('Unexpected body {"a":"/x","b":"/y?email=anna%40example.com&phone=%2B995599123456"}')).toBe(
+    expect(redactText('Unexpected body {"a":"/x?q=1","b":"/y?email=anna%40example.com&phone=%2B995599123456"}')).toBe(
       'Unexpected body {"a":"/x","b":"/y"}',
     );
     expect(redactText('{"a":"/x?q=1","b":"/y#Anna","c":"/z?search=Rossi"}')).toBe('{"a":"/x","b":"/y","c":"/z"}');
   });
 
-  it("masks every e-mail address: joined to another, percent-encoded or beyond ASCII", () => {
+  it("masks every e-mail address: joined to another, long, percent-encoded or beyond ASCII", () => {
     expect(redactText("invite failed for anna@example.com%2Cbob@example.org")).toBe("invite failed for [email][email]");
     expect(redactText("a@example.com+b@example.org-c@example.net_d@example.io")).toBe("[email][email][email][email]");
     expect(redactText("GET /api/backend/v1/contacts/anna.rossi%40example.com failed")).toBe(
@@ -136,6 +136,11 @@ describe("redactText", () => {
     expect(redactText("Bad form: email=anna%40example.com&plan=pro")).toBe("Bad form: email=[email]&plan=pro");
     expect(redactText("josé@example.com anna@münchen.de иван@пример.рф anna.müller@example.de")).toBe(
       "[email] [email] [email] [email]",
+    );
+    expect(redactText(`invite failed for ${"giovanni.battista.rossi.".repeat(3)}roma@gmail.com`)).toBe("invite failed for [email]");
+    // As encodeURIComponent and the URL parser write them.
+    expect(redactText("GET /contacts/anna%40m%C3%BCnchen.de and /contacts/%D0%B8%D0%B2%D0%B0%D0%BD@%D0%BF.%D1%80%D1%84")).toBe(
+      "GET /contacts/[email] and /contacts/[email]",
     );
     expect(redactText("width 100%40px; see @sentry/nextjs or a%20b.txt")).toBe("width 100%40px; see @sentry/nextjs or a%20b.txt");
   });
@@ -150,14 +155,18 @@ describe("redactText", () => {
     );
   });
 
-  it("keeps the ids of the API's records, by which an error is found", () => {
-    const text = `Conversation ${RECORD_ID} of business_1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9 not found`;
+  it("keeps the ids by which the API's own events are found: a request's, a business's, a conversation's", () => {
+    const text = `Request ${RECORD_ID}: conversation_${RECORD_ID} of business_1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9 not found`;
     expect(redactText(text)).toBe(text);
-    expect(redactText(`GET /api/backend/v1/businesses/${RECORD_ID}/inbox failed for +995 599 12-34-56`)).toBe(
-      `GET /api/backend/v1/businesses/${RECORD_ID}/inbox failed for [number]`,
+    expect(redactText(`GET /api/backend/v1/businesses/business_${RECORD_ID}/inbox failed for +995 599 12-34-56`)).toBe(
+      `GET /api/backend/v1/businesses/business_${RECORD_ID}/inbox failed for [number]`,
     );
-    // Shaped like a secret, not like an id: upper-case, without dashes, or glued to more letters.
-    expect(redactText(`${RECORD_ID.toUpperCase()} ${"0af76519".repeat(4)} x${RECORD_ID}`)).toBe("[key] [key] [key]");
+    // Shaped like a secret, not like one of those: upper-case, without dashes, glued to more letters.
+    expect(redactText(`${RECORD_ID.toUpperCase()} ${"0af76519".repeat(4)} x${RECORD_ID} ${RECORD_ID}x`)).toBe("[key] [key] [key] [key]");
+    // Any other id: a step of a sign-in is a credential, and a name may come before an id.
+    expect(redactText(`{"mfa_challenge_id":"mfa_challenge_${RECORD_ID}"} anna_rossi_${RECORD_ID}.pdf`)).toBe(
+      '{"mfa_challenge_id":"[key]"} [key].pdf',
+    );
   });
 });
 
@@ -173,13 +182,18 @@ describe("redaction of long texts", () => {
       "a%40".repeat(25_000),
       '/?"'.repeat(30_000),
       "a_".repeat(50_000),
+      // A character beyond Latin-1 makes the whole text two bytes a character.
+      `${"a".repeat(100_000)}’`,
+      "Ж".repeat(50_000),
+      `${("%40" + "a1.".repeat(20)).repeat(1_600)}’`,
+      `${"x".repeat(50_000)}@${"a.".repeat(25_000)}’`,
     ]) {
       redactText(text);
       redactLocation(text);
     }
 
-    // Each pattern may only try where a run starts: once per letter, the
-    // first of these took seconds.
+    // Each pattern may only try where a run starts, and an address is found
+    // from its "@": tried at every letter, some of these took seconds.
     expect(performance.now() - started).toBeLessThan(1_000);
     expect(redactText(`${"x".repeat(50_000)} anna@example.com`)).toBe(`${"x".repeat(50_000)} [email]`);
   });

@@ -38,10 +38,6 @@
         "integrity": "sha384-zCN26p04j6+eUkyU9fqfGV5s3LZS3FjUmW+66yWuHJ87xDD+dAGbWm7pgbr3AcZC"
       },
       {
-        "path": "static/chunks/1qhpbwe2a6ole.js",
-        "integrity": "sha384-aiiqerwbxlXmPr6cIMqSmFkyXbuls/9aAYvaEPMdbcxGz+UU4ivDOBPPJbSmVSL8"
-      },
-      {
         "path": "static/chunks/21nl5xszhi54_.js",
         "integrity": "sha384-DBCp8he92OdCbbUk/16OGVuKSHWhrrFckYRW2MWRt/PDX404+Pm7f8zKgbcuu6GB"
       },
@@ -76,6 +72,10 @@
       {
         "path": "static/chunks/32-1zqbjbfmi0.js",
         "integrity": "sha384-SA/wOh3sjNniQyAQ/fBBkZ5RXieripMnPsCOhBlWwFavilvU1gH4+BkQwdrPGCZx"
+      },
+      {
+        "path": "static/chunks/38qjnkju1_gjc.js",
+        "integrity": "sha384-GOfqa8t+UO9GIuuDxLKzsIMhLa+MLh3fxQYqIz0tDxtguSz+DPmDQbFW1sCj1XcE"
       },
       {
         "path": "static/chunks/3azgk88jl4oor.js",
@@ -132,10 +132,6 @@
         "integrity": "sha384-zCN26p04j6+eUkyU9fqfGV5s3LZS3FjUmW+66yWuHJ87xDD+dAGbWm7pgbr3AcZC"
       },
       {
-        "path": "static/chunks/1qhpbwe2a6ole.js",
-        "integrity": "sha384-aiiqerwbxlXmPr6cIMqSmFkyXbuls/9aAYvaEPMdbcxGz+UU4ivDOBPPJbSmVSL8"
-      },
-      {
         "path": "static/chunks/2_s2il5fumhjn.js",
         "integrity": "sha384-eI7bQmPH4yv6gIW72tT2LGp49znxpyvXicot4TFpKSvSHfZLxTn+f3XL1FtkM1Mu"
       },
@@ -162,6 +158,10 @@
       {
         "path": "static/chunks/2tfs3mm67idpe.js",
         "integrity": "sha384-IdGpKKELACoywx5Im8DrgthbZrt8+OW0bRsFSFeX9UuXffQE6xDCeD/juqg0UoPd"
+      },
+      {
+        "path": "static/chunks/38qjnkju1_gjc.js",
+        "integrity": "sha384-GOfqa8t+UO9GIuuDxLKzsIMhLa+MLh3fxQYqIz0tDxtguSz+DPmDQbFW1sCj1XcE"
       },
       {
         "path": "static/chunks/3azgk88jl4oor.js",

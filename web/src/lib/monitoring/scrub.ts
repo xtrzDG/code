@@ -2,31 +2,35 @@
  * What the cabinet sends to Sentry: no request (cookies, headers, bodies,
  * query strings), no user, no breadcrumbs (they hold what owners typed), no
  * extra data (a rejected plain object arrives whole there) and no request
- * path. Error texts, error names, the files of stack frames and transaction
- * names lose every query and fragment that follows a path, and their e-mail
- * addresses (percent-encoded and beyond ASCII too), phone numbers, long keys
- * and the keys of guests' booking links (/r/{token}) and of notification
- * links (/n/{token}) are masked. The ids of the API's records stay.
+ * path. Error texts and error names lose every query and fragment that
+ * follows a path, and their e-mail addresses (percent-encoded and beyond
+ * ASCII too), phone numbers, long keys and the keys of guests' booking links
+ * (/r/{token}) and of notification links (/n/{token}) are masked; the ids by
+ * which the API's own events are found (a request's, a business's, a
+ * conversation's) stay. The files of stack frames and transaction names lose
+ * their query, fragment and link keys.
  */
 
 import { withoutBookingToken } from "../bookingPage/paths";
 
-// An address has at most 64 letters before its "@" (or "%40", percent-
-// encoded). The bound keeps a long text one linear read (unbounded, a run
-// without "@" was read again from each of its letters), and an address
-// that directly follows another one is found too.
-const EMAIL_PATTERN = /[\p{L}\p{M}\p{N}._%+-]{1,64}(?:@|%40)[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]{2,}/gu;
+// The "@" of an address (or "%40", percent-encoded) and its domain, whose
+// labels may be percent-encoded too, though never with another "%40": the
+// domains of two addresses never overlap, so each is read once. The local
+// part before it is found by walking back (`withoutEmails`): a pattern that
+// tried every position for one was slow on a long text.
+const ADDRESS_TAIL = /(?:@|%40)(?:[\p{L}\p{M}\p{N}.-]|%(?!40)[\dA-Fa-f]{2})+\.(?:[\p{L}\p{M}]{2,}|(?:%(?!40)[\dA-Fa-f]{2}){2,})/gu;
+// What the local part of an address is written with.
+const LOCAL_PART_CHARACTER = /^[\p{L}\p{M}\p{N}._%+-]$/u;
 // Seven or more digits, with the separators phone numbers are written with.
 const PHONE_PATTERN = /\+?\d[\d\s().-]{5,}\d/g;
 // A notification link (`/n/{token}`) names a business and a page in it.
 const NOTIFICATION_KEY_IN_PATH = /(\/n\/)[^/?#\s"']+/g;
 // 32 or more letters and digits in one run: a key, a token or a secret.
 const LONG_KEY = /(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{32,}(?![\w-])/g;
-// The id of a record of the API, a UUID, alone or after a name
-// (`business_<uuid>`): no secret, the API's own events carry it, and an
-// error is found by it. Upper-case, or 32 hex digits without dashes (the
-// shape of some secrets), is not one.
-const API_ID = /(?<![\w-])((?:[a-z]+_)*[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/;
+// The ids the API's own Sentry events carry, by which an error is found: a
+// request's (a bare UUID), a business's and a conversation's. No other id
+// stays: some name a step of a sign-in (`mfa_challenge_<uuid>`).
+const API_ID = /(?<![\w-])((?:business_|conversation_)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/;
 const WORD = /\S+/g;
 // A query or fragment, up to what closes an address inside a word (an
 // address carries it percent-encoded) or the word's end.
@@ -70,6 +74,43 @@ function withoutQuery(word: string): string {
   return path < 0 ? word : word.slice(0, path) + word.slice(path).replace(QUERY, "");
 }
 
+/** The character that ends at `index` (both halves of a surrogate pair). */
+function characterBefore(text: string, index: number): string {
+  const low = text.charCodeAt(index - 1);
+  const high = text.charCodeAt(index - 2);
+  const isPair = low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff;
+  return text.slice(isPair ? index - 2 : index - 1, index);
+}
+
+/**
+ * Every e-mail address as "[email]", its local part however long. Each
+ * character is read once: a local part is walked back no further than the
+ * address masked before it.
+ */
+function withoutEmails(text: string): string {
+  let result = "";
+  let copied = 0;
+  for (const match of text.matchAll(ADDRESS_TAIL)) {
+    const at = match.index;
+    let start = at;
+    while (start > copied) {
+      const character = characterBefore(text, start);
+      if (!LOCAL_PART_CHARACTER.test(character)) {
+        break;
+      }
+      start -= character.length;
+    }
+    if (start < at) {
+      result += `${text.slice(copied, start)}[email]`;
+      copied = at + match[0].length;
+    } else if (at === copied && copied > 0) {
+      // Another domain right after a masked address ("a@b.cc@d.ee") is part of it.
+      copied = at + match[0].length;
+    }
+  }
+  return result + text.slice(copied);
+}
+
 /** Long keys and phone numbers masked, the API's ids kept whole. */
 function withoutKeysOrNumbers(text: string): string {
   return text
@@ -79,7 +120,7 @@ function withoutKeysOrNumbers(text: string): string {
 }
 
 export function redactText(text: string): string {
-  return withoutKeysOrNumbers(withoutLinkKeys(text).replace(WORD, withoutQuery).replace(EMAIL_PATTERN, "[email]"));
+  return withoutKeysOrNumbers(withoutEmails(withoutLinkKeys(text).replace(WORD, withoutQuery)));
 }
 
 /** "/r/AbC…?from=chat#x" -> "/r/[token]": an address without its query, fragment or link key. */

@@ -257,10 +257,12 @@ moves.
   (`dataCollection`: Sentry 11 no longer reads `sendDefaultPii`);
   `beforeSend` drops the request, user, breadcrumbs, extra data (a
   rejected plain object arrives whole there) and the request path; in
-  error texts, error names and the files of stack frames it drops every
-  query and fragment that follows a path and masks e-mails (percent-encoded
-  and beyond ASCII too), phone-like numbers, long keys and the keys of
-  booking and notification links, keeping the ids of the API's records
+  error texts and error names it drops every query and fragment that
+  follows a path and masks e-mails (percent-encoded and beyond ASCII too),
+  phone-like numbers, long keys and the keys of booking and notification
+  links, keeping request, business and conversation ids (the API's own
+  events carry them); the files of stack frames and transaction names lose
+  their query, fragment and link keys
   (`web/src/lib/monitoring/options.ts`, `clientReporter.ts`, `scrub.ts`,
   `web/src/instrumentation.ts`; `web/src/lib/monitoring/scrub.test.ts`,
   `options.test.ts`, `dataCollection.test.ts`, `envelope.test.ts`,
