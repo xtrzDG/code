@@ -5,10 +5,12 @@ import pytest
 from app.schemas.constants.billing import SubscriptionStatus
 from app.schemas.constants.payments import (
     PaymentProvider,
+    PaymentStatus,
     PaymentWebhookOutcome,
 )
 from app.schemas.constants.users import BusinessMemberRole
 from app.schemas.domain.businesses import BusinessMember
+from app.schemas.dto.billing_cabinet import CancelSubscriptionCommand
 from app.schemas.exceptions.application_errors import AccessDeniedError, ConflictError
 from app.schemas.typings.billing.strings import PaymentProviderReference
 from app.utilities.billing.billing_periods import to_local_calendar_day
@@ -109,6 +111,24 @@ def test_updating_the_card_replaces_the_running_charges() -> None:
     summary = subscription.payment_method_summary
     assert summary is not None
     assert (str(summary.brand), str(summary.last_digits)) == ("MASTERCARD", "4444")
+
+
+def test_a_card_page_finished_after_cancelling_stays_refused() -> None:
+    world, first_order = build_active_subscription()
+    order = setup_order(world)
+    world.testbed.cancel_subscription.run(
+        CancelSubscriptionCommand(user_id=world.owner.id, business_id=world.business.id)
+    )
+
+    # One callback brings the card and the verification's own status.
+    assert confirm_card(world, order) is PaymentWebhookOutcome.IGNORED
+
+    stored = reload(world, order)
+    assert stored.status is PaymentStatus.EXPIRED
+    assert stored.is_initial_payment_settled
+    assert stored.sealed_card_token is None
+    assert world.testbed.flitt.stopped_orders == [str(first_order.id), str(order.id)]
+    assert world.testbed.subscription(world.business.id).provider_reference is None
 
 
 def test_a_card_of_replaced_charges_never_becomes_the_card_on_file() -> None:

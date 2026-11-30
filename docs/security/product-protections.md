@@ -156,7 +156,8 @@ a path here moves.
   (`app/operators/business_scoped_pipeline_operator.py`;
   `tests/storage/test_job_tenant_isolation.py`).
 - **Payment reconciliation**: every day the checkout orders of the last 7
-  days are compared with Flitt's and Stripe's own status; mismatches are
+  days, and the Stripe subscriptions card setups started, are compared
+  with Flitt's and Stripe's own status; mismatches are
   stored, logged and alerted (`payment_mismatch`)
   (`app/use_cases/billing/reconciliation/reconcile_payments_use_case.py`;
   `tests/payments/test_payment_reconciliation.py`;

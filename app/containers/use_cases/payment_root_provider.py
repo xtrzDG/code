@@ -45,6 +45,7 @@ def payment_root_provider(
             invoice_repo=repositories.invoice_repo,
             payment_order_repo=repositories.payment_order_repo,
             payment_retry_repo=repositories.payment_retry_repo,
+            subscription_event_repo=repositories.subscription_event_repo,
             business_repo=repositories.business_repo,
             brand_repo=repositories.brand_repo,
             user_repo=repositories.user_repo,

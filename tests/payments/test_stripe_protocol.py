@@ -6,6 +6,7 @@ import pytest
 from app.adapters.payments.stripe_cards import read_stripe_card
 from app.adapters.payments.stripe_checkout_parameters import (
     build_checkout_parameters,
+    page_expiry,
     recurring_interval,
     schedule_start,
     select_checkout_language,
@@ -84,6 +85,26 @@ def test_a_near_start_anchors_the_cycle_instead_of_a_trial() -> None:
     assert schedule_start(NOW_SECONDS + 2 * DAY_SECONDS, NOW_SECONDS) == {
         "trial_end": NOW_SECONDS + 2 * DAY_SECONDS
     }
+
+
+def test_a_page_anchored_near_its_first_charge_expires_before_it() -> None:
+    def expiry(anchor: int) -> dict[str, object]:
+        return dict(page_expiry(schedule_start(anchor, NOW_SECONDS), NOW_SECONDS))
+
+    hour, minute = 60 * 60, 60
+    # Ten minutes before the anchor, within the 35 minutes to 23 h 55 min
+    # kept inside Checkout's limits (30 minutes to 24 hours).
+    assert expiry(NOW_SECONDS + 3 * hour) == {"expires_at": NOW_SECONDS + 170 * minute}
+    assert expiry(NOW_SECONDS + 45 * minute) == {
+        "expires_at": NOW_SECONDS + 35 * minute
+    }
+    assert expiry(NOW_SECONDS + 30 * hour) == {
+        "expires_at": NOW_SECONDS + 24 * hour - 5 * minute
+    }
+    # Too near to expire in time: Stripe's default day (a card setup never
+    # opens such a page); a trial start leaves the page its default too.
+    assert expiry(NOW_SECONDS + 44 * minute) == {}
+    assert expiry(NOW_SECONDS + 2 * DAY_SECONDS) == {}
 
 
 def test_intervals_and_languages() -> None:

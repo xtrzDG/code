@@ -130,6 +130,8 @@ class PaymentUseCaseFactories:
             referral_earnings=given.referral_earnings,
             payment_retry_repo=given.payment_retry_repo,
             payment_order_repo=given.payment_order_repo,
+            invoice_issuing=given.invoice_issuing,
+            subscription_event_repo=given.subscription_event_repo,
         )
 
     def receive_payment_webhook(
@@ -158,6 +160,8 @@ class PaymentUseCaseFactories:
             wall_clock=given.wall_clock,
             product_events=given.product_events,
             payment_declines=self.payment_declines,
+            invoice_issuing=given.invoice_issuing,
+            invoice_repo=given.invoice_repo,
         )
 
     def apply_payment_job(

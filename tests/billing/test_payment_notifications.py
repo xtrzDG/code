@@ -182,6 +182,7 @@ def test_a_second_payment_for_paid_bills_keeps_them_paid() -> None:
     world = build_trial()
     first = checkout(world)
     second = checkout(world)
+    world.testbed.clock.advance(hours=1)
     pay(world, first, payment_id=1)
 
     receipt = world.testbed.deliver_flitt_callback(

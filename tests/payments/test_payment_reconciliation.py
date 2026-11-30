@@ -1,6 +1,7 @@
 """
-The daily payment reconciliation: recent checkout orders compared with
-what Flitt or Stripe says now; the mismatches that move money are kept for
+The daily payment reconciliation: recent checkout orders, and the Stripe
+subscriptions card setups started, compared with what Flitt or Stripe says
+now; the mismatches that move money are kept for
 the `payment_mismatch` alert and the admin, and logged as structured
 lines without card data. Nothing is changed.
 """
@@ -220,6 +221,48 @@ def test_a_stripe_subscription_s_order_is_asked_for_one_interval_more() -> None:
     world.run(reader)
 
     assert reader.asked == [renewed.id]
+
+
+def test_the_stripe_subscription_a_card_setup_started_is_asked_about() -> None:
+    world = ReconciliationWorld()
+    # After "Update card" the card setup's subscription is the one renewing.
+    renewing = world.add(
+        payment_order(
+            world.business.id,
+            APPROVED,
+            is_settled=True,
+            provider=PaymentProvider.STRIPE,
+            purpose=PaymentOrderPurpose.CARD_SETUP,
+            schedule="sub_2",
+            written_days_ago=33,
+        )
+    )
+    unfinished = world.add(
+        payment_order(
+            world.business.id,
+            PaymentStatus.CREATED,
+            provider=PaymentProvider.STRIPE,
+            purpose=PaymentOrderPurpose.CARD_SETUP,
+        )
+    )
+    # A setup refused when its card came stopped its subscription at once.
+    refused = world.add(
+        payment_order(
+            world.business.id,
+            PaymentStatus.EXPIRED,
+            is_settled=True,
+            provider=PaymentProvider.STRIPE,
+            purpose=PaymentOrderPurpose.CARD_SETUP,
+            schedule="sub_3",
+        )
+    )
+    reader = FakeStatusReader(
+        {renewing.id: APPROVED, unfinished.id: APPROVED, refused.id: APPROVED}
+    )
+
+    world.run(reader)
+
+    assert reader.asked == [renewing.id]
 
 
 def test_a_provider_refusing_the_read_counts_as_unreadable() -> None:

@@ -45,16 +45,11 @@ def find_first_charge_at(
 ) -> Microseconds:
     """
     When the new card is first charged automatically (never in the past):
-    the trial's end; otherwise the end of the latest service period
-    already billed (paid ahead, or declined and being retried, which the
-    retries charge the new card for).
+    the end of the latest service period already billed (paid ahead, or
+    declined and being retried, which the retries charge the new card
+    for), and in a trial not before the trial's end (a month paid ahead
+    in the trial comes first).
     """
-
-    if (
-        subscription.status is SubscriptionStatus.TRIALING
-        and subscription.trial_ends_at is not None
-    ):
-        return max(subscription.trial_ends_at, now)
 
     billed_ends: list[Microseconds] = [
         invoice.period_end
@@ -62,6 +57,12 @@ def find_first_charge_at(
         if invoice.kind is InvoiceKind.SERVICE_PERIOD
         and invoice.status in COUNTED_PERIOD_STATUSES
     ]
+    if (
+        subscription.status is SubscriptionStatus.TRIALING
+        and subscription.trial_ends_at is not None
+    ):
+        return max([subscription.trial_ends_at, now, *billed_ends])
+
     return max([subscription.period_end, now, *billed_ends])
 
 

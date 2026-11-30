@@ -1,11 +1,18 @@
 """The card on file routes and the Stripe webhook route over HTTP."""
 
+from app.schemas.constants.billing import SubscriptionStatus
 from app.schemas.typings.billing.prefixed_id import PaymentOrderId
-from tests.billing.billing_settings import CABINET_ORIGIN, CHECKOUT_URL
-from tests.billing.billing_testbed import bearer
+from tests.billing.billing_settings import CABINET_ORIGIN, CHECKOUT_URL, ITALY
+from tests.billing.billing_testbed import BillingTestbed, bearer
+from tests.billing.paid_world import PaidWorld, checkout, payment_order
 from tests.billing.route_world import RouteWorld
-from tests.billing.stripe_sandbox import sign_stripe_event, stripe_event
-from tests.payments.payment_world import stripe_session
+from tests.billing.stripe_sandbox import (
+    STRIPE_CHECKOUT_URL,
+    sign_stripe_event,
+    stripe_event,
+)
+from tests.payments.payment_world import deliver_stripe, stripe_session
+from tests.payments.test_stripe_renewals import decline_renewal
 
 STRIPE_WEBHOOK_PATH: str = "/v1/payments/stripe/webhook"
 
@@ -158,3 +165,42 @@ def test_a_stripe_event_for_an_unknown_order_is_not_found() -> None:
     )
 
     assert response.status_code == 404
+
+
+def test_a_business_paying_through_stripe_saves_its_card_over_http() -> None:
+    testbed = BillingTestbed()
+    client = testbed.build_http_client()
+    owner = testbed.add_user(email="owner@example.com")
+    business = testbed.add_business(owner, ITALY)
+    path = f"/v1/businesses/{business.id}/billing/payment-method"
+    trial = client.post(
+        f"/v1/businesses/{business.id}/billing/trial", headers=bearer(owner)
+    )
+    assert trial.status_code == 201
+    world = PaidWorld(testbed=testbed, owner=owner, business=business)
+    order = payment_order(world, checkout(world))
+    deliver_stripe(
+        world, "checkout.session.completed", "evt_test_0600", stripe_session(order)
+    )
+    testbed.clock.advance(days=14, hours=1)
+    testbed.run_job(testbed.end_trials, "end_trials")
+    assert testbed.subscription(business.id).status is SubscriptionStatus.ACTIVE
+
+    saved = client.post(
+        path, headers=bearer(owner), json={"return_url": f"{CABINET_ORIGIN}/billing"}
+    )
+
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["provider"] == "stripe"
+    assert saved.json()["url"] == STRIPE_CHECKOUT_URL
+    assert testbed.stripe.checkout_sessions[-1]["payment_method_types[0]"] == "card"
+
+    # A charge Stripe declined is paid instead: no card can be saved.
+    decline_renewal(world, order)
+    read = client.get(path, headers=bearer(owner))
+    refused = client.post(path, headers=bearer(owner))
+
+    assert read.json()["can_save_card"] is False
+    assert read.json()["retry"] is not None
+    assert refused.status_code == 409
+    assert refused.json()["message"] == "A card cannot be saved now."

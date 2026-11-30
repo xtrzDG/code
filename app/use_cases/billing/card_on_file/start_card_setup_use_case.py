@@ -80,10 +80,11 @@ class StartCardSetupUseCase(
     so saving a card never skips it.
 
     Raises:
-        ConflictError: no card can be saved now (an unpaid bill is paid
-            instead, which saves the card too, and so is a charge Stripe
-            declined; a paused or cancelled subscription has no charges
-            to save it for).
+        ConflictError: no card can be saved now (`can_save_card`: an
+            unpaid bill is paid instead, which saves the card too, and so
+            is a charge Stripe declined; a paused or cancelled subscription,
+            or one with a pause scheduled, has no charges to save it for;
+            the next automatic charge is due within the lead time).
         RateLimitedError: the business's declined payments reached the
             card-testing brake (LOG-05).
     """
@@ -150,7 +151,8 @@ class StartCardSetupUseCase(
         invoices: list[InvoiceDocument] = list_subscription_invoices(
             self._invoice_repo, subscription
         )
-        if not can_save_card(subscription, invoices):
+        now: Microseconds = self._wall_clock.now_unix()
+        if not can_save_card(subscription, invoices, now):
             raise ConflictError("A card cannot be saved now.")
 
         provider: PaymentProvider = select_card_provider(
@@ -159,7 +161,6 @@ class StartCardSetupUseCase(
         recurring: Money = self._invoice_issuing.price_with_tax(
             business, subscription_price(subscription)
         ).total
-        now: Microseconds = self._wall_clock.now_unix()
         charges_from: Microseconds = find_first_charge_at(subscription, invoices, now)
         charges_named: InvoiceDescription = describe_charges(
             self._invoice_description_transformer,

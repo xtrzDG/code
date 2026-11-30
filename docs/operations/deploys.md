@@ -642,13 +642,18 @@ deploy:
 - **Stripe.** Owners in the EU, the US and Israel pay through Stripe
   whenever `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are set. Merge
   and deploy this release only once Stripe reports `charges_enabled`,
-  Smart Retries are off and the payment check of docs/LAUNCH.md 4.7.2
-  passed (on test keys, which needs a separate stand) or is set for the
-  first minutes after the deploy (with a live card), and not before
-  2026-11-22, the day the published DPA names for Stripe. Stripe's
-  Customer portal is not used and needs no configuration. Once it runs,
-  the only switch is unsetting `STRIPE_SECRET_KEY` (Stripe's webhooks then
-  answer 403).
+  Smart Retries are off, a payment whose retries all fail leaves the
+  subscription and the invoice past due, and the payment check of
+  docs/LAUNCH.md 4.7.2 passed (on test keys, which needs a separate stand)
+  or is set for the first minutes after the deploy (with a live card), and
+  not before 2026-11-22, the day the published DPA names for Stripe.
+  Stripe's Customer portal is not used and needs no configuration, and
+  Stripe's own e-mails to customers are switched off (docs/LAUNCH.md
+  4.7.2). Once it runs, the only switch is unsetting `STRIPE_SECRET_KEY`.
+  Stripe's webhooks then answer 403, and the platform can neither read nor
+  cancel the Stripe subscriptions already running, which Stripe keeps
+  charging: cancel them in Stripe's Dashboard, or set the key again within
+  three days, while Stripe still resends the events.
 - **The seasonal pause** changes nothing until `SUBSCRIPTION_PAUSE_ENABLED`
   is set: set it once this release serves everywhere.
 - **The rest writes when its feature is used:** a booking held for its

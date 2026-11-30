@@ -42,6 +42,11 @@ def save_new_card(world: PaidWorld) -> PaymentOrderDocument:
     """
 
     setup = setup_order(world)
+    # Another Checkout opened for this order (never Stripe's portal).
+    assert str(setup.checkout_url) == STRIPE_CHECKOUT_URL
+    assert len(world.testbed.stripe.checkout_sessions) == 2
+    form = world.testbed.stripe.checkout_sessions[-1]
+    assert form["subscription_data[metadata][payment_order_id]"] == str(setup.id)
     world.testbed.stripe.payment_method = MASTERCARD
     receipt = deliver_stripe(
         world,

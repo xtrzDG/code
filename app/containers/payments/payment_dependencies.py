@@ -24,6 +24,9 @@ from app.contracts.repositories.billing_repositories import (
 )
 from app.contracts.repositories.brand_repositories import BrandRepoContract
 from app.contracts.repositories.business_repositories import BusinessRepoContract
+from app.contracts.repositories.subscription_event_repositories import (
+    SubscriptionEventRepoContract,
+)
 from app.contracts.repositories.user_repositories import UserRepoContract
 from app.contracts.secret_cipher import SecretCipherAdapterContract
 from app.contracts.transformer_contract import TransformerContract
@@ -46,7 +49,8 @@ class PaymentDependencies:
     """
     Everything the payments context (R17-PAYMENTS-REGIONAL, migration 1214)
     takes from the rest of the application, as contracts: the repositories
-    of subscriptions, invoices, payment orders and retries, the payment
+    of subscriptions, invoices, payment orders, retries and lifecycle
+    steps, the payment
     gateway (Flitt or Stripe, each behind its circuit), the cabinet's access
     check, the issuing of due invoices, the job queue the payment webhooks
     hand their notifications to, the shared buckets declined payments are
@@ -61,6 +65,7 @@ class PaymentDependencies:
     invoice_repo: InvoiceRepoContract
     payment_order_repo: PaymentOrderRepoContract
     payment_retry_repo: PaymentRetryRepoContract
+    subscription_event_repo: SubscriptionEventRepoContract
     business_repo: BusinessRepoContract
     brand_repo: BrandRepoContract
     user_repo: UserRepoContract

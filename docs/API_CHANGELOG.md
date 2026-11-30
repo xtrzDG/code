@@ -15,23 +15,61 @@ label and a migration path).
 
 Spec: `f032dddfd1c4ff12`
 
-No request, path or field changes; one description changed. What an
-owner whose business pays through Stripe (the EU, the US, Israel) gets
-from two existing answers changes:
+No request, path or field changes; one description changed. What existing
+answers give changes, mostly for a business that pays through Stripe (the
+EU, the US, Israel):
 
 - **Changed** `POST /v1/businesses/{business_id}/billing/payment-method`
   ("Save card" / "Update card"): for Stripe the `url` of
-  `CardSetupSessionView` is always a Checkout page that charges nothing
-  now, for a first card and for a new one alike. It was Stripe's billing
+  `CardSetupSessionView` is always a Checkout page, for a first card and
+  for a new one alike; as before it charges nothing now except the setup
+  fee a done-for-you trial owes (`setup_fee_due`). It was Stripe's billing
   portal once a card was saved. The earlier automatic charges stop when
-  Stripe confirms the new card. The page takes cards only (Apple Pay and
-  Google Pay included).
+  Stripe confirms the new card. The page takes cards only, Apple Pay and
+  Google Pay included. Link shows inside it too while the Stripe account
+  has Link on: a card saved in Link arrives with its own `brand` and
+  `last_digits`, a Link payment from a US bank account as `LINK` and
+  `0000`.
 - **Changed** `PaymentMethodView.can_save_card`
   (`GET /v1/businesses/{business_id}/billing/payment-method`) is false
-  while a charge Stripe declined is being retried (`retry` is present),
-  and the POST above answers 409 then. The owner pays the declined bill
-  (`POST …/billing/checkout`), whose page saves the card paid with. For
-  Flitt nothing changes: a card saved then is the card the retries charge.
+  whenever a subscription that pays through Stripe is past due (a declined
+  charge being retried, `retry` present, or a renewal Stripe did not
+  report), and the POST above answers 409 then. The owner pays the open
+  bill (`POST …/billing/checkout`), whose page saves the card paid with.
+  For Flitt nothing changes: a card saved while its declined charge is
+  retried is the card the retries charge.
+- **Changed** With either provider `can_save_card` is also false, and the
+  POST answers 409, from an hour before the next automatic charge (the end
+  of the trial or of the paid period) until that charge is booked, and
+  while a seasonal pause is scheduled (as already while one runs).
+- **Changed** A card page finished once it no longer fits the subscription
+  is not kept: after a cancellation, a change of plan or billing period, a
+  pause scheduled, a service period paid since the page opened (a renewal,
+  a month paid ahead), or (Stripe) once the subscription is past due. The
+  automatic charges the page started stop at once (the new Stripe
+  subscription is cancelled); `card` and the earlier charges stay as they
+  were (after a cancellation, a change of plan or period or a pause there
+  are none: those stopped them).
+- **Changed** The first payment of a checkout (`POST …/billing/checkout`,
+  and the card page of a done-for-you trial, which takes the setup fee) is
+  checked the same way when it arrives: if the plan, the billing period or
+  the price changed, a pause was scheduled, called off or ended, or a
+  service period other than the page's own bills was paid since the page
+  opened, its bills are still paid (the money was received), but the
+  automatic charges it started stop at once and `card` stays as it was. A
+  cancelled subscription is still resumed by paying.
+- **Changed** A Stripe Checkout page whose automatic charges start less
+  than 48 hours after it opens (anchored, not a trial) now expires no
+  later than 10 minutes before they start, so it cannot be finished after
+  its first charge date. Checkout keeps a page at least 30 minutes, so
+  when the charges are under 45 minutes away the page keeps Stripe's 24
+  hours; no card setup opens one that near (see above). Pages whose
+  charges start later keep Stripe's 24 hours too.
+- **Changed** `GET /v1/admin/payments/reconciliation`: the daily
+  reconciliation also asks Stripe about the subscriptions that card setups
+  started (not one a refused setup stopped at once), so a renewal of one
+  whose notification was lost now shows as `renewal_paid_at_provider`
+  (alert `payment_mismatch`).
 
 ## 2026-11-27 — why SMS cannot be sent (a Twilio account without a sender, business texts in the US), US call forwarding by carrier
 

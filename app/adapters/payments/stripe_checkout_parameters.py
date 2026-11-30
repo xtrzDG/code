@@ -15,6 +15,15 @@ MONTHS_IN_YEAR: int = 12
 # Checkout accepts a trial end only this far ahead; nearer recurring starts
 # anchor the billing cycle instead, without prorating the gap.
 MIN_TRIAL_SECONDS: int = 48 * 60 * 60
+# A page with an anchor expires this long before it, so it is never
+# finished once its anchor has passed. Checkout lets a page live from 30
+# minutes to 24 hours after it is created (by Stripe's clock); the limits
+# below keep five minutes inside both ends. A page that cannot expire in
+# time keeps Stripe's default of a day (a card setup never opens one so
+# near its first charge: CARD_SETUP_LEAD_MICROSECONDS).
+ANCHOR_EXPIRY_MARGIN_SECONDS: int = 10 * 60
+MIN_PAGE_LIFETIME_SECONDS: int = 35 * 60
+MAX_PAGE_LIFETIME_SECONDS: int = 24 * 60 * 60 - 5 * 60
 # Checkout page languages (https://docs.stripe.com/api/checkout/sessions).
 STRIPE_CHECKOUT_LANGUAGES: frozenset[str] = frozenset(
     {
@@ -71,6 +80,10 @@ def build_checkout_parameters(
             }
         )
 
+    start: dict[str, FormValue] = schedule_start(
+        int(request.recurring_charge.starts_at) // MICROSECONDS_PER_SECOND,
+        now_unix_seconds,
+    )
     return {
         "mode": "subscription",
         "client_reference_id": order_id,
@@ -81,13 +94,8 @@ def build_checkout_parameters(
         "payment_method_collection": "always",
         "metadata": {"payment_order_id": order_id},
         "line_items": line_items,
-        "subscription_data": {
-            "metadata": {"payment_order_id": order_id},
-            **schedule_start(
-                int(request.recurring_charge.starts_at) // MICROSECONDS_PER_SECOND,
-                now_unix_seconds,
-            ),
-        },
+        "subscription_data": {"metadata": {"payment_order_id": order_id}, **start},
+        **page_expiry(start, now_unix_seconds),
     }
 
 
@@ -116,6 +124,28 @@ def schedule_start(
         "billing_cycle_anchor": max(starts_at_seconds, now_unix_seconds + 60),
         "proration_behavior": "none",
     }
+
+
+def page_expiry(
+    start: dict[str, FormValue], now_unix_seconds: int
+) -> dict[str, FormValue]:
+    """
+    `expires_at` of a page whose charges start at an anchor: shortly
+    before the anchor, at most about a day ahead, when Checkout allows it.
+    """
+
+    anchor: FormValue | None = start.get("billing_cycle_anchor")
+    if not isinstance(anchor, int) or isinstance(anchor, bool):
+        return {}
+
+    expires_at: int = min(
+        anchor - ANCHOR_EXPIRY_MARGIN_SECONDS,
+        now_unix_seconds + MAX_PAGE_LIFETIME_SECONDS,
+    )
+    if expires_at < now_unix_seconds + MIN_PAGE_LIFETIME_SECONDS:
+        return {}
+
+    return {"expires_at": expires_at}
 
 
 def select_checkout_language(language_tag: str) -> str:

@@ -13,7 +13,9 @@ took its money. Answers that are not final (created, processing) never
 differ.
 
 Which orders are asked about: checkout orders written to in the last
-RECONCILIATION_WINDOW_DAYS; a Stripe order with a subscription also for
+RECONCILIATION_WINDOW_DAYS, and card setups that started a Stripe
+subscription the platform kept (its renewals; a refused setup stopped its
+subscription at once); a Stripe order with a subscription also for
 one billing interval more, since a renewal whose notification was lost
 leaves its order as it was at the renewal before.
 """
@@ -42,11 +44,16 @@ FAILED_STATUSES: frozenset[PaymentStatus] = frozenset(
 
 def is_reconcilable(payment_order: PaymentOrderDocument, now: Microseconds) -> bool:
     """
-    A checkout order written to within its window before `now` (a card
-    setup charges nothing to reconcile).
+    A checkout order, or a card setup that started a Stripe subscription
+    (its renewals; the setup itself charges nothing), written to within
+    its window before `now`. A refused card setup (EXPIRED: its page no
+    longer fit) stopped its subscription at once and has none to compare.
     """
 
-    if payment_order.purpose is not PaymentOrderPurpose.CHECKOUT:
+    if payment_order.purpose is not PaymentOrderPurpose.CHECKOUT and (
+        payment_order.schedule_reference is None
+        or payment_order.status is PaymentStatus.EXPIRED
+    ):
         return False
 
     written: int = max(int(payment_order.created_at), int(payment_order.updated_at))
