@@ -1,9 +1,10 @@
 """
-A payment page paid after the subscription moved on: its bills are paid all
-the same (money received), but the automatic charges it set up start only
-while they still fit. A page set up for another plan or period, for a
-period paid meanwhile, or for a pause that changed since stops its charges
-at once; the subscription's own charges, if any, run on.
+A payment page paid after the subscription moved on: the automatic charges
+it set up start only while they still fit. A page set up for another plan
+or period, for a period paid meanwhile, or for a pause the owner changed
+since stops its charges at once, and the subscription's own charges, if
+any, run on. Its bills still open are paid; a bill the change voided stays
+void, and the money for it is owed back.
 """
 
 from typed_time_provider import Microseconds
@@ -40,6 +41,7 @@ from tests.subscription_lifecycle.lifecycle_world import LifecycleWorld
 from tests.subscription_lifecycle.pause_steps import (
     HOUR_MICROSECONDS,
     pause,
+    pause_invoices,
     reach_pause_start,
     resume,
 )
@@ -112,11 +114,13 @@ def test_a_trial_setup_fee_page_paid_after_a_switch_to_annual_starts_no_charges(
         world, "checkout.session.completed", "evt_test_0700", stripe_session(page)
     )
 
-    # The fee is paid; the page's monthly charges at the old price never run.
-    assert receipt.outcome is PaymentWebhookOutcome.APPLIED
+    # The annual price includes the fee the switch voided: the money for it
+    # is owed back, and the page's monthly charges at the old price never
+    # run.
+    assert receipt.outcome is PaymentWebhookOutcome.REFUND_DUE
     assert [
         invoice.status for invoice in world.testbed.invoices(world.business.id)
-    ] == [InvoiceStatus.PAID]
+    ] == [InvoiceStatus.VOID]
     assert world.testbed.stripe.cancelled_subscriptions == ["sub_test_0001"]
     annual = world.testbed.subscription(world.business.id)
     assert annual.billing_period is BillingPeriod.ANNUAL
@@ -125,7 +129,7 @@ def test_a_trial_setup_fee_page_paid_after_a_switch_to_annual_starts_no_charges(
     assert not payment_method(world).has_auto_debit
     stored = reload(world, page)
     assert stored.status is PaymentStatus.APPROVED
-    assert stored.is_initial_payment_settled
+    assert stored.is_initial_payment_settled and stored.is_refund_due
     assert stored.sealed_card_token is None
 
     # Had Stripe charged it all the same, the money would be owed back.
@@ -186,17 +190,27 @@ def test_a_pay_page_opened_before_a_pause_was_scheduled_starts_no_charges() -> N
     )
     stopped = list(world.flitt.stopped_orders)
     page = open_pay_page(world, owner, business)
+    [month_id] = page.invoice_ids
     world.clock.advance(hours=1)
     pause(world, owner, business, months=1)
     world.clock.advance(hours=1)
 
-    pay_page(world, page, payment_id=9)
+    outcome = pay_page(world, page, payment_id=9)
 
-    # Full-price charges from the pause's first month never start.
+    # The month the pause covers stays void and its full price is owed
+    # back; full-price charges from the pause's first month never start.
+    assert outcome is PaymentWebhookOutcome.REFUND_DUE
+    month = world.invoice_repo.get(business.id, month_id)
+    assert month is not None and month.status is InvoiceStatus.VOID
     assert world.flitt.stopped_orders == [*stopped, str(page.id)]
     paused = world.current(business)
     assert paused.provider_reference is None
     assert paused.pause_starts_at is not None
+    # The pause bills its month at its own share of the price.
+    reach_pause_start(world, business)
+    assert [invoice.status for invoice in pause_invoices(world, business)] == [
+        InvoiceStatus.ISSUED
+    ]
 
 
 def test_a_pause_month_page_paid_after_the_pause_ended_starts_no_charges() -> None:
@@ -208,13 +222,41 @@ def test_a_pause_month_page_paid_after_the_pause_ended_starts_no_charges() -> No
     # The pause month's page starts the charges when the pause ends...
     page = open_pay_page(world, owner, business)
     world.clock.advance(hours=1)
-    # ...but the owner ends the pause now: the next period is due at once.
+    # ...but the owner ends the pause now: the month's bill is voided and
+    # the next period is due at once.
     resume(world, owner, business)
+    period_end = world.current(business).period_end
     world.clock.advance(hours=1)
 
-    pay_page(world, page, payment_id=9)
+    outcome = pay_page(world, page, payment_id=9)
 
+    # The pause fee buys no month of full service: it is owed back.
+    assert outcome is PaymentWebhookOutcome.REFUND_DUE
     assert world.flitt.stopped_orders == [*stopped, str(page.id)]
     resumed = world.current(business)
     assert resumed.status is SubscriptionStatus.ACTIVE
     assert resumed.provider_reference is None
+    assert resumed.period_end == period_end
+
+
+def test_a_pause_month_page_paid_after_the_pause_ran_out_starts_its_charges() -> None:
+    world = LifecycleWorld()
+    owner, business = world.paying_business()
+    pause(world, owner, business, months=1)
+    reach_pause_start(world, business)
+    pause_until = world.current(business).pause_until
+    assert pause_until is not None
+    # The owner opens the pause month's page shortly before the pause ends.
+    world.clock.move_to(Microseconds(int(pause_until) - HOUR_MICROSECONDS))
+    page = open_pay_page(world, owner, business)
+    # The pause job ends the pause on time, then the payment arrives.
+    world.clock.move_to(Microseconds(int(pause_until) + HOUR_MICROSECONDS))
+    assert world.run_pause_job() == 1
+    world.clock.advance(hours=1)
+
+    outcome = pay_page(world, page, payment_id=9)
+
+    # Its charges start at the pause's end, as set: they are kept.
+    assert outcome is PaymentWebhookOutcome.APPLIED
+    assert str(page.id) not in world.flitt.stopped_orders
+    assert str(world.current(business).provider_reference) == str(page.id)

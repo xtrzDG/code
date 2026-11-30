@@ -47,6 +47,9 @@ from app.use_cases.billing.payment_webhook.apply_payment_job_use_case import (
 from app.use_cases.billing.payment_webhook.apply_payment_status_use_case import (
     ApplyPaymentStatusUseCase,
 )
+from app.use_cases.billing.payment_webhook.check_checkout_schedule_use_case import (
+    CheckCheckoutScheduleUseCase,
+)
 from app.use_cases.billing.payment_webhook.receive_payment_webhook_use_case import (
     ReceivePaymentWebhookUseCase,
 )
@@ -130,8 +133,12 @@ class PaymentUseCaseFactories:
             referral_earnings=given.referral_earnings,
             payment_retry_repo=given.payment_retry_repo,
             payment_order_repo=given.payment_order_repo,
-            invoice_issuing=given.invoice_issuing,
-            subscription_event_repo=given.subscription_event_repo,
+            check_checkout_schedule=CheckCheckoutScheduleUseCase(
+                invoice_repo=given.invoice_repo,
+                invoice_issuing=given.invoice_issuing,
+                subscription_event_repo=given.subscription_event_repo,
+                closure_repo=given.business_closure_repo,
+            ),
         )
 
     def receive_payment_webhook(

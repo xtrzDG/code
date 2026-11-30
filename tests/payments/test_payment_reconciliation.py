@@ -245,7 +245,8 @@ def test_the_stripe_subscription_a_card_setup_started_is_asked_about() -> None:
             purpose=PaymentOrderPurpose.CARD_SETUP,
         )
     )
-    # A setup refused when its card came stopped its subscription at once.
+    # A setup refused when its card came stopped its subscription at once,
+    # and is still asked about: it may have charged before it was stopped.
     refused = world.add(
         payment_order(
             world.business.id,
@@ -262,7 +263,7 @@ def test_the_stripe_subscription_a_card_setup_started_is_asked_about() -> None:
 
     world.run(reader)
 
-    assert reader.asked == [renewing.id]
+    assert sorted(reader.asked) == sorted([renewing.id, refused.id])
 
 
 def test_a_provider_refusing_the_read_counts_as_unreadable() -> None:

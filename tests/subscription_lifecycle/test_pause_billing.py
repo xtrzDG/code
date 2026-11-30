@@ -133,6 +133,34 @@ def test_a_paid_pause_month_keeps_the_pause_and_automatic_charges_start_after_it
     assert pause_invoices(world, business)[0].status is InvoiceStatus.PAID
 
 
+def test_a_pause_month_left_unpaid_is_paid_later_at_its_share_of_the_price() -> None:
+    world = LifecycleWorld()
+    owner, business = world.paying_business()
+    pause(world, owner, business, months=2)
+    reach_pause_start(world, business)
+    reach_period_end(world, business)
+    assert world.run_pause_job() == 1
+    months = pause_invoices(world, business)
+    assert [month.status for month in months] == [InvoiceStatus.ISSUED] * 2
+    pause_until = world.current(business).pause_until
+    assert pause_until is not None
+
+    # In the second month the owner pays both: the first one ended unpaid.
+    pay_open_invoices(world, owner, business, payment_id=7)
+
+    sent = world.flitt.checkout_orders[-1]
+    assert int(str(sent["amount"])) == sum(int(month.amount_minor) for month in months)
+    assert [month.status for month in pause_invoices(world, business)] == [
+        InvoiceStatus.PAID
+    ] * 2
+    recurring = sent["recurring_data"]
+    assert isinstance(recurring, dict)
+    assert recurring["start_time"] == str(
+        to_local_calendar_day(pause_until, business.timezone)
+    )
+    assert world.current(business).status is SubscriptionStatus.PAUSED
+
+
 def test_auto_resume_brings_full_service_back_when_the_pause_ends() -> None:
     world = LifecycleWorld()
     owner, business = world.paying_business()

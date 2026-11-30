@@ -13,9 +13,10 @@ label and a migration path).
 
 ## 2026-11-28 — Stripe: a new card is saved through Checkout; a charge Stripe declined is paid, not given a new card
 
-Spec: `f032dddfd1c4ff12`
+Spec: `18ba9ee04dcd9adf`
 
-No request, path or field changes; one description changed. What existing
+No request, path or field changes; two descriptions changed (the
+payment-method route and `PaymentMethodView.can_save_card`). What existing
 answers give changes, mostly for a business that pays through Stripe (the
 EU, the US, Israel):
 
@@ -43,21 +44,35 @@ EU, the US, Israel):
   of the trial or of the paid period) until that charge is booked, and
   while a seasonal pause is scheduled (as already while one runs).
 - **Changed** A card page finished once it no longer fits the subscription
-  is not kept: after a cancellation, a change of plan or billing period, a
-  pause scheduled, a service period paid since the page opened (a renewal,
-  a month paid ahead), or (Stripe) once the subscription is past due. The
-  automatic charges the page started stop at once (the new Stripe
+  is not kept: after a cancellation; a change of plan, billing period or
+  price with tax; a pause scheduled; a service period billed since the
+  page opened and paid (a renewal, a month paid ahead; not a declined month
+  that Flitt's retries pay); or once the subscription is past due at
+  Stripe, or past due with no automatic charges running (either provider).
+  The automatic charges the page started stop at once (the new Stripe
   subscription is cancelled); `card` and the earlier charges stay as they
   were (after a cancellation, a change of plan or period or a pause there
   are none: those stopped them).
 - **Changed** The first payment of a checkout (`POST …/billing/checkout`,
   and the card page of a done-for-you trial, which takes the setup fee) is
-  checked the same way when it arrives: if the plan, the billing period or
-  the price changed, a pause was scheduled, called off or ended, or a
-  service period other than the page's own bills was paid since the page
-  opened, its bills are still paid (the money was received), but the
-  automatic charges it started stop at once and `card` stays as it was. A
-  cancelled subscription is still resumed by paying.
+  checked too when it arrives, by rules of its own (a past-due
+  subscription does not refuse it: paying the open bill is the way back).
+  If since the page opened the plan,
+  the billing period or the price changed, the owner scheduled a pause,
+  called one off or ended it early, cancelled or closed the business, or a
+  service period billed meanwhile was paid (not one of the page's own
+  bills), the automatic charges the page started stop at once and `card`
+  stays as it was. Its bills still open are paid; a bill the change voided
+  stays void and its money is owed back (`refund_due`), all of it once the
+  subscription is cancelled, which then stays cancelled. A page opened
+  after a cancellation still resumes the subscription when paid, paying
+  while a business closes for non-payment still keeps it, and a pause that
+  runs out on time changes nothing.
+- **Changed** `POST …/billing/checkout` during a running seasonal pause:
+  a pause month that ended unpaid stays payable at its share of the price,
+  next to the current one. It was voided, and a full-price month from now
+  was billed in its place (then voided as overlapping the paid pause
+  month, its money owed back).
 - **Changed** A Stripe Checkout page whose automatic charges start less
   than 48 hours after it opens (anchored, not a trial) now expires no
   later than 10 minutes before they start, so it cannot be finished after
@@ -67,9 +82,10 @@ EU, the US, Israel):
   charges start later keep Stripe's 24 hours too.
 - **Changed** `GET /v1/admin/payments/reconciliation`: the daily
   reconciliation also asks Stripe about the subscriptions that card setups
-  started (not one a refused setup stopped at once), so a renewal of one
-  whose notification was lost now shows as `renewal_paid_at_provider`
-  (alert `payment_mismatch`).
+  started (a refused one too: it may have charged before it was stopped),
+  so a renewal of one whose notification was lost now shows as
+  `renewal_paid_at_provider` (alert `payment_mismatch`). A charge recorded
+  as money to refund (`refund_due`) is no mismatch.
 
 ## 2026-11-27 — why SMS cannot be sent (a Twilio account without a sender, business texts in the US), US call forwarding by carrier
 

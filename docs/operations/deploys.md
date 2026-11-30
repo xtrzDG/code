@@ -648,8 +648,11 @@ deploy:
   or is set for the first minutes after the deploy (with a live card), and
   not before 2026-11-22, the day the published DPA names for Stripe.
   Stripe's Customer portal is not used and needs no configuration, and
-  Stripe's own e-mails to customers are switched off (docs/LAUNCH.md
-  4.7.2). Once it runs, the only switch is unsetting `STRIPE_SECRET_KEY`.
+  Stripe's failed-payment e-mails to customers are switched off (the
+  platform writes those; whether to keep Stripe's trial, renewal and
+  expiring-card reminders, which the platform does not send, is the
+  owner's call: docs/LAUNCH.md 4.7.2). Once it runs, the only switch is
+  unsetting `STRIPE_SECRET_KEY`.
   Stripe's webhooks then answer 403, and the platform can neither read nor
   cancel the Stripe subscriptions already running, which Stripe keeps
   charging: cancel them in Stripe's Dashboard, or set the key again within

@@ -38,6 +38,9 @@ from app.repositories.booking_repositories import (
     HandoffRepository,
     UnansweredQuestionRepository,
 )
+from app.repositories.business_closure_repositories import (
+    BusinessClosureRepository,
+)
 from app.repositories.business_repositories import BusinessRepository
 from app.repositories.client_care_repositories import BillingCreditRepository
 from app.repositories.conversation_repositories import MessageRepository
@@ -59,6 +62,7 @@ from app.schemas.domain.billing import (
     UsageEventDocument,
 )
 from app.schemas.domain.billing_credits import BillingCreditDocument
+from app.schemas.domain.business_closures import BusinessClosureDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.compliance import AuditLogEntryDocument
 from app.schemas.domain.conversations import MessageDocument
@@ -161,6 +165,11 @@ class BillingInfrastructure:
         self.subscription_event_repo = SubscriptionEventRepository(
             InMemoryDocumentCollectionAdapter[SubscriptionEventDocument](
                 SubscriptionEventDocument
+            )
+        )
+        self.business_closure_repo = BusinessClosureRepository(
+            InMemoryDocumentCollectionAdapter[BusinessClosureDocument](
+                BusinessClosureDocument
             )
         )
         self.audit_log_repo = audit_log_repository(

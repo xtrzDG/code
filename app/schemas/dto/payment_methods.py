@@ -54,10 +54,14 @@ class PaymentMethodView(ImmutableDTO):
     """
     The card on file of a business. `provider` charges it (the one its
     country is served by when no card is saved yet); `can_save_card` is
-    True when a card can be saved or replaced now (a trial or a paid
-    subscription without an unpaid bill: an unpaid bill is paid instead,
-    which saves the card too); `is_trial_card_prompt_due` asks for a card
-    from day 10 of a trial that has none.
+    True when a card can be saved or replaced now: a trial or a paid
+    subscription without an unpaid bill (an unpaid bill is paid instead,
+    which saves the card too), not from an hour before its next automatic
+    charge until that charge is booked, not while a seasonal pause is
+    scheduled or runs, and not while it is past due at Stripe or with no
+    charges running (Flitt's retries of a declined charge take a new card);
+    `is_trial_card_prompt_due` asks for a card from day 10 of a trial that
+    has none.
     """
 
     provider: PaymentProvider

@@ -5,7 +5,6 @@ from app.contracts.billing import (
     PaymentOrderRepoContract,
 )
 from app.contracts.facilitators import ManagerNotificationFacilitatorContract
-from app.contracts.invoicing import InvoiceIssuingFacilitatorContract
 from app.contracts.payment_methods import PaymentRetryRepoContract
 from app.contracts.referrals import ReferralEarningsFacilitatorContract
 from app.contracts.registries import PlanRegistryContract
@@ -14,9 +13,6 @@ from app.contracts.repositories.billing_repositories import (
     SubscriptionRepoContract,
 )
 from app.contracts.repositories.business_repositories import BusinessRepoContract
-from app.contracts.repositories.subscription_event_repositories import (
-    SubscriptionEventRepoContract,
-)
 from app.contracts.repositories.user_repositories import UserRepoContract
 from app.contracts.transformer_contract import TransformerContract
 from app.contracts.use_case_contract import UseCaseContract
@@ -25,7 +21,8 @@ from app.schemas.constants.payments import PaymentStatus, PaymentWebhookOutcome
 from app.schemas.domain.billing import InvoiceDocument
 from app.schemas.dto.billing import Money
 from app.schemas.dto.billing_ledger import BillingNotice, DueInvoicesRequest
-from app.schemas.dto.payment_webhooks import PaymentStatusChange
+from app.schemas.dto.payment_webhooks import CheckoutScheduleQuery, PaymentStatusChange
+from app.schemas.typings.billing.booleans import IsCheckoutScheduleCurrent
 from app.schemas.typings.conversations.strings import MessageText
 from app.use_cases.billing.grace_periods import start_grace_period
 from app.use_cases.billing.owner_notifications import notify_business_owners
@@ -58,7 +55,6 @@ from app.use_cases.billing.payment_webhook.payment_retry_settlement import (
 )
 from app.use_cases.shared.service_mode_restoration import restore_full_service
 from app.use_cases.shared.subscription_payment_transitions import activate_paid_period
-from app.use_cases.shared.subscription_pricing import subscription_price
 
 
 class ApplyPaymentStatusUseCase(
@@ -113,8 +109,9 @@ class ApplyPaymentStatusUseCase(
         referral_earnings: ReferralEarningsFacilitatorContract,
         payment_retry_repo: PaymentRetryRepoContract,
         payment_order_repo: PaymentOrderRepoContract,
-        invoice_issuing: InvoiceIssuingFacilitatorContract,
-        subscription_event_repo: SubscriptionEventRepoContract,
+        check_checkout_schedule: UseCaseContract[
+            CheckoutScheduleQuery, IsCheckoutScheduleCurrent
+        ],
     ) -> None:
         self._payment_gateway: PaymentGatewayAdapterContract = payment_gateway
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
@@ -135,10 +132,9 @@ class ApplyPaymentStatusUseCase(
         self._referral_earnings: ReferralEarningsFacilitatorContract = referral_earnings
         self._payment_retry_repo: PaymentRetryRepoContract = payment_retry_repo
         self._payment_order_repo: PaymentOrderRepoContract = payment_order_repo
-        self._invoice_issuing: InvoiceIssuingFacilitatorContract = invoice_issuing
-        self._subscription_event_repo: SubscriptionEventRepoContract = (
-            subscription_event_repo
-        )
+        self._check_checkout_schedule: UseCaseContract[
+            CheckoutScheduleQuery, IsCheckoutScheduleCurrent
+        ] = check_checkout_schedule
 
     def run(self, input_data: PaymentStatusChange) -> PaymentWebhookOutcome:
         notification = input_data.notification
@@ -230,10 +226,13 @@ class ApplyPaymentStatusUseCase(
                 subscription,
                 notification.payment_reference,
                 now,
-                recurring=self._invoice_issuing.price_with_tax(
-                    business, subscription_price(subscription)
-                ).total,
-                events=self._subscription_event_repo.list_by_business(business.id),
+                is_schedule_current=self._check_checkout_schedule.run(
+                    CheckoutScheduleQuery(
+                        payment_order=payment_order,
+                        subscription=subscription,
+                        business=business,
+                    )
+                ),
                 card=notification.card,
             )
             paid = paid_order_invoices(self._invoice_repo, payment_order)

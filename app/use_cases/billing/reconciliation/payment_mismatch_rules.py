@@ -7,15 +7,17 @@ paid, or the provider reversed a payment the platform still has paid.
 What "paid here" means follows the payment the provider was asked about:
 its first payment (Flitt's order, Stripe's checkout session) is paid when
 the order's first payment was settled; its latest one (Stripe's latest
-invoice) when the order's status is APPROVED. A newer charge of the
+invoice) when the order's status is APPROVED, or when the order owes money
+back (a charge of a schedule the platform stopped, recorded as such). A
+newer charge of the
 order's schedule than the order records differs only when the provider
 took its money. Answers that are not final (created, processing) never
 differ.
 
 Which orders are asked about: checkout orders written to in the last
 RECONCILIATION_WINDOW_DAYS, and card setups that started a Stripe
-subscription the platform kept (its renewals; a refused setup stopped its
-subscription at once); a Stripe order with a subscription also for
+subscription (its renewals; a refused one too, in case it charged before
+it was stopped); a Stripe order with a subscription also for
 one billing interval more, since a renewal whose notification was lost
 leaves its order as it was at the renewal before.
 """
@@ -46,13 +48,12 @@ def is_reconcilable(payment_order: PaymentOrderDocument, now: Microseconds) -> b
     """
     A checkout order, or a card setup that started a Stripe subscription
     (its renewals; the setup itself charges nothing), written to within
-    its window before `now`. A refused card setup (EXPIRED: its page no
-    longer fit) stopped its subscription at once and has none to compare.
+    its window before `now`.
     """
 
-    if payment_order.purpose is not PaymentOrderPurpose.CHECKOUT and (
-        payment_order.schedule_reference is None
-        or payment_order.status is PaymentStatus.EXPIRED
+    if (
+        payment_order.purpose is not PaymentOrderPurpose.CHECKOUT
+        and payment_order.schedule_reference is None
     ):
         return False
 
@@ -92,8 +93,10 @@ def find_mismatch(
         if state.is_first_payment
         else payment_order.status is PaymentStatus.APPROVED
     )
+    # A stray charge was recorded, and marked to be refunded, not as paid.
+    recorded_refund: bool = payment_order.is_refund_due and not state.is_first_payment
     if state.status is PaymentStatus.APPROVED and not (
-        recorded_paid or recorded_reversed
+        recorded_paid or recorded_reversed or recorded_refund
     ):
         return PaymentMismatchKind.PAID_AT_PROVIDER
 
