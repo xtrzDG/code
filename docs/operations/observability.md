@@ -109,7 +109,9 @@ so `web/src/lib/monitoring/options.ts` sets no sample rate and turns off
 the collection of personal data (`dataCollection`), and
 `web/src/instrumentation.ts` drops `SENTRY_TRACES_SAMPLE_RATE` before
 Sentry starts (Sentry would read a rate from it and trace after all). The
-API still decides on its own which of the cabinet's calls it traces.
+API decides which of the cabinet's calls it traces, unless the request to
+the cabinet carried a trace decision (a `sentry-trace` header ending in
+`-1` or `-0`): the cabinet passes that on, and the API's sampler keeps it.
 
 ### Cabinet source maps
 

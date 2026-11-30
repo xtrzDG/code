@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { redactLocation, redactText, scrubEvent, type MonitoringEvent } from "./scrub";
 
 const BOOKING_KEY = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdEf";
+const NOTIFICATION_KEY = `Ag${"A".repeat(70)}`;
+const RECORD_ID = "0af76519-16cd-43dd-8448-eb211c80319c";
 
 describe("scrubEvent", () => {
   it("drops the request, the user and the breadcrumbs", () => {
@@ -77,6 +79,14 @@ describe("scrubEvent", () => {
     expect(event.message).toBe("GET /api/backend/v1/public/bookings/[token]/slots failed");
   });
 
+  it("masks the key of a notification link in the name the server gives a request", () => {
+    const event: MonitoringEvent = { transaction: `GET /n/${NOTIFICATION_KEY}` };
+
+    scrubEvent(event);
+
+    expect(event.transaction).toBe("GET /n/[token]");
+  });
+
   it("files a page's inline script under the page's address without its query or keys", () => {
     const frames = [
       { filename: `https://app.example.com/r/${BOOKING_KEY}?token=t0k3n#x`, abs_path: "https://app.example.com/n/k3y?a=1" },
@@ -110,6 +120,24 @@ describe("redactText", () => {
     );
     expect(redactText('Unexpected body {"next":"/b/x?q=O\'Brien","n":1}')).toBe('Unexpected body {"next":"/b/x","n":1}');
     expect(redactText("(see https://app.example.com/c/demo?q=(Anna)Rossi)")).toBe("(see https://app.example.com/c/demo");
+    // Every address of a word, not only the first.
+    expect(redactText('Unexpected body {"a":"/x","b":"/y?email=anna%40example.com&phone=%2B995599123456"}')).toBe(
+      'Unexpected body {"a":"/x","b":"/y"}',
+    );
+    expect(redactText('{"a":"/x?q=1","b":"/y#Anna","c":"/z?search=Rossi"}')).toBe('{"a":"/x","b":"/y","c":"/z"}');
+  });
+
+  it("masks every e-mail address: joined to another, percent-encoded or beyond ASCII", () => {
+    expect(redactText("invite failed for anna@example.com%2Cbob@example.org")).toBe("invite failed for [email][email]");
+    expect(redactText("a@example.com+b@example.org-c@example.net_d@example.io")).toBe("[email][email][email][email]");
+    expect(redactText("GET /api/backend/v1/contacts/anna.rossi%40example.com failed")).toBe(
+      "GET /api/backend/v1/contacts/[email] failed",
+    );
+    expect(redactText("Bad form: email=anna%40example.com&plan=pro")).toBe("Bad form: email=[email]&plan=pro");
+    expect(redactText("josé@example.com anna@münchen.de иван@пример.рф anna.müller@example.de")).toBe(
+      "[email] [email] [email] [email]",
+    );
+    expect(redactText("width 100%40px; see @sentry/nextjs or a%20b.txt")).toBe("width 100%40px; see @sentry/nextjs or a%20b.txt");
   });
 
   it("masks long keys and the keys of notification links", () => {
@@ -121,12 +149,31 @@ describe("redactText", () => {
       "Cannot read properties of undefined (reading 'businessId')",
     );
   });
+
+  it("keeps the ids of the API's records, by which an error is found", () => {
+    const text = `Conversation ${RECORD_ID} of business_1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9 not found`;
+    expect(redactText(text)).toBe(text);
+    expect(redactText(`GET /api/backend/v1/businesses/${RECORD_ID}/inbox failed for +995 599 12-34-56`)).toBe(
+      `GET /api/backend/v1/businesses/${RECORD_ID}/inbox failed for [number]`,
+    );
+    // Shaped like a secret, not like an id: upper-case, without dashes, or glued to more letters.
+    expect(redactText(`${RECORD_ID.toUpperCase()} ${"0af76519".repeat(4)} x${RECORD_ID}`)).toBe("[key] [key] [key]");
+  });
 });
 
 describe("redaction of long texts", () => {
   it("reads each text once, whatever it holds", () => {
     const started = performance.now();
-    for (const text of ["a".repeat(100_000), "a1-".repeat(30_000), "/a=".repeat(30_000), "http://".repeat(15_000)]) {
+    for (const text of [
+      "a".repeat(100_000),
+      "a1-".repeat(30_000),
+      "/a=".repeat(30_000),
+      "http://".repeat(15_000),
+      `${"x".repeat(64)}@${"a-".repeat(50_000)}`,
+      "a%40".repeat(25_000),
+      '/?"'.repeat(30_000),
+      "a_".repeat(50_000),
+    ]) {
       redactText(text);
       redactLocation(text);
     }

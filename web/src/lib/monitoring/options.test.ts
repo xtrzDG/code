@@ -57,6 +57,7 @@ describe("monitoring options", () => {
       databaseQueryData: false,
       queues: false,
       stackFrameVariables: false,
+      frameContextLines: 5,
     });
   });
 

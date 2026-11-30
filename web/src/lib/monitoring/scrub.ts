@@ -2,27 +2,35 @@
  * What the cabinet sends to Sentry: no request (cookies, headers, bodies,
  * query strings), no user, no breadcrumbs (they hold what owners typed), no
  * extra data (a rejected plain object arrives whole there) and no request
- * path. E-mail addresses, phone numbers, long keys, the keys of guests'
- * booking links (/r/{token}) and of notification links (/n/{token}), and
- * the query and fragment of every address are masked in error texts, error
- * names, the files of stack frames and transaction names.
+ * path. Error texts, error names, the files of stack frames and transaction
+ * names lose every query and fragment that follows a path, and their e-mail
+ * addresses (percent-encoded and beyond ASCII too), phone numbers, long keys
+ * and the keys of guests' booking links (/r/{token}) and of notification
+ * links (/n/{token}) are masked. The ids of the API's records stay.
  */
 
 import { withoutBookingToken } from "../bookingPage/paths";
 
-// Tried only where a run of such letters starts: a long run without "@"
-// is then read once, not once per letter.
-const EMAIL_PATTERN = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+// An address has at most 64 letters before its "@" (or "%40", percent-
+// encoded). The bound keeps a long text one linear read (unbounded, a run
+// without "@" was read again from each of its letters), and an address
+// that directly follows another one is found too.
+const EMAIL_PATTERN = /[\p{L}\p{M}\p{N}._%+-]{1,64}(?:@|%40)[\p{L}\p{M}\p{N}.-]+\.[\p{L}\p{M}]{2,}/gu;
 // Seven or more digits, with the separators phone numbers are written with.
 const PHONE_PATTERN = /\+?\d[\d\s().-]{5,}\d/g;
 // A notification link (`/n/{token}`) names a business and a page in it.
 const NOTIFICATION_KEY_IN_PATH = /(\/n\/)[^/?#\s"']+/g;
 // 32 or more letters and digits in one run: a key, a token or a secret.
 const LONG_KEY = /(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{32,}(?![\w-])/g;
+// The id of a record of the API, a UUID, alone or after a name
+// (`business_<uuid>`): no secret, the API's own events carry it, and an
+// error is found by it. Upper-case, or 32 hex digits without dashes (the
+// shape of some secrets), is not one.
+const API_ID = /(?<![\w-])((?:[a-z]+_)*[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/;
 const WORD = /\S+/g;
-const QUERY_START = /[?#]/;
-// What closes an address inside a word; an address carries it percent-encoded.
-const ADDRESS_END = /["<>]/;
+// A query or fragment, up to what closes an address inside a word (an
+// address carries it percent-encoded) or the word's end.
+const QUERY = /[?#][^"<>]*/g;
 
 interface MonitoringFrame {
   filename?: string;
@@ -53,30 +61,25 @@ export function withoutLinkKeys(text: string): string {
 }
 
 /**
- * "(https://x/y?q=Anna#t)" -> "(https://x/y)": the query and fragment of an
- * address in a word carry what was searched, typed or handed over. One pass
- * over the word, whatever it holds; "#441" without a path stays.
+ * '{"a":"/x?q=Anna","b":"/y#t"}' -> '{"a":"/x","b":"/y"}': every query and
+ * fragment after a word's first "/" carries what was searched, typed or
+ * handed over. One pass over the word; "#441" without a path stays.
  */
 function withoutQuery(word: string): string {
   const path = word.indexOf("/");
-  if (path < 0) {
-    return word;
-  }
-  const query = word.slice(path).search(QUERY_START);
-  if (query < 0) {
-    return word;
-  }
-  const start = path + query;
-  const end = word.slice(start).search(ADDRESS_END);
-  return word.slice(0, start) + (end < 0 ? "" : word.slice(start + end));
+  return path < 0 ? word : word.slice(0, path) + word.slice(path).replace(QUERY, "");
+}
+
+/** Long keys and phone numbers masked, the API's ids kept whole. */
+function withoutKeysOrNumbers(text: string): string {
+  return text
+    .split(API_ID)
+    .map((part, index) => (index % 2 === 1 ? part : part.replace(LONG_KEY, "[key]").replace(PHONE_PATTERN, "[number]")))
+    .join("");
 }
 
 export function redactText(text: string): string {
-  return withoutLinkKeys(text)
-    .replace(WORD, withoutQuery)
-    .replace(EMAIL_PATTERN, "[email]")
-    .replace(LONG_KEY, "[key]")
-    .replace(PHONE_PATTERN, "[number]");
+  return withoutKeysOrNumbers(withoutLinkKeys(text).replace(WORD, withoutQuery).replace(EMAIL_PATTERN, "[email]"));
 }
 
 /** "/r/AbC…?from=chat#x" -> "/r/[token]": an address without its query, fragment or link key. */

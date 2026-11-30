@@ -27,6 +27,11 @@ describe("server instrumentation", () => {
     // At "0" too, Sentry traced every request whose caller said its trace
     // was sampled; with no rate in the options it reads this variable.
     vi.stubEnv("SENTRY_TRACES_SAMPLE_RATE", "0");
+    // Sentry reads the variable while it starts: it must be gone by then.
+    let rateWhenSentryStarts: string | undefined = "init not called";
+    sentry.init.mockImplementationOnce(() => {
+      rateWhenSentryStarts = process.env.SENTRY_TRACES_SAMPLE_RATE;
+    });
 
     await (await freshRegister())();
 
@@ -35,6 +40,7 @@ describe("server instrumentation", () => {
     expect(options).toMatchObject({ dsn: DSN });
     expect(options).not.toHaveProperty("tracesSampleRate");
     expect(options).not.toHaveProperty("tracesSampler");
+    expect(rateWhenSentryStarts).toBeUndefined();
     expect(process.env.SENTRY_TRACES_SAMPLE_RATE).toBeUndefined();
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("SENTRY_TRACES_SAMPLE_RATE is ignored"));
   });

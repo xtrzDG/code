@@ -17,8 +17,9 @@ type Environment = Record<string, string | undefined>;
 /** Browser errors go to the cabinet's own origin, which forwards them (CSP, ad blockers). */
 export const TUNNEL_PATH = "/api/monitoring";
 /**
- * The browser never learns the project's DSN: it addresses this placeholder,
- * and the tunnel puts the configured DSN in its place.
+ * The browser SDK addresses this placeholder, and the tunnel puts the
+ * configured DSN in its place. (The DSN's public key is no secret: Sentry's
+ * server SDK also names it in the `Server-Timing` header of pages.)
  */
 export const TUNNEL_PLACEHOLDER_DSN = "https://public@monitoring.invalid/1";
 
@@ -26,7 +27,9 @@ export const TUNNEL_PLACEHOLDER_DSN = "https://public@monitoring.invalid/1";
  * Nothing about the people behind a request, on the server and in the
  * browser. Sentry 11 collects users and IP addresses, cookies, headers,
  * bodies and query strings unless told not to here (it no longer reads
- * `sendDefaultPii`).
+ * `sendDefaultPii`). Every switch is set here: one a newer Sentry adds is
+ * on unless set, so a new one fails the typecheck (`Required`), and one
+ * inside these objects fails dataCollection.test.ts, until it is set.
  */
 export const NO_PERSONAL_DATA = {
   userInfo: false,
@@ -40,7 +43,10 @@ export const NO_PERSONAL_DATA = {
   databaseQueryData: false,
   queues: false,
   stackFrameVariables: false,
-} satisfies NonNullable<NodeOptions["dataCollection"]>;
+  // Source lines around each server frame, from the server's own files, as
+  // by default (the browser SDK runs without the integration that reads them).
+  frameContextLines: 5,
+} satisfies Required<NonNullable<NodeOptions["dataCollection"]>>;
 
 export interface ServerMonitoringOptions {
   dsn: string;
@@ -53,8 +59,10 @@ export interface ServerMonitoringOptions {
 /**
  * With options that name no sample rate, Sentry reads one from this
  * variable and traces after all: at "0" too, every request whose caller
- * says its trace is sampled. Without it, nothing is traced, and the API
- * still decides on its own which of the cabinet's calls it traces.
+ * says its trace is sampled. Without it, nothing is traced. The API
+ * decides which of the cabinet's calls it traces, unless the request to
+ * the cabinet carried a trace decision (`sentry-trace` ending in -1 or -0):
+ * the cabinet passes that on.
  */
 const TRACES_SAMPLE_RATE_VARIABLE = "SENTRY_TRACES_SAMPLE_RATE";
 

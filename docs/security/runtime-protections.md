@@ -256,13 +256,17 @@ moves.
   addresses, cookies, headers, bodies or query strings collected
   (`dataCollection`: Sentry 11 no longer reads `sendDefaultPii`);
   `beforeSend` drops the request, user, breadcrumbs, extra data (a
-  rejected plain object arrives whole there) and the request path, and
-  masks e-mails, phone-like numbers, long keys, the keys of booking and
-  notification links and the query of addresses in error texts, error
-  names and the files of stack frames (`web/src/lib/monitoring/options.ts`,
-  `clientReporter.ts`, `scrub.ts`, `web/src/instrumentation.ts`;
-  `web/src/lib/monitoring/scrub.test.ts`, `options.test.ts`,
-  `envelope.test.ts`, `web/src/instrumentation.test.ts`).
+  rejected plain object arrives whole there) and the request path; in
+  error texts, error names and the files of stack frames it drops every
+  query and fragment that follows a path and masks e-mails (percent-encoded
+  and beyond ASCII too), phone-like numbers, long keys and the keys of
+  booking and notification links, keeping the ids of the API's records
+  (`web/src/lib/monitoring/options.ts`, `clientReporter.ts`, `scrub.ts`,
+  `web/src/instrumentation.ts`; `web/src/lib/monitoring/scrub.test.ts`,
+  `options.test.ts`, `dataCollection.test.ts`, `envelope.test.ts`,
+  `web/src/instrumentation.test.ts`). Not masked: names and other free
+  text in an error (the API's own error message among them), keys shorter
+  than 32 characters, and a query with no path before it.
 - **Logs** mask e-mail addresses and `+`-prefixed phone numbers in each
   line's message (`app/utilities/observability/contact_log_masking.py`;
   `tests/platform/test_contact_log_masking.py`). Not masked: bare digit
