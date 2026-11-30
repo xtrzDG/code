@@ -1,9 +1,14 @@
 /**
  * Sentry settings of the cabinet, from its environment: SENTRY_DSN (none:
- * nothing is sent), SENTRY_TRACES_SAMPLE_RATE (share of traced server
- * requests, default 0.05) and the release (APP_RELEASE, on Render the
- * commit it built, RENDER_GIT_COMMIT).
+ * nothing is sent) and the release (APP_RELEASE, on Render the commit it
+ * built, RENDER_GIT_COMMIT). The cabinet reports errors, never traces:
+ * Sentry 11 streams a traced request's spans (its address and query, the
+ * visitor's IP address, headers, cookies, raw error texts) past any
+ * `beforeSend`. So the options name no sample rate, and the variable Sentry
+ * would read one from goes before it starts (`dropTracesSampleRate`).
  */
+
+import type { NodeOptions } from "@sentry/nextjs";
 
 import { scrubEvent } from "./scrub";
 
@@ -16,21 +21,48 @@ export const TUNNEL_PATH = "/api/monitoring";
  * and the tunnel puts the configured DSN in its place.
  */
 export const TUNNEL_PLACEHOLDER_DSN = "https://public@monitoring.invalid/1";
-export const DEFAULT_TRACES_SAMPLE_RATE = 0.05;
+
+/**
+ * Nothing about the people behind a request, on the server and in the
+ * browser. Sentry 11 collects users and IP addresses, cookies, headers,
+ * bodies and query strings unless told not to here (it no longer reads
+ * `sendDefaultPii`).
+ */
+export const NO_PERSONAL_DATA = {
+  userInfo: false,
+  cookies: false,
+  httpHeaders: false,
+  httpBodies: [],
+  urlQueryParams: false,
+  graphQL: { document: false, variables: false },
+  genAI: { inputs: false, outputs: false },
+  mcp: { inputs: false, outputs: false },
+  databaseQueryData: false,
+  queues: false,
+  stackFrameVariables: false,
+} satisfies NonNullable<NodeOptions["dataCollection"]>;
 
 export interface ServerMonitoringOptions {
   dsn: string;
   environment: string;
   release?: string;
-  tracesSampleRate: number;
-  sendDefaultPii: false;
+  dataCollection: typeof NO_PERSONAL_DATA;
   beforeSend: typeof scrubEvent;
-  beforeSendTransaction: typeof scrubEvent;
 }
 
-export function readSampleRate(raw: string | undefined): number {
-  const rate = raw === undefined || raw.trim() === "" ? DEFAULT_TRACES_SAMPLE_RATE : Number(raw);
-  return Number.isFinite(rate) && rate >= 0 && rate <= 1 ? rate : DEFAULT_TRACES_SAMPLE_RATE;
+/**
+ * With options that name no sample rate, Sentry reads one from this
+ * variable and traces after all: at "0" too, every request whose caller
+ * says its trace is sampled. Without it, nothing is traced, and the API
+ * still decides on its own which of the cabinet's calls it traces.
+ */
+const TRACES_SAMPLE_RATE_VARIABLE = "SENTRY_TRACES_SAMPLE_RATE";
+
+/** Removes Sentry's sample-rate variable from `env`: true when it was set. */
+export function dropTracesSampleRate(env: Environment): boolean {
+  const wasSet = env[TRACES_SAMPLE_RATE_VARIABLE] !== undefined;
+  delete env[TRACES_SAMPLE_RATE_VARIABLE];
+  return wasSet;
 }
 
 export function readRelease(env: Environment): string | undefined {
@@ -48,13 +80,15 @@ export function serverOptions(env: Environment): ServerMonitoringOptions | null 
   if (dsn === null) {
     return null;
   }
+  // No tracesSampleRate or tracesSampler: with SENTRY_TRACES_SAMPLE_RATE
+  // dropped too, tracing is off, and a request that says its trace is
+  // sampled cannot turn it on. A sampler answering 0 would also stop it, but
+  // it would tell the API that none of the cabinet's calls are traced.
   return {
     dsn,
     environment: env.NODE_ENV ?? "production",
     release: readRelease(env),
-    tracesSampleRate: readSampleRate(env.SENTRY_TRACES_SAMPLE_RATE),
-    sendDefaultPii: false,
+    dataCollection: NO_PERSONAL_DATA,
     beforeSend: scrubEvent,
-    beforeSendTransaction: scrubEvent,
-  };
+  } satisfies NodeOptions;
 }

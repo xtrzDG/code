@@ -102,6 +102,15 @@ Sentry keeps its own sampled performance traces (`SENTRY_TRACES_SAMPLE_RATE`)
 and now records the database statements and outgoing HTTP calls inside
 them the same way. Trace headers are never sent to providers.
 
+The cabinet sends Sentry errors only, never traces: Sentry 11 streams a
+traced request's spans (its address and query, the visitor's IP address,
+headers, cookies, raw error texts) without passing them to `beforeSend`,
+so `web/src/lib/monitoring/options.ts` sets no sample rate and turns off
+the collection of personal data (`dataCollection`), and
+`web/src/instrumentation.ts` drops `SENTRY_TRACES_SAMPLE_RATE` before
+Sentry starts (Sentry would read a rate from it and trace after all). The
+API still decides on its own which of the cabinet's calls it traces.
+
 ### Cabinet source maps
 
 The cabinet's errors reach Sentry minified unless Sentry has the build's

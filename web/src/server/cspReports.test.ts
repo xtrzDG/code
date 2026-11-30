@@ -59,6 +59,20 @@ describe("parseCspReports", () => {
     expect(violation?.blocked).not.toContain("test-token-0000");
   });
 
+  it("hides the key of a notification link", () => {
+    const [violation] =
+      parseCspReports(
+        legacy({
+          "document-uri": "https://cabinet.example.com/n/AQIDBAUGBwgJCgsMDQ4PEA?x=1",
+          "effective-directive": "script-src-elem",
+          "blocked-uri": "inline",
+          "source-file": "https://cabinet.example.com/n/AQIDBAUGBwgJCgsMDQ4PEA",
+        }),
+      ) ?? [];
+
+    expect(violation).toMatchObject({ documentPath: "/n/[token]", sourceFile: "https://cabinet.example.com/n/[token]" });
+  });
+
   it("keeps only the origin and path of what was blocked, and the scheme of anything else", () => {
     const blockedOf = (blocked: string) =>
       parseCspReports(legacy({ "document-uri": "https://cabinet.example.com/", "effective-directive": "connect-src", "blocked-uri": blocked }))?.[0]

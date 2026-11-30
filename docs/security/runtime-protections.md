@@ -249,6 +249,20 @@ moves.
   messages and log entries
   (`app/facilitators/observability/sentry_error_reporting_facilitator.py`;
   `tests/platform/test_sentry_scrubbing.py`).
+- **Sentry from the cabinet**: errors only, never traces (Sentry 11
+  streams a traced request's spans past `beforeSend`; the cabinet names no
+  sample rate and drops `SENTRY_TRACES_SAMPLE_RATE`, from which Sentry
+  would read one); no users, IP
+  addresses, cookies, headers, bodies or query strings collected
+  (`dataCollection`: Sentry 11 no longer reads `sendDefaultPii`);
+  `beforeSend` drops the request, user, breadcrumbs, extra data (a
+  rejected plain object arrives whole there) and the request path, and
+  masks e-mails, phone-like numbers, long keys, the keys of booking and
+  notification links and the query of addresses in error texts, error
+  names and the files of stack frames (`web/src/lib/monitoring/options.ts`,
+  `clientReporter.ts`, `scrub.ts`, `web/src/instrumentation.ts`;
+  `web/src/lib/monitoring/scrub.test.ts`, `options.test.ts`,
+  `envelope.test.ts`, `web/src/instrumentation.test.ts`).
 - **Logs** mask e-mail addresses and `+`-prefixed phone numbers in each
   line's message (`app/utilities/observability/contact_log_masking.py`;
   `tests/platform/test_contact_log_masking.py`). Not masked: bare digit

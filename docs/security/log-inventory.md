@@ -17,6 +17,7 @@ fails it until it is listed here.
 | Access lines, logger `uvicorn.access` | uvicorn, with session keys redacted (`app/gateways/http/access_log_redaction.py`) | method, path, status, client | as the application lines | 30-90 days |
 | Audit log (`audit_logs`, `AuditLogEntryDocument`) | use cases, appended through `AuditLogRepository` | see "Audit entry fields" | Postgres in the EU: append-only (trigger and revoked UPDATE/DELETE/TRUNCATE, migrations 1193 and 1200), hash-chained per business and for the platform, checked daily (`audit_chain_broken` alert) | at least 365 days (`app/utilities/compliance/audit_retention.py`) |
 | Error reports | `SentryErrorReportingFacilitator` | scrubbed event (no bodies, headers, cookies, users, local variables), the log context as tags | Sentry, EU region | Sentry's plan retention |
+| Cabinet error reports | `web/src/instrumentation.ts` (server) and `web/src/instrumentation-client.ts` through `/api/monitoring` (browser) | errors only, no traces; scrubbed event (no request, users, IP addresses, cookies, headers, breadcrumbs, extra data or request path; e-mails, phone numbers, keys and the query of addresses masked; `web/src/lib/monitoring/scrub.ts`) | Sentry, EU region | Sentry's plan retention |
 | Model call traces | `LlmGenerationTrace` (Langfuse) | metadata only unless content tracing is on; ids of the log context | Langfuse, EU region | 30 days |
 
 ## Log context fields
