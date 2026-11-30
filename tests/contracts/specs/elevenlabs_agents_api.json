@@ -383,6 +383,17 @@
      ],
      "default": null
     },
+    "subagent_config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SubagentConfigOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "text_behavior_overrides": {
      "anyOf": [
       {
@@ -1570,6 +1581,17 @@
      ],
      "default": null
     },
+    "allow_interruptions_on_entry": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "conversation_config": {
      "anyOf": [
       {
@@ -1692,6 +1714,30 @@
       },
       {
        "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "provider_configs": {
+     "anyOf": [
+      {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Exotel"
+         },
+         {
+          "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputProviderConfigsItem_SipTrunk"
+         },
+         {
+          "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Twilio"
+         }
+        ]
+       },
+       "type": "array"
       },
       {
        "type": "null"
@@ -7838,7 +7884,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -12344,6 +12391,17 @@
      ],
      "default": null
     },
+    "function_details": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConversationHistoryTranscriptToolCallIntegrationFunctionDetails"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "integration_connection_id": {
      "anyOf": [
       {
@@ -12624,6 +12682,17 @@
     "credential_id": {
      "type": "string"
     },
+    "function_details": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConversationHistoryTranscriptToolCallIntegrationFunctionDetails"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "integration_connection_id": {
      "type": "string"
     },
@@ -12808,6 +12877,20 @@
    "required": [
     "method",
     "url"
+   ],
+   "type": "object"
+  },
+  "ConversationHistoryTranscriptToolCallIntegrationFunctionDetails": {
+   "properties": {
+    "resolved_parameters": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "resolved_parameters"
    ],
    "type": "object"
   },
@@ -13484,7 +13567,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -13943,6 +14027,22 @@
     },
     "prompt": {
      "type": "string"
+    },
+    "service_tier": {
+     "anyOf": [
+      {
+       "enum": [
+        "standard",
+        "fast"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "trigger_action": {
      "anyOf": [
@@ -14492,6 +14592,226 @@
      "default": null
     }
    },
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferInputConfig_ExotelColdBlindTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_cold_blind_transfer",
+     "default": "exotel_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferInputConfig_ExotelWarmTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_warm_transfer",
+     "default": "exotel_warm_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferOutputConfig_ExotelColdBlindTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_cold_blind_transfer",
+     "default": "exotel_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferOutputConfig_ExotelWarmTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_warm_transfer",
+     "default": "exotel_warm_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
    "type": "object"
   },
   "FeatureStatusCommonModel": {
@@ -20120,6 +20440,49 @@
    ],
    "type": "object"
   },
+  "SelfSubagent": {
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "type": "object"
+  },
   "SentimentAnalysisSettings": {
    "properties": {},
    "type": "object"
@@ -20217,6 +20580,454 @@
    },
    "required": [
     "test_id"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputCustomSipHeadersItem_Dynamic": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "key"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputCustomSipHeadersItem_Static": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_SipUri": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri",
+     "default": "sip_uri",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_SipUriDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri_dynamic_variable",
+     "default": "sip_uri_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputCustomSipHeadersItem_Dynamic": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "key"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputCustomSipHeadersItem_Static": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_SipUri": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri",
+     "default": "sip_uri",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_SipUriDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri_dynamic_variable",
+     "default": "sip_uri_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferInputConfig_SipColdConferenceTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_conference_transfer",
+     "default": "sip_cold_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferInputConfig_SipColdReferTransfer": {
+   "properties": {
+    "custom_sip_headers": {
+     "anyOf": [
+      {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/SipColdReferTransferConfigInputCustomSipHeadersItem_Dynamic"
+         },
+         {
+          "$ref": "#/$defs/SipColdReferTransferConfigInputCustomSipHeadersItem_Static"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "play_dialtone": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_SipUri"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_SipUriDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_refer_transfer",
+     "default": "sip_cold_refer_transfer",
+     "type": "string"
+    },
+    "uui": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/UuiTransferConfig"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferOutputConfig_SipColdConferenceTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_conference_transfer",
+     "default": "sip_cold_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferOutputConfig_SipColdReferTransfer": {
+   "properties": {
+    "custom_sip_headers": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/SipColdReferTransferConfigOutputCustomSipHeadersItem_Dynamic"
+       },
+       {
+        "$ref": "#/$defs/SipColdReferTransferConfigOutputCustomSipHeadersItem_Static"
+       }
+      ]
+     },
+     "type": "array"
+    },
+    "play_dialtone": {
+     "type": "boolean"
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_SipUri"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_SipUriDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_refer_transfer",
+     "default": "sip_cold_refer_transfer",
+     "type": "string"
+    },
+    "uui": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/UuiTransferConfig"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "custom_sip_headers",
+    "transfer_destination",
+    "play_dialtone"
    ],
    "type": "object"
   },
@@ -20505,6 +21316,100 @@
      "anyOf": [
       {
        "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "type": "object"
+  },
+  "SubAgentOutput": {
+   "properties": {
+    "agent_id": {
+     "type": "string"
+    },
+    "branch_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "type": "string"
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "agent_id",
+    "description"
+   ],
+   "type": "object"
+  },
+  "SubagentConfigOutput": {
+   "properties": {
+    "agents": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/SubAgentOutput"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "self_subagent": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SelfSubagent"
       },
       {
        "type": "null"
@@ -21083,6 +21988,20 @@
      "default": "transfer_to_number",
      "type": "string"
     },
+    "transfer_rules": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TransferRuleInput"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "transfers": {
      "items": {
       "$ref": "#/$defs/PhoneNumberTransfer"
@@ -21549,6 +22468,20 @@
      "const": "transfer_to_number",
      "default": "transfer_to_number",
      "type": "string"
+    },
+    "transfer_rules": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TransferRuleOutput"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "transfers": {
      "items": {
@@ -22047,7 +22980,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -22202,7 +23136,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -22667,7 +23602,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -24140,6 +25076,200 @@
    "properties": {},
    "type": "object"
   },
+  "TransferRuleInput": {
+   "properties": {
+    "condition": {
+     "type": "string"
+    },
+    "provider_configs": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TransferRuleInputProviderConfigsItem_Exotel"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleInputProviderConfigsItem_SipTrunk"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleInputProviderConfigsItem_Twilio"
+       }
+      ]
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "provider_configs",
+    "condition"
+   ],
+   "type": "object"
+  },
+  "TransferRuleInputProviderConfigsItem_Exotel": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelWarmTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel",
+     "default": "exotel",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleInputProviderConfigsItem_SipTrunk": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdConferenceTransfer"
+      },
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdReferTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_trunk",
+     "default": "sip_trunk",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleInputProviderConfigsItem_Twilio": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioWarmConferenceTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio",
+     "default": "twilio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutput": {
+   "properties": {
+    "condition": {
+     "type": "string"
+    },
+    "provider_configs": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TransferRuleOutputProviderConfigsItem_Exotel"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleOutputProviderConfigsItem_SipTrunk"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleOutputProviderConfigsItem_Twilio"
+       }
+      ]
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "provider_configs",
+    "condition"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutputProviderConfigsItem_Exotel": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelTransferOutputConfig_ExotelColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/ExotelTransferOutputConfig_ExotelWarmTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel",
+     "default": "exotel",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutputProviderConfigsItem_SipTrunk": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipTransferOutputConfig_SipColdConferenceTransfer"
+      },
+      {
+       "$ref": "#/$defs/SipTransferOutputConfig_SipColdReferTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_trunk",
+     "default": "sip_trunk",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutputProviderConfigsItem_Twilio": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioTransferOutputConfig_TwilioColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/TwilioTransferOutputConfig_TwilioWarmConferenceTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio",
+     "default": "twilio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
   "TransferToAgentToolResultSuccessModelInputBranchInfo_Configured": {
    "properties": {
     "branch_id": {
@@ -25420,6 +26550,410 @@
    },
    "type": "object"
   },
+  "TwilioColdBlindTransferConfigInputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigInputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferInputConfig_TwilioColdBlindTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_cold_blind_transfer",
+     "default": "twilio_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferInputConfig_TwilioWarmConferenceTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_warm_conference_transfer",
+     "default": "twilio_warm_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferOutputConfig_TwilioColdBlindTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_cold_blind_transfer",
+     "default": "twilio_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferOutputConfig_TwilioWarmConferenceTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_warm_conference_transfer",
+     "default": "twilio_warm_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
   "UnitTestGuardrailTriggerEvaluationModel": {
    "properties": {
     "type": {
@@ -25709,7 +27243,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -25847,7 +27382,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -26295,7 +27831,8 @@
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -29495,6 +31032,75 @@
    ],
    "type": "object"
   },
+  "WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Exotel": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelWarmTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel",
+     "default": "exotel",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "WorkflowPhoneNumberNodeModelInputProviderConfigsItem_SipTrunk": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdConferenceTransfer"
+      },
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdReferTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_trunk",
+     "default": "sip_trunk",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Twilio": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioWarmConferenceTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio",
+     "default": "twilio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
   "WorkflowPhoneNumberNodeModelInputTransferDestination_Phone": {
    "properties": {
     "phone_number": {
@@ -30501,6 +32107,6 @@
   "refresh": "uv run python -m scripts.refresh_vendor_specs --only elevenlabs",
   "source": "https://github.com/elevenlabs/elevenlabs-python",
   "title": "ElevenLabs Agents Platform (types of the Fern-generated Python SDK)",
-  "version": "elevenlabs 2.78.0"
+  "version": "elevenlabs 2.79.0"
  }
 }

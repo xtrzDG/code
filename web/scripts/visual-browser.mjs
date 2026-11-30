@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 /** Playwright's image for the version in package.json, pinned by digest (e2e/visual/visualBrowser.test.ts). */
 export const VISUAL_BROWSER_IMAGE =
-  "mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea";
+  "mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579";
 const SERVER_PORT = 3000;
 const STARTUP_TIMEOUT_MS = 120_000;
 const WEB_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
