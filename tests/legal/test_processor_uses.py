@@ -9,7 +9,7 @@ the owners' notice of Anthropic as the quality judge has run its 30 days.
 
 import logging
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from typed_time_provider import Microseconds, WallClock
@@ -20,12 +20,15 @@ from app.registries.legal.processor_use_catalog import PROCESSOR_USES
 from app.registries.legal.processor_use_registry import ProcessorUseRegistry
 from app.registries.legal.subprocessor_entries_models import ANTHROPIC_QUALITY_FROM
 from app.schemas.constants.legal import ProcessorFlow
+from app.schemas.dto.processor_uses import ConfiguredProcessorUse
 from app.schemas.exceptions.application_errors import ValidationFailedError
 from app.utilities.config_helpers.app_settings.app_settings_assembler import (
     assemble_app_settings,
 )
 from app.utilities.legal.processor_coverage import (
     configured_client_module,
+    find_uncovered_uses,
+    model_client_module,
     quality_judge_model_id,
 )
 from tests.e2e.workshop_container import replace_provider
@@ -128,3 +131,39 @@ def test_an_anthropic_deployment_is_covered() -> None:
     assert check_processor_uses(container) == []
     # Voice notes still go to OpenAI's speech-to-text, which the list covers.
     assert configured_client_module(ProcessorFlow.TRANSCRIPTION, settings) == "openai"
+
+
+@pytest.mark.parametrize(
+    "environment",
+    [
+        OPENAI_WITH_ANTHROPIC_KEY,
+        {"LLM_PROVIDER": "anthropic", "OPENAI_API_KEY": "test-0000"},
+    ],
+)
+def test_the_chat_model_may_stand_in_for_the_automatic_checks(
+    environment: dict[str, str],
+) -> None:
+    # A declining AI customer or judge is asked again as the chat model: the
+    # list names the chat model's provider for the automatic checks too.
+    container = container_on({**PRODUCTION, **environment})
+    settings = container.config.app_settings()
+    [checks] = [
+        use for use in PROCESSOR_USES if use.flow is ProcessorFlow.AUTOTEST_JUDGE
+    ]
+    stand_in = ConfiguredProcessorUse(
+        use=checks, client_module=model_client_module(settings.llm_model_id)
+    )
+
+    assert "LLM_MODEL_ID" in checks.provider_settings
+    assert stand_in.client_module is not None
+    assert stand_in.client_module != configured_client_module(
+        ProcessorFlow.AUTOTEST_JUDGE, settings
+    )
+    assert (
+        find_uncovered_uses(
+            [stand_in],
+            container.registries.subprocessor_registry().list_entries(),
+            date.fromisoformat(TODAY),
+        )
+        == []
+    )

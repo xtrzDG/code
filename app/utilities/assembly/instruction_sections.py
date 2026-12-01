@@ -172,6 +172,29 @@ CHANGE_BOOKINGS_RULE: str = (
 )
 
 
+# A free time is one an availability check returned: never the opening hours
+# or the time the customer asked for. A time checked in an earlier turn may
+# be named again.
+FREE_TIMES_RULE: str = (
+    "- Name or offer only free times that check_availability returned for "
+    "that date (and that service and master) in this conversation; opening "
+    "hours and the customer's wish are not free times, so call "
+    "check_availability for a date before you name its times."
+)
+
+
+# A request for a closed day or time is still a booking to make: the check
+# returns the free times nearest to it, or the day is closed and the next
+# open day is checked.
+CLOSED_TIME_RULE: str = (
+    "- A booking asked for a day or time when the business is closed is, by "
+    "itself, no reason to refuse or to hand off: call check_availability for "
+    "that date and time, say when the business is open and offer the free "
+    "times it returns; when that day is closed, call check_availability for "
+    "the next open day and offer its free times."
+)
+
+
 def build_booking_section(
     tools: Sequence[AssistantToolName],
     country_name: str,
@@ -181,10 +204,13 @@ def build_booking_section(
 ) -> list[str]:
     """
     Booking procedure, or how a request is taken when the version cannot
-    book; a brand's location also offers its sister locations. Existing
-    bookings are changed with cancel_booking and reschedule_booking when
-    the tools have them; a channel without them (the phone) gives its own
-    `existing_booking_rules`.
+    book; a brand's location also offers its sister locations. A version
+    that books names only the free times an availability check returned
+    (`FREE_TIMES_RULE`) and checks a day or time when the business is
+    closed instead of refusing or handing off (`CLOSED_TIME_RULE`).
+    Existing bookings are changed with cancel_booking and
+    reschedule_booking when the tools have them; a channel without them
+    (the phone) gives its own `existing_booking_rules`.
     """
 
     phone_rule: str = (
@@ -215,6 +241,8 @@ def build_booking_section(
     return [
         "# Bookings",
         "- Always call check_availability before create_booking.",
+        FREE_TIMES_RULE,
+        CLOSED_TIME_RULE,
         "- Collect the customer's name, phone number, number of people, date and time.",
         phone_rule,
         "- Before you "

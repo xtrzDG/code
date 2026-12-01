@@ -206,6 +206,7 @@ class AssemblyAutotestWiring(AssemblyScriptedModels):
             judge_llm_adapter=self.judge_llm,
             message_repo=self.message_repo,
             app_settings=self.settings,
+            wall_clock=self.wall_clock,
             llm_token_prices=llm_token_prices or DEFAULT_LLM_TOKEN_PRICES,
         )
         self.finish_autotest_run_use_case = FinishAutotestRunUseCase(
