@@ -13,23 +13,31 @@
 
 import { withoutBookingToken } from "../bookingPage/paths";
 
-// The "@" of an address (or "%40", percent-encoded) and its domain, whose
-// labels may be percent-encoded too, though never with another "%40": the
-// domains of two addresses never overlap, so each is read once. The local
-// part before it is found by walking back (`withoutEmails`): a pattern that
-// tried every position for one was slow on a long text.
-const ADDRESS_TAIL = /(?:@|%40)(?:[\p{L}\p{M}\p{N}.-]|%(?!40)[\dA-Fa-f]{2})+\.(?:[\p{L}\p{M}]{2,}|(?:%(?!40)[\dA-Fa-f]{2}){2,})/gu;
-// What the local part of an address is written with.
-const LOCAL_PART_CHARACTER = /^[\p{L}\p{M}\p{N}._%+-]$/u;
+// The "@" of an address (also "%40", percent-encoded, and the full-width
+// "＠" and "﹫") and its domain, in which ideographic and full-width full
+// stops are dots and joiners and soft hyphens belong to names. A domain is
+// one run of such characters, read fast at any length; or, percent-encoded,
+// up to 1,024 of them and "%XX" escapes, never "%40" (a domain's 253
+// characters are at most 1,012 encoded bytes), and so is an encoded
+// top-level domain. That group is bounded because Safari's regexp engine is
+// not: past some 63,800 repetitions of a group in one match it slows down,
+// and past about a million it reports no match, without an error. Two
+// domains never overlap, so each is read once; the local part before one is
+// found by walking back (`withoutEmails`).
+const ADDRESS_TAIL =
+  /(?:[@\uFF20\uFE6B]|%40)(?:[\p{L}\p{M}\p{N}.\u3002\uFF0E\uFF61\u200C\u200D\u00AD-]+|(?:[\p{L}\p{M}\p{N}.\u3002\uFF0E\uFF61\u200C\u200D\u00AD-]|%(?!40)[\dA-Fa-f]{2}){1,1024})[.\u3002\uFF0E\uFF61](?:[\p{L}\p{M}]{2,}|(?:%(?!40)[\dA-Fa-f]{2}){2,1024})/gu;
+// What the local part of an address is written with ("o'brien" too).
+const LOCAL_PART_CHARACTER = /^[\p{L}\p{M}\p{N}._%+'\u200C\u200D\u00AD-]$/u;
 // Seven or more digits, with the separators phone numbers are written with.
 const PHONE_PATTERN = /\+?\d[\d\s().-]{5,}\d/g;
 // A notification link (`/n/{token}`) names a business and a page in it.
 const NOTIFICATION_KEY_IN_PATH = /(\/n\/)[^/?#\s"']+/g;
 // 32 or more letters and digits in one run: a key, a token or a secret.
 const LONG_KEY = /(?<![\w-])(?=[\w-]*\d)(?=[\w-]*[A-Za-z])[\w-]{32,}(?![\w-])/g;
-// The ids the API's own Sentry events carry, by which an error is found: a
-// request's (a bare UUID), a business's and a conversation's. No other id
-// stays: some name a step of a sign-in (`mfa_challenge_<uuid>`).
+// Kept: a bare lower-case UUID (a request's id, among others), and the ids
+// of a business and a conversation, by which an error is found in the API's
+// own events too. Every other prefixed id is masked: some name a step of a
+// sign-in (`mfa_challenge_<uuid>`), and a name may stand before an id.
 const API_ID = /(?<![\w-])((?:business_|conversation_)?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?![\w-])/;
 const WORD = /\S+/g;
 // A query or fragment, up to what closes an address inside a word (an
@@ -83,9 +91,9 @@ function characterBefore(text: string, index: number): string {
 }
 
 /**
- * Every e-mail address as "[email]", its local part however long. Each
- * character is read once: a local part is walked back no further than the
- * address masked before it.
+ * Every e-mail address as "[email]", its local part however long (up to a
+ * character no address is written with). Each character is read once: a
+ * local part is walked back no further than the address masked before it.
  */
 function withoutEmails(text: string): string {
   let result = "";

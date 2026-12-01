@@ -138,6 +138,13 @@ describe("redactText", () => {
       "[email] [email] [email] [email]",
     );
     expect(redactText(`invite failed for ${"giovanni.battista.rossi.".repeat(3)}roma@gmail.com`)).toBe("invite failed for [email]");
+    expect(redactText("invite failed for mario.d'angelo@example.it and 𠮷田.花子@example.jp")).toBe(
+      "invite failed for [email] and [email]",
+    );
+    // A second domain right after an address belongs to it.
+    expect(redactText("a@b.cc@d.ee anna@example.com%40example.org")).toBe("[email] [email]");
+    // Typed with East Asian input methods, and with a joiner inside a name.
+    expect(redactText("anna＠example.com, anna@example。com, علی\u200cرضا@example.com")).toBe("[email], [email], [email]");
     // As encodeURIComponent and the URL parser write them.
     expect(redactText("GET /contacts/anna%40m%C3%BCnchen.de and /contacts/%D0%B8%D0%B2%D0%B0%D0%BD@%D0%BF.%D1%80%D1%84")).toBe(
       "GET /contacts/[email] and /contacts/[email]",
@@ -183,18 +190,24 @@ describe("redaction of long texts", () => {
       '/?"'.repeat(30_000),
       "a_".repeat(50_000),
       // A character beyond Latin-1 makes the whole text two bytes a character.
-      `${"a".repeat(100_000)}’`,
-      "Ж".repeat(50_000),
-      `${("%40" + "a1.".repeat(20)).repeat(1_600)}’`,
-      `${"x".repeat(50_000)}@${"a.".repeat(25_000)}’`,
+      `${"a".repeat(400_000)}’`,
+      "Ж".repeat(200_000),
+      `${("%40" + "a1.".repeat(20)).repeat(6_400)}’`,
+      `${"x".repeat(200_000)}@${"a.".repeat(100_000)}’`,
+      `@${"a".repeat(200_000)}`,
     ]) {
       redactText(text);
       redactLocation(text);
     }
 
     // Each pattern may only try where a run starts, and an address is found
-    // from its "@": tried at every letter, some of these took seconds.
+    // from its "@": tried at every letter, these took over 5 s together.
     expect(performance.now() - started).toBeLessThan(1_000);
+    // Each local part is walked back no further than the address before it.
+    const chained = `${"a".repeat(50_000)}${"%40b.cc".repeat(2_000)}`;
+    const walked = performance.now();
+    expect(redactText(chained)).toBe("[email]");
+    expect(performance.now() - walked).toBeLessThan(500);
     expect(redactText(`${"x".repeat(50_000)} anna@example.com`)).toBe(`${"x".repeat(50_000)} [email]`);
   });
 });

@@ -267,8 +267,11 @@ moves.
   `web/src/instrumentation.ts`; `web/src/lib/monitoring/scrub.test.ts`,
   `options.test.ts`, `dataCollection.test.ts`, `envelope.test.ts`,
   `web/src/instrumentation.test.ts`). Not masked: names and other free
-  text in an error (the API's own error message among them), keys shorter
-  than 32 characters, and a query with no path before it.
+  text in an error (the API's own error message among them); keys without
+  32 letters, digits, `_` or `-` in a row (standard base64, whose `+` and
+  `/` break the run); a query with no path before it; an address encoded
+  twice (`%2540`); and the start of an address's local part up to a rare
+  character (`! # $ & * / = ? ^ { | } ~`).
 - **Logs** mask e-mail addresses and `+`-prefixed phone numbers in each
   line's message (`app/utilities/observability/contact_log_masking.py`;
   `tests/platform/test_contact_log_masking.py`). Not masked: bare digit
