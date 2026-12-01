@@ -249,8 +249,8 @@ is set, `curl -fsS <production-api-url>/readyz` answers `ready`.
 
 1. With `release` in place (step 1) and the accounts of docs/LAUNCH.md,
    section 4: Render → New → Blueprint → `render.yaml`. It describes
-   `workshop-db` (`basic-1gb`, 15 GB disk), `workshop-api` (1 × `starter`),
-   `workshop-worker` (1 × `starter`), `workshop-batch-worker` (`standard`),
+   `workshop-db` (`basic-1gb`, 15 GB disk), `workshop-api` (1 × `standard`),
+   `workshop-worker` (1 × `standard`), `workshop-batch-worker` (`standard`),
    the cron `workshop-backup` (01:17 UTC) and `workshop-cabinet`
    (`starter`), all in Frankfurt, all following `release`. In the first
    launch (2026-11-15) the first sync created only `workshop-db`, the env
@@ -591,10 +591,12 @@ env group has the same alert settings).
 ## 10. Capacity on the target tier
 
 `perf.yml` measures on GitHub's runner: four vCPU, four API processes in one
-container. Production runs `starter` instances, half a CPU and 512 MB each:
-at launch size one API instance of one process and one customer worker
-(two of each with `pro-8gb`), and the batch worker on `standard` (`docs/operations/capacity.md`, "What one process
-carries", "Worker roles").
+container. Production runs `standard` instances, one CPU and 2 GB each
+(the API and the customer worker were on `starter`, half a CPU and 512 MB,
+until 2026-12-01, when the API ran out of memory and answered 502): at
+launch size one API instance of one process and one customer worker (two
+of each with `pro-8gb`), and the batch worker (`docs/operations/capacity.md`,
+"What one process carries", "Worker roles").
 
 **The baseline.** Run the weekly job by hand and accept its numbers:
 
@@ -610,7 +612,7 @@ baseline").
 **The tier.** The k6 scenarios play many client networks through a
 forwarded address that only the load stack trusts
 (`perf/docker-compose.perf.yml`), so never point them at staging or
-production. Hold the load stack's API and worker to one `starter` instance
+production. Hold the load stack's API and worker to one `standard` instance
 each and give them half of the weekly load, the share of one instance
 of a two-instance production (the size after launch size):
 
@@ -650,7 +652,7 @@ request.
 
 **Render itself.** During the pilot, read the Metrics tab of `workshop-api`
 and `workshop-worker` at the busiest hour: CPU and memory against the tier,
-with the limits measured above. Memory near 512 MB is the first sign;
+with the limits measured above. Memory near 2 GB is the first sign;
 `MEDIA_MAX_CONCURRENT_UPLOADS` was sized for it without a measurement.
 
 Check: the baseline pull request is merged and the next Monday's scheduled

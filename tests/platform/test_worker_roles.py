@@ -79,8 +79,10 @@ def test_production_runs_a_customer_role_and_a_batch_role() -> None:
         "workshop-worker": (CUSTOMER_LANES, 1),
         "workshop-batch-worker": (BATCH_LANES, 1),
     }
-    # Batch jobs hold more data than a customer turn.
-    assert service_plan("render.yaml", "workshop-worker") == "starter"
+    # Both on standard (2 GB): starter's 512 MB ran out in production
+    # (2026-12-01), and batch jobs hold more data than a customer turn.
+    assert service_plan("render.yaml", "workshop-api") == "standard"
+    assert service_plan("render.yaml", "workshop-worker") == "standard"
     assert service_plan("render.yaml", "workshop-batch-worker") == "standard"
 
 

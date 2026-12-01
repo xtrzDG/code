@@ -914,7 +914,7 @@ customers:
 
 | Service | Instances, plan | Lanes | Shared periodic jobs | Sizing |
 | --- | --- | --- | --- | --- |
-| `workshop-worker` | 1 x `starter` at launch size (2 x with `pro-8gb`) | `inbound`, `outbound`, `ops` (since the release that opened the gate `ops_lane`) | `send_booking_reminders` (outbound), `sweep_stale_inbound_events` (inbound) | 13 lane threads (`inbound=8,outbound=4,ops=1`, the defaults), `DB_POOL_SIZE` 15 and `DB_PLATFORM_POOL_SIZE` 4, `THREADPOOL_SIZE` 20, `LLM_MAX_CONCURRENCY` 12 |
+| `workshop-worker` | 1 x `standard` (2 GB) at launch size (2 x with `pro-8gb`) | `inbound`, `outbound`, `ops` (since the release that opened the gate `ops_lane`) | `send_booking_reminders` (outbound), `sweep_stale_inbound_events` (inbound) | 13 lane threads (`inbound=8,outbound=4,ops=1`, the defaults), `DB_POOL_SIZE` 15 and `DB_PLATFORM_POOL_SIZE` 4, `THREADPOOL_SIZE` 20, `LLM_MAX_CONCURRENCY` 12 |
 | `workshop-batch-worker` | 1 x `standard` (2 GB) | `default`, `autotests` | every other one (exports, website imports, summaries, digests and reports, the nightly jobs) | launch size `default=3,autotests=1`, `DB_POOL_SIZE` 6 (`default=4,autotests=2` and 8 with `pro-8gb`) and `DB_PLATFORM_POOL_SIZE` 4, `THREADPOOL_SIZE` 12, `LLM_MAX_CONCURRENCY` 6 |
 
 - A periodic job belongs to a lane (`PeriodicJobSpec.lane`, `default`

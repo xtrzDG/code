@@ -89,7 +89,9 @@ services:
     name: workshop-api
     runtime: docker
     region: frankfurt
-    plan: starter
+    # 1 CPU and 2 GB: on starter (512 MB) the API ran out of memory and
+    # answered 502 (2026-12-01).
+    plan: standard
     branch: release
     autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
@@ -365,7 +367,8 @@ services:
     name: workshop-worker
     runtime: docker
     region: frankfurt
-    plan: starter
+    # 1 CPU and 2 GB, like the API since 2026-12-01 (starter's 512 MB ran out).
+    plan: standard
     # One instance at launch size: a crashed instance restarts, a turn cut
     # off with its process runs again once its lease ends, and a job that
     # kills its process twice in a row is set aside (dead, process_died)
