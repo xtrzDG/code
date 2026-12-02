@@ -126,7 +126,7 @@ export const profileEditEn = {
   },
   people: {
     handoffPhone: "Phone for calls that need a person",
-    handoffPhoneHint: "When a caller asks for a person, the call goes here. Any country and format.",
+    handoffPhoneHint: "Where calls are put through in rare cases, once transfers are on in Settings → Calls. Any country and format.",
     rulesLink: "When the assistant calls a person is set in Rules.",
     openRules: "Open Rules",
   },

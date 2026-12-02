@@ -5,11 +5,13 @@ from app.schemas.dto.conversations import LlmToolDefinition
 from app.schemas.typings.assistants.strings import SystemPromptText, VoiceAgentId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.businesses.strings import BusinessName
-from app.schemas.typings.calls.booleans import IsCallRecordingEnabled
+from app.schemas.typings.calls.booleans import (
+    IsCallRecordingEnabled,
+    IsStaffTransferConfirmed,
+)
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
 from app.schemas.typings.conversations.strings import MessageText
 from app.schemas.typings.localization.constrained_strings import (
-    E164PhoneNumber,
     LanguageTag,
 )
 from app.schemas.typings.voice.constrained_floats import (
@@ -71,8 +73,11 @@ class VoiceAgentSpec(ImmutableDTO):
     greetings: list[VoiceGreeting]
     tools: list[LlmToolDefinition] = Field(default_factory=list[LlmToolDefinition])
     tool_webhook_base_url: PublicBaseUrl
-    # Staff mobile a caller may be put through to during opening hours.
-    transfer_phone_number: E164PhoneNumber | None = None
+    # The owner turned transfers to staff on (call settings): the agent
+    # then has the transfer tool and its rules. Whether one call may be put
+    # through, and where, is the call's to say (the call-initiation
+    # webhook: only while open and with an allowed staff number).
+    is_staff_transfer_confirmed: IsStaffTransferConfirmed = False
     # The voice of every language of the agent (the default language's is
     # the agent's own, the others its language presets').
     voice_profiles: list[LanguageVoiceProfile]

@@ -72,6 +72,15 @@ WORDS_BEFORE_TOOLS_RULE: str = (
     "first say a few words in the caller's language, such as \"One sec, let me "
     'check the schedule.", so the caller never waits in silence.'
 )
+# A name heard on the phone is often misheard ("Guncharov" for
+# "Goncharov"): a surname is spelled only when needed, and the caller may
+# leave it out.
+NAME_SPELLING_RULE: str = (
+    "Names are easy to mishear on the phone. When the caller gives a surname "
+    "and you are not sure how it is written, ask them to spell it letter by "
+    "letter, and use it exactly as spelled. When they would rather not "
+    "spell it, their first name and phone number are enough."
+)
 # ACC-03: a caller who did not catch an answer, or hears badly, asks again.
 REPEAT_AND_SLOWER_RULE: str = (
     "When the caller asks you to repeat, say your last answer again in the "
@@ -126,7 +135,8 @@ def build_phone_answer_format_section(
 ) -> list[str]:
     """
     How answers sound on the phone (short, warm and upbeat, a few words
-    before a tool), and what to do instead of reading links.
+    before a tool), a surname spelled when it may be misheard, and what to
+    do instead of reading links.
     """
 
     lines: list[str] = [
@@ -140,6 +150,7 @@ def build_phone_answer_format_section(
         "Say dates with the day and the month and times the way people say "
         "them. Say phone numbers slowly, digit by digit, and repeat the digits "
         "back for confirmation.",
+        NAME_SPELLING_RULE,
         REPEAT_AND_SLOWER_RULE,
         "Never read a link or a web address aloud.",
         NO_TEXT_PROMISE_RULE,

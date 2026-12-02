@@ -8,15 +8,19 @@ import { Alert, ButtonLink, Card } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { helpArticlePath } from "@/lib/help/helpTopics";
 import { businessPath } from "@/lib/navigation";
+import { formatPhone } from "@/lib/phone";
 
 import { TRANSFER_READINESS_TEXTS, TRANSFER_READINESS_TONES, type TransferReadiness } from "../../_lib/calls";
 import { transferTexts } from "../../_lib/transferTexts";
 
 /**
- * Transfers to staff: where calls are put through while the business is
- * open, and the owner's confirmation that those staff were told the voice
- * platform may process the call after the transfer; without it nobody is
- * put through. What the card says depends on the business's country
+ * Transfers to staff, an opt-in for rare cases (a complaint, an urgent
+ * matter, a caller who still insists on a person after the assistant
+ * tried to help) while the business is open: the switch (off by default;
+ * turning it on confirms that the staff were told the voice platform may
+ * process the call after the transfer), the staff number calls go to and
+ * where they go now. Off, a caller who needs a person leaves a callback
+ * request in the Inbox. What the card says depends on the business's country
  * (`transferTexts`): the Italian labour law and the help article with the
  * notice to give staff for a business in Italy only, "another EU country"
  * in the staff number rule for a business in the EU only. The switch
@@ -27,11 +31,13 @@ export function TransferCard({
   phoneNumber,
   confirmedAt,
   switchRow,
+  numberField,
 }: {
   readiness: TransferReadiness;
   phoneNumber: string | null;
   confirmedAt: number | null;
   switchRow: ReactNode;
+  numberField?: ReactNode;
 }) {
   const { t } = useI18n();
   const { business } = useBusiness();
@@ -44,6 +50,7 @@ export function TransferCard({
         {confirmedAt !== null ? (
           <p className="text-sm text-ink-muted">{t("callSettings.transfers.confirmedOn", { date: format.date(confirmedAt) })}</p>
         ) : null}
+        {numberField}
         <Alert tone={TRANSFER_READINESS_TONES[readiness]}>
           <p>{t(TRANSFER_READINESS_TEXTS[readiness])}</p>
           {texts.noticeTemplate ? (
@@ -61,9 +68,9 @@ export function TransferCard({
           <div className="min-w-0 text-sm">
             {phoneNumber ? (
               <dl className="flex flex-wrap gap-x-2">
-                <dt className="text-ink-muted">{t("callSettings.transfers.number")}</dt>
+                <dt className="text-ink-muted">{t("callSettings.transfers.goesTo")}</dt>
                 <dd dir="ltr" className="font-medium text-ink">
-                  {phoneNumber}
+                  {formatPhone(phoneNumber)}
                 </dd>
               </dl>
             ) : null}

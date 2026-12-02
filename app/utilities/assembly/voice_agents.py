@@ -70,7 +70,13 @@ def find_existing_voice_agent_id(
 #   voice, and the Current call block's leave to confirm the booking made
 #   in the call. The phone instruction's tone and handoff rules come with
 #   the owner's next publish, as in 5.
-VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(7)
+# 8: the transfer to staff only where the owner turned transfers on, and
+#   only in rare cases (a complaint, an urgent matter, a caller who still
+#   insists after the agent tried to help), with its rules in the agent's
+#   prompt; the greeting's short offer of at most two other languages, and
+#   a Spanish voice with its fillers. The phone instruction's rule about
+#   spelling a surname comes with the owner's next publish, as in 5.
+VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(8)
 
 
 def needs_voice_agent_resync(version: AssistantVersionDocument) -> bool:

@@ -4,10 +4,11 @@ languages (CALL_LANGUAGE_OFFER), filled for one greeting language.
 
 The other languages are named in the greeting's language by CLDR (Babel:
 "georgiano", "russo") and listed the way that language lists things
-("georgiano, russo e inglese"); a language CLDR cannot name in it is
-named in English. The sentence is left out when the greeting's language
-has no offer text (it would otherwise be English inside a Korean
-greeting) and when the business speaks no other language.
+("georgiano e russo"), the first MAX_OFFERED_LANGUAGES of them in the
+business's order; a language CLDR cannot name in it is named in English.
+The sentence is left out when the greeting's language has no offer text
+(it would otherwise be English inside a Korean greeting) and when the
+business speaks no other language.
 """
 
 from babel import Locale, UnknownLocaleError
@@ -18,6 +19,7 @@ from app.schemas.typings.localization.strings import LanguageDisplayName
 from app.utilities.conversations.assistant_texts.call_language_texts import (
     CALL_LANGUAGE_OFFER,
     LANGUAGES_PLACEHOLDER,
+    MAX_OFFERED_LANGUAGES,
 )
 from app.utilities.localization.cldr_language_names import get_english_locale
 from app.utilities.localization.display_names import build_language_display_name
@@ -44,8 +46,8 @@ def language_offer_sentence(
     greeting_language: LanguageTag, others: list[LanguageTag]
 ) -> str | None:
     """
-    CALL_LANGUAGE_OFFER in the greeting's language, naming `others`; None
-    when the sentence is not said.
+    CALL_LANGUAGE_OFFER in the greeting's language, naming the first
+    MAX_OFFERED_LANGUAGES of `others`; None when the sentence is not said.
     """
 
     base: str = base_language_code(greeting_language)
@@ -54,7 +56,10 @@ def language_offer_sentence(
         return None
 
     locale: Locale = display_locale(base)
-    names: list[str] = [str(language_name(language, locale)) for language in others]
+    names: list[str] = [
+        str(language_name(language, locale))
+        for language in others[:MAX_OFFERED_LANGUAGES]
+    ]
     return template.replace(LANGUAGES_PLACEHOLDER, format_list(names, locale=locale))
 
 

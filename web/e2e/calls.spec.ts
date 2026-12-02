@@ -92,7 +92,7 @@ test("switching text-backs off saves at once and offers Undo", async ({ page, ow
   await expect(toggle).toHaveAttribute("aria-checked", "true");
 });
 
-test("recording is off until the owner turns it on, and transfers wait for the staff notice", async ({ page, owner }) => {
+test("recording and transfers to staff are off until the owner turns them on", async ({ page, owner }) => {
   await page.goto(`/b/${owner.businessId}/settings/calls`);
   const recording = page.getByRole("switch", { name: calls.recording.toggle });
   await expect(recording).toHaveAttribute("aria-checked", "false");
@@ -111,6 +111,8 @@ test("recording is off until the owner turns it on, and transfers wait for the s
   await expect(page.getByText(calls.recording.noticeRecorded)).toBeVisible();
   const confirm = page.getByRole("switch", { name: calls.transfers.confirm });
   await expect(confirm).toHaveAttribute("aria-checked", "false");
+  // Off by default: a caller who needs a person leaves a callback request.
+  await expect(page.getByText(calls.transfers.readiness.off)).toBeVisible();
   const confirmed = nextSave(page, "/call-settings");
   await confirm.click();
   await confirmed;

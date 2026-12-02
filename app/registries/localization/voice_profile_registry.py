@@ -2,7 +2,7 @@
 The voice of the phone assistant in each language (ElevenLabs voices).
 
 A language the low-latency speech model says well (Italian, English,
-German, Russian, Ukrainian) gets it; Georgian, Hebrew and every other
+Spanish, German, Russian, Ukrainian) gets it; Georgian, Hebrew and every other
 language get the conversational v3 model, the platform's model with the
 widest choice of languages, and a steadier voice: a model that speaks a
 language less often drifts less when it speaks evenly. The voices are
@@ -19,8 +19,9 @@ asks to slow down only gets shorter sentences, not a slower voice).
 Each language also has the short phrases the agent says while its answer
 is late ("One sec…"), in that language; a language without its own says a
 sound ("Mmm…") that fits every language and promises no time. The
-Georgian, Hebrew, Ukrainian, Italian and German phrases are a draft until
-a native speaker checks them with the pilot calls (docs/LAUNCH.md, 4.6).
+Georgian, Hebrew, Ukrainian, Italian, Spanish and German phrases are a
+draft until a native speaker checks them with the pilot calls
+(docs/LAUNCH.md, 4.6).
 
 The choice is a starting point: the pilot calls in Italy measure how
 callers understand each voice and how often a booking comes out right,
@@ -119,6 +120,13 @@ VOICE_PROFILES: Mapping[str, VoiceProfile] = MappingProxyType(
             FLASH_MODEL,
             WARM,
             fillers("Un attimo…", "Un secondo…", "Vediamo un po'…"),
+        ),
+        # The second language of every new business in the USA.
+        "es": flash_profile(
+            SARAH,
+            FLASH_MODEL,
+            WARM,
+            fillers("Un momento…", "Un segundo…", "Déjeme ver…"),
         ),
         "de": flash_profile(
             LAURA,

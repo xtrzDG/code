@@ -25,10 +25,12 @@ from tests.contracts.vendor_schemas import (
 )
 
 BASE_URL: str = "https://api.workshop.test"
-TRANSFER_NUMBER: str = "+995322000001"
 
 
-def provisioned_setup(existing_agent_id: str | None = None) -> VoiceSetup:
+def provisioned_setup(
+    existing_agent_id: str | None = None,
+    languages: tuple[str, ...] = ("ka", "ru", "en"),
+) -> VoiceSetup:
     """A business whose voice agent was created (or updated) at ElevenLabs."""
 
     setup = build_voice_setup()
@@ -40,10 +42,10 @@ def provisioned_setup(existing_agent_id: str | None = None) -> VoiceSetup:
     transport.respond("POST", r"^/v1/convai/tools$", {"id": "tool_0000contract"})
     transport.respond("GET", r"^/v1/convai/agents/", {"agent_id": existing_agent_id})
     transport.respond("PATCH", r"^/v1/convai/agents/", created_agent)
-    spec = build_spec(existing_agent_id).model_copy(
+    spec = build_spec(existing_agent_id, languages=languages).model_copy(
         update={
             "business_id": setup.business.id,
-            "transfer_phone_number": TRANSFER_NUMBER,
+            "is_staff_transfer_confirmed": True,
         }
     )
     provisioner(setup.testbed).upsert_agent(spec)
@@ -81,6 +83,20 @@ def test_agent_and_tool_configs_match_the_sdk_types(
     assert len(tools) == 2
     for tool in tools:
         assert_outbound(tool.json(), AGENTS_SPEC, "request:tools.create")
+
+
+def test_an_english_and_spanish_agent_matches_the_sdk_types() -> None:
+    # The default languages of a new business in the USA: English on the
+    # English flash model, Spanish in its preset on the multilingual one.
+    setup = provisioned_setup(languages=("en", "es"))
+
+    [agent] = sent(setup, "POST", "/agents/create")
+    assert_outbound(agent.json(), AGENTS_SPEC, "request:agents.create")
+    config = agent.json()["conversation_config"]
+    assert config["tts"]["model_id"] == "eleven_flash_v2"
+    assert config["language_presets"]["es"]["overrides"]["tts"]["model_id"] == (
+        "eleven_flash_v2_5"
+    )
 
 
 def test_answers_match_the_sdk_types() -> None:

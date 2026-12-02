@@ -6,6 +6,7 @@ from app.transformers.assembly.phone_instruction_transformer import (
 )
 from app.utilities.assembly.assistant_tools import select_assistant_tools
 from app.utilities.assembly.phone_instruction_sections import (
+    NAME_SPELLING_RULE,
     NO_TEXT_PROMISE_RULE,
     PHONE_EXISTING_BOOKING_RULES,
     REPEAT_AND_SLOWER_RULE,
@@ -181,3 +182,14 @@ def test_a_caller_may_ask_to_repeat_or_to_speak_slower() -> None:
     assert REPEAT_AND_SLOWER_RULE in answer_format
     assert "asks you to repeat" in REPEAT_AND_SLOWER_RULE
     assert "speak slower" in REPEAT_AND_SLOWER_RULE
+
+
+def test_a_surname_is_spelled_only_when_needed() -> None:
+    prompt = assemble_phone_prompt(AssemblyTestbed())
+    answer_format = prompt.split("# Answer format\n")[1].split("\n\n")[0]
+
+    assert NAME_SPELLING_RULE in answer_format
+    assert "spell it letter by letter" in NAME_SPELLING_RULE
+    assert "exactly as spelled" in NAME_SPELLING_RULE
+    # Spelling is never forced: a first name and the number will do.
+    assert "first name and phone number are enough" in NAME_SPELLING_RULE

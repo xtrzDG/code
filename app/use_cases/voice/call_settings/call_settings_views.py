@@ -13,6 +13,7 @@ from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.call_settings import CallSettingsDocument
 from app.schemas.domain.channels import ChannelDocument
 from app.schemas.domain.missed_calls import MissedCallDocument
+from app.schemas.domain.profiles import BusinessProfileDocument
 from app.schemas.dto.calls.call_settings import (
     CallSettingsView,
     TextBackTemplatePreview,
@@ -73,6 +74,9 @@ def build_call_settings_view(
     sms_unavailable_reason: SmsUnavailableReason | None = (
         sources.sms_availability.reason_for(business)
     )
+    profile: BusinessProfileDocument | None = (
+        sources.business_profile_repo.get_by_business(business.id)
+    )
     return CallSettingsView(
         is_summary_enabled=settings.is_summary_enabled,
         is_text_back_enabled=settings.is_text_back_enabled,
@@ -89,8 +93,9 @@ def build_call_settings_view(
         is_staff_transfer_confirmed=settings.is_staff_transfer_confirmed,
         staff_transfer_confirmed_by=settings.staff_transfer_confirmed_by,
         staff_transfer_confirmed_at=settings.staff_transfer_confirmed_at,
-        transfer_phone_number=find_transfer_phone_number(
-            business, sources.business_profile_repo.get_by_business(business.id)
+        transfer_phone_number=find_transfer_phone_number(business, profile),
+        handoff_phone_number=(
+            None if profile is None else profile.contacts.handoff_phone_number
         ),
     )
 

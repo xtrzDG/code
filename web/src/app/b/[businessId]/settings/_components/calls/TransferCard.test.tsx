@@ -20,7 +20,7 @@ function renderCard(countryCode: string, locale: "en" | "it") {
   } as unknown as BusinessView;
   renderInLocale(
     <BusinessProvider business={business} me={me}>
-      <TransferCard readiness="unconfirmed" phoneNumber="+393331234567" confirmedAt={null} switchRow={null} />
+      <TransferCard readiness="off" phoneNumber="+393331234567" confirmedAt={null} switchRow={null} />
     </BusinessProvider>,
     { locale },
   );

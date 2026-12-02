@@ -211,3 +211,38 @@ def test_tools_that_take_time_are_announced_before_they_run() -> None:
     # A handoff the platform may hold back is left to the model.
     assert handoff["pre_tool_speech"] == "auto"
     assert "tool_call_sound" not in handoff
+
+
+def test_an_english_and_spanish_agent_follows_the_callers_language() -> None:
+    # A new business in the USA speaks English and Spanish by default.
+    config = created_agent(build_spec(tools=[], languages=("en", "es")))[
+        "conversation_config"
+    ]
+
+    # ElevenLabs takes an English agent only on the English flash model.
+    assert config["tts"]["model_id"] == str(ENGLISH_FLASH_MODEL)
+    assert "language_detection" in config["agent"]["prompt"]["built_in_tools"]
+    spanish = config["language_presets"]["es"]["overrides"]
+    assert spanish["agent"] == {"first_message": "Greeting es", "language": "es"}
+    assert spanish["tts"] == voice_of("es")
+    assert spanish["tts"]["model_id"] == str(FLASH_MODEL)
+    assert spanish["turn"] == fillers_of("es")
+    assert spanish["turn"]["soft_timeout_config"]["message"] == "Un momento…"
+
+
+@pytest.mark.parametrize("languages", [("it", "en", "de"), ("he", "en", "ru", "ar")])
+def test_every_language_preset_has_a_greeting_a_voice_and_fillers(
+    languages: tuple[str, ...],
+) -> None:
+    config = created_agent(build_spec(tools=[], languages=languages))[
+        "conversation_config"
+    ]
+
+    presets = config["language_presets"]
+    assert sorted(presets) == sorted(languages[1:])
+    for code, preset in presets.items():
+        overrides = preset["overrides"]
+        assert overrides["agent"]["first_message"] == f"Greeting {code}"
+        assert overrides["tts"] == voice_of(code)
+        assert overrides["turn"]["soft_timeout_config"]["message"]
+    assert presets["en"]["overrides"]["tts"]["model_id"] == str(ENGLISH_FLASH_MODEL)

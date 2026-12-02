@@ -1,7 +1,7 @@
 /**
  * Settings → Calls: the owner's form (summaries, text-backs, the WhatsApp
- * template name, the SMS fallback, the recording of calls, the staff
- * notice of transfers), what a caller who did not get through would get
+ * template name, the SMS fallback, the recording of calls, the transfers
+ * to staff in rare cases), what a caller who did not get through would get
  * with it, why SMS may not be a choice, and the labels of the latest
  * text-backs.
  */
@@ -55,7 +55,7 @@ export interface CallSettingsForm {
   isSmsFallbackEnabled: boolean;
   /** Off unless the owner turns it on: the audio of calls is kept. */
   isRecordingEnabled: boolean;
-  /** The staff taking transferred calls were told; without it nobody is put through. */
+  /** Transfers to staff in rare cases, off by default; turning them on confirms the staff were told. */
   isStaffTransferConfirmed: boolean;
 }
 
@@ -189,29 +189,30 @@ export function smsSwitchState(form: CallSettingsForm, view: CallSettingsView): 
   };
 }
 
-export type TransferReadiness = "ready" | "unconfirmed" | "noNumber";
+export type TransferReadiness = "ready" | "off" | "noNumber";
 
 /**
- * Whether a caller who asks for a person is put through while the
- * business is open: a staff number calls may go to and the owner's
- * confirmation of the staff notice are both needed.
+ * Whether a caller is put through to staff (in rare cases, while the
+ * business is open): the owner's switch, which also confirms the staff
+ * notice, and a staff number calls may go to are both needed. Off, a
+ * caller who needs a person leaves a callback request in the Inbox.
  */
 export function transferReadiness(form: CallSettingsForm, view: CallSettingsView): TransferReadiness {
-  if (!view.transfer_phone_number) {
-    return "noNumber";
+  if (!form.isStaffTransferConfirmed) {
+    return "off";
   }
-  return form.isStaffTransferConfirmed ? "ready" : "unconfirmed";
+  return view.transfer_phone_number ? "ready" : "noNumber";
 }
 
 export const TRANSFER_READINESS_TEXTS: Record<TransferReadiness, MessageKey> = {
   ready: "callSettings.transfers.readiness.ready",
-  unconfirmed: "callSettings.transfers.readiness.unconfirmed",
+  off: "callSettings.transfers.readiness.off",
   noNumber: "callSettings.transfers.readiness.noNumber",
 };
 
 export const TRANSFER_READINESS_TONES: Record<TransferReadiness, "info" | "success" | "warning"> = {
   ready: "success",
-  unconfirmed: "info",
+  off: "info",
   noNumber: "warning",
 };
 

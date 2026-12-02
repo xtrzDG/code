@@ -9194,9 +9194,12 @@ export interface components {
          *     (`is_sms_available`, and else why not: `sms_unavailable_reason`), and
          *     the text-back in each language of the business; whether calls are
          *     recorded, and the staff number transfers go to (None: no allowed staff
-         *     number) with the owner's confirmation of the staff notice (who
-         *     confirmed it, when). `is_sms_fallback_enabled` is the owner's stored
-         *     choice, kept as it is while SMS is unavailable.
+         *     number) with the owner's switch of transfers, which is also the
+         *     confirmation of the staff notice (who turned it on, when).
+         *     `handoff_phone_number` is the profile's own staff number for transfers
+         *     (the cabinet edits it next to the switch; without it a manager's mobile
+         *     is used). `is_sms_fallback_enabled` is the owner's stored choice, kept
+         *     as it is while SMS is unavailable.
          *
          *     `sms_unavailable_reason`: `business_registration_required` where
          *     carriers accept the business's texts only from a sender registered for
@@ -9206,6 +9209,8 @@ export interface components {
          *     provider.
          */
         CallSettingsView: {
+            /** Handoff Phone Number */
+            handoff_phone_number?: string | null;
             /**
              * Is Recording Enabled
              * @default false

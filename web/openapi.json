@@ -7572,8 +7572,22 @@
       },
       "CallSettingsView": {
         "additionalProperties": false,
-        "description": "The settings with what they rely on: whether the business's WhatsApp\nnumber is connected, whether its text-backs can go by SMS\n(`is_sms_available`, and else why not: `sms_unavailable_reason`), and\nthe text-back in each language of the business; whether calls are\nrecorded, and the staff number transfers go to (None: no allowed staff\nnumber) with the owner's confirmation of the staff notice (who\nconfirmed it, when). `is_sms_fallback_enabled` is the owner's stored\nchoice, kept as it is while SMS is unavailable.\n\n`sms_unavailable_reason`: `business_registration_required` where\ncarriers accept the business's texts only from a sender registered for\nit (the US), which the platform does not offer yet, whatever SMS the\nplatform sends; else `no_sender` while the platform's SMS number waits\nfor the phone carriers' approval, `not_configured` without an SMS\nprovider.",
+        "description": "The settings with what they rely on: whether the business's WhatsApp\nnumber is connected, whether its text-backs can go by SMS\n(`is_sms_available`, and else why not: `sms_unavailable_reason`), and\nthe text-back in each language of the business; whether calls are\nrecorded, and the staff number transfers go to (None: no allowed staff\nnumber) with the owner's switch of transfers, which is also the\nconfirmation of the staff notice (who turned it on, when).\n`handoff_phone_number` is the profile's own staff number for transfers\n(the cabinet edits it next to the switch; without it a manager's mobile\nis used). `is_sms_fallback_enabled` is the owner's stored choice, kept\nas it is while SMS is unavailable.\n\n`sms_unavailable_reason`: `business_registration_required` where\ncarriers accept the business's texts only from a sender registered for\nit (the US), which the platform does not offer yet, whatever SMS the\nplatform sends; else `no_sender` while the platform's SMS number waits\nfor the phone carriers' approval, `not_configured` without an SMS\nprovider.",
         "properties": {
+          "handoff_phone_number": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 8,
+                "pattern": "^\\+[1-9][0-9]{6,14}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handoff Phone Number"
+          },
           "is_recording_enabled": {
             "default": false,
             "title": "Is Recording Enabled",
@@ -61069,7 +61083,7 @@
             "application/json": {
               "schema": {
                 "additionalProperties": false,
-                "description": "The owner's choices: summaries to staff after every call, a message\nto a caller who did not get through (on WhatsApp, in the approved\ntemplate `text_back_template_name`, else by SMS when allowed), the\nrecording of the calls (`is_recording_enabled`) and the confirmation\nthat staff taking transferred calls were told the voice platform may\nprocess them (`is_staff_transfer_confirmed`); these two stay as they\nare when the request leaves them out (null).",
+                "description": "The owner's choices: summaries to staff after every call, a message\nto a caller who did not get through (on WhatsApp, in the approved\ntemplate `text_back_template_name`, else by SMS when allowed), the\nrecording of the calls (`is_recording_enabled`) and the transfers to\nstaff in rare cases (`is_staff_transfer_confirmed`: off by default;\nturning them on confirms that the staff taking transferred calls were\ntold the voice platform may process them); these two stay as they are\nwhen the request leaves them out (null).",
                 "properties": {
                   "is_recording_enabled": {
                     "anyOf": [

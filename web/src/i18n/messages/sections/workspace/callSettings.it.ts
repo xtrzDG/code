@@ -62,22 +62,24 @@ export const callSettingsIt: Translation<typeof callSettingsEn> = {
   transfers: {
     title: "Trasferimenti al personale",
     description:
-      "Durante l'orario di apertura, chi chiede di parlare con una persona viene passato al numero del tuo personale. Dopo il trasferimento la piattaforma vocale può continuare a trattare la chiamata, perciò informa prima il personale che risponde a queste chiamate. Della parte della chiamata con il personale non conserviamo nulla: né trascrizione, né riepilogo, né registrazione.",
+      "Solo per i casi rari, durante l'orario di apertura: un reclamo, una questione urgente che deve gestire il tuo personale, o chi insiste per parlare con una persona dopo che l'assistente ha provato ad aiutare. Ogni altra richiesta di una persona diventa una richiesta di richiamata in Conversazioni. Dopo il trasferimento la piattaforma vocale può continuare a trattare la chiamata, perciò informa prima il personale che risponde a queste chiamate. Della parte della chiamata con il personale non conserviamo nulla: né trascrizione, né riepilogo, né registrazione.",
     descriptionItaly:
-      "Durante l'orario di apertura, chi chiede di parlare con una persona viene passato al numero del tuo personale. Dopo il trasferimento la piattaforma vocale può continuare a trattare la chiamata, perciò il diritto del lavoro italiano (art. 4 dello Statuto dei lavoratori) chiede che il personale che risponde a queste chiamate ne sia informato prima. Della parte della chiamata con il personale non conserviamo nulla: né trascrizione, né riepilogo, né registrazione.",
-    confirm: "Il personale che risponde alle chiamate trasferite è stato informato",
-    confirmHint: "Senza questa conferma nessuno viene trasferito: l'assistente prende un messaggio e un collega richiama.",
-    confirmedOn: "Confermato il {date}",
+      "Solo per i casi rari, durante l'orario di apertura: un reclamo, una questione urgente che deve gestire il tuo personale, o chi insiste per parlare con una persona dopo che l'assistente ha provato ad aiutare. Ogni altra richiesta di una persona diventa una richiesta di richiamata in Conversazioni. Dopo il trasferimento la piattaforma vocale può continuare a trattare la chiamata, perciò il diritto del lavoro italiano (art. 4 dello Statuto dei lavoratori) chiede che il personale che risponde a queste chiamate ne sia informato prima. Della parte della chiamata con il personale non conserviamo nulla: né trascrizione, né riepilogo, né registrazione.",
+    confirm: "Trasferisci le chiamate al personale nei casi rari",
+    confirmHint: "Disattivato per impostazione predefinita. Attivandolo confermi che il personale che risponde alle chiamate trasferite è stato informato.",
+    confirmedOn: "Attivato il {date}",
     number: "Numero del personale per i trasferimenti",
+    numberHint: "Qualsiasi paese e formato. Se resta vuoto, le chiamate vanno al cellulare di un responsabile in Impostazioni → Notifiche.",
+    goesTo: "Le chiamate vanno a",
     numberRule: "Solo un cellulare o un fisso del tuo paese o di un paese dell'UE, mai un numero a tariffa maggiorata, a costo condiviso o satellitare.",
     numberRuleEu: "Solo un cellulare o un fisso del tuo paese o di un altro paese dell'UE, mai un numero a tariffa maggiorata, a costo condiviso o satellitare.",
     openContacts: "Numeri del personale",
     noticeTemplate: "Modello di informativa per il personale",
     turnedOff: "I trasferimenti al personale sono disattivati",
     readiness: {
-      ready: "Chi chiede di parlare con una persona viene trasferito durante l'orario di apertura.",
-      unconfirmed: "Nessuno viene ancora trasferito: conferma che il personale è stato informato.",
-      noNumber: "Nessun numero del personale a cui passare le chiamate. Aggiungi un cellulare in Impostazioni → Notifiche.",
+      ready: "Nei casi rari chi chiama viene trasferito al tuo personale durante l'orario di apertura.",
+      off: "Trasferimenti disattivati: chi ha bisogno di una persona lascia una richiesta di richiamata in Conversazioni.",
+      noNumber: "Nessun numero del personale a cui passare le chiamate: aggiungine uno qui sopra.",
     },
   },
   template: {

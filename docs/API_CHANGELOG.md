@@ -11,6 +11,27 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
+
+Spec: `cdb9113854d96083`
+
+- **Added** `CallSettingsView.handoff_phone_number`
+  (`GET`/`PUT /v1/businesses/{business_id}/call-settings`): the business
+  profile's own staff number for transfers, as stored (null without one),
+  so the cabinet can edit it next to the transfers switch (through
+  `PATCH /v1/businesses/{business_id}/profile`,
+  `contacts.handoff_phone_number`). `transfer_phone_number` stays the
+  number transfers actually go to (the profile's, else a manager's
+  mobile, only when it is an allowed destination).
+- **Changed** (descriptions only) `CallSettingsRequest` and
+  `CallSettingsView`: `is_staff_transfer_confirmed` is the owner's switch
+  of transfers to staff (off by default); turning it on is also the
+  confirmation of the staff notice. Its shape and meaning for the voice
+  agent are as before, except that an agent now has the transfer tool only
+  while the switch is on, and puts callers through only in rare cases (a
+  complaint, an urgent matter, a caller who insists after the assistant
+  tried to help).
+
 ## 2026-12-02 — Bookings: the buffer after a booking and whether staff added it
 
 Spec: `7508fc6aa3916209`

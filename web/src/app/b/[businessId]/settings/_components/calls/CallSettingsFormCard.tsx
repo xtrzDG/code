@@ -32,13 +32,15 @@ import {
 import type { CallSettingsState } from "../../_lib/useCallSettings";
 import { RecordingCard } from "./RecordingCard";
 import { TransferCard } from "./TransferCard";
+import { TransferNumberField } from "./TransferNumberField";
 
 /**
  * The owner's choices: a summary after every call, the message to a
  * caller who did not get through (which template, whether an SMS may
  * follow, and why SMS is no choice while it is unavailable) with what such
  * a caller would get right now, the recording of calls with what callers
- * hear about it, and the staff notice transfers need. Every change saves
+ * hear about it, and the transfers to staff in rare cases with their staff
+ * number (saved to the profile). Every change saves
  * itself; switching something off offers Undo for a few seconds.
  */
 export function CallSettingsFormCard({ stored, state }: { stored: CallSettingsView; state: CallSettingsState }) {
@@ -168,6 +170,7 @@ export function CallSettingsFormCard({ stored, state }: { stored: CallSettingsVi
         readiness={transferReadiness(values, form.stored)}
         phoneNumber={form.stored.transfer_phone_number ?? null}
         confirmedAt={values.isStaffTransferConfirmed ? (form.stored.staff_transfer_confirmed_at ?? null) : null}
+        numberField={<TransferNumberField stored={form.stored.handoff_phone_number ?? null} onSaved={settings.reload} />}
         switchRow={
           <SwitchRow
             label={t("callSettings.transfers.confirm")}

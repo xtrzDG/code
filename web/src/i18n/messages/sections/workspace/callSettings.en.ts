@@ -70,13 +70,17 @@ export const callSettingsEn = {
     title: "Transfers to staff",
     /** The card's description; a business in Italy reads `descriptionItaly`. */
     description:
-      "While you are open, a caller who asks for a person is put through to your staff number. After the transfer the voice platform may still process the call, so tell the staff who take these calls beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
+      "For rare cases only, while you are open: a complaint, an urgent matter your staff must handle, or a caller who still insists on a person after the assistant tried to help. Any other request for a person becomes a callback request in the Inbox. After the transfer the voice platform may still process the call, so tell the staff who take these calls beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
     descriptionItaly:
-      "While you are open, a caller who asks for a person is put through to your staff number. After the transfer the voice platform may still process the call, so Italian labour law (art. 4 of the Workers' Statute) asks that the staff who take these calls are told beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
-    confirm: "The staff who take transferred calls have been told",
-    confirmHint: "Without this confirmation nobody is put through: the assistant takes a message and a colleague calls back.",
-    confirmedOn: "Confirmed on {date}",
+      "For rare cases only, while you are open: a complaint, an urgent matter your staff must handle, or a caller who still insists on a person after the assistant tried to help. Any other request for a person becomes a callback request in the Inbox. After the transfer the voice platform may still process the call, so Italian labour law (art. 4 of the Workers' Statute) asks that the staff who take these calls are told beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
+    /** The switch of transfers (off by default); turning it on confirms the staff notice. */
+    confirm: "Put callers through to staff in rare cases",
+    confirmHint: "Off by default. Turning it on confirms that the staff who take transferred calls have been told.",
+    confirmedOn: "Turned on on {date}",
     number: "Staff number for transfers",
+    numberHint: "Any country and format. Left empty, calls go to a manager's mobile from Settings → Notifications.",
+    /** The number transfers go to right now (the one above, else a manager's mobile). */
+    goesTo: "Calls go to",
     /** Which numbers calls go to (the API's rule): a business outside the EU; one in the EU reads `numberRuleEu`. */
     numberRule: "Only a mobile or landline of your country or an EU country, never a premium, shared-cost or satellite number.",
     numberRuleEu: "Only a mobile or landline of your country or another EU country, never a premium, shared-cost or satellite number.",
@@ -84,9 +88,9 @@ export const callSettingsEn = {
     noticeTemplate: "Notice template for your staff",
     turnedOff: "Transfers to staff are off",
     readiness: {
-      ready: "Callers who ask for a person are put through while you are open.",
-      unconfirmed: "Nobody is put through yet: confirm that your staff have been told.",
-      noNumber: "No staff number calls can be put through to. Add a mobile in Settings → Notifications.",
+      ready: "In rare cases callers are put through to your staff while you are open.",
+      off: "Transfers are off: a caller who needs a person leaves a callback request in the Inbox.",
+      noNumber: "No staff number calls can be put through to: add one above.",
     },
   },
   template: {

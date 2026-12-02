@@ -41,6 +41,7 @@ const VIEW: CallSettingsView = {
   staff_transfer_confirmed_by: null,
   staff_transfer_confirmed_at: null,
   transfer_phone_number: null,
+  handoff_phone_number: null,
 };
 
 describe("the call settings form", () => {
@@ -79,13 +80,14 @@ describe("the call settings form", () => {
     expect(callSettingsBody({ ...form, isRecordingEnabled: false }).is_recording_enabled).toBe(false);
   });
 
-  it("puts callers through only with a staff number and the owner's confirmation", () => {
+  it("puts callers through only once the owner turned transfers on, with a staff number", () => {
     const form = callSettingsForm(VIEW);
     const withNumber: CallSettingsView = { ...VIEW, transfer_phone_number: "+393471234567" };
 
-    expect(transferReadiness(form, VIEW)).toBe("noNumber");
+    // Off by default: a caller who needs a person leaves a callback request.
+    expect(transferReadiness(form, VIEW)).toBe("off");
+    expect(transferReadiness(form, withNumber)).toBe("off");
     expect(transferReadiness({ ...form, isStaffTransferConfirmed: true }, VIEW)).toBe("noNumber");
-    expect(transferReadiness(form, withNumber)).toBe("unconfirmed");
     expect(transferReadiness({ ...form, isStaffTransferConfirmed: true }, withNumber)).toBe("ready");
   });
 
