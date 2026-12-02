@@ -54,9 +54,9 @@ from tests.brain.scripted_turns import scripted
         ),
         (
             "en",
-            "Hello! This is the AI assistant of Sakhli. The call is recorded. If "
+            "Hi, Sakhli, this is the AI assistant. The call is recorded. If "
             "you do not want it recorded, just say so and we will continue without "
-            'a recording. To talk to a staff member, say "operator". Sakhli is '
+            'a recording. Want a person instead? Just say "operator". Sakhli is '
             "responsible for your data and uses it only to handle your request. "
             "For the full privacy notice, ask me for the link or see our web page.",
         ),
@@ -140,7 +140,7 @@ def test_the_greeting_offers_the_other_languages_of_the_business() -> None:
         )
 
     assert greeting("en").startswith(
-        "Hello! This is the AI assistant of Sakhli. I can also speak other "
+        "Hi, Sakhli, this is the AI assistant. I can also speak other "
         "languages: Georgian and Russian. Just answer in the language you "
         "prefer. The call is recorded. If you do not want it recorded"
     )
@@ -160,7 +160,7 @@ def test_a_business_of_one_language_offers_none() -> None:
     )
 
     assert greeting.text.startswith(
-        "Hello! This is the AI assistant of Sakhli. The call is recorded."
+        "Hi, Sakhli, this is the AI assistant. The call is recorded."
     )
 
 
@@ -172,7 +172,7 @@ def test_a_language_without_a_greeting_is_greeted_and_labelled_in_english() -> N
         CallGreetingRequest(business_id=world.business.id, language=LanguageTag("yo"))
     )
 
-    assert greeting.text.startswith("Hello! This is the AI assistant of Sakhli.")
+    assert greeting.text.startswith("Hi, Sakhli, this is the AI assistant.")
     assert greeting.language == "en"
 
 

@@ -238,13 +238,13 @@ describe("what callers hear", () => {
       "Trattoria Da Mario is responsible for your data and uses it only to handle your request. " +
       "For the full privacy notice, ask me for the link or see our web page.";
     expect(said(false)).toBe(
-      'Hello! This is the AI assistant of Trattoria Da Mario. To talk to a staff member, say "operator". ' +
+      'Hi, Trattoria Da Mario, this is the AI assistant. Want a person instead? Just say "operator". ' +
         privacy,
     );
     expect(said(true)).toBe(
-      "Hello! This is the AI assistant of Trattoria Da Mario. The call is recorded. " +
+      "Hi, Trattoria Da Mario, this is the AI assistant. The call is recorded. " +
         "If you do not want it recorded, just say so and we will continue without a recording. " +
-        'To talk to a staff member, say "operator". ' +
+        'Want a person instead? Just say "operator". ' +
         privacy,
     );
   });

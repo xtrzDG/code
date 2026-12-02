@@ -50,6 +50,15 @@ AGENT_TAG: str = "assistant-workshop"
 PROVIDER_RETENTION_DAYS: int = 1
 RECORDED_PROVIDER_RETENTION_DAYS: int = 7
 MAX_AGENT_NAME_LENGTH: int = 120
+# A caller hears every second the model thinks before it answers: on the
+# models whose thinking can be turned off and is on by default (Gemini 2.5
+# Flash thinks for as long as it likes), it is off (`thinking_budget` 0).
+# A booking turn takes two or three generations (a lookup, the booking,
+# the answer), so this saves seconds a turn; the voice checks of autotests
+# keep the answers' quality in view.
+THINKING_OFF_MODELS: frozenset[str] = frozenset(
+    {"gemini-2.5-flash", "gemini-2.5-flash-lite"}
+)
 # Concept sections 1 and 6: during opening hours a caller who asks for a
 # person is put through to staff; outside them the agent hands off and a
 # colleague calls back. The call-initiation webhook sets is_open_now,
@@ -101,7 +110,8 @@ CURRENT_CALL_SECTION: str = "\n".join(
         "move one on the phone: offer to pass the request to a colleague with "
         "handoff_to_human, who calls back the number on the booking; the "
         "customer can also use the link in their booking confirmation. New "
-        "bookings are fine.",
+        "bookings are fine, and so is confirming the booking you made in this "
+        "call.",
         "If the caller reports an emergency or a danger to health or life, say "
         "first, before anything else, that they should hang up and call the "
         "emergency number from the Emergencies section now; then hand off with "
@@ -118,7 +128,8 @@ def build_agent_config(
 ) -> JsonObject:
     """
     Create / update body of the business's agent: its instruction and
-    tools, the language model and temperature, the voice of the default
+    tools, the language model (thinking off: THINKING_OFF_MODELS) and
+    temperature, the voice of the default
     language (the other languages' voices and greetings in their presets),
     the speech recognition's keywords, the turn timeout, the evaluation of
     every call (`build_analysis_settings`) and the call caps: every call
@@ -134,16 +145,20 @@ def build_agent_config(
     """
 
     limits: VoiceCallLimits = call_limits or VoiceCallLimits()
+    default_profile: VoiceProfile | None = find_profile(spec, spec.default_language)
     default_greeting: VoiceGreeting | None = find_greeting(spec)
+    prompt: JsonObject = {
+        "prompt": f"{spec.prompt_text}\n\n{CURRENT_CALL_SECTION}",
+        "llm": str(spec.llm_model),
+        "temperature": float(spec.temperature),
+        "tool_ids": [str(tool_id) for tool_id in tool_ids],
+        "built_in_tools": build_built_in_tools(spec),
+    }
+    if str(spec.llm_model) in THINKING_OFF_MODELS:
+        prompt["thinking_budget"] = 0
     agent: JsonObject = {
         "language": to_voice_platform_language(spec.default_language),
-        "prompt": {
-            "prompt": f"{spec.prompt_text}\n\n{CURRENT_CALL_SECTION}",
-            "llm": str(spec.llm_model),
-            "temperature": float(spec.temperature),
-            "tool_ids": [str(tool_id) for tool_id in tool_ids],
-            "built_in_tools": build_built_in_tools(spec),
-        },
+        "prompt": prompt,
         # Set per call by the call-initiation webhook; closed and unknown
         # until then.
         "dynamic_variables": {
@@ -157,9 +172,8 @@ def build_agent_config(
         "agent": agent,
         "asr": asr_config(spec),
         "conversation": {"max_duration_seconds": int(limits.max_duration_seconds)},
-        "turn": turn_config(spec, limits),
+        "turn": turn_config(spec, limits, default_profile),
     }
-    default_profile: VoiceProfile | None = find_profile(spec, spec.default_language)
     if default_profile is not None:
         conversation_config["tts"] = tts_config(default_profile)
 

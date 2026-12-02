@@ -1,7 +1,8 @@
 """
-The tuning of a voice agent reaches ElevenLabs: the model and temperature,
-a voice per language, the speech recognition's keywords, the turn timeout
-and the evaluation of every call.
+The tuning of a voice agent reaches ElevenLabs: the model (thinking off)
+and temperature, a lively voice and fillers per language, the speech
+recognition's keywords, the turn timeout, words before the tools that
+take time and the evaluation of every call.
 """
 
 from typing import Any
@@ -13,18 +14,28 @@ from app.registries.localization.voice_profile_registry import (
     DEFAULT_VOICE_PROFILE,
     ENGLISH_FLASH_MODEL,
     FLASH_MODEL,
+    VOICE_PROFILES,
     VoiceProfileRegistry,
 )
+from app.schemas.constants.assistants import AssistantToolName
+from app.schemas.dto.voice import VoiceAgentSpec
 from app.schemas.exceptions.application_errors import ValidationFailedError
 from app.schemas.typings.localization.constrained_strings import LanguageTag
+from app.schemas.typings.voice.constrained_strings import VoiceAgentLlmId
 from app.utilities.config_helpers.app_settings.voice_agent_settings_section import (
     read_voice_agent_settings,
 )
 from tests.channels.testbed import ChannelsTestbed
-from tests.channels.voice_agent_specs import build_spec, provisioner, voice_of
+from tests.channels.voice_agent_specs import (
+    build_spec,
+    fillers_of,
+    provisioner,
+    tool,
+    voice_of,
+)
 
 
-def created_agent() -> dict[str, Any]:
+def created_agent(spec: VoiceAgentSpec | None = None) -> dict[str, Any]:
     testbed = ChannelsTestbed()
     testbed.elevenlabs_transport.respond(
         "POST", r"^/v1/convai/tools$", {"id": "tool_new"}
@@ -32,7 +43,7 @@ def created_agent() -> dict[str, Any]:
     testbed.elevenlabs_transport.respond(
         "POST", r"^/v1/convai/agents/create$", {"agent_id": "agent_1"}
     )
-    provisioner(testbed).upsert_agent(build_spec())
+    provisioner(testbed).upsert_agent(spec or build_spec())
     [request] = testbed.elevenlabs_transport.requests_to("/agents/create")
     agent: dict[str, Any] = request.json()
     return agent
@@ -44,6 +55,8 @@ def test_model_temperature_keywords_and_turn_timeout_are_written() -> None:
     prompt = config["agent"]["prompt"]
     assert prompt["llm"] == "gemini-2.5-flash"
     assert prompt["temperature"] == 0.2
+    # A caller hears every second the model thinks: thinking is off.
+    assert prompt["thinking_budget"] == 0
     assert config["asr"] == {
         "quality": "high",
         "keywords": ["Funicular VR", "VR arena 2"],
@@ -121,12 +134,80 @@ def test_a_wrong_tuning_value_names_its_variable(name: str, value: str) -> None:
         read_voice_agent_settings({name: value})
 
 
-def test_a_late_answer_gets_a_filler_instead_of_dead_air() -> None:
-    turn = created_agent()["conversation_config"]["turn"]
+def test_a_model_that_cannot_turn_thinking_off_gets_no_budget() -> None:
+    spec = build_spec().model_copy(
+        update={"llm_model": VoiceAgentLlmId("gpt-4.1-mini")}
+    )
 
-    # Three seconds without an answer: one short sound, then the answer.
-    assert turn["soft_timeout_config"] == {
-        "timeout_seconds": 3.0,
-        "message": "Mmm…",
+    prompt = created_agent(spec)["conversation_config"]["agent"]["prompt"]
+
+    assert "thinking_budget" not in prompt
+
+
+def test_a_late_answer_gets_a_filler_in_the_callers_language() -> None:
+    config = created_agent()["conversation_config"]
+
+    # Two seconds without an answer: a short phrase of the default
+    # language (Georgian), another one at random the next time.
+    assert config["turn"]["soft_timeout_config"] == {
+        "timeout_seconds": 2.0,
+        "message": "ერთი წუთით…",
+        "additional_soft_timeout_messages": ["ახლავე ვნახავ…"],
+        "randomize_fillers": True,
+        "max_soft_timeouts_per_generation": 2,
         "use_llm_generated_message": False,
     }
+    # A caller who speaks English hears English ones.
+    presets = config["language_presets"]
+    assert presets["en"]["overrides"]["turn"] == fillers_of("en")
+    assert fillers_of("en")["soft_timeout_config"] == {
+        "message": "One sec…",
+        "additional_soft_timeout_messages": ["Just a moment…", "Let me see…"],
+    }
+
+
+def test_a_language_without_its_own_fillers_says_a_neutral_sound() -> None:
+    spec = build_spec(languages=("hy",)).model_copy(update={"voice_profiles": []})
+
+    soft_timeout = created_agent(spec)["conversation_config"]["turn"][
+        "soft_timeout_config"
+    ]
+
+    assert soft_timeout["message"] == "Mmm…"
+    assert soft_timeout["additional_soft_timeout_messages"] == []
+    assert [str(text) for text in DEFAULT_VOICE_PROFILE.wait_fillers] == ["Mmm…"]
+
+
+def test_the_voices_are_lively_but_never_wobbly_or_rushed() -> None:
+    english = VOICE_PROFILES["en"]
+    assert float(english.stability) == 0.4
+    assert float(english.speed) == 1.05
+    for profile in [*VOICE_PROFILES.values(), DEFAULT_VOICE_PROFILE]:
+        assert 0.4 <= float(profile.stability) <= 0.6
+        assert 1.0 <= float(profile.speed) <= 1.05
+        assert profile.wait_fillers
+
+
+def test_tools_that_take_time_are_announced_before_they_run() -> None:
+    testbed = ChannelsTestbed()
+    testbed.elevenlabs_transport.respond(
+        "POST", r"^/v1/convai/tools$", {"id": "tool_new"}
+    )
+    testbed.elevenlabs_transport.respond(
+        "POST", r"^/v1/convai/agents/create$", {"agent_id": "agent_1"}
+    )
+    names = [AssistantToolName.CHECK_AVAILABILITY, AssistantToolName.HANDOFF_TO_HUMAN]
+    provisioner(testbed).upsert_agent(
+        build_spec(tools=[tool(name, '{"type": "object"}') for name in names])
+    )
+
+    lookup, handoff = [
+        request.json()["tool_config"]
+        for request in testbed.elevenlabs_transport.requests_to("/v1/convai/tools")
+    ]
+    assert lookup["pre_tool_speech"] == "force"
+    assert lookup["execution_mode"] == "immediate"
+    assert lookup["tool_call_sound"] == "typing"
+    # A handoff the platform may hold back is left to the model.
+    assert handoff["pre_tool_speech"] == "auto"
+    assert "tool_call_sound" not in handoff

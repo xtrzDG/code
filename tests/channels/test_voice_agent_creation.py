@@ -17,6 +17,7 @@ from tests.channels.voice_agent_specs import (
     BUSINESS_ID,
     TOOL_SECRET,
     build_spec,
+    fillers_of,
     provisioner,
     voice_of,
 )
@@ -84,12 +85,14 @@ class TestAgentCreation:
                 "overrides": {
                     "agent": {"first_message": "Greeting ru", "language": "ru"},
                     "tts": voice_of("ru"),
+                    "turn": fillers_of("ru"),
                 }
             },
             "en": {
                 "overrides": {
                     "agent": {"first_message": "Greeting en", "language": "en"},
                     "tts": voice_of("en"),
+                    "turn": fillers_of("en"),
                 }
             },
         }

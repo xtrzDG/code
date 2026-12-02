@@ -1,8 +1,8 @@
 """
 How an ElevenLabs agent sounds and listens (R16-VOICE-TUNING): the voice
 of each language, the speech recognition's keywords, the turn timeout, the
-filler said while an answer is late and the language presets that switch
-the greeting and the voice with the caller's language.
+fillers said while an answer is late and the language presets that switch
+the greeting, the voice and the fillers with the caller's language.
 """
 
 from app.contracts.channel_clients import JsonObject
@@ -13,23 +13,38 @@ from app.utilities.channels.language_codes import to_voice_platform_language
 
 # The platform's one setting of recognition quality ("high").
 ASR_QUALITY: str = "high"
-# No dead air while the model or a tool is slow: when no answer is ready
-# this long after the caller stopped speaking, the agent says a short
-# filler once per turn and goes on waiting (ElevenLabs' soft timeout; its
-# recommended value). The filler is a sound, not a word, so it fits every
-# language of the agent and promises no time ("one second").
-SOFT_TIMEOUT_SECONDS: float = 3.0
-SOFT_TIMEOUT_FILLER: str = "Mmm…"
+# No dead air while the model is slow: when no answer is ready this long
+# after the caller stopped speaking, the agent says one of its language's
+# short fillers ("One sec…", `VoiceProfile.wait_fillers`, picked at random)
+# and goes on waiting, at most MAX_SOFT_TIMEOUTS times for one answer
+# (ElevenLabs' soft timeout). A tool's own wait is covered by the words
+# the agent must say before it (`elevenlabs_tool_config`).
+SOFT_TIMEOUT_SECONDS: float = 2.0
+MAX_SOFT_TIMEOUTS: int = 2
+# Without a voice for the default language: a sound, not a word, that fits
+# every language and promises no time.
+NEUTRAL_FILLER: str = "Mmm…"
 
 
 def tts_config(profile: VoiceProfile) -> JsonObject:
-    """The voice, its speech model and its stability."""
+    """The voice, its speech model, its stability and its pace."""
 
     return {
         "voice_id": str(profile.voice_id),
         "model_id": str(profile.tts_model),
         "stability": float(profile.stability),
+        "speed": float(profile.speed),
     }
+
+
+def filler_messages(profile: VoiceProfile | None) -> JsonObject:
+    """The first filler of a voice and the others said in its place."""
+
+    if profile is None:
+        return {"message": NEUTRAL_FILLER, "additional_soft_timeout_messages": []}
+
+    first, *others = [str(filler) for filler in profile.wait_fillers]
+    return {"message": first, "additional_soft_timeout_messages": others}
 
 
 def find_profile(spec: VoiceAgentSpec, language: LanguageTag) -> VoiceProfile | None:
@@ -50,10 +65,14 @@ def asr_config(spec: VoiceAgentSpec) -> JsonObject:
     return config
 
 
-def turn_config(spec: VoiceAgentSpec, limits: VoiceCallLimits) -> JsonObject:
+def turn_config(
+    spec: VoiceAgentSpec, limits: VoiceCallLimits, profile: VoiceProfile | None
+) -> JsonObject:
     """
     When the agent speaks to a silent caller again, when it hangs up, and
-    the filler it says while its own answer is late (SOFT_TIMEOUT_SECONDS).
+    the fillers it says while its own answer is late (SOFT_TIMEOUT_SECONDS):
+    those of the default language's voice `profile`, a neutral sound
+    without one.
     """
 
     return {
@@ -61,7 +80,9 @@ def turn_config(spec: VoiceAgentSpec, limits: VoiceCallLimits) -> JsonObject:
         "silence_end_call_timeout": int(limits.silence_end_seconds),
         "soft_timeout_config": {
             "timeout_seconds": SOFT_TIMEOUT_SECONDS,
-            "message": SOFT_TIMEOUT_FILLER,
+            **filler_messages(profile),
+            "randomize_fillers": True,
+            "max_soft_timeouts_per_generation": MAX_SOFT_TIMEOUTS,
             "use_llm_generated_message": False,
         },
     }
@@ -70,8 +91,8 @@ def turn_config(spec: VoiceAgentSpec, limits: VoiceCallLimits) -> JsonObject:
 def build_language_presets(spec: VoiceAgentSpec) -> JsonObject:
     """
     One preset for every language besides the default one (by the
-    platform's code): its greeting as the first message and its voice.
-    A language with neither gets no preset.
+    platform's code): its greeting as the first message, its voice and
+    its fillers. A language with neither gets no preset.
     """
 
     default_code: str = to_voice_platform_language(spec.default_language)
@@ -90,6 +111,7 @@ def build_language_presets(spec: VoiceAgentSpec) -> JsonObject:
         profile: VoiceProfile | None = find_profile(spec, language)
         if profile is not None:
             overrides["tts"] = tts_config(profile)
+            overrides["turn"] = {"soft_timeout_config": filler_messages(profile)}
 
         if overrides:
             presets[code] = {"overrides": overrides}

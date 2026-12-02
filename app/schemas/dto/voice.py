@@ -14,6 +14,7 @@ from app.schemas.typings.localization.constrained_strings import (
 )
 from app.schemas.typings.voice.constrained_floats import (
     VoiceAgentTemperature,
+    VoiceSpeed,
     VoiceStability,
 )
 from app.schemas.typings.voice.constrained_integers import VoiceTurnTimeoutSeconds
@@ -23,6 +24,7 @@ from app.schemas.typings.voice.constrained_strings import (
     VoicePlatformVoiceId,
     VoiceTtsModelId,
 )
+from app.schemas.typings.voice.strings import VoiceWaitFiller
 
 
 class VoiceGreeting(ImmutableDTO):
@@ -35,13 +37,16 @@ class VoiceGreeting(ImmutableDTO):
 class VoiceProfile(ImmutableDTO):
     """
     How the agent sounds in one language: the voice of the platform's
-    library, the speech model that can say the language, and how steady
-    the voice speaks (`VoiceProfileRegistry`).
+    library, the speech model that can say the language, how steady and
+    how fast the voice speaks, and the short phrases it says while its
+    answer is late, the first one first (`VoiceProfileRegistry`).
     """
 
     voice_id: VoicePlatformVoiceId
     tts_model: VoiceTtsModelId
     stability: VoiceStability
+    speed: VoiceSpeed
+    wait_fillers: list[VoiceWaitFiller] = Field(min_length=1)
 
 
 class LanguageVoiceProfile(ImmutableDTO):

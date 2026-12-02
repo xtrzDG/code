@@ -58,18 +58,18 @@ assistant version (its instruction text and tools)
 
 The voice agent of every business is created and updated by the platform
 from code (`app/adapters/voice/elevenlabs_agent_config.py`); its build is
-versioned by `VOICE_AGENT_REVISION` (now 6,
+versioned by `VOICE_AGENT_REVISION` (now 7,
 `app/utilities/assembly/voice_agents.py`), and `resync_voice_agents` sets
 up every live agent of an older revision again.
 
 | Component | Pin | Where |
 | --- | --- | --- |
-| Agent language model | `gemini-2.5-flash` (Google's stable id, run by ElevenLabs) | `ELEVENLABS_AGENT_LLM`, `app/schemas/configurations/voice_agent_settings.py` |
+| Agent language model | `gemini-2.5-flash` (Google's stable id, run by ElevenLabs), thinking off (`thinking_budget` 0) | `ELEVENLABS_AGENT_LLM`, `app/schemas/configurations/voice_agent_settings.py` |
 | Speech synthesis | `eleven_flash_v2` (en: ElevenLabs refuses an English agent on v2.5), `eleven_flash_v2_5` (ru, uk, it, de), `eleven_v3_conversational` (ka, he, others) | `app/registries/localization/voice_profile_registry.py` |
-| Voices | premade library voices Matilda, Sarah, Jessica, Laura by voice id | `app/registries/localization/voice_profile_registry.py` |
+| Voices | premade library voices Matilda, Sarah, Jessica, Laura by voice id, with stability, speed and per-language wait fillers | `app/registries/localization/voice_profile_registry.py` |
 | Speech recognition | quality `high`, the business's keywords | `app/adapters/voice/elevenlabs_agent_tuning.py` |
 | Temperature and turn timeout | 0.2, 8 s | `ELEVENLABS_AGENT_TEMPERATURE`, `ELEVENLABS_TURN_TIMEOUT_SECONDS` |
-| Tools | the platform's webhook tools only, signed | `app/adapters/voice/elevenlabs_agent_config.py` |
+| Tools | the platform's webhook tools only, signed; words said before the lookup, booking and sending tools (`pre_tool_speech` force) | `app/adapters/voice/elevenlabs_agent_config.py`, `app/adapters/voice/elevenlabs_tool_config.py` |
 
 ## Provider SDKs
 

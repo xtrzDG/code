@@ -63,7 +63,14 @@ def find_existing_voice_agent_id(
 #   until the owner publishes again: no revision brings it.
 # 6: send_call_transcript on every agent (ACC-03): a caller who asks for
 #   the call in writing gets its transcript texted after the call.
-VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(6)
+# 7: no dead air and a warmer voice after the first real calls: words said
+#   before every tool that looks up, books or sends (`pre_tool_speech`),
+#   a typing sound while it runs, fillers in the caller's language after
+#   two seconds, the model's thinking off, a livelier and slightly faster
+#   voice, and the Current call block's leave to confirm the booking made
+#   in the call. The phone instruction's tone and handoff rules come with
+#   the owner's next publish, as in 5.
+VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(7)
 
 
 def needs_voice_agent_resync(version: AssistantVersionDocument) -> bool:
