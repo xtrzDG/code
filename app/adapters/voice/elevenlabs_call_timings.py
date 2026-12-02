@@ -3,10 +3,14 @@ The timings of a finished call, from ElevenLabs' post-call report, as one
 log line: how long its tools took at the platform (`tool_latency_secs`),
 the slowest of the per-turn measurements ElevenLabs keeps
 (`conversation_turn_metrics`: the model's and the voice's time to the
-first word and the like) and the longest gap between the caller's line
-and the agent's answer. Numbers and tool names only, never what was said:
-the platform keeps its own copy of a call no longer than its backstop, so
-this line is what shows later where a pause came from.
+first word and the like) and the longest time from the start of a
+caller's line to the start of the agent's answer (the caller's own
+speaking time included: the model's time to its first word, not this,
+measures dead air). The line carries the platform's opaque ids of the call
+and the agent, so it can be matched to a call and a business; otherwise
+numbers and tool names only, never what was said: the platform keeps its
+own copy of a call no longer than its backstop, so this line is what
+shows later where a pause came from.
 """
 
 import logging
@@ -26,19 +30,39 @@ LOGGER: logging.Logger = logging.getLogger(__name__)
 MILLISECONDS_PER_SECOND: int = 1000
 # A measurement's name becomes a log field only when it is a plain name.
 METRIC_NAME_PATTERN: re.Pattern[str] = re.compile(r"^[a-z0-9_]{1,40}$")
+# The platform's call and agent ids are logged only when they look like ids.
+PLATFORM_ID_PATTERN: re.Pattern[str] = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+# The report's keys of those ids and the log fields they become.
+ID_FIELDS: dict[str, str] = {
+    "conversation_id": "voice_call_id",
+    "agent_id": "voice_agent_id",
+}
 
 
-def log_transcript_timings(items: list[JsonObject]) -> None:
-    """One line with the timings of the call whose transcript is `items`."""
+def log_transcript_timings(data: JsonObject) -> None:
+    """One line with the timings of the call whose report's data is `data`."""
 
-    fields: dict[str, int | str] = {}
+    items: list[JsonObject] = read_objects(data, "transcript")
+    fields: dict[str, int | str] = platform_ids(data)
     fields.update(tool_timings(items))
     fields.update(turn_metric_maxima(items))
-    gap: int | None = longest_answer_gap_seconds(items)
-    if gap is not None:
-        fields["longest_answer_gap_s"] = gap
+    turn_to_answer: int | None = longest_turn_to_answer_seconds(items)
+    if turn_to_answer is not None:
+        fields["longest_turn_to_answer_s"] = turn_to_answer
 
     LOGGER.info("Voice call timings", extra=log_fields(**fields))
+
+
+def platform_ids(data: JsonObject) -> dict[str, int | str]:
+    """The platform's opaque ids of the call and its agent (not personal data)."""
+
+    ids: dict[str, int | str] = {}
+    for key, field in ID_FIELDS.items():
+        value: str | None = read_text(data, key)
+        if value is not None and PLATFORM_ID_PATTERN.match(value):
+            ids[field] = value
+
+    return ids
 
 
 def tool_timings(items: list[JsonObject]) -> dict[str, int | str]:
@@ -83,10 +107,11 @@ def turn_metric_maxima(items: list[JsonObject]) -> dict[str, int]:
     return maxima
 
 
-def longest_answer_gap_seconds(items: list[JsonObject]) -> int | None:
+def longest_turn_to_answer_seconds(items: list[JsonObject]) -> int | None:
     """
-    The longest wait, in whole seconds into the call, from a line of the
-    caller to the agent's next line; None without such a pair.
+    The longest time, in whole seconds, from the start of a line of the
+    caller to the start of the agent's next line (the caller's own speech
+    included); None without such a pair.
     """
 
     longest: int | None = None

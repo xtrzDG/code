@@ -1,5 +1,12 @@
 from enum import StrEnum
 
+from app.schemas.typings.voice.strings import VoiceWaitFiller
+
+# What the voice agent says while its answer is late when its language has
+# no phrases of its own: a sound, not a word, that fits every language and
+# promises no time.
+NEUTRAL_WAIT_FILLER: VoiceWaitFiller = VoiceWaitFiller("Mmm…")
+
 
 class MissedCallReason(StrEnum):
     """

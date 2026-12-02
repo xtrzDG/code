@@ -173,8 +173,7 @@ class ElevenLabsVoiceWebhookAdapter(VoiceWebhookAdapterContract):
         if root is None or read_text(root, "type") != POST_CALL_TRANSCRIPTION_EVENT:
             return
 
-        data: JsonObject = read_object(root, "data") or {}
-        log_transcript_timings(read_objects(data, "transcript"))
+        log_transcript_timings(read_object(root, "data") or {})
 
     def parse_call_start_failure(self, body: bytes) -> MissedCallReport | None:
         root: JsonObject | None = parse_json_object(body)

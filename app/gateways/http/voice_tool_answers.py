@@ -3,11 +3,17 @@ What the voice agent hears when a tool did not answer in time, and the
 timing line every voice tool call leaves in the log.
 
 A tool past its deadline may still finish in its own thread, so its
-result is unknown: a lookup is simply tried once more, while a tool that
-books, sends or records something is never repeated (it may have gone
-through). The caller is told the system is slow and a colleague checks;
-the handoff that makes it true says what happened (urgency high, reason
-unknown_answer), never that the caller asked for a person.
+result is unknown, and what the agent hears depends on the tool:
+
+- a lookup is simply tried once more;
+- a booking, a waitlist place, a lead or a link is never repeated (it may
+  have gone through): the caller is told the system is slow and a
+  colleague checks, and the handoff that makes it true says what happened
+  (urgency high, reason unknown_answer), never that the caller asked;
+- the handoff itself is not repeated either (staff may already have it);
+- a note or a wish of the call (no recording, the transcript, an
+  unanswered question, choices) is not confirmed and starts no handoff:
+  nobody asked for a person.
 """
 
 import logging
@@ -24,6 +30,20 @@ LOOKUP_TOOLS: frozenset[AssistantToolName] = frozenset(
         AssistantToolName.SEARCH_KNOWLEDGE,
         AssistantToolName.GET_PRICE,
         AssistantToolName.CHECK_AVAILABILITY,
+        AssistantToolName.LIST_MY_BOOKINGS,
+    }
+)
+# Tools that book, send or change something for the caller: a colleague
+# checks whether it went through.
+WRITE_TOOLS: frozenset[AssistantToolName] = frozenset(
+    {
+        AssistantToolName.CREATE_BOOKING,
+        AssistantToolName.CANCEL_BOOKING,
+        AssistantToolName.RESCHEDULE_BOOKING,
+        AssistantToolName.JOIN_WAITLIST,
+        AssistantToolName.CREATE_LEAD,
+        AssistantToolName.SEND_LINK,
+        AssistantToolName.SEND_PAYMENT_LINK,
     }
 )
 LOOKUP_TIMEOUT_MESSAGE: str = (
@@ -36,6 +56,15 @@ WRITE_TIMEOUT_MESSAGE: str = (
     "it or call this tool again. Tell the caller the system is slow and a "
     "colleague will check and get back to them, then call handoff_to_human "
     "(reason unknown_answer, urgency high)."
+)
+HANDOFF_TIMEOUT_MESSAGE: str = (
+    "No answer in time: staff may already have this request. Do not call this "
+    "tool again. Tell the caller a colleague will get back to them."
+)
+NOTE_TIMEOUT_MESSAGE: str = (
+    "No answer in time: it is unknown whether this went through. Do not "
+    "confirm it or call this tool again, and do not hand off for it; tell the "
+    "caller you could not confirm it and go on helping them."
 )
 
 
@@ -52,9 +81,16 @@ class VoiceToolOutcome(StrEnum):
 def timeout_message(tool_name: AssistantToolName) -> str:
     """The error result of a tool past its deadline (see the module)."""
 
-    return (
-        LOOKUP_TIMEOUT_MESSAGE if tool_name in LOOKUP_TOOLS else WRITE_TIMEOUT_MESSAGE
-    )
+    if tool_name in LOOKUP_TOOLS:
+        return LOOKUP_TIMEOUT_MESSAGE
+
+    if tool_name in WRITE_TOOLS:
+        return WRITE_TIMEOUT_MESSAGE
+
+    if tool_name is AssistantToolName.HANDOFF_TO_HUMAN:
+        return HANDOFF_TIMEOUT_MESSAGE
+
+    return NOTE_TIMEOUT_MESSAGE
 
 
 def log_voice_tool_timing(

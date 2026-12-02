@@ -1,6 +1,7 @@
 """
-The timings of a finished call reach the log as one line of numbers and
-tool names (never what was said), once, as the post-call report arrives.
+The timings of a finished call reach the log as one line of numbers, tool
+names and the platform's opaque ids of the call and the agent (never what
+was said), once, as the post-call report arrives.
 """
 
 import json
@@ -60,7 +61,11 @@ def test_a_finished_call_logs_its_tools_turns_and_longest_wait(
     assert fields["slowest_tool_ms"] == 410
     assert fields["max_convai_llm_service_ttfb_ms"] == 1400
     assert fields["max_convai_tts_service_ttfb_ms"] == 210
-    assert "longest_answer_gap_s" in fields
+    # From the start of the caller's line (6 s) to the agent's answer (14 s).
+    assert fields["longest_turn_to_answer_s"] == 8
+    # The line names its call and agent, so it matches a call and a business.
+    assert fields["voice_call_id"] == "conv_8401k6contract0001"
+    assert fields["voice_agent_id"] == "agent_7101k6contract0000"
     # Numbers and tool names only: nothing the caller or the agent said.
     said: list[str] = [item["message"] or "" for item in report["data"]["transcript"]]
     assert not any(text and text in str(fields) for text in said)
@@ -81,9 +86,9 @@ def test_other_events_and_broken_bodies_log_nothing(
 
 def test_a_call_without_tools_or_answers_logs_zero_tools() -> None:
     assert elevenlabs_call_timings.tool_timings([]) == {"tool_results": 0}
-    assert elevenlabs_call_timings.longest_answer_gap_seconds([]) is None
+    assert elevenlabs_call_timings.longest_turn_to_answer_seconds([]) is None
     assert (
-        elevenlabs_call_timings.longest_answer_gap_seconds(
+        elevenlabs_call_timings.longest_turn_to_answer_seconds(
             [
                 {"role": "user", "time_in_call_secs": 3},
                 {"role": "agent"},
@@ -92,4 +97,13 @@ def test_a_call_without_tools_or_answers_logs_zero_tools() -> None:
             ]
         )
         == 4
+    )
+
+
+def test_only_plain_platform_ids_reach_the_line() -> None:
+    assert (
+        elevenlabs_call_timings.platform_ids(
+            {"conversation_id": "conv 1\nforged", "agent_id": 7}
+        )
+        == {}
     )

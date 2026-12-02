@@ -13,6 +13,7 @@ from app.adapters.voice.elevenlabs_tool_config import TOOL_RESPONSE_TIMEOUT_SECO
 from app.gateways.http import voice_routes, voice_tool_answers
 from app.gateways.http.error_responses import install_error_handlers
 from app.gateways.http.voice_routes import build_voice_router
+from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.dto.conversations import VoiceToolCallResult
 from app.schemas.dto.voice_webhooks import VoiceToolWebhookRequest
 from app.schemas.typings.conversations.strings import LlmToolResultJson
@@ -132,7 +133,45 @@ def test_the_deadline_stays_below_the_voice_platform_timeout() -> None:
     [
         voice_tool_answers.LOOKUP_TIMEOUT_MESSAGE,
         voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+        voice_tool_answers.HANDOFF_TIMEOUT_MESSAGE,
+        voice_tool_answers.NOTE_TIMEOUT_MESSAGE,
     ],
 )
 def test_a_timeout_message_reaches_the_agent_whole(message: str) -> None:
     assert len(message) <= MAX_ERROR_MESSAGE_LENGTH
+
+
+# Every tool's timeout message, by what a slow answer may have left behind.
+TIMEOUT_MESSAGES: dict[AssistantToolName, str] = {
+    AssistantToolName.SEARCH_KNOWLEDGE: voice_tool_answers.LOOKUP_TIMEOUT_MESSAGE,
+    AssistantToolName.GET_PRICE: voice_tool_answers.LOOKUP_TIMEOUT_MESSAGE,
+    AssistantToolName.CHECK_AVAILABILITY: voice_tool_answers.LOOKUP_TIMEOUT_MESSAGE,
+    AssistantToolName.LIST_MY_BOOKINGS: voice_tool_answers.LOOKUP_TIMEOUT_MESSAGE,
+    AssistantToolName.CREATE_BOOKING: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.CANCEL_BOOKING: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.RESCHEDULE_BOOKING: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.JOIN_WAITLIST: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.CREATE_LEAD: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.SEND_LINK: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.SEND_PAYMENT_LINK: voice_tool_answers.WRITE_TIMEOUT_MESSAGE,
+    AssistantToolName.HANDOFF_TO_HUMAN: voice_tool_answers.HANDOFF_TIMEOUT_MESSAGE,
+    AssistantToolName.RECORD_UNANSWERED_QUESTION: (
+        voice_tool_answers.NOTE_TIMEOUT_MESSAGE
+    ),
+    AssistantToolName.OFFER_CHOICES: voice_tool_answers.NOTE_TIMEOUT_MESSAGE,
+    AssistantToolName.DECLINE_RECORDING: voice_tool_answers.NOTE_TIMEOUT_MESSAGE,
+    AssistantToolName.SEND_CALL_TRANSCRIPT: voice_tool_answers.NOTE_TIMEOUT_MESSAGE,
+}
+
+
+@pytest.mark.parametrize("tool_name", list(AssistantToolName))
+def test_each_tool_hears_the_timeout_message_of_its_group(
+    tool_name: AssistantToolName,
+) -> None:
+    message: str = voice_tool_answers.timeout_message(tool_name)
+
+    assert message == TIMEOUT_MESSAGES[tool_name]
+    # Only a booking, a sending or a lead that may have gone through asks
+    # for a handoff; the handoff itself and a note of the call never do.
+    asks_for_handoff: bool = "call handoff_to_human" in message
+    assert asks_for_handoff is (message == voice_tool_answers.WRITE_TIMEOUT_MESSAGE)

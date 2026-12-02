@@ -20,6 +20,7 @@ from app.contracts.channel_clients import JsonObject
 from app.schemas.dto.spend_guard import VoiceCallLimits
 from app.schemas.dto.voice import VoiceAgentSpec, VoiceGreeting, VoiceProfile
 from app.schemas.typings.channels.strings import VoicePlatformToolId
+from app.schemas.typings.voice.constrained_strings import VoiceAgentLlmId
 from app.utilities.channels.channel_endpoints import (
     VOICE_CALL_INITIATION_PATH,
     join_public_url,
@@ -56,8 +57,8 @@ MAX_AGENT_NAME_LENGTH: int = 120
 # A booking turn takes two or three generations (a lookup, the booking,
 # the answer), so this saves seconds a turn; the voice checks of autotests
 # keep the answers' quality in view.
-THINKING_OFF_MODELS: frozenset[str] = frozenset(
-    {"gemini-2.5-flash", "gemini-2.5-flash-lite"}
+THINKING_OFF_MODELS: frozenset[VoiceAgentLlmId] = frozenset(
+    {VoiceAgentLlmId("gemini-2.5-flash"), VoiceAgentLlmId("gemini-2.5-flash-lite")}
 )
 # Concept sections 1 and 6: during opening hours a caller who asks for a
 # person is put through to staff; outside them the agent hands off and a
@@ -154,7 +155,7 @@ def build_agent_config(
         "tool_ids": [str(tool_id) for tool_id in tool_ids],
         "built_in_tools": build_built_in_tools(spec),
     }
-    if str(spec.llm_model) in THINKING_OFF_MODELS:
+    if spec.llm_model in THINKING_OFF_MODELS:
         prompt["thinking_budget"] = 0
     agent: JsonObject = {
         "language": to_voice_platform_language(spec.default_language),

@@ -1,7 +1,8 @@
 """
 A calm handoff the caller may not have asked for is held back once a call
-(the first real call ended with "Customer asked for a person" after a
-booking nobody asked a person for); every other handoff runs.
+when the call shows the symptom of an unasked one (the first real call
+ended with "Customer asked for a person" after a booking nobody asked a
+person for); every other handoff runs.
 """
 
 import json
@@ -42,6 +43,9 @@ def hand_off(
     )
 
 
+SEARCH_INPUT: str = json.dumps({"query": "Is there parking nearby?"})
+
+
 def test_an_unasked_handoff_after_a_booking_waits_for_a_second_call() -> None:
     world = build_world(scripted())
     voice_call(world, AssistantToolName.CHECK_AVAILABILITY, AVAILABILITY_INPUT)
@@ -54,6 +58,26 @@ def test_an_unasked_handoff_after_a_booking_waits_for_a_second_call() -> None:
     assert world.handoffs() == []
     # The caller did ask: the agent calls again and the handoff runs.
     _, error = hand_off(world, HandoffReason.CUSTOMER_REQUEST)
+    assert not error
+    assert len(world.handoffs()) == 1
+
+
+def test_a_request_for_a_person_before_any_booking_runs_at_once() -> None:
+    # The greeting offers "operator": the caller's first words get a person.
+    world = build_world(scripted())
+
+    _, error = hand_off(world, HandoffReason.CUSTOMER_REQUEST)
+
+    assert not error
+    assert len(world.handoffs()) == 1
+
+
+def test_a_request_for_a_person_after_looking_at_times_runs() -> None:
+    world = build_world(scripted())
+    voice_call(world, AssistantToolName.CHECK_AVAILABILITY, AVAILABILITY_INPUT)
+
+    _, error = hand_off(world, HandoffReason.CUSTOMER_REQUEST)
+
     assert not error
     assert len(world.handoffs()) == 1
 
@@ -76,6 +100,28 @@ def test_an_unknown_answer_after_the_booking_runs() -> None:
 
     # The free times were used: the question goes to a colleague at once.
     _, error = hand_off(world, HandoffReason.NON_STANDARD_REQUEST)
+
+    assert not error
+    assert len(world.handoffs()) == 1
+
+
+@pytest.mark.parametrize(
+    ("reason", "urgency"),
+    [
+        # An owner's case of the business ("a master not in the list").
+        (HandoffReason.NON_STANDARD_REQUEST, HandoffUrgency.NORMAL),
+        # A question that has nothing to do with the times (parking).
+        (HandoffReason.UNKNOWN_ANSWER, HandoffUrgency.LOW),
+    ],
+)
+def test_a_later_question_after_the_times_runs(
+    reason: HandoffReason, urgency: HandoffUrgency
+) -> None:
+    world = build_world(scripted())
+    voice_call(world, AssistantToolName.CHECK_AVAILABILITY, AVAILABILITY_INPUT)
+    voice_call(world, AssistantToolName.SEARCH_KNOWLEDGE, SEARCH_INPUT)
+
+    _, error = hand_off(world, reason, urgency)
 
     assert not error
     assert len(world.handoffs()) == 1

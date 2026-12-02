@@ -18,7 +18,9 @@ asks to slow down only gets shorter sentences, not a slower voice).
 
 Each language also has the short phrases the agent says while its answer
 is late ("One sec…"), in that language; a language without its own says a
-sound ("Mmm…") that fits every language and promises no time.
+sound ("Mmm…") that fits every language and promises no time. The
+Georgian, Hebrew, Ukrainian, Italian and German phrases are a draft until
+a native speaker checks them with the pilot calls (docs/LAUNCH.md, 4.6).
 
 The choice is a starting point: the pilot calls in Italy measure how
 callers understand each voice and how often a booking comes out right,
@@ -29,6 +31,7 @@ from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 
 from app.contracts.voice_platform import VoiceProfileRegistryContract
+from app.schemas.constants.calls import NEUTRAL_WAIT_FILLER
 from app.schemas.dto.voice import VoiceProfile
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.schemas.typings.voice.constrained_floats import VoiceSpeed, VoiceStability
@@ -54,7 +57,6 @@ LIVELY: VoiceStability = VoiceStability(0.4)
 WARM: VoiceStability = VoiceStability(0.45)
 NATURAL_PACE: VoiceSpeed = VoiceSpeed(1.0)
 BRISK_PACE: VoiceSpeed = VoiceSpeed(1.05)
-NEUTRAL_FILLER: VoiceWaitFiller = VoiceWaitFiller("Mmm…")
 
 
 def fillers(*texts: str) -> list[VoiceWaitFiller]:
@@ -90,7 +92,7 @@ def flash_profile(
     )
 
 
-DEFAULT_VOICE_PROFILE: VoiceProfile = steady_profile([NEUTRAL_FILLER])
+DEFAULT_VOICE_PROFILE: VoiceProfile = steady_profile([NEUTRAL_WAIT_FILLER])
 VOICE_PROFILES: Mapping[str, VoiceProfile] = MappingProxyType(
     {
         "ka": steady_profile(fillers("ერთი წუთით…", "ახლავე ვნახავ…")),

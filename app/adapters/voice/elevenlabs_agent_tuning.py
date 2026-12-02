@@ -6,6 +6,7 @@ the greeting, the voice and the fillers with the caller's language.
 """
 
 from app.contracts.channel_clients import JsonObject
+from app.schemas.constants.calls import NEUTRAL_WAIT_FILLER
 from app.schemas.dto.spend_guard import VoiceCallLimits
 from app.schemas.dto.voice import VoiceAgentSpec, VoiceGreeting, VoiceProfile
 from app.schemas.typings.localization.constrained_strings import LanguageTag
@@ -21,9 +22,6 @@ ASR_QUALITY: str = "high"
 # the agent must say before it (`elevenlabs_tool_config`).
 SOFT_TIMEOUT_SECONDS: float = 2.0
 MAX_SOFT_TIMEOUTS: int = 2
-# Without a voice for the default language: a sound, not a word, that fits
-# every language and promises no time.
-NEUTRAL_FILLER: str = "Mmm…"
 
 
 def tts_config(profile: VoiceProfile) -> JsonObject:
@@ -41,7 +39,11 @@ def filler_messages(profile: VoiceProfile | None) -> JsonObject:
     """The first filler of a voice and the others said in its place."""
 
     if profile is None:
-        return {"message": NEUTRAL_FILLER, "additional_soft_timeout_messages": []}
+        # Without a voice for the default language: the neutral sound.
+        return {
+            "message": str(NEUTRAL_WAIT_FILLER),
+            "additional_soft_timeout_messages": [],
+        }
 
     first, *others = [str(filler) for filler in profile.wait_fillers]
     return {"message": first, "additional_soft_timeout_messages": others}

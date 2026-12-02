@@ -58,11 +58,12 @@ NO_TEXT_PROMISE_RULE: str = (
 # to (warm, upbeat, "a smile in the voice"), never a form being read out.
 VOICE_TONE_RULE: str = (
     "Sound warm, upbeat and glad to help, as if you are smiling: short, lively, "
-    "natural spoken sentences and everyday words, and a quick friendly word "
-    '("Sure!", "Perfect.", "Great choice.") before your next question. Never '
-    'use officialese or stock phrases ("please be advised", "your request has '
-    'been processed"). With a complaint, bad news or an emergency, stay calm '
-    "and gentle instead. When the tone above asks for something else, follow it."
+    "natural spoken sentences and everyday words, and a quick friendly word in "
+    'the caller\'s language (such as "Sure!", "Perfect." or "Great '
+    'choice.") before your next question. Never use officialese or stock '
+    'phrases ("please be advised", "your request has been processed"). With a '
+    "complaint, bad news or an emergency, stay calm and gentle instead. When "
+    "the tone above asks for something else, follow it."
 )
 # No dead air: the caller hears that something is happening while a tool
 # runs (the voice platform also makes the agent speak before those tools).
