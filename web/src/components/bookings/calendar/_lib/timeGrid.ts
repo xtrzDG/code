@@ -59,7 +59,7 @@ export function blockStyle(laned: { span: Span; lane: number; lanes: number; dep
  * another sit side by side in one row; a row that starts later lies one
  * layer over the rows still running when it starts.
  */
-export function cascadeLanes<Item>(entries: readonly { item: Item; span: Span }[]): (Laned<Item> & { depth: number })[] {
+function cascadeLanes<Item>(entries: readonly { item: Item; span: Span }[]): (Laned<Item> & { depth: number })[] {
   const sorted = [...entries].sort((a, b) => a.span.start - b.span.start || b.span.end - a.span.end);
   const rows: { start: number; members: { item: Item; span: Span }[]; depth: number }[] = [];
   for (const entry of sorted) {
