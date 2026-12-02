@@ -11,41 +11,85 @@ import type { BookingView } from "@/components/insights/types";
 
 import { MINUTE_HEIGHT } from "../day/dayLocate";
 import type { GridOpenRange } from "./calendarTypes";
-import { daySpan, MINUTES_PER_DAY, minuteOfTime, type Span } from "./dayLayout";
+import { daySpan, layoutLanes, MINUTES_PER_DAY, minuteOfTime, type Laned, type Span } from "./dayLayout";
 
 /** The shortest a block is drawn (px), so a 15-minute booking still shows its time. */
 const MIN_BLOCK_HEIGHT = 22;
 
-/** How much wider than its share an overlapping block of a narrow column is drawn (it overlaps the next). */
-const CASCADE_WIDTH = 1.7;
+/** Bookings of a narrow column that start this close together sit side by side; later ones lie over them. */
+const SIDE_BY_SIDE_MINUTES = 30;
+/** How far each layer of a cascade is indented (% of the column), and the deepest indent drawn. */
+const CASCADE_INDENT = 15;
+const MAX_DEPTH = 3;
+
+/** A block of a time grid's column: its lane, its layer in the week's cascade, and whether it lies under the live ones. */
+export interface Stacked<Item> extends Laned<Item> {
+  /** How many layers of earlier bookings it lies over (the week's cascade); 0 side by side. */
+  depth: number;
+  /** A cancelled booking: drawn under the live ones, so it never covers one. */
+  isUnder: boolean;
+}
+
+/** The stacking of a column's layers: cancelled bookings, then the buffers, then live bookings by their layer. */
+export function blockLayer(block: { depth?: number; isUnder?: boolean }): number {
+  return block.isUnder ? 0 : 2 + Math.min(block.depth ?? 0, MAX_DEPTH);
+}
 
 /**
  * A block's place on its column: its time from top to bottom (2 px apart),
- * its lane across (3 px inside). Side by side, each lane takes its share;
- * cascaded (the week's narrow day columns), each block is wider than its
- * share and the later lanes lie over the earlier ones, offset so every
- * block's start stays in sight (as paper calendars stack cards).
+ * its lane across (3 px inside), each lane taking its share of the width
+ * its layer leaves (a later layer of the week's cascade is indented, so the
+ * starts of the blocks under it stay in sight, as Google Calendar does).
  */
-export function blockStyle(laned: { span: Span; lane: number; lanes: number }, axisStart: number, cascade = false): CSSProperties {
+export function blockStyle(laned: { span: Span; lane: number; lanes: number; depth?: number }, axisStart: number): CSSProperties {
   const top = (laned.span.start - axisStart) * MINUTE_HEIGHT;
   const height = Math.max((laned.span.end - laned.span.start) * MINUTE_HEIGHT, MIN_BLOCK_HEIGHT);
-  if (cascade && laned.lanes > 1) {
-    const width = Math.min(100, (100 / laned.lanes) * CASCADE_WIDTH);
-    const offset = (laned.lane * (100 - width)) / (laned.lanes - 1);
-    return {
-      top: top + 1,
-      height: height - 2,
-      insetInlineStart: `calc(${offset}% + 3px)`,
-      width: `calc(${width}% - 6px)`,
-      zIndex: 10 + laned.lane,
-    };
-  }
+  const indent = Math.min(laned.depth ?? 0, MAX_DEPTH) * CASCADE_INDENT;
+  const share = (100 - indent) / laned.lanes;
   return {
     top: top + 1,
     height: height - 2,
-    insetInlineStart: `calc(${(laned.lane / laned.lanes) * 100}% + 3px)`,
-    width: `calc(${100 / laned.lanes}% - 6px)`,
+    insetInlineStart: `calc(${indent + laned.lane * share}% + 3px)`,
+    width: `calc(${share}% - 6px)`,
   };
+}
+
+/**
+ * The week's cascade: bookings that start within half an hour of one
+ * another sit side by side in one row; a row that starts later lies one
+ * layer over the rows still running when it starts.
+ */
+export function cascadeLanes<Item>(entries: readonly { item: Item; span: Span }[]): (Laned<Item> & { depth: number })[] {
+  const sorted = [...entries].sort((a, b) => a.span.start - b.span.start || b.span.end - a.span.end);
+  const rows: { start: number; members: { item: Item; span: Span }[]; depth: number }[] = [];
+  for (const entry of sorted) {
+    const row = rows[rows.length - 1];
+    if (row && entry.span.start - row.start < SIDE_BY_SIDE_MINUTES) {
+      row.members.push(entry);
+    } else {
+      rows.push({ start: entry.span.start, members: [entry], depth: 0 });
+    }
+  }
+  return rows.flatMap((row, index) => {
+    const under = rows.slice(0, index).filter((earlier) => earlier.members.some((member) => member.span.end > row.start));
+    row.depth = under.length === 0 ? 0 : Math.max(...under.map((earlier) => earlier.depth)) + 1;
+    return layoutLanes(row.members).map((laned) => ({ ...laned, depth: row.depth }));
+  });
+}
+
+/**
+ * A column's blocks: the live bookings in lanes (side by side on the day,
+ * cascaded on the week's narrow columns), the cancelled ones laid out
+ * apart and drawn under them, so showing cancelled bookings never narrows
+ * or covers a live one. In time order, for the keyboard.
+ */
+export function stackColumn<Item extends { status: string }>(entries: readonly { item: Item; span: Span }[], cascade: boolean): Stacked<Item>[] {
+  const lay = (list: readonly { item: Item; span: Span }[], isUnder: boolean): Stacked<Item>[] =>
+    (cascade ? cascadeLanes(list) : layoutLanes(list).map((laned) => ({ ...laned, depth: 0 }))).map((laned) => ({ ...laned, isUnder }));
+  const isCancelled = (entry: { item: Item }) => entry.item.status === "cancelled";
+  return [...lay(entries.filter((entry) => !isCancelled(entry)), false), ...lay(entries.filter(isCancelled), true)].sort(
+    (a, b) => a.span.start - b.span.start || Number(a.isUnder) - Number(b.isUnder),
+  );
 }
 
 export interface ColumnEntry {

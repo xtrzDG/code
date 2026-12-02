@@ -105,7 +105,7 @@ export function useCalendarMove() {
     const moved = result.data.booking;
     replaceInLists(businessId, moved);
     setMessage({ booking: moved, text: result.data.confirmation_text });
-    toast.undoable(movedTitle(moved, target.time === null, booking),() => void moveBack(moved, booking, target.time === null));
+    toast.undoable(movedTitle(moved, target.time === null, booking), () => void moveBack(moved, booking, target.time === null));
     return true;
   };
 

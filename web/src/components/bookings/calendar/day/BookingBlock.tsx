@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 
 import { bookingValueText } from "@/app/b/[businessId]/bookings/_lib/bookingList";
 import { useBusinessFormat } from "@/components/business/BusinessContext";
@@ -14,10 +14,15 @@ import { cn } from "@/lib/cn";
 
 import { toneStyle } from "../_lib/bookingColours";
 import type { Laned, Span } from "../_lib/dayLayout";
-import { blockStyle } from "../_lib/timeGrid";
+import { blockLayer, blockStyle, type Stacked } from "../_lib/timeGrid";
 import { GHOST_CLASS } from "../calendarStyles";
 import { bookingSourceKey, ChannelIcon } from "../ChannelIcon";
 import { MINUTE_HEIGHT } from "./dayLocate";
+
+/** A block's layer on its column (cancelled under buffers under live bookings), kept in a class so focus can lift it. */
+function layerStyle(layer: number): CSSProperties {
+  return { "--block-z": String(layer) } as CSSProperties;
+}
 
 /** A block's tint, edge and stripe, mixed from its tone (`--block-tone`) and the surface. */
 const TONED_BLOCK = "border-[color-mix(in_oklab,var(--block-tone)_45%,transparent)] bg-[color-mix(in_oklab,var(--block-tone)_16%,var(--surface))]";
@@ -74,19 +79,16 @@ export function BookingBlock({
   party,
   tone,
   isMoving,
-  cascade = false,
   onOpen,
   movable,
 }: {
-  laned: Laned<BookingView>;
+  laned: Stacked<BookingView>;
   axisStart: number;
   hintId: string;
   party: PartyWording;
   tone: string;
   /** Its preview is elsewhere: the block stays as a faint trace. */
   isMoving: boolean;
-  /** Overlapping blocks lie over one another (the week's narrow columns), not side by side. */
-  cascade?: boolean;
   onOpen: (booking: BookingView) => void;
   movable: Partial<ComponentProps<"button">>;
 }) {
@@ -106,13 +108,13 @@ export function BookingBlock({
       aria-label={label}
       aria-describedby={isCancelled ? undefined : hintId}
       data-tone={tone}
-      style={{ ...blockStyle(laned, axisStart, cascade), ...toneStyle(tone) }}
+      style={{ ...blockStyle(laned, axisStart), ...layerStyle(blockLayer(laned)), ...toneStyle(tone) }}
       className={cn(
-        "group/block absolute z-10 flex flex-col overflow-hidden rounded-lg border ps-3 pe-1.5 py-1 text-start text-xs leading-tight shadow-sm",
+        "group/block absolute z-(--block-z) flex flex-col overflow-hidden rounded-lg border ps-3 pe-1.5 py-1 text-start text-xs leading-tight shadow-sm",
         "transition-[opacity,box-shadow] duration-150 hover:shadow-md focus-visible:z-20 focus-visible:outline-2 focus-visible:-outline-offset-1",
         TONED_BLOCK,
         isCancelled
-          ? "z-0 cursor-pointer border-dashed opacity-55"
+          ? "cursor-pointer border-dashed opacity-55"
           : "cursor-grab touch-pan-x touch-pan-y select-none [-webkit-touch-callout:none] active:cursor-grabbing",
         isMoving && "opacity-40",
       )}
@@ -140,15 +142,14 @@ export function BookingBlock({
 }
 
 /** The minutes a booking's place stays blocked after it (its buffer): a quiet hatch under its lane. */
-export function BufferBlock({ span, lane, lanes, axisStart, cascade = false }: { span: Span; lane: number; lanes: number; axisStart: number; cascade?: boolean }) {
+export function BufferBlock({ span, block, axisStart }: { span: Span; block: Stacked<BookingView>; axisStart: number }) {
   return (
     <div
       aria-hidden
       data-calendar-buffer=""
-      className="pointer-events-none absolute z-[5] rounded-b-md border border-t-0 border-dashed border-line-strong/40"
+      className="pointer-events-none absolute z-1 rounded-b-md border border-t-0 border-dashed border-line-strong/40"
       style={{
-        ...blockStyle({ span, lane, lanes }, axisStart, cascade),
-        zIndex: 5,
+        ...blockStyle({ ...block, span }, axisStart),
         height: Math.max((span.end - span.start) * MINUTE_HEIGHT - 2, 4),
         backgroundImage: "repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 6px)",
       }}

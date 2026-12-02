@@ -68,6 +68,7 @@ export const bookingCalendarIt: Translation<typeof bookingCalendarEn> = {
   weekGrid: {
     label: "Prenotazioni della settimana per ora, {range}",
     openDay: "{date}: apri il giorno per posto",
+    moveHint: "Trascina una prenotazione su un altro giorno o orario; il posto resta lo stesso. Oppure selezionala e usa i tasti freccia (un quarto d'ora su o giù, un giorno di lato): Invio la sposta, Esc annulla.",
   },
   month: {
     label: "Prenotazioni di {month} per giorno",

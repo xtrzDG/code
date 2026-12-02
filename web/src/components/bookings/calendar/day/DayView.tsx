@@ -13,8 +13,8 @@ import { useI18n } from "@/i18n/client";
 import { businessPath } from "@/lib/navigation";
 
 import type { CalendarDraft, CalendarGrid, MoveTarget } from "../_lib/calendarTypes";
-import { layoutLanes, placeLoad, SLOT_MINUTES, timeAxis, timeOfMinute, type Span } from "../_lib/dayLayout";
-import { columnEntries } from "../_lib/timeGrid";
+import { placeLoad, SLOT_MINUTES, timeAxis, timeOfMinute, type Span } from "../_lib/dayLayout";
+import { columnEntries, stackColumn } from "../_lib/timeGrid";
 import { CalendarLegend, type CalendarDisplay } from "../CalendarLegend";
 import { useMoveAnnouncement } from "../useMoveAnnouncement";
 import { useMoveGestures } from "../useMoveGestures";
@@ -104,8 +104,9 @@ export function DayView({
   }
 
   // A place whose bookings overlap gets wider, so side-by-side blocks stay readable.
-  const lanedByPlace = new Map(places.map((place) => [place.id, layoutLanes(entries.filter((entry) => entry.item.resource_id === place.id))]));
-  const widths = places.map((place) => 9 + 4.5 * (Math.min(Math.max(1, ...(lanedByPlace.get(place.id) ?? []).map((entry) => entry.lanes)), 3) - 1));
+  const lanedByPlace = new Map(places.map((place) => [place.id, stackColumn(entries.filter((entry) => entry.item.resource_id === place.id), false)]));
+  const lanesOf = (placeId: string) => (lanedByPlace.get(placeId) ?? []).filter((entry) => !entry.isUnder).map((entry) => entry.lanes);
+  const widths = places.map((place) => 9 + 4.5 * (Math.min(Math.max(1, ...lanesOf(place.id)), 3) - 1));
   const firstOpen = (placeId: string) => placeDays.get(placeId)?.open_ranges?.[0]?.opens_at ?? axis.start;
   const container = () => scrollRef.current;
   return (

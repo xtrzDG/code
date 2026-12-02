@@ -38,11 +38,14 @@ function Dot({ tone, faded = false }: { tone: string; faded?: boolean }) {
 export function CalendarLegend({
   hintId,
   showHint,
+  hint,
   display,
   bookings,
 }: {
   hintId: string;
   showHint: boolean;
+  /** How to move a booking on this view (the week keeps its place); the day's by default. */
+  hint?: string;
   display: CalendarDisplay;
   bookings: readonly BookingView[];
 }) {
@@ -70,7 +73,7 @@ export function CalendarLegend({
         </ul>
       )}
       <p id={hintId} className={cn("max-w-prose text-ink-subtle", !showHint && "sr-only")}>
-        {t("bookingCalendar.moveHint")}
+        {hint ?? t("bookingCalendar.moveHint")}
       </p>
     </div>
   );

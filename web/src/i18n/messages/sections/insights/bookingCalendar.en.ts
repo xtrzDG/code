@@ -69,6 +69,7 @@ export const bookingCalendarEn = {
   weekGrid: {
     label: "Bookings of the week by hour, {range}",
     openDay: "{date}: open the day by place",
+    moveHint: "Drag a booking to another day or time; its place stays. Or focus it and use the arrow keys (a quarter of an hour up or down, a day to either side): Enter moves it, Escape cancels.",
   },
   month: {
     label: "Bookings of {month} by day",

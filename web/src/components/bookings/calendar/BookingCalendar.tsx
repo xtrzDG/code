@@ -14,7 +14,7 @@ import { firstDayOfWeek } from "@/lib/intl/localeCalendar";
 
 import { bookingTone } from "./_lib/bookingColours";
 import { calendarWindow, shiftAnchor } from "./_lib/calendarDates";
-import { filledGrid, type CalendarDraft, type CalendarGrid, type CalendarOptions, type CalendarView } from "./_lib/calendarTypes";
+import { dayViewOf, filledGrid, withCancelled, type CalendarDraft, type CalendarGrid, type CalendarOptions, type CalendarView } from "./_lib/calendarTypes";
 import { nowMinuteOn } from "./_lib/timeGrid";
 import type { CalendarDisplay } from "./CalendarLegend";
 import { CalendarToolbar } from "./CalendarToolbar";
@@ -76,14 +76,15 @@ export function BookingCalendar({
   const headingId = useId();
   const filled = grid.data ? filledGrid(grid.data) : undefined;
   const data: CalendarGrid | undefined =
-    filled && isTimeGrid && options.showCancelled ? { ...filled, bookings: [...filled.bookings, ...(cancelled.data?.items ?? [])] } : filled;
+    filled && isTimeGrid && options.showCancelled ? { ...filled, bookings: withCancelled(filled.bookings, cancelled.data?.items ?? []) } : filled;
   const display: CalendarDisplay = {
     colour: options.colour,
     offerIds,
     showCancelled: options.showCancelled,
     toneOf: (booking) => bookingTone(booking, options.colour, offerIds),
   };
-  const openDay = (date: string) => onNavigate({ view: "day", anchor: date });
+  // A day opens by place and hour, or by night where every place is a room (a guest house has no Day).
+  const openDay = (date: string) => onNavigate({ view: data ? dayViewOf(data.places) : "day", anchor: date });
 
   return (
     <section aria-labelledby={headingId} className="space-y-4">

@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { durationOf } from "../_lib/calendarMoves";
 import type { GridOpenRange, MoveTarget } from "../_lib/calendarTypes";
 import { minuteOfTime, timeOfMinute, type Laned, type Span } from "../_lib/dayLayout";
-import { bufferSpan } from "../_lib/timeGrid";
+import { bufferSpan, type Stacked } from "../_lib/timeGrid";
 import { CLOSED_STYLE } from "../calendarStyles";
 import type { Locate, MovePreview } from "../useMoveGestures";
 import { BlockGhost, BookingBlock, BufferBlock } from "./BookingBlock";
@@ -66,14 +66,13 @@ export function TimeColumn({
   movable,
   locator,
   className,
-  cascade = false,
 }: {
   /** The column's data attributes (where a dragged booking finds it). */
   attributes: Record<`data-${string}`, string>;
   date: string;
   axis: Span;
   openRanges: readonly GridOpenRange[];
-  laned: readonly Laned<BookingView>[];
+  laned: readonly Stacked<BookingView>[];
   ghost: Laned<BookingView> | null;
   movingId: string | null;
   nowMinute: number | null;
@@ -85,8 +84,6 @@ export function TimeColumn({
   movable: (booking: BookingView, makeLocate: (event: PointerEvent<HTMLElement>) => Locate) => Partial<ComponentProps<"button">>;
   locator: (booking: BookingView) => (event: PointerEvent<HTMLElement>) => Locate;
   className?: string;
-  /** Overlapping bookings lie over one another (the week), not side by side (the day). */
-  cascade?: boolean;
 }) {
   const { t, locale } = useI18n();
   const height = (axis.end - axis.start) * MINUTE_HEIGHT;
@@ -102,7 +99,7 @@ export function TimeColumn({
     <div
       {...attributes}
       onClick={create}
-      className={cn("relative cursor-cell border-e border-line bg-surface-muted last:border-e-0", className)}
+      className={cn("relative isolate cursor-cell border-e border-line bg-surface-muted last:border-e-0", className)}
       style={{ height, ...CLOSED_STYLE }}
     >
       {openRanges.map((range) => (
@@ -126,7 +123,7 @@ export function TimeColumn({
       ) : null}
       {laned.map((entry) => {
         const buffer = bufferSpan(entry.item, entry.span, date);
-        return buffer ? <BufferBlock key={`buffer-${entry.item.id}`} span={buffer} lane={entry.lane} lanes={entry.lanes} axisStart={axis.start} cascade={cascade} /> : null;
+        return buffer ? <BufferBlock key={`buffer-${entry.item.id}`} span={buffer} block={entry} axisStart={axis.start} /> : null;
       })}
       {laned.map((entry) => (
         <BookingBlock
@@ -136,7 +133,6 @@ export function TimeColumn({
           hintId={hintId}
           party={party}
           tone={toneOf(entry.item)}
-          cascade={cascade}
           isMoving={movingId === entry.item.id}
           onOpen={onOpen}
           movable={movable(entry.item, locator(entry.item))}

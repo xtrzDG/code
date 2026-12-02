@@ -11,8 +11,8 @@ import { cn } from "@/lib/cn";
 
 import { formatDateSpan } from "../_lib/calendarDates";
 import type { CalendarDraft, CalendarGrid, MoveTarget } from "../_lib/calendarTypes";
-import { layoutLanes, SLOT_MINUTES, timeAxis, type Span } from "../_lib/dayLayout";
-import { columnEntries, nowMinuteOn, openUnion } from "../_lib/timeGrid";
+import { SLOT_MINUTES, timeAxis, type Span } from "../_lib/dayLayout";
+import { columnEntries, nowMinuteOn, openUnion, stackColumn } from "../_lib/timeGrid";
 import { CalendarLegend, type CalendarDisplay } from "../CalendarLegend";
 import { ghostOn, TimeColumn, TimeGutter } from "../day/DayColumn";
 import { MINUTE_HEIGHT, weekLocator } from "../day/dayLocate";
@@ -23,7 +23,8 @@ import { useMoveGestures } from "../useMoveGestures";
  * The week by the hour (Bookings → Week): the days are columns and the
  * rows the hours anything is open (and any booking outside them), hours
  * nothing is open hatched. Every place's bookings of a day share its
- * column, side by side where they overlap, in their tone. Drag one to
+ * column in their tone: side by side when they start within half an
+ * hour of one another, a later start laid over them (stackColumn). Drag one to
  * another day or time (its place stays), or focus it and use the arrows
  * (a quarter of an hour, the day beside), Enter moves it; a click on free
  * space starts a new booking that day; a day's head opens it by place.
@@ -134,7 +135,7 @@ export function WeekGrid({
               date={day.date}
               axis={axis}
               openRanges={day.open.map((span) => ({ opens_at: span.start, closes_at: span.end }))}
-              laned={layoutLanes(day.entries)}
+              laned={stackColumn(day.entries, true)}
               ghost={ghostOn(gestures.preview, (target) => target.date === day.date)}
               movingId={gestures.preview?.booking.id ?? null}
               nowMinute={nowMinuteOn(localNow, day.date)}
@@ -145,12 +146,17 @@ export function WeekGrid({
               onCreateAt={(time) => onCreate({ date: day.date, time, resourceId: "" })}
               movable={gestures.movable}
               locator={(booking) => weekLocator(container, booking, axis)}
-              cascade
             />
           ))}
         </div>
       </div>
-      <CalendarLegend hintId={hintId} showHint={allEntries.length > 0} display={display} bookings={allEntries.map((entry) => entry.item)} />
+      <CalendarLegend
+        hintId={hintId}
+        showHint={allEntries.length > 0}
+        hint={t("bookingCalendar.weekGrid.moveHint")}
+        display={display}
+        bookings={allEntries.map((entry) => entry.item)}
+      />
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>

@@ -6,7 +6,7 @@ import type { BookingView } from "@/components/insights/types";
 
 import { keyboardTarget } from "./calendarMoves";
 import { layoutLanes, timeAxis } from "./dayLayout";
-import { blockStyle, bufferSpan, columnEntries, nowMinuteOn, openUnion } from "./timeGrid";
+import { blockLayer, blockStyle, bufferSpan, columnEntries, nowMinuteOn, openUnion, stackColumn } from "./timeGrid";
 
 const at = (id: string, resource: string, date: string, time: string, end: string, extra: Partial<BookingView> = {}): BookingView =>
   baseBooking({ id, resource_id: resource, date, time, end_date: date, end_time: end, ...extra });
@@ -52,20 +52,63 @@ describe("a column of the time grids", () => {
     });
     expect(blockStyle({ span: { start: 540, end: 550 }, lane: 0, lanes: 1 }, 540).height).toBe(20);
   });
+});
 
-  it("stacks overlapping blocks on the week's narrow columns, each start in sight", () => {
-    const span = { start: 600, end: 660 };
-    const lanes = [0, 1, 2].map((lane) => blockStyle({ span, lane, lanes: 3 }, 540, true));
-    const percent = (value: unknown) => Math.round(Number(/calc\(([\d.]+)%/.exec(String(value))?.[1]) * 10) / 10;
-    expect(lanes.map((style) => [percent(style.insetInlineStart), percent(style.width), style.zIndex])).toEqual([
-      [0, 56.7, 10],
-      [21.7, 56.7, 11],
-      [43.3, 56.7, 12],
+describe("overlapping bookings on the week's narrow columns", () => {
+  const percent = (value: unknown) => Math.round(Number(/calc\(([\d.]+)%/.exec(String(value))?.[1]) * 10) / 10;
+  const geometry = (entries: ReturnType<typeof columnEntries>) =>
+    stackColumn(entries, true).map((block) => [block.item.id, percent(blockStyle(block, 540).insetInlineStart), percent(blockStyle(block, 540).width), blockLayer(block)]);
+  const day = (...bookings: BookingView[]) => columnEntries(bookings, "2026-10-14", () => true);
+
+  it("puts bookings that start together side by side, each in full sight", () => {
+    // Two masters at 10:00, a third a quarter of an hour later: one row, no block over another.
+    expect(geometry(day(at("a", "nino", "2026-10-14", "10:00", "11:00"), at("b", "lena", "2026-10-14", "10:00", "11:00"), at("c", "mia", "2026-10-14", "10:15", "11:00")))).toEqual([
+      ["a", 0, 33.3, 2],
+      ["b", 33.3, 33.3, 2],
+      ["c", 66.7, 33.3, 2],
     ]);
-    // One booking alone takes the column.
-    expect(blockStyle({ span, lane: 0, lanes: 1 }, 540, true).width).toBe("calc(100% - 6px)");
   });
 
+  it("lays a later start over the bookings still running, indented so their starts stay in sight", () => {
+    expect(geometry(day(at("a", "nino", "2026-10-14", "10:00", "12:00"), at("b", "lena", "2026-10-14", "11:00", "12:00"), at("c", "mia", "2026-10-14", "11:30", "12:30")))).toEqual([
+      ["a", 0, 100, 2],
+      ["b", 15, 85, 3],
+      ["c", 30, 70, 4],
+    ]);
+    // A booking after the others have ended starts over at the column's edge.
+    expect(geometry(day(at("a", "nino", "2026-10-14", "10:00", "11:00"), at("b", "lena", "2026-10-14", "11:00", "12:00")))).toEqual([
+      ["a", 0, 100, 2],
+      ["b", 0, 100, 2],
+    ]);
+  });
+
+  it("keeps every block under the time gutter and the now line, however busy the evening", () => {
+    // Twelve tables at 19:00 share one row; the layers stay below z-20 (the column is isolated as well).
+    const tables = Array.from({ length: 12 }, (_, index) => at(`t${index}`, `table-${index}`, "2026-10-14", "19:00", "21:00"));
+    const blocks = stackColumn(day(...tables), true);
+    expect(new Set(blocks.map((block) => [block.lanes, block.depth].join()))).toEqual(new Set(["12,0"]));
+    const deep = stackColumn(day(...["10:00", "10:30", "11:00", "11:30", "12:00", "12:30"].map((time, index) => at(`d${index}`, "nino", "2026-10-14", time, "14:00"))), true);
+    expect(Math.max(...deep.map(blockLayer))).toBeLessThan(20);
+    expect(Math.min(...deep.map((block) => percent(blockStyle(block, 540).width)))).toBeGreaterThanOrEqual(55);
+  });
+
+  it("draws a cancelled booking under a live one at the same time, never over it or narrowing it", () => {
+    const live = at("live", "nino", "2026-10-14", "10:00", "11:00");
+    const gone = at("gone", "nino", "2026-10-14", "10:00", "11:00", { status: "cancelled" });
+    for (const cascade of [true, false]) {
+      const blocks = stackColumn(day(gone, live), cascade);
+      expect(blocks.map((block) => [block.item.id, block.lane, block.lanes, block.isUnder])).toEqual([
+        ["live", 0, 1, false],
+        ["gone", 0, 1, true],
+      ]);
+      const [shown, under] = blocks;
+      expect(blockLayer(under ?? {})).toBeLessThan(blockLayer(shown ?? {}));
+      expect(shown && blockStyle(shown, 540).width).toBe("calc(100% - 6px)");
+    }
+  });
+});
+
+describe("a column's hours", () => {
   it("draws a service's buffer after it, on the day it ends only", () => {
     const haircut = at("a", "nino", "2026-10-14", "10:00", "10:45", { buffer_minutes: 15 });
     expect(bufferSpan(haircut, { start: 600, end: 645 }, "2026-10-14")).toEqual({ start: 645, end: 660 });

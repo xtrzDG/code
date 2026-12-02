@@ -3,15 +3,15 @@
 import Link from "next/link";
 
 import { useBusiness } from "@/components/business/BusinessContext";
-import { CHANNEL_LABELS, CUSTOMER_CHANNELS } from "@/components/insights/labels";
-import type { BookingResult, ChannelKind, ResourceView } from "@/components/insights/types";
-import { Alert, Button, Field, ModalFooter, Select, Textarea } from "@/components/ui";
+import type { BookingResult, ResourceView } from "@/components/insights/types";
+import { Alert, Button, Field, ModalFooter, Textarea } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { businessPath } from "@/lib/navigation";
 
 import type { BookingFormValues } from "../_lib/manualBooking";
 import { useBookingFormState } from "../_lib/useBookingFormState";
 import { BookingBasicsFields } from "./BookingBasicsFields";
+import { BookingSourceField } from "./BookingSourceField";
 import { BookingTimingFields } from "./BookingTimingFields";
 import { BookingValueLine } from "./BookingValueLine";
 import { CustomerLanguageSelect } from "./CustomerLanguageSelect";
@@ -77,17 +77,7 @@ export function BookingForm({
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("bookings.form.source")}>
-          {(control) => (
-            <Select {...control} value={values.source} onChange={(event) => set("source", event.target.value as ChannelKind)}>
-              {CUSTOMER_CHANNELS.map((channel) => (
-                <option key={channel} value={channel}>
-                  {t(CHANNEL_LABELS[channel])}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <BookingSourceField value={values.source} onChange={(source) => set("source", source)} />
         <CustomerLanguageSelect value={values.language} onChange={(language) => set("language", language)} />
       </div>
 

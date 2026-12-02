@@ -71,3 +71,27 @@ export interface MoveTarget {
   /** "HH:MM" for a time-slot booking; null for a stay (it keeps its nights). */
   time: string | null;
 }
+
+/**
+ * The window's bookings with the cancelled ones shown (Show cancelled),
+ * each once: a booking cancelled or restored a moment ago can sit in both
+ * lists until both reload, so the live ones come from the grid and the
+ * cancelled ones from either list, the grid's copy first.
+ */
+export function withCancelled(bookings: readonly BookingView[], cancelled: readonly BookingView[]): BookingView[] {
+  const live = bookings.filter((booking) => booking.status !== "cancelled");
+  const seen = new Set(live.map((booking) => booking.id));
+  const gone = [...bookings, ...cancelled].filter((booking) => {
+    if (booking.status !== "cancelled" || seen.has(booking.id)) {
+      return false;
+    }
+    seen.add(booking.id);
+    return true;
+  });
+  return [...live, ...gone];
+}
+
+/** The view a day opens in: its nights when every place is a room, else by place and hour. */
+export function dayViewOf(places: readonly Pick<GridPlace, "booking_unit">[]): "day" | "nights" {
+  return places.length > 0 && places.every((place) => place.booking_unit === "night") ? "nights" : "day";
+}
