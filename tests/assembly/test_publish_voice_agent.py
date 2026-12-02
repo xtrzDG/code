@@ -118,7 +118,7 @@ def test_later_versions_and_rollbacks_reuse_the_voice_agent() -> None:
     ]
 
 
-def test_voice_failure_publishes_nothing() -> None:
+def test_voice_failure_publishes_nothing(caplog: pytest.LogCaptureFixture) -> None:
     testbed = AssemblyTestbed()
     business = seed_georgian_restaurant(testbed)
     first = ready_version(testbed, business)
@@ -129,6 +129,11 @@ def test_voice_failure_publishes_nothing() -> None:
     with pytest.raises(ExternalServiceError, match="ElevenLabs is down"):
         testbed.publish(business.id, second.id)
 
+    # The refusal is in the log too, not only in the 502 answer.
+    assert any(
+        "could not be set up: ElevenLabs is down" in record.getMessage()
+        for record in caplog.records
+    )
     assert testbed.version(business.id, first.id).status is (
         AssistantVersionStatus.PUBLISHED
     )

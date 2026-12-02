@@ -27,6 +27,9 @@ from app.schemas.typings.voice.constrained_strings import (
 from app.utilities.localization.language_tags import base_language_code
 
 FLASH_MODEL: VoiceTtsModelId = VoiceTtsModelId("eleven_flash_v2_5")
+# ElevenLabs refuses an English agent on a v2.5 model (400 at agent
+# creation): English takes the English-only low-latency model.
+ENGLISH_FLASH_MODEL: VoiceTtsModelId = VoiceTtsModelId("eleven_flash_v2")
 CONVERSATIONAL_MODEL: VoiceTtsModelId = VoiceTtsModelId("eleven_v3_conversational")
 # Premade voices of the ElevenLabs library.
 MATILDA: VoicePlatformVoiceId = VoicePlatformVoiceId("XrExE9yKIg1WjnnlVkGX")
@@ -46,7 +49,9 @@ VOICE_PROFILES: Mapping[str, VoiceProfile] = MappingProxyType(
         ),
         "ru": VoiceProfile(voice_id=SARAH, tts_model=FLASH_MODEL, stability=BALANCED),
         "uk": VoiceProfile(voice_id=SARAH, tts_model=FLASH_MODEL, stability=BALANCED),
-        "en": VoiceProfile(voice_id=JESSICA, tts_model=FLASH_MODEL, stability=BALANCED),
+        "en": VoiceProfile(
+            voice_id=JESSICA, tts_model=ENGLISH_FLASH_MODEL, stability=BALANCED
+        ),
         "it": VoiceProfile(voice_id=SARAH, tts_model=FLASH_MODEL, stability=BALANCED),
         "de": VoiceProfile(voice_id=LAURA, tts_model=FLASH_MODEL, stability=BALANCED),
         "he": VoiceProfile(

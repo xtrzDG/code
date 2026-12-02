@@ -11,6 +11,7 @@ import pytest
 from app.registries.localization.voice_profile_registry import (
     CONVERSATIONAL_MODEL,
     DEFAULT_VOICE_PROFILE,
+    ENGLISH_FLASH_MODEL,
     FLASH_MODEL,
     VoiceProfileRegistry,
 )
@@ -77,6 +78,9 @@ def test_a_language_without_its_own_voice_falls_back() -> None:
     assert registry.get(LanguageTag("ka")).tts_model == CONVERSATIONAL_MODEL
     assert registry.get(LanguageTag("ru")).tts_model == FLASH_MODEL
     assert registry.get(LanguageTag("it")).tts_model == FLASH_MODEL
+    # ElevenLabs refuses an English agent on a v2.5 model.
+    assert registry.get(LanguageTag("en")).tts_model == ENGLISH_FLASH_MODEL
+    assert str(ENGLISH_FLASH_MODEL) == "eleven_flash_v2"
     # A regional tag takes its base language's voice.
     assert registry.get(LanguageTag("en-GB")) == registry.get(LanguageTag("en"))
     assert registry.get(LanguageTag("it-CH")) == registry.get(LanguageTag("it"))

@@ -65,7 +65,7 @@ up every live agent of an older revision again.
 | Component | Pin | Where |
 | --- | --- | --- |
 | Agent language model | `gemini-2.5-flash` (Google's stable id, run by ElevenLabs) | `ELEVENLABS_AGENT_LLM`, `app/schemas/configurations/voice_agent_settings.py` |
-| Speech synthesis | `eleven_flash_v2_5` (ru, uk, en, it, de), `eleven_v3_conversational` (ka, he, others) | `app/registries/localization/voice_profile_registry.py` |
+| Speech synthesis | `eleven_flash_v2` (en: ElevenLabs refuses an English agent on v2.5), `eleven_flash_v2_5` (ru, uk, it, de), `eleven_v3_conversational` (ka, he, others) | `app/registries/localization/voice_profile_registry.py` |
 | Voices | premade library voices Matilda, Sarah, Jessica, Laura by voice id | `app/registries/localization/voice_profile_registry.py` |
 | Speech recognition | quality `high`, the business's keywords | `app/adapters/voice/elevenlabs_agent_tuning.py` |
 | Temperature and turn timeout | 0.2, 8 s | `ELEVENLABS_AGENT_TEMPERATURE`, `ELEVENLABS_TURN_TIMEOUT_SECONDS` |
