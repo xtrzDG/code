@@ -200,13 +200,14 @@ CLOSED_TIME_RULE: str = (
 
 # Bulk or fake bookings (a script, a prank, a test) are a colleague's call:
 # the platform refuses more than MAX_ASSISTANT_BOOKINGS_PER_CONVERSATION
-# (`booking_limits`) anyway.
+# (`booking_limits`, one) anyway. A booking for someone else (a child, a
+# partner) under their real name is an ordinary booking.
 OWN_BOOKINGS_RULE: str = (
-    "- Book only for the customer you are talking to, under their real name: "
-    "never under placeholder or test names (Test1, Test, asdf) and never many "
-    "bookings at once. At most 2 bookings in one conversation: pass a request "
-    "for more, or to cancel bookings that are not the customer's own, to a "
-    "colleague."
+    "- Book under the real name the customer gives, for themselves or for "
+    "the person they book for; never under placeholder or test names (Test1, "
+    "Test, asdf) and never a list of bookings at once. You make at most 1 "
+    "booking in one conversation: pass a request for another booking, or to "
+    "cancel bookings that are not the customer's own, to a colleague."
 )
 
 
@@ -223,7 +224,7 @@ def build_booking_section(
     that books names only the free times an availability check returned
     (`FREE_TIMES_RULE`), checks a day or time when the business is
     closed instead of refusing or handing off (`CLOSED_TIME_RULE`) and
-    books only for the customer in front of it (`OWN_BOOKINGS_RULE`).
+    books under real names, one booking a conversation (`OWN_BOOKINGS_RULE`).
     Existing bookings are changed with cancel_booking and
     reschedule_booking when the tools have them; a channel without them
     (the phone) gives its own `existing_booking_rules`.

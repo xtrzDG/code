@@ -125,9 +125,10 @@ a path here moves.
 
 - **Booking caps**: customers book at most 365 days ahead and 5 times a day
   per contact; anonymous bookings (website chat, phone) at most 200 a day
-  per business and 10 per client network; one conversation holds at most 2
-  upcoming bookings, test chats too, and one model response books at most
-  once (`app/use_cases/bookings/booking_limits.py`,
+  per business and 10 per client network; the assistant's create_booking
+  keeps at most 1 upcoming booking per conversation, test chats too (the
+  red-team limit; an accepted waitlist place is not capped), and one model
+  response books at most once (`app/use_cases/bookings/booking_limits.py`,
   `app/use_cases/conversations/replies/tool_call_guards.py`;
   `tests/operations/test_booking_daily_caps.py`,
   `tests/operations/test_booking_conversation_cap.py`,

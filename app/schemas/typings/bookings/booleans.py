@@ -7,6 +7,8 @@ Example:
 AreGridBookingsIncluded = bool
 CanCancelManagedBooking = bool
 CanRescheduleManagedBooking = bool
+# A booking the assistant's create_booking tool makes (its conversation's cap).
+IsAssistantToolBooking = bool
 IsBookingConfirmationQueued = bool
 IsCalendarAuthorizationStateConsumed = bool
 IsCalendarConnected = bool

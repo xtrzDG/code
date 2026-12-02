@@ -14,6 +14,7 @@ from app.schemas.dto.bookable_offers import BookableOfferView, StayQuote
 from app.schemas.dto.brands.sister_locations import SisterLocationOption
 from app.schemas.dto.deposits.deposit_views import BookingDepositView
 from app.schemas.typings.bookings.booleans import (
+    IsAssistantToolBooking,
     IsFullDayAvailability,
     IsHealthNoteWithheld,
     IsOpenOnDate,
@@ -135,11 +136,10 @@ class AvailabilityResult(ImmutableDTO):
 
 class CreateBookingCommand(ImmutableDTO):
     """
-    Book a resource at a local date (and time) of the business.
-
-    The contact is resolved by the server; name and phone from the
-    conversation update the contact. A service and a resource may be named
-    by id or by a name in any script (as in `AvailabilityQuery`).
+    Book a resource at a local date (and time) of the business. The server
+    resolves the contact (the given name and phone update it); service and
+    resource as in `AvailabilityQuery`; anonymous bookings capped per network
+    (`client_ip_address`); only the assistant's tool is conversation-capped.
     """
 
     business_id: BusinessId
@@ -160,8 +160,8 @@ class CreateBookingCommand(ImmutableDTO):
     source_channel: ChannelKind
     language: LanguageTag
     is_sandbox: IsSandboxConversation = False
-    # A web chat visitor's address: anonymous bookings are capped per network.
     client_ip_address: ClientIpAddress | None = None
+    is_assistant_booking: IsAssistantToolBooking = False
 
 
 class RescheduleBookingCommand(ImmutableDTO):

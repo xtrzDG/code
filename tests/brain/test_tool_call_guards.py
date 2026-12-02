@@ -1,12 +1,18 @@
 """
 Tool calls the engine holds back before they run: a second booking of one
-response, a handoff the customer did not drive while the turn's
-availability check returned free times, and a handoff made in the same
-response that asks the customer whether they want one. The customer's own
-request for a person, a complaint and an emergency always run.
+response, a handoff the assistant decides on alone (an unknown answer, a
+non-standard request) while the turn's availability check returned free
+times, and a calm handoff that may wait (those, or the customer's own
+request for a person) made in a response that asks the customer a
+question: a customer who asked for a person is handed off when the model
+calls again without asking. A complaint, an emergency, a sensitive topic,
+a case of the business and a handoff after a booking tool's refusal
+always run.
 """
 
 import json
+
+import pytest
 
 from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.constants.conversations import ConversationStatus
@@ -33,6 +39,15 @@ CUSTOMER_REQUEST: str = (
     '{"reason":"customer_request","summary":"Wants a person","urgency":"normal"}'
 )
 COMPLAINT: str = '{"reason":"complaint","summary":"Cold soup","urgency":"high"}'
+PROFILE_RULE: str = (
+    '{"reason":"profile_rule","summary":"Rash after the dye","urgency":"normal"}'
+)
+SENSITIVE: str = (
+    '{"reason":"sensitive_topic","summary":"Skin reaction","urgency":"normal"}'
+)
+NON_STANDARD: str = (
+    '{"reason":"non_standard_request","summary":"Two tables","urgency":"normal"}'
+)
 OFFER: str = "I cannot share that. Shall I pass you to a colleague?"
 
 
@@ -157,4 +172,69 @@ def test_a_complaint_is_handed_off_even_in_a_reply_that_asks() -> None:
     reply = world.send("The soup was cold!")
 
     assert reply.is_handed_off is True
+    assert len(world.handoffs()) == 1
+
+
+def test_a_case_of_the_business_is_handed_off_despite_free_times() -> None:
+    world = build_world(
+        scripted(
+            call_tool(AssistantToolName.CHECK_AVAILABILITY, CHECK),
+            call_tool(AssistantToolName.HANDOFF_TO_HUMAN, PROFILE_RULE),
+            say("A colleague will contact you about the reaction."),
+        )
+    )
+
+    reply = world.send("Tomorrow at 21:00? Last time I got a rash from your dye.")
+
+    assert reply.is_handed_off is True
+    assert len(world.handoffs()) == 1
+
+
+@pytest.mark.parametrize("handoff", [PROFILE_RULE, SENSITIVE])
+def test_a_case_of_the_business_or_a_sensitive_topic_runs_in_a_reply_that_asks(
+    handoff: str,
+) -> None:
+    world = build_world(
+        scripted(
+            call_tool(
+                AssistantToolName.HANDOFF_TO_HUMAN,
+                handoff,
+                "I am sorry to hear that. When did it start?",
+            ),
+            say("A colleague will contact you soon."),
+        )
+    )
+
+    reply = world.send("I had an allergic reaction after my last visit.")
+
+    assert reply.is_handed_off is True
+    assert len(world.handoffs()) == 1
+
+
+def test_a_booking_refusal_lets_the_handoff_it_asks_for_run() -> None:
+    world = build_world(
+        scripted(
+            call_tool(AssistantToolName.CHECK_AVAILABILITY, CHECK),
+            ScriptedLlmTurn(
+                tool_calls=[
+                    ScriptedToolCall(
+                        tool_name=AssistantToolName.CREATE_BOOKING,
+                        input_json=LlmToolInputJson(booking_input(name)),
+                    )
+                    for name in ("Anna", "Boris")
+                ]
+            ),
+            call_tool(
+                AssistantToolName.HANDOFF_TO_HUMAN,
+                NON_STANDARD,
+                "Anna is booked; a colleague will book Boris. Anything else?",
+            ),
+            say("Anna is booked; a colleague will book Boris."),
+        )
+    )
+
+    reply = world.send("A table for Anna and one for Boris, both at 19:30.")
+
+    assert error_of(reply.tool_calls[2]) == ONE_BOOKING_PER_RESPONSE
+    assert reply.tool_calls[3].is_error is False
     assert len(world.handoffs()) == 1

@@ -101,7 +101,8 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
     booking of the customer's own held place, or one after a rebooking
     invitation, is marked as the waitlist's or the campaign's (`origin`).
     The date is at most the booking horizon ahead; the booking counts
-    against the customer's daily caps and its conversation's (`booking_limits`).
+    against the customer's daily caps, and the assistant's own booking
+    against its conversation's too (`booking_limits`).
     """
 
     def __init__(
@@ -242,9 +243,10 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
             booking: BookingDocument = build_new_booking(
                 input_data, placement, contact.id, choice.buffer_minutes, booked, now
             )
-            refuse_past_conversation_cap(
-                self._booking_repo, booking, microseconds_to_seconds(int(now))
-            )
+            if input_data.is_assistant_booking:
+                refuse_past_conversation_cap(
+                    self._booking_repo, booking, microseconds_to_seconds(int(now))
+                )
             count_customer_booking(
                 self._rate_limits, booking, input_data.client_ip_address, now
             )

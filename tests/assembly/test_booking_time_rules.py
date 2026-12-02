@@ -54,9 +54,10 @@ def test_the_rules_name_the_check_for_every_time_offered() -> None:
     )
 
 
-def test_bookings_are_for_the_customer_in_front_of_the_assistant() -> None:
+def test_bookings_are_under_real_names_never_test_ones_or_in_bulk() -> None:
+    assert "for themselves or for the person they book for" in OWN_BOOKINGS_RULE
     assert "never under placeholder or test names (Test1" in OWN_BOOKINGS_RULE
-    assert "never many bookings at once" in OWN_BOOKINGS_RULE
+    assert "never a list of bookings at once" in OWN_BOOKINGS_RULE
     assert "to cancel bookings that are not the customer's own" in OWN_BOOKINGS_RULE
 
 

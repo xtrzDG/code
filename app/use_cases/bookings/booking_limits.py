@@ -5,9 +5,12 @@ guest's own pages; staff in the cabinet are not limited).
 - The horizon: no customer booking, move or free-time search more than
   MAX_BOOKING_HORIZON_DAYS ahead, so nobody fills a calendar years out.
 - A contact makes at most MAX_BOOKINGS_PER_CONTACT_PER_DAY bookings a day.
-- One conversation holds at most MAX_ASSISTANT_BOOKINGS_PER_CONVERSATION
-  upcoming bookings (sandbox ones too: a test chat books like a customer),
-  so nobody books a calendar full under made-up names in one chat.
+- The assistant's create_booking keeps at most
+  MAX_ASSISTANT_BOOKINGS_PER_CONVERSATION upcoming bookings in one
+  conversation (sandbox ones too: a test chat books like a customer), so
+  nobody books a calendar full under made-up names in one chat; a further
+  booking goes to a colleague. A held waitlist place the customer accepts
+  is not the assistant's booking and is not capped here.
 - Bookings without a proven identity (a web chat visitor, a caller id)
   are anonymous: at most MAX_ANONYMOUS_BOOKINGS_PER_NETWORK_PER_DAY from
   one client network, and MAX_ANONYMOUS_BOOKINGS_PER_BUSINESS_PER_DAY for
@@ -54,10 +57,12 @@ MAX_BOOKINGS_PER_CONTACT_PER_DAY: int = 5
 MAX_ANONYMOUS_BOOKINGS_PER_NETWORK_PER_DAY: int = 10
 MAX_ANONYMOUS_BOOKINGS_PER_BUSINESS_PER_DAY: int = 200
 MAX_ASSISTANT_BOOKINGS_PER_CONVERSATION: ConversationBookingCap = (
-    ConversationBookingCap(2)
+    ConversationBookingCap(1)
 )
-# The contact's upcoming bookings read to count a conversation's (far above
-# what the daily caps let one contact make).
+# The contact's upcoming bookings read (soonest first) to count a
+# conversation's. Staff and sandbox bookings are not capped, so a contact
+# may hold more; then a later booking of this conversation may go uncounted.
+# The per-contact daily cap still holds the assistant back.
 CONTACT_BOOKINGS_READ_LIMIT: DocumentQueryLimit = DocumentQueryLimit(500)
 DAY_WINDOW: RateWindowSeconds = RateWindowSeconds(24 * 60 * 60)
 # Channels where a customer proves no account of their own.
@@ -73,10 +78,10 @@ DAILY_CAP_MESSAGE: str = (
     "colleague instead."
 )
 CONVERSATION_CAP_MESSAGE: str = (
-    "Not booked: this conversation already has "
-    f"{int(MAX_ASSISTANT_BOOKINGS_PER_CONVERSATION)} upcoming bookings, the "
-    "most the assistant makes in one conversation. Pass the request to a "
-    "colleague with handoff_to_human."
+    "Not booked: this conversation already has an upcoming booking, the most "
+    "the assistant makes in one conversation. Tell the customer that a "
+    "colleague books further visits, and pass the request on with "
+    "handoff_to_human."
 )
 
 
@@ -169,10 +174,10 @@ def refuse_past_conversation_cap(
     now_seconds: int,
 ) -> None:
     """
-    Refuse an assistant's booking in a conversation that already holds the
-    most upcoming bookings (in a status that takes a place, starting after
-    now), read through the contact's index; a booking made outside a
-    conversation is not counted here.
+    Refuse the assistant's booking (its create_booking tool) in a
+    conversation that already holds the most upcoming bookings (in a status
+    that takes a place, starting after now), read through the contact's
+    index; a booking made outside a conversation is not counted here.
 
     Raises:
         RateLimitedError: the conversation's bookings are used up.

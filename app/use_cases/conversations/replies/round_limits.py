@@ -10,8 +10,8 @@ The limits of one reply's model rounds.
   its hard limit no further model call is made and the turn goes to the
   team, so a long tool loop cannot run past the limit.
 - A call repeated too often in the turn does not run (`turn_budget`), nor
-  does a second booking of one response or a handoff the customer did not
-  drive while free times or an open question stand (`tool_call_guards`).
+  does a second booking of one response or a calm handoff that may wait
+  while free times or an open question stand (`tool_call_guards`).
 """
 
 from collections.abc import Sequence

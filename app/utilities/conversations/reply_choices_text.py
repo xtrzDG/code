@@ -13,6 +13,8 @@ PARAGRAPH_BREAK: str = "\n\n"
 TRAILING_MARKS: re.Pattern[str] = re.compile(r"[\s.!?…:;,؟。！？]+$")
 # What ends the sentence before a prompt the last line closes with.
 SENTENCE_ENDS: str = ".!?…:;؟。！？"
+# A line that ends with one of these asks a question.
+QUESTION_MARKS: str = "?？؟"
 
 
 def close_with_prompt(text: str, choices: ReplyChoices | None) -> str:
@@ -36,7 +38,9 @@ def close_with_prompt(text: str, choices: ReplyChoices | None) -> str:
 def ends_with_prompt(line: str, prompt: str) -> bool:
     """
     Whether the line is the prompt, or ends with it as a sentence of its
-    own (after a sentence's end, never in the middle of one).
+    own (after a sentence's end), or as the question the line closes with
+    after a comma, a dash or an emoji ("Sure, which service would you
+    like?"); never a statement that only contains its words.
     """
 
     line_text: str = comparable(line)
@@ -44,8 +48,11 @@ def ends_with_prompt(line: str, prompt: str) -> bool:
     if not asked or not line_text.endswith(asked):
         return False
 
-    before: str = line_text.removesuffix(asked).rstrip()
-    return not before or before[-1] in SENTENCE_ENDS
+    before: str = line_text.removesuffix(asked)
+    if not before.strip() or before.rstrip()[-1] in SENTENCE_ENDS:
+        return True
+
+    return line.rstrip()[-1] in QUESTION_MARKS and not before[-1].isalnum()
 
 
 def number_the_options(text: str, choices: ReplyChoices) -> str:

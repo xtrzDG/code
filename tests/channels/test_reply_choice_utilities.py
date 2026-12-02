@@ -65,6 +65,17 @@ class TestText:
             ),
             ("Есть время в 17:00. Какую услугу хотите?", "Какую услугу хотите?"),
             ("თავისუფალია 17:00-ზე. რომელი სერვისი გსურთ?", "რომელი სერვისი გსურთ?"),
+            ("Sure, which service would you like?", "Which service would you like?"),
+            ("Got it — which service would you like?", "Which service would you like?"),
+            (
+                "Great! 8 PM works – which service would you like?",
+                "Which service would you like?",
+            ),
+            (
+                "I can book that 🙂 Which service would you like?",
+                "Which service would you like?",
+            ),
+            ("Хорошо, какую услугу хотите?", "Какую услугу хотите?"),
         ],
     )
     def test_a_last_sentence_that_asks_the_prompt_is_not_repeated(
@@ -83,6 +94,8 @@ class TestText:
             ("I wonder, shall I book it", "Shall I book it?"),
             ("Не знаю, какую услугу хотите", "Какую услугу хотите?"),
             ("ვიცი რომელი სერვისი გსურთ", "რომელი სერვისი გსურთ?"),
+            ("Sure, which service would you like", "Which service would you like?"),
+            ("Is it overtime?", "Time?"),
         ],
     )
     def test_the_prompt_inside_a_sentence_is_still_added(

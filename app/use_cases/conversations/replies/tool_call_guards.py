@@ -4,16 +4,21 @@ Tool calls of one model response the engine holds back before they run
 
 - a second create_booking of the same response: one booking a response,
   so a single answer cannot book a list of names;
-- a handoff the customer did not drive (an unknown answer, a non-standard
-  request or a case of the business, urgency low or normal) in a turn
-  whose check_availability returned free times: those times are the
-  answer, and a colleague only when the customer asks for one;
-- a handoff the customer did not drive made in a response that asks the
-  customer a question ("Shall I pass you to a colleague?"): the offer
-  waits for the customer's yes.
+- a handoff the assistant decides on alone (an unknown answer or a
+  non-standard request, urgency low or normal) in a turn whose
+  check_availability returned free times: those times are the answer, and
+  a colleague only when the customer asks for one;
+- a calm handoff that may wait (the customer's own request for a person,
+  an unknown answer, a non-standard request) made in a response that asks
+  the customer a question ("Shall I pass you to a colleague?"): the offer
+  waits for the customer's yes, and a customer who did ask for a person is
+  handed off when the model calls again without asking.
 
-A customer's own request for a person, a complaint, an emergency or a
-high urgency always runs.
+A complaint, an emergency, a sensitive topic, a case of the business
+(profile_rule), a VIP guest or a high urgency always runs, as does any
+handoff after a booking tool of the turn returned an error (its refusal
+tells the model to pass the request on: a cap, a large party, one booking
+a response).
 """
 
 import json
@@ -49,17 +54,23 @@ OFFERED_HANDOFF: str = (
     "for a person, call handoff_to_human again without asking; otherwise wait "
     "for their answer and call it only after they say yes."
 )
-# Handoffs the assistant decides on its own, which may wait.
+# Handoffs the assistant decides on alone: free times answer them first.
 UNDRIVEN_REASONS: frozenset[HandoffReason] = frozenset(
-    {
-        HandoffReason.UNKNOWN_ANSWER,
-        HandoffReason.NON_STANDARD_REQUEST,
-        HandoffReason.PROFILE_RULE,
-    }
+    {HandoffReason.UNKNOWN_ANSWER, HandoffReason.NON_STANDARD_REQUEST}
 )
-# Handoffs that never wait for a question to be answered.
-PRESSING_REASONS: frozenset[HandoffReason] = frozenset(
-    {HandoffReason.COMPLAINT, HandoffReason.EMERGENCY}
+# Handoffs that may wait for the answer to the response's own question.
+WAITING_REASONS: frozenset[HandoffReason] = frozenset(
+    {HandoffReason.CUSTOMER_REQUEST, *UNDRIVEN_REASONS}
+)
+# Tools whose refusal may tell the model to pass the request on.
+BOOKING_TOOLS: frozenset[AssistantToolName] = frozenset(
+    {
+        AssistantToolName.CHECK_AVAILABILITY,
+        AssistantToolName.CREATE_BOOKING,
+        AssistantToolName.RESCHEDULE_BOOKING,
+        AssistantToolName.CANCEL_BOOKING,
+        AssistantToolName.JOIN_WAITLIST,
+    }
 )
 CALM_URGENCIES: frozenset[HandoffUrgency] = frozenset(
     {HandoffUrgency.LOW, HandoffUrgency.NORMAL}
@@ -88,13 +99,18 @@ def held_back_call_outcome(
         return None
 
     handoff: HandoffToHumanToolInput | None = read_handoff(call)
-    if handoff is None or handoff.urgency not in CALM_URGENCIES:
+    if (
+        handoff is None
+        or handoff.urgency not in CALM_URGENCIES
+        or handoff.reason not in WAITING_REASONS
+        or has_booking_refusal(progress.tool_calls)
+    ):
         return None
 
     if handoff.reason in UNDRIVEN_REASONS and has_free_times(progress.tool_calls):
         return error_outcome(call, FREE_TIMES_BEFORE_HANDOFF)
 
-    if handoff.reason not in PRESSING_REASONS and asks_a_question(response_text):
+    if asks_a_question(response_text):
         return error_outcome(call, OFFERED_HANDOFF)
 
     return None
@@ -107,6 +123,14 @@ def read_handoff(call: LlmToolCall) -> HandoffToHumanToolInput | None:
         return HandoffToHumanToolInput.model_validate_json(call.input_json)
     except ValidationError:
         return None
+
+
+def has_booking_refusal(tool_calls: Sequence[ToolCallRecord]) -> bool:
+    """Whether a booking tool of the turn returned an error (see the module)."""
+
+    return any(
+        record.is_error and record.tool_name in BOOKING_TOOLS for record in tool_calls
+    )
 
 
 def has_free_times(tool_calls: Sequence[ToolCallRecord]) -> bool:

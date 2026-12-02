@@ -49,10 +49,11 @@ FIRST_REPLY_NOTE: str = (
     "not introduce yourself again."
 )
 # Closed now means only that staff answer later: the assistant still answers
-# and books (a requested time is checked like any other).
+# and helps as its tools and instruction allow (no booking claim here: a
+# version may take requests only, or have bookings paused).
 AFTER_HOURS_NOTE: str = (
     "The business is closed right now (outside opening hours): this only means "
-    "staff reply later; you answer and book as usual."
+    "staff reply later; otherwise you help as usual."
 )
 
 
