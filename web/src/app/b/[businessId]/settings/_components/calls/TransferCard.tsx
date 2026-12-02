@@ -23,8 +23,9 @@ import { transferTexts } from "../../_lib/transferTexts";
  * request in the Inbox. What the card says depends on the business's country
  * (`transferTexts`): the Italian labour law and the help article with the
  * notice to give staff for a business in Italy only, "another EU country"
- * in the staff number rule for a business in the EU only. The switch
- * itself is the form's.
+ * in the staff number rule for a business in the EU only. "Calls go to"
+ * shows only while transfers are on, so an owner never reads that calls
+ * are forwarded while they are not. The switch itself is the form's.
  */
 export function TransferCard({
   readiness,
@@ -66,7 +67,7 @@ export function TransferCard({
         </Alert>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <div className="min-w-0 text-sm">
-            {phoneNumber ? (
+            {readiness === "ready" && phoneNumber ? (
               <dl className="flex flex-wrap gap-x-2">
                 <dt className="text-ink-muted">{t("callSettings.transfers.goesTo")}</dt>
                 <dd dir="ltr" className="font-medium text-ink">

@@ -81,6 +81,23 @@ CURRENT_CALL_SECTION: str = "\n".join(
     ]
 )
 
+# Which rule wins on an agent with the transfer tool: the phone
+# instruction's "Handing off to a human" section (shared with the agents
+# without it) hands off a complaint or a request for a person at once; while
+# a transfer is possible these rules replace it for those cases only.
+TRANSFER_PRECEDENCE: str = (
+    "- While the Current call lines say that the business is open now and "
+    f"that staff can take the call, both '{OPEN_NOW_YES}', these rules "
+    "replace the Handing off to a human rules in three cases: for a "
+    "complaint or an urgent matter that staff must handle themselves, "
+    "transfer instead of calling handoff_to_human; when the caller asks for "
+    "a person (or says operator), first offer once to help with what you "
+    "can do (a booking, a question the facts answer), and transfer if they "
+    "still insist. In every other case, and whenever either line is not "
+    f"'{OPEN_NOW_YES}', follow the Handing off to a human rules: "
+    "handoff_to_human, so a colleague calls back."
+)
+
 # Appended after the Current call block on an agent with the transfer tool.
 TRANSFER_SECTION: str = "\n".join(
     [
@@ -88,13 +105,8 @@ TRANSFER_SECTION: str = "\n".join(
         "- Putting the caller through to staff is for rare cases only: a "
         "complaint, an urgent matter that staff must handle themselves, or a "
         "caller who still insists on a person after you tried to help.",
-        "- Try to help first: when the caller asks for a person about "
-        "something you can do (a booking, a question the facts answer), offer "
-        "to do it yourself, and transfer only when they still insist.",
-        "- Transfer only when the Current call lines say that the business is "
-        f"open now and that staff can take the call, both '{OPEN_NOW_YES}'. "
-        "Otherwise, and for every other request for a person, use "
-        "handoff_to_human so a colleague calls back.",
+        TRANSFER_PRECEDENCE,
+        "- An emergency is never a transfer: follow the emergency rule above.",
         "- Before you transfer, tell the caller in one short sentence that you "
         "are putting them through to a colleague.",
     ]

@@ -146,6 +146,7 @@ describe("CallsTab transfers to staff", () => {
     expect(screen.getByText(t("callSettings.transfers.readiness.off"))).toBeTruthy();
     const number = screen.getByLabelText(new RegExp(t("callSettings.transfers.number"))) as HTMLInputElement;
     expect(number.value).toBe("+39 333 123 4567");
+    expect(screen.queryByText(t("callSettings.transfers.goesTo"))).toBeNull();
   });
 
   it("saves a new staff number to the profile and shows where calls go", async () => {
@@ -166,5 +167,8 @@ describe("CallsTab transfers to staff", () => {
       }),
     );
     expect(await waitFor(() => screen.getByText(t("callSettings.transfers.readiness.ready")))).toBeTruthy();
+    expect(screen.getByText(t("callSettings.transfers.goesTo"))).toBeTruthy();
+    expect(screen.getByText("+39 333 123 4567")).toBeTruthy();
+    expect(await waitFor(() => screen.getByText(t("formFields.autosave.saved")))).toBeTruthy();
   });
 });

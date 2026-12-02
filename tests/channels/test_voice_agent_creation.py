@@ -5,7 +5,9 @@ from typing import Any
 
 import pytest
 
+from app.adapters.voice.elevenlabs_call_prompt import TRANSFER_PRECEDENCE
 from app.schemas.exceptions.application_errors import ExternalServiceError
+from app.utilities.assembly.instruction_rule_sections import build_handoff_section
 from app.utilities.channels.voice_service import (
     MAX_CONCURRENT_CALLS,
     MAX_DAILY_CALLS,
@@ -123,6 +125,7 @@ class TestAgentCreation:
         assert set(prompt["built_in_tools"]) == {"end_call"}
         # Without the transfer tool the prompt has no transfer rules.
         assert "# Transfer to staff" not in prompt["prompt"]
+        assert TRANSFER_PRECEDENCE not in prompt["prompt"]
 
     def test_staff_transfer_is_offered_only_with_a_number_and_when_open(
         self,
@@ -156,7 +159,18 @@ class TestAgentCreation:
         # Rare cases only, and the prompt says the same.
         assert "complaint" in destination["condition"]
         assert "insists" in destination["condition"]
-        assert "# Transfer to staff" in agent_config["prompt"]["prompt"]
+        prompt_text = agent_config["prompt"]["prompt"]
+        assert "# Transfer to staff" in prompt_text
+        # The transfer rules say which rule wins over the phone instruction's
+        # handoff rules (a complaint, a request for a person), and when.
+        assert TRANSFER_PRECEDENCE in prompt_text
+        # It names the phone instruction's own handoff section.
+        [heading, *_] = build_handoff_section([], [], "Georgian (ka)")
+        assert heading == "# Handing off to a human"
+        assert "replace the Handing off to a human rules" in TRANSFER_PRECEDENCE
+        assert "transfer instead of calling handoff_to_human" in TRANSFER_PRECEDENCE
+        assert "offer once to help" in TRANSFER_PRECEDENCE
+        assert "whenever either line is not 'yes'" in TRANSFER_PRECEDENCE
         assert agent_config["dynamic_variables"] == {
             "dynamic_variable_placeholders": {
                 "is_open_now": "no",
