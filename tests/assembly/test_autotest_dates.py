@@ -64,9 +64,9 @@ def test_the_judge_reads_the_conversation_against_its_date() -> None:
         "business is closed (see its opening hours). Accept another time only "
         "if the assistant offers one within the opening hours.\n"
         "Local time at the business when the conversation started: Thursday "
-        f"2026-10-01 13:02. Next days: {NEXT_DAYS}. The assistant was told "
-        "this date and time, so a day it worked out from them (such as "
-        '"tomorrow") is not invented.\n'
+        f"2026-10-01 13:02. Next days: {NEXT_DAYS}. The assistant is told the "
+        "local date and time with every message, so a day it worked out from "
+        'them (such as "tomorrow") is not invented.\n'
     ) in judge_input
 
 

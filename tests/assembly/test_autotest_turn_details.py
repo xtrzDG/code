@@ -12,6 +12,7 @@ from app.schemas.domain.assistants import AutotestTranscriptLine
 from app.schemas.domain.reply_choices import ReplyChoices
 from app.schemas.dto.conversation_feed.conversation_views import ToolCallView
 from app.schemas.dto.conversations import AssistantReply, InboundMessage
+from app.schemas.typings.assistants.constrained_strings import LlmModelId
 from app.schemas.typings.conversations.constrained_strings import (
     ChoiceLabel,
     ChoicePromptText,
@@ -28,9 +29,12 @@ from app.utilities.assembly.autotest_prompts import (
     build_owner_check_continuation,
 )
 from app.utilities.assembly.autotest_turn_views import (
+    FALLBACK_JUDGE_TEXT,
     JUDGE_TRANSCRIPT_HEADER,
+    STAND_IN_JUDGE_TEXT,
     TOOL_TEXT_LIMIT,
     describe_reply_details,
+    describe_stand_in_judge,
 )
 from tests.assembly.autotest_run_helpers import run_one, start
 from tests.assembly.autotest_scripts import build_reply
@@ -187,4 +191,14 @@ def test_the_evaluation_judge_reads_the_transcript_as_recorded() -> None:
             "Customer: Hi",
             f"Assistant: {OFFERING_TEXT}",
         ]
+    )
+
+
+def test_a_grade_in_the_judge_models_place_names_the_model_by_its_role() -> None:
+    # Owners read the line: a model's role, never its id (neutral ids here).
+    chat_model = LlmModelId("test-chat-model")
+
+    assert describe_stand_in_judge(chat_model, chat_model) == STAND_IN_JUDGE_TEXT
+    assert describe_stand_in_judge(LlmModelId("test-fallback-model"), chat_model) == (
+        FALLBACK_JUDGE_TEXT
     )

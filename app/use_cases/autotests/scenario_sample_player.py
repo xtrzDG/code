@@ -182,7 +182,6 @@ class ScenarioSamplePlayer:
                 judge_notes=decision.notes,
             )
 
-        judge_model_id: LlmModelId = self._app_settings.llm_judge_model_id
         try:
             judge_response, judged_by = complete_with_stand_in(
                 self._judge_llm_adapter,
@@ -207,13 +206,15 @@ class ScenarioSamplePlayer:
             )
 
         cost += int(self._estimate_cost(judge_response, judged_by))
-        if judged_by != judge_model_id:
+        if judged_by != self._app_settings.llm_judge_model_id:
             # Another model graded (maybe the assistant's own family): say so.
             transcript = [
                 *transcript,
                 AutotestTranscriptLine(
                     author=MessageAuthor.SYSTEM,
-                    text=describe_stand_in_judge(judged_by, judge_model_id),
+                    text=describe_stand_in_judge(
+                        judged_by, self._app_settings.llm_model_id
+                    ),
                 ),
             ]
 

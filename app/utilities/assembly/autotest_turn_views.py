@@ -7,7 +7,8 @@ them under it; and, for the judge, the tools each reply called with their
 results, shortened, so "it came from a tool result" can be checked. The
 evaluation harness shows none of this, so its recorded requests stay the
 same. A conversation another model graded in the judge model's place ends
-with a line naming it, for the owner and the admins.
+with a line naming that model by its role, never by its id: owners read the
+line, and model ids are for platform admins (the warning logged names them).
 """
 
 from datetime import datetime
@@ -35,12 +36,19 @@ OPTION_SEPARATOR: str = " | "
 JUDGE_TRANSCRIPT_HEADER: str = (
     "Transcript (in brackets under an assistant reply: the tools it called, "
     "with their input and result shortened, and the options it offered to "
-    "tap; the customer saw only the reply and its options):"
+    "tap; the customer saw only the reply and its options; the notes may "
+    "name a tool but not copy its raw input, result or ids):"
 )
 # The last line of a conversation another model graded instead of the judge
-# model (the judge model declined to read it, or its provider failed).
+# model (the judge model declined to read it, or its provider failed): the
+# assistant's own chat model, asked in its place, or the fallback model
+# (LLM_FALLBACK_MODEL_ID) the call was rerun on.
 STAND_IN_JUDGE_TEXT: str = (
-    "(Graded by {model_id} instead of the judge model {judge_model_id}, "
+    "(Graded by the assistant's own chat model instead of the judge model, "
+    "which declined or could not answer.)"
+)
+FALLBACK_JUDGE_TEXT: str = (
+    "(Graded by the platform's fallback model instead of the judge model, "
     "which declined or could not answer.)"
 )
 
@@ -61,16 +69,17 @@ def describe_customer_today(local_now: datetime) -> str:
 def describe_judged_day(local_now: datetime) -> str:
     """
     The date the judge reads a conversation against: the date and next days
-    the assistant's context line gave it, so a day it worked out from them
+    the assistant's context line gave it when the conversation started (the
+    line comes with every message), so a day it worked out from them
     ("tomorrow") can be checked and is not taken for an invented one.
     """
 
     return (
         "Local time at the business when the conversation started: "
         f"{describe_local_now(local_now)}. Next days: "
-        f"{describe_next_days(local_now)}. The assistant was told this date "
-        'and time, so a day it worked out from them (such as "tomorrow") is '
-        "not invented."
+        f"{describe_next_days(local_now)}. The assistant is told the local "
+        "date and time with every message, so a day it worked out from them "
+        '(such as "tomorrow") is not invented.'
     )
 
 
@@ -116,12 +125,15 @@ def describe_tool_call(call: ToolCallView) -> str:
 
 
 def describe_stand_in_judge(
-    model_id: LlmModelId, judge_model_id: LlmModelId
+    model_id: LlmModelId, chat_model_id: LlmModelId
 ) -> MessageText:
-    """The transcript line naming the model that graded instead of the judge."""
+    """
+    The transcript line naming by its role the model (`model_id`) that graded
+    instead of the judge model: the chat model, else the fallback model.
+    """
 
     return MessageText(
-        STAND_IN_JUDGE_TEXT.format(model_id=model_id, judge_model_id=judge_model_id)
+        STAND_IN_JUDGE_TEXT if model_id == chat_model_id else FALLBACK_JUDGE_TEXT
     )
 
 

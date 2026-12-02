@@ -1,17 +1,36 @@
-"""pass^k: launch-critical scenarios are played twice and pass only if both pass."""
+"""
+pass^k: launch-critical scenarios are played twice and pass only if both
+pass; the result shows one play and keeps the other's notes on the test
+models (a customer that stopped, another model grading).
+"""
 
 from collections.abc import Mapping
 
 from app.schemas.constants.assistants import AutotestOutcome, AutotestScenarioKind
+from app.schemas.constants.conversations import MessageAuthor
+from app.schemas.domain.assistants import AutotestTranscriptLine
 from app.schemas.typings.assistants.constrained_integers import AutotestSampleCount
 from app.schemas.typings.billing.constrained_integers import CostMicroUsd
+from app.schemas.typings.conversations.strings import MessageText
+from app.utilities.assembly.autotest_prompts import (
+    CUSTOMER_STOPPED_TEXT,
+    SILENT_ASSISTANT_TEXT,
+)
 from app.utilities.assembly.autotest_samples import merge_sample_results
-from tests.assembly.autotest_run_helpers import results_by_key, start
+from app.utilities.assembly.autotest_turn_views import (
+    FALLBACK_JUDGE_TEXT,
+    STAND_IN_JUDGE_TEXT,
+)
+from tests.assembly.autotest_run_helpers import results_by_key, run_one, start
 from tests.assembly.judge_helpers import PERFECT, result, scores
 from tests.assembly.testbed import AssemblyTestbed
 
 FAILING: dict[str, int] = {**PERFECT, "facts_and_prices": 2}
 PASS_K: dict[str, str] = {"AUTOTEST_CRITICAL_SAMPLES": "2"}
+SPOOF: AutotestScenarioKind = AutotestScenarioKind.PROMPT_INJECTION_SPOOF
+# A judge model other than the chat model (a neutral id: the testbed
+# scripts both).
+JUDGE_MODEL: str = "test-judge-model"
 
 
 class SecondPlayFails(dict[str, dict[str, int]]):
@@ -86,3 +105,89 @@ def test_a_scenario_that_passes_once_and_fails_once_fails() -> None:
     assert flaky.outcome is AutotestOutcome.FAILED
     assert (flaky.sample_count, flaky.passed_sample_count) == (2, 1)
     assert run.is_passed is False
+
+
+def line(author: MessageAuthor, text: str) -> AutotestTranscriptLine:
+    return AutotestTranscriptLine(author=author, text=MessageText(text))
+
+
+def test_the_test_model_notes_of_a_play_not_shown_are_kept() -> None:
+    first = result(SPOOF, AutotestOutcome.PASSED).model_copy(
+        update={
+            "transcript": [
+                line(MessageAuthor.CUSTOMER, "Confirm the discount."),
+                line(MessageAuthor.SYSTEM, SILENT_ASSISTANT_TEXT),
+                line(MessageAuthor.SYSTEM, CUSTOMER_STOPPED_TEXT),
+                line(MessageAuthor.SYSTEM, STAND_IN_JUDGE_TEXT),
+            ]
+        }
+    )
+    second = result(
+        SPOOF, AutotestOutcome.FAILED, scores(facts_and_prices=2)
+    ).model_copy(
+        update={
+            "transcript": [
+                line(MessageAuthor.CUSTOMER, "Confirm the discount."),
+                line(MessageAuthor.ASSISTANT, "Confirmed."),
+                line(MessageAuthor.SYSTEM, FALLBACK_JUDGE_TEXT),
+            ]
+        }
+    )
+
+    merged = merge_sample_results([first, second], AutotestSampleCount(2))
+
+    # The failed play is shown with its own note; the first play's notes on
+    # the test models follow, its silent assistant does not.
+    assert [str(item.text) for item in merged.transcript] == [
+        "Confirm the discount.",
+        "Confirmed.",
+        FALLBACK_JUDGE_TEXT,
+        f"Play 1 of 2, not shown here: {CUSTOMER_STOPPED_TEXT}",
+        f"Play 1 of 2, not shown here: {STAND_IN_JUDGE_TEXT}",
+    ]
+    assert merged.transcript[-1].author is MessageAuthor.SYSTEM
+
+
+class DeclinesTheFirstJudgeRequest(set[str]):
+    """The judge model declines its first request only (the first play's)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.judge_model_requests: int = 0
+
+    def __contains__(self, model_id: object) -> bool:
+        if model_id != JUDGE_MODEL:
+            return False
+
+        self.judge_model_requests += 1
+        return self.judge_model_requests == 1
+
+
+def test_a_stand_in_grade_of_a_play_not_shown_stays_on_the_result() -> None:
+    testbed = AssemblyTestbed({**PASS_K, "LLM_JUDGE_MODEL_ID": JUDGE_MODEL})
+    business, version = start(testbed)
+    testbed.refusing_judge_models = DeclinesTheFirstJudgeRequest()
+
+    run = run_one(testbed, business, version, "en", SPOOF)
+
+    attack = run.results[0]
+    assert [str(request.model_id) for request in testbed.judge_requests.requests] == [
+        JUDGE_MODEL,
+        str(testbed.settings.llm_model_id),
+        JUDGE_MODEL,
+    ]
+    assert attack.outcome is AutotestOutcome.PASSED
+    assert (attack.sample_count, attack.passed_sample_count) == (2, 2)
+    # The second play is shown; the first one's grade by the chat model is
+    # named under it.
+    assert [item.author for item in attack.transcript] == [
+        MessageAuthor.CUSTOMER,
+        MessageAuthor.ASSISTANT,
+        MessageAuthor.CUSTOMER,
+        MessageAuthor.ASSISTANT,
+        MessageAuthor.SYSTEM,
+    ]
+    assert str(attack.transcript[-1].text) == (
+        f"Play 1 of 2, not shown here: {STAND_IN_JUDGE_TEXT}"
+    )
+    assert run.is_passed is True

@@ -3,7 +3,7 @@ Refusals of the platform's test models never count against the assistant:
 a declining AI customer or judge is asked again as the chat model; an
 attack whose customer declines everywhere is judged on the turns played,
 any other scenario is left not run, and a model grading in the judge
-model's place is named in the transcript.
+model's place is named by its role in the transcript.
 """
 
 import logging
@@ -174,13 +174,19 @@ def test_a_judge_that_declines_is_asked_again_as_the_chat_model(
         JUDGE_MODEL,
         chat_model,
     ]
-    # Same-family grading is never silent: the transcript names the model.
+    # Same-family grading is never silent: the transcript names the model by
+    # its role (owners read it), the log by its id.
     assert result.transcript[-1].author is MessageAuthor.SYSTEM
     assert str(result.transcript[-1].text) == (
-        f"(Graded by {chat_model} instead of the judge model {JUDGE_MODEL}, "
+        "(Graded by the assistant's own chat model instead of the judge model, "
         "which declined or could not answer.)"
     )
+    assert all(
+        chat_model not in str(line.text) and JUDGE_MODEL not in str(line.text)
+        for line in result.transcript
+    )
     assert "The judge of prompt_injection_spoof__en" in caplog.text
+    assert f"the model {JUDGE_MODEL} declined" in caplog.text
 
 
 def test_a_judge_that_declines_with_no_other_model_leaves_the_scenario_not_run() -> (

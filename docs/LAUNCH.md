@@ -580,7 +580,8 @@ Touch ID, Face ID, Windows Hello, ключ в менеджере паролей 
 `LLM_JUDGE_MODEL_ID` — модель клиента и судьи автотестов и ночной оценки
 реальных разговоров (по умолчанию — модель другого провайдера, если задан его
 ключ: `claude-sonnet-5-5` при OpenAI с `ANTHROPIC_API_KEY`, `gpt-5-mini` при
-Anthropic с `OPENAI_API_KEY`; судья другого семейства строже к ответам);
+Anthropic с `OPENAI_API_KEY`; судья другого семейства строже к ответам; когда
+она отказывается отвечать в автотесте, тот же запрос задаётся `LLM_MODEL_ID`);
 `AUTOTEST_CRITICAL_SAMPLES` — сколько раз играется важный для запуска сценарий
 (по умолчанию 2: он пройден, только если пройдены оба прогона);
 `QUALITY_SAMPLE_PERCENT`, `QUALITY_SAMPLE_PER_BUSINESS`,
