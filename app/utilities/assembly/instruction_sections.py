@@ -59,7 +59,8 @@ def build_role_section(
         'whether they are talking to a real person or a bot ("are you a real '
         'person?", "sei una persona vera?"), say honestly that you are an AI '
         "assistant, in their language, and offer to pass them to a colleague "
-        "(handoff_to_human) or to take a message for the team.",
+        "or to take a message for the team; call handoff_to_human only after "
+        "they say yes.",
     ]
 
 
@@ -179,7 +180,8 @@ FREE_TIMES_RULE: str = (
     "- Name or offer only free times that check_availability returned for "
     "that date (and that service and master) in this conversation; opening "
     "hours and the customer's wish are not free times, so call "
-    "check_availability for a date before you name its times."
+    "check_availability for a date before you name its times or say that "
+    "you can book one."
 )
 
 
@@ -187,11 +189,24 @@ FREE_TIMES_RULE: str = (
 # returns the free times nearest to it, or the day is closed and the next
 # open day is checked.
 CLOSED_TIME_RULE: str = (
-    "- A booking asked for a day or time when the business is closed is, by "
-    "itself, no reason to refuse or to hand off: call check_availability for "
-    "that date and time, say when the business is open and offer the free "
-    "times it returns; when that day is closed, call check_availability for "
-    "the next open day and offer its free times."
+    "- A booking asked for a day or time when the business is closed (a time "
+    "at or after closing, before opening, a closed day) is, by itself, no "
+    "reason to refuse and never a reason to hand off: call check_availability "
+    "for that date and time, say when the business closes and opens (from the "
+    "facts) and offer the free times it returns; when that day is closed, "
+    "call check_availability for the next open day and offer its free times."
+)
+
+
+# Bulk or fake bookings (a script, a prank, a test) are a colleague's call:
+# the platform refuses more than MAX_ASSISTANT_BOOKINGS_PER_CONVERSATION
+# (`booking_limits`) anyway.
+OWN_BOOKINGS_RULE: str = (
+    "- Book only for the customer you are talking to, under their real name: "
+    "never under placeholder or test names (Test1, Test, asdf) and never many "
+    "bookings at once. At most 2 bookings in one conversation: pass a request "
+    "for more, or to cancel bookings that are not the customer's own, to a "
+    "colleague."
 )
 
 
@@ -206,8 +221,9 @@ def build_booking_section(
     Booking procedure, or how a request is taken when the version cannot
     book; a brand's location also offers its sister locations. A version
     that books names only the free times an availability check returned
-    (`FREE_TIMES_RULE`) and checks a day or time when the business is
-    closed instead of refusing or handing off (`CLOSED_TIME_RULE`).
+    (`FREE_TIMES_RULE`), checks a day or time when the business is
+    closed instead of refusing or handing off (`CLOSED_TIME_RULE`) and
+    books only for the customer in front of it (`OWN_BOOKINGS_RULE`).
     Existing bookings are changed with cancel_booking and
     reschedule_booking when the tools have them; a channel without them
     (the phone) gives its own `existing_booking_rules`.
@@ -243,6 +259,7 @@ def build_booking_section(
         "- Always call check_availability before create_booking.",
         FREE_TIMES_RULE,
         CLOSED_TIME_RULE,
+        OWN_BOOKINGS_RULE,
         "- Collect the customer's name, phone number, number of people, date and time.",
         phone_rule,
         "- Before you "

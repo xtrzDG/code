@@ -125,9 +125,13 @@ a path here moves.
 
 - **Booking caps**: customers book at most 365 days ahead and 5 times a day
   per contact; anonymous bookings (website chat, phone) at most 200 a day
-  per business and 10 per client network
-  (`app/use_cases/bookings/booking_limits.py`;
-  `tests/operations/test_booking_daily_caps.py`).
+  per business and 10 per client network; one conversation holds at most 2
+  upcoming bookings, test chats too, and one model response books at most
+  once (`app/use_cases/bookings/booking_limits.py`,
+  `app/use_cases/conversations/replies/tool_call_guards.py`;
+  `tests/operations/test_booking_daily_caps.py`,
+  `tests/operations/test_booking_conversation_cap.py`,
+  `tests/brain/test_tool_call_guards.py`).
 - **Platform brakes**: a SUPER admin pauses every assistant at once (step-up,
   a reason, audited), and at `PLATFORM_DAILY_SPEND_STOP_PERCENT` of the
   daily budget every assistant stops calling the model until UTC midnight:

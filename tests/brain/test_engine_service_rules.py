@@ -146,6 +146,7 @@ def test_after_hours_flag_follows_the_business_time_zone_and_holidays() -> None:
     assert "Thursday 2026-10-01 02:00" not in night_turn
     assert "Friday 2026-10-02 02:00 (Asia/Tbilisi)" in night_turn
     assert "The business is closed right now" in night_turn
+    assert "staff reply later; you answer and book as usual." in night_turn
 
 
 def test_open_hours_are_not_flagged() -> None:

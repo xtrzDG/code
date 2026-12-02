@@ -11,12 +11,15 @@ from app.schemas.domain.reply_choices import ReplyChoices
 PARAGRAPH_BREAK: str = "\n\n"
 # Ignored when comparing a reply's last line with the prompt.
 TRAILING_MARKS: re.Pattern[str] = re.compile(r"[\s.!?…:;,؟。！？]+$")
+# What ends the sentence before a prompt the last line closes with.
+SENTENCE_ENDS: str = ".!?…:;؟。！？"
 
 
 def close_with_prompt(text: str, choices: ReplyChoices | None) -> str:
     """
     The reply followed by the choices' prompt, unless its last line already
-    asks the same (the model was told not to repeat it, but may).
+    asks the same, alone or as its last sentence ("I can book that. Which
+    service would you like?"): the model was told not to repeat it, but may.
     """
 
     if choices is None:
@@ -24,10 +27,25 @@ def close_with_prompt(text: str, choices: ReplyChoices | None) -> str:
 
     prompt: str = str(choices.prompt)
     last_line: str = text.rstrip().rsplit("\n", 1)[-1]
-    if comparable(last_line) == comparable(prompt) or not text.strip():
+    if ends_with_prompt(last_line, prompt) or not text.strip():
         return text if text.strip() else prompt
 
     return f"{text.rstrip()}{PARAGRAPH_BREAK}{prompt}"
+
+
+def ends_with_prompt(line: str, prompt: str) -> bool:
+    """
+    Whether the line is the prompt, or ends with it as a sentence of its
+    own (after a sentence's end, never in the middle of one).
+    """
+
+    line_text: str = comparable(line)
+    asked: str = comparable(prompt)
+    if not asked or not line_text.endswith(asked):
+        return False
+
+    before: str = line_text.removesuffix(asked).rstrip()
+    return not before or before[-1] in SENTENCE_ENDS
 
 
 def number_the_options(text: str, choices: ReplyChoices) -> str:
