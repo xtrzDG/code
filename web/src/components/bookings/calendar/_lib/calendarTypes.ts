@@ -34,13 +34,33 @@ export function filledGrid(grid: BookingGrid): CalendarGrid {
   };
 }
 
-/** Day: places as columns over the hours; Week: the load heatmap; Nights: rooms × nights. */
-export type CalendarView = "day" | "week" | "nights";
+/**
+ * Day: places as columns over the hours; Week: the days as columns over
+ * the hours; Month: the days with their counts; Occupancy: the load
+ * heatmap of a week; Nights: rooms × nights.
+ */
+export type CalendarView = "day" | "week" | "month" | "occupancy" | "nights";
 
-const CALENDAR_VIEWS: readonly CalendarView[] = ["day", "week", "nights"];
+const CALENDAR_VIEWS: readonly CalendarView[] = ["day", "week", "month", "occupancy", "nights"];
+
+/** What a booking's colour says: its status, or its service. */
+export type ColourMode = "status" | "service";
+
+/** The calendar's settings kept in the address: the colours and whether cancelled bookings show. */
+export interface CalendarOptions {
+  colour: ColourMode;
+  showCancelled: boolean;
+}
 
 export function isCalendarView(value: string | null | undefined): value is CalendarView {
   return (CALENDAR_VIEWS as readonly string[]).includes(value ?? "");
+}
+
+/** What a new booking started on the calendar is filled in with ("" for a place: any). */
+export interface CalendarDraft {
+  date: string;
+  time?: string;
+  resourceId: string;
 }
 
 /** Where a dragged (or keyboard-moved) booking would land. */

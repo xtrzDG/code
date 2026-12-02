@@ -4069,7 +4069,7 @@
       },
       "BookingDocument": {
         "additionalProperties": false,
-        "description": "Booking of a resource (concept table `bookings`); times are UTC.\n\nA booking of a service, package or room type names it\n(`service_item_id`) and keeps what it was booked with: the\n`buffer_minutes` its resource stays blocked after `ends_at`, and its\nvalue (`value_minor` in `currency_code`: the service price, or the\nnightly rates of the stay's nights). Without a priced item the value\nis unknown (None).\n\n`last_status_change` is the last status change staff made in the\ncabinet, which they may undo for a short while; any other change of\nthe status (the customer cancelling, an undo) clears it.\n\n`origin` marks a booking the waitlist filled (a freed place a waiting\ncustomer took) or one a rebooking campaign brought back, for the\nrevenue lines of the value report; None for every other booking.\n\n`booking_system_booking` is the booking as the platform wrote it to the\nbooking system its resource follows (Cal.com), None until written.\n\n`deposit` is the deposit asked for the booking (`DepositRequestDocument`\nholds the rest), None when none was; `deposit_status` repeats its state\nat the top level, where the reports' grouped counts read it (1190).\n\n`manage_link_generation` is signed inside every manage link of the\nbooking: staff revoking the links sent so far draw a new one, and only\nlinks of the current generation open (0 until the first revocation).",
+        "description": "Booking of a resource (concept table `bookings`); times are UTC.\n\nA booking of a service, package or room type names it\n(`service_item_id`) and keeps what it was booked with: the\n`buffer_minutes` its resource stays blocked after `ends_at`, and its\nvalue (`value_minor` in `currency_code`: the service price, or the\nnightly rates of the stay's nights). Without a priced item the value\nis unknown (None).\n\n`last_status_change` is the last status change staff made in the\ncabinet, which they may undo for a short while; any other change of\nthe status (the customer cancelling, an undo) clears it.\n\n`origin` marks a booking the waitlist filled (a freed place a waiting\ncustomer took) or one a rebooking campaign brought back, for the\nrevenue lines of the value report; None for every other booking.\n\n`booking_system_booking` is the booking as the platform wrote it to the\nbooking system its resource follows (Cal.com), None until written.\n\n`deposit` is the deposit asked for the booking (`DepositRequestDocument`\nholds the rest), None when none was; `deposit_status` repeats its state\nat the top level, where the reports' grouped counts read it (1190).\n\n`manage_link_generation` is signed inside every manage link of the\nbooking: staff revoking the links sent so far draw a new one, and only\nlinks of the current generation open (0 until the first revocation).\n\n`is_added_by_staff` marks a booking staff added in the cabinet (its\n`source_channel` is where the customer reached them); False for the\nassistant's, a guest's and the public API's.",
         "properties": {
           "booking_system_booking": {
             "anyOf": [
@@ -4161,6 +4161,11 @@
             "title": "Id",
             "type": "string"
           },
+          "is_added_by_staff": {
+            "default": false,
+            "title": "Is Added By Staff",
+            "type": "boolean"
+          },
           "is_sandbox": {
             "default": false,
             "title": "Is Sandbox",
@@ -4240,7 +4245,7 @@
             "type": "string"
           },
           "schema_version": {
-            "default": "7",
+            "default": "8",
             "title": "Schema Version",
             "type": "string"
           },
@@ -5021,8 +5026,21 @@
       },
       "BookingView": {
         "additionalProperties": false,
-        "description": "Booking rendered in the business time zone. `conversation_id`: the\nconversation it was made in; `language`: the customer's language for\ntexts about it; `reminder_sent_at`: when their reminder went out. A\nbooking of a service, package or room type names it with its value\n(`value_minor` in `currency_code`); `deposit`: the deposit asked for.\n`is_health_note_withheld`: health notes hidden from this viewer (PRIV-10).",
+        "description": "Booking rendered in the business time zone. `conversation_id`: the\nconversation it was made in; `language`: the customer's language for\ntexts about it; `reminder_sent_at`: when their reminder went out. A\nbooking of a service, package or room type names it with its value\n(`value_minor` in `currency_code`) and its place's `buffer_minutes`\nafter it; `deposit`: the deposit asked for; `is_added_by_staff`: added\nin the cabinet. `is_health_note_withheld`: health notes hidden (PRIV-10).",
         "properties": {
+          "buffer_minutes": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buffer Minutes"
+          },
           "business_id": {
             "title": "Business Id",
             "type": "string"
@@ -5126,6 +5144,11 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "is_added_by_staff": {
+            "default": false,
+            "title": "Is Added By Staff",
+            "type": "boolean"
           },
           "is_health_note_withheld": {
             "default": false,

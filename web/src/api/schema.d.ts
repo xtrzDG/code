@@ -7854,6 +7854,10 @@ export interface components {
          *     `manage_link_generation` is signed inside every manage link of the
          *     booking: staff revoking the links sent so far draw a new one, and only
          *     links of the current generation open (0 until the first revocation).
+         *
+         *     `is_added_by_staff` marks a booking staff added in the cabinet (its
+         *     `source_channel` is where the customer reached them); False for the
+         *     assistant's, a guest's and the public API's.
          */
         BookingDocument: {
             booking_system_booking?: components["schemas"]["BookingSystemBookingRef"] | null;
@@ -7879,6 +7883,11 @@ export interface components {
             /** Id */
             id?: string;
             /**
+             * Is Added By Staff
+             * @default false
+             */
+            is_added_by_staff: boolean;
+            /**
              * Is Sandbox
              * @default false
              */
@@ -7902,7 +7911,7 @@ export interface components {
             resource_id: string;
             /**
              * Schema Version
-             * @default 7
+             * @default 8
              */
             schema_version: string;
             /** Service Item Id */
@@ -8208,10 +8217,13 @@ export interface components {
          *     conversation it was made in; `language`: the customer's language for
          *     texts about it; `reminder_sent_at`: when their reminder went out. A
          *     booking of a service, package or room type names it with its value
-         *     (`value_minor` in `currency_code`); `deposit`: the deposit asked for.
-         *     `is_health_note_withheld`: health notes hidden from this viewer (PRIV-10).
+         *     (`value_minor` in `currency_code`) and its place's `buffer_minutes`
+         *     after it; `deposit`: the deposit asked for; `is_added_by_staff`: added
+         *     in the cabinet. `is_health_note_withheld`: health notes hidden (PRIV-10).
          */
         BookingView: {
+            /** Buffer Minutes */
+            buffer_minutes?: number | null;
             /** Business Id */
             business_id: string;
             /** Contact Id */
@@ -8235,6 +8247,11 @@ export interface components {
             end_time?: string | null;
             /** Id */
             id: string;
+            /**
+             * Is Added By Staff
+             * @default false
+             */
+            is_added_by_staff: boolean;
             /**
              * Is Health Note Withheld
              * @default false

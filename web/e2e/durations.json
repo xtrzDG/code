@@ -15,6 +15,7 @@
   "booking-dialog.spec.ts": 11.7,
   "booking-page.spec.ts": 9.7,
   "booking-time.spec.ts": 5.3,
+  "bookings-calendar-views.spec.ts": 12,
   "bookings-calendar.spec.ts": 15.5,
   "brands.spec.ts": 48.7,
   "businesses.spec.ts": 15.8,

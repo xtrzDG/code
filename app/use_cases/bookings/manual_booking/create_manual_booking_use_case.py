@@ -82,9 +82,8 @@ BOOKING_ENTITY: AuditEntityName = AuditEntityName("booking")
 
 class CreateManualBookingUseCase(UseCaseContract[ManualBookingCommand, BookingResult]):
     """
-    Booking added by staff in the cabinet (concept: manual adding).
-
-    The phone is parsed with the given country hint (else the business's).
+    Booking added by staff in the cabinet (concept: manual adding). The
+    phone is parsed with the given country hint (else the business's).
     From a conversation card (`conversation_id`) the booking is linked to
     it, made for its customer (name and phone updated) and comes from its
     channel; otherwise a contact with the phone is reused, else a new one
@@ -92,8 +91,8 @@ class CreateManualBookingUseCase(UseCaseContract[ManualBookingCommand, BookingRe
     made busy are enforced under the business lock; the online limits
     (minimum notice, maximum party) are not. A service (`service_item_id`)
     is booked with one of its performers, for its length unless staff give
-    another, with its buffer and value. The customer's language (given,
-    else the contact's, else the business default) is kept. Audited.
+    another, with its buffer and value, and the customer's language (given,
+    else the contact's, else the business default). Audited.
     """
 
     def __init__(
@@ -254,6 +253,7 @@ class CreateManualBookingUseCase(UseCaseContract[ManualBookingCommand, BookingRe
                 buffer_minutes=chosen.choice.buffer_minutes,
                 value_minor=booked.value_minor,
                 currency_code=booked.currency_code,
+                is_added_by_staff=input_data.is_added_by_staff,
                 created_at=now,
                 updated_at=now,
             )

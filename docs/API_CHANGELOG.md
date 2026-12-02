@@ -11,6 +11,22 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-02 — Bookings: the buffer after a booking and whether staff added it
+
+Spec: `7508fc6aa3916209`
+
+Two fields on every `BookingView` (the bookings list, the calendar's
+`GET /v1/businesses/{business_id}/bookings/grid`, a created, moved or
+cancelled booking), for the cabinet's calendar:
+
+- **Added** `BookingView.buffer_minutes`: the minutes the booking's place
+  stays blocked after it ends (its service's buffer), null when it has none.
+- **Added** `BookingView.is_added_by_staff`: true for a booking staff added
+  in the cabinet (`POST /v1/businesses/{business_id}/bookings`), whose
+  `source_channel` is where the customer reached them; false for the
+  assistant's, a guest's and the public API's, and for bookings made before
+  this release.
+
 ## 2026-11-28 — Stripe: a new card is saved through Checkout; a charge Stripe declined is paid, not given a new card
 
 Spec: `18ba9ee04dcd9adf`

@@ -34,7 +34,7 @@ describe.each(Object.entries(LANGUAGES))("names that hold what they show, in %s"
 
   it("a calendar block's name starts with what the block shows", () => {
     const { block } = messages.bookingCalendar;
-    const name = interpolate(block.label, { shown: "10:00–11:00, Anna Schmidt", place: "Nino", status: "Confirmed" });
+    const name = interpolate(block.label, { shown: "10:00–11:00, Anna Schmidt", place: "Nino", status: "Confirmed", source: "Phone" });
 
     expect(holdsShownWords(name, "10:00–11:00 Anna Schmidt")).toBe(true);
   });
