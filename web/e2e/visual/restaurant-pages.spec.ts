@@ -14,8 +14,12 @@ import { DESKTOP, PHONE } from "./clock";
 import { conversationWith, customerNamed, openRestaurant, screenOf, type Restaurant } from "./restaurant";
 import { shoot, test, type Shot, type Theme } from "./shots";
 
-/** The audit log lists what this run's own visits did, at the times they did it. */
-const auditEntries = (page: Page) => [page.locator("table tbody")];
+/**
+ * The audit log lists what this run's own visits did, at the times they did
+ * it; how far the chain check got depends on how many entries the tests
+ * running alongside had written when it ran.
+ */
+const auditEntries = (page: Page) => [page.locator("table tbody"), page.locator("[data-audit-chain-details]")];
 
 /** Pages the route tour does not walk. */
 async function morePages(restaurant: Restaurant, request: Parameters<typeof customerNamed>[0]): Promise<string[]> {
