@@ -14,9 +14,11 @@ login codes are delivered and the call recording rules. Prices are kept in
 the business's currency and bookings are computed in its time zone.
 
 The first market is Italy (the pilot country; plans are priced in EUR). The
-owner's cabinet, the public site, the help center, the owner-facing texts
-and the legal texts come in English and Italian; the Italian texts are a
-team draft awaiting a native speaker's review. The assistant itself speaks
+owner's cabinet, the public site, the help center and the owner-facing texts
+come in English, Spanish, Russian, French and Italian; the Italian texts are
+a team draft and the Spanish, Russian and French ones translators' drafts,
+all awaiting a native speaker's review. The legal texts bind in English; a
+translation of one is a courtesy translation. The assistant itself speaks
 the customers' languages (the website chat alone has 30), whatever the
 owner's interface language.
 

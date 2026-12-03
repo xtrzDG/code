@@ -24,6 +24,14 @@ export const legalPagesIt: Translation<typeof legalPagesEn> = {
   document: {
     upcoming: "Una nuova versione entra in vigore il {date}; è già pubblicata.",
     otherLanguage: "Questo testo non è ancora disponibile nella tua lingua; viene mostrato in {language}.",
+    // A translated text: the English one binds (the DPA is accepted in English).
+    translation: {
+      title: "Traduzione di cortesia",
+      text: "Questa traduzione è fornita solo per comodità. Il testo giuridicamente vincolante è la versione inglese, che prevale in caso di qualsiasi differenza.",
+      englishLink: "Leggi la versione inglese",
+      showEnglish: "Mostra la versione inglese",
+      showTranslation: "Mostra la traduzione",
+    },
   },
   unavailable: "Al momento non è stato possibile caricare il testo. Riprova più tardi.",
   dpaLead: "Ogni attività sulla piattaforma accetta questo accordo nel proprio pannello prima di andare online; descrive come vengono trattati i dati dei clienti per conto dell'attività.",

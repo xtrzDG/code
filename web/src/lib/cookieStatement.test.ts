@@ -3,8 +3,9 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { LOCALE_COOKIE } from "@/i18n/config";
+import { CABINET_LANGUAGES, LOCALE_COOKIE } from "@/i18n/config";
 import { ATTRIBUTION_COOKIE } from "@/lib/attribution";
+import { BINDING_LEGAL_LANGUAGE } from "@/lib/legalTranslation";
 import { MOTION_COOKIE } from "@/lib/motionPreference";
 import { SIDEBAR_COOKIE } from "@/lib/shellPreferences";
 import { THEME_COOKIE } from "@/lib/theme";
@@ -43,6 +44,14 @@ function rowOf(text: string, cookie: string): string[] | undefined {
 
 const LEGAL_DIRECTORY = path.resolve(__dirname, "..", "..", "..", "docs", "legal");
 
+/** How each language's statement says "only with your consent", "6 months" and "Cookie settings". */
+const STATEMENT_WORDS: Partial<Record<string, { onlyWithConsent: string; sixMonths: string; cookieSettings: string }>> = {
+  en: { onlyWithConsent: "Only with your consent\\.", sixMonths: "6 months", cookieSettings: "Cookie settings" },
+  es: { onlyWithConsent: "Solo con su consentimiento\\.", sixMonths: "6 meses", cookieSettings: "Configuración de cookies" },
+  fr: { onlyWithConsent: "Uniquement avec votre consentement\\.", sixMonths: "6 mois", cookieSettings: "Paramètres des cookies" },
+  ru: { onlyWithConsent: "Только с вашего согласия\\.", sixMonths: "6 месяцев", cookieSettings: "Настройки cookie" },
+};
+
 /** The newest statement's files by language: the one in force or announced next. */
 function latestStatement(): Map<string, string> {
   const files = readdirSync(LEGAL_DIRECTORY).filter((name) => /^cookies-\d{4}-\d{2}-\d{2}\.[a-z]{2}\.md$/.test(name));
@@ -57,8 +66,11 @@ function latestStatement(): Map<string, string> {
 describe("the cookie statement", () => {
   const statement = latestStatement();
 
-  it("is published in English, the legal texts' only language today (docs/legal/README.md)", () => {
-    expect([...statement.keys()].sort()).toEqual(["en"]);
+  it("is published in English, the binding text, and translated only into cabinet languages (docs/legal/README.md)", () => {
+    expect(statement.has(BINDING_LEGAL_LANGUAGE)).toBe(true);
+    for (const language of statement.keys()) {
+      expect(CABINET_LANGUAGES, language).toContain(language);
+    }
   });
 
   it.each(COOKIES)("lists %s with its purpose and lifetime in every language", (cookie) => {
@@ -74,10 +86,13 @@ describe("the cookie statement", () => {
     // The banner (components/consent) asks for aw_attr; aw_consent lives CONSENT_MAX_AGE_SECONDS.
     expect(CONSENT_MAX_AGE_SECONDS).toBeGreaterThanOrEqual(182 * 24 * 60 * 60);
     expect(CONSENT_MAX_AGE_SECONDS).toBeLessThanOrEqual(184 * 24 * 60 * 60);
-    for (const text of statement.values()) {
-      expect(rowOf(text, ATTRIBUTION_COOKIE)?.[1]).toMatch(/^Only with your consent\./);
-      expect(rowOf(text, CONSENT_COOKIE)?.[2]).toBe("6 months");
-      expect(text).toContain("Cookie settings");
+    for (const [language, text] of statement) {
+      const words = STATEMENT_WORDS[language];
+      expect(words, `the ${language} statement's words in STATEMENT_WORDS`).toBeDefined();
+      expect(rowOf(text, ATTRIBUTION_COOKIE)?.[1]).toMatch(new RegExp(`^${words?.onlyWithConsent ?? "-"}`));
+      expect(rowOf(text, CONSENT_COOKIE)?.[2]).toBe(words?.sixMonths);
+      // The footer link's label on the public site (cookieConsent.settings).
+      expect(text).toContain(words?.cookieSettings);
     }
   });
 });
@@ -131,7 +146,9 @@ function storageSection(text: string): string {
 }
 
 describe("the cookie statement's storage section", () => {
-  const statement = latestStatement();
+  // Checked in the binding English text: a courtesy translation keeps its
+  // sections (tests/legal) and is reviewed against the English one.
+  const statement = new Map([...latestStatement()].filter(([language]) => language === BINDING_LEGAL_LANGUAGE));
   const widget = widgetSource();
 
   it("says the chat page keeps the conversation for the tab only and removes an older copy", () => {

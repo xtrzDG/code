@@ -12,6 +12,9 @@
 
 import type { Translation } from "../../translate";
 import { adminNichesIt } from "./niches/adminNiches.it";
+import { adminNichesEs } from "./niches/adminNiches.es";
+import { adminNichesRu } from "./niches/adminNiches.ru";
+import { adminNichesFr } from "./niches/adminNiches.fr";
 import { adminNichesEn } from "./niches/adminNiches.en";
 
 export const nichesSectionEn = {
@@ -20,4 +23,16 @@ export const nichesSectionEn = {
 
 export const nichesSectionIt: Translation<typeof nichesSectionEn> = {
   adminNiches: adminNichesIt,
+};
+
+export const nichesSectionEs: Translation<typeof nichesSectionEn> = {
+  adminNiches: adminNichesEs,
+};
+
+export const nichesSectionRu: Translation<typeof nichesSectionEn> = {
+  adminNiches: adminNichesRu,
+};
+
+export const nichesSectionFr: Translation<typeof nichesSectionEn> = {
+  adminNiches: adminNichesFr,
 };

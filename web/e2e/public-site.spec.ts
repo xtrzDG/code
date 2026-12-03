@@ -2,15 +2,17 @@ import type { Schema } from "../src/api/types";
 import { rateSourceKey } from "../src/lib/publicSite/prices";
 import { API_URL } from "./support/env";
 import { expect, test } from "./support/fixtures";
-import { en, it } from "./support/messages";
+import { en, es, fr, it, ru } from "./support/messages";
 
 /**
  * The public site around the cabinet: every page in its language under its
- * own address (/en, /it/for/hotel, /it/privacy) with hreflang alternates,
+ * own address (/en, /es/for/hotel, /it/privacy) with hreflang alternates for
+ * the five languages,
  * structured data and a sitemap; the footer's links all open; the legal
  * texts say they are drafts; prices never show a raw conversion.
  */
-const DICTIONARIES = { en, it } as const;
+const DICTIONARIES = { en, es, ru, fr, it } as const;
+const LANGUAGES = ["en", "es", "ru", "fr", "it"] as const;
 
 test.describe("the public site", () => {
   test("sends the root and a legal page without a language to the reader's", async ({ page }) => {
@@ -22,7 +24,7 @@ test.describe("the public site", () => {
     await expect(page).toHaveURL(/\/en\/privacy$/);
   });
 
-  for (const locale of ["en", "it"] as const) {
+  for (const locale of LANGUAGES) {
     test(`renders a niche page in ${locale} with its alternates and structured data`, async ({ page }) => {
       const t = DICTIONARIES[locale];
       await page.goto(`/${locale}/for/restaurant`);
@@ -31,7 +33,7 @@ test.describe("the public site", () => {
       await expect(page.getByText(t.nichePage.eyebrow)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/${locale}/for/restaurant$`));
-      for (const alternate of ["it", "en", "x-default"]) {
+      for (const alternate of [...LANGUAGES, "x-default"]) {
         await expect(page.locator(`link[rel="alternate"][hreflang="${alternate}"]`)).toHaveCount(1);
       }
       const structured = await page.locator('script[type="application/ld+json"]').first().textContent();
@@ -44,7 +46,8 @@ test.describe("the public site", () => {
 
   test("answers 404 for an unknown kind of business or language", async ({ request }) => {
     expect((await request.get("/en/for/spaceships")).status()).toBe(404);
-    expect((await request.get("/fr")).status()).toBe(404);
+    expect((await request.get("/de")).status()).toBe(404);
+    expect((await request.get("/fr")).status()).toBe(200);
   });
 
   test("links every footer page to a page that opens", async ({ page, request }) => {
@@ -83,8 +86,11 @@ test.describe("the public site", () => {
 
   test("lists the public pages in the sitemap and points robots to it", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/it/for/restaurant");
-    expect(sitemap).toContain('hreflang="it"');
+    for (const locale of LANGUAGES) {
+      expect(sitemap).toContain(`/${locale}/for/restaurant`);
+      expect(sitemap).toContain(`hreflang="${locale}"`);
+    }
+    expect(sitemap).toContain('hreflang="x-default"');
     // Drafts are not offered to search engines.
     expect(sitemap).not.toContain("/en/terms");
     const robots = await (await request.get("/robots.txt")).text();

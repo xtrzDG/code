@@ -18,12 +18,16 @@ class CallForwardingCondition(StrEnum):
 class CabinetLanguage(StrEnum):
     """
     The languages the owner cabinet is translated into, in the order of the
-    cabinet's language list (`web/src/i18n/config.ts`). Every owner-facing
-    catalog text exists in each of them; English is the only fallback.
+    cabinet's language list (`web/src/i18n/config.ts`, LOCALES: English,
+    Spanish, Russian, French, Italian). Every owner-facing catalog text
+    exists in each of them; English is the only fallback.
     """
 
-    ITALIAN = "it"
     ENGLISH = "en"
+    SPANISH = "es"
+    RUSSIAN = "ru"
+    FRENCH = "fr"
+    ITALIAN = "it"
 
 
 CABINET_LANGUAGES: tuple[CabinetLanguage, ...] = tuple(CabinetLanguage)

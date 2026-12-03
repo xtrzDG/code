@@ -7,13 +7,17 @@ API and the worker at startup, never at the first message. Catalog texts
 are built into module constants and registries at import, so an unknown key
 fails at startup too.
 
-Values come in a fixed order (English, then Italian) so a LocalizedText
-reads the same in every process.
+Values come in a fixed order (the cabinet's: English, Spanish, Russian,
+French, Italian) so a LocalizedText reads the same in every process.
 """
 
 from pathlib import Path
 
-from app.schemas.constants.localization import CabinetLanguage, TextReviewStatus
+from app.schemas.constants.localization import (
+    CABINET_LANGUAGES,
+    CabinetLanguage,
+    TextReviewStatus,
+)
 from app.schemas.dto.localization import LocalizedText
 from app.schemas.dto.text_catalog import TextCatalog, TextCatalogFile
 from app.schemas.typings.localization.constrained_strings import (
@@ -31,10 +35,7 @@ from app.utilities.localization.text_catalog_files import (
 OWNER_TEXTS_DIRECTORY: Path = (
     Path(__file__).resolve().parents[2] / "registries" / "localization" / "texts"
 )
-VALUE_ORDER: tuple[CabinetLanguage, ...] = (
-    CabinetLanguage.ENGLISH,
-    CabinetLanguage.ITALIAN,
-)
+VALUE_ORDER: tuple[CabinetLanguage, ...] = CABINET_LANGUAGES
 
 OWNER_TEXT_CATALOG: TextCatalog = read_text_catalog(OWNER_TEXTS_DIRECTORY)
 

@@ -18,6 +18,15 @@ import { referralsEn } from "./referrals/referrals.en";
 import { adminPartnersIt } from "./referrals/adminPartners.it";
 import { partnerPortalIt } from "./referrals/partnerPortal.it";
 import { referralsIt } from "./referrals/referrals.it";
+import { adminPartnersEs } from "./referrals/adminPartners.es";
+import { partnerPortalEs } from "./referrals/partnerPortal.es";
+import { referralsEs } from "./referrals/referrals.es";
+import { adminPartnersRu } from "./referrals/adminPartners.ru";
+import { partnerPortalRu } from "./referrals/partnerPortal.ru";
+import { referralsRu } from "./referrals/referrals.ru";
+import { adminPartnersFr } from "./referrals/adminPartners.fr";
+import { partnerPortalFr } from "./referrals/partnerPortal.fr";
+import { referralsFr } from "./referrals/referrals.fr";
 
 export const referralsSectionEn = {
   referrals: referralsEn,
@@ -29,4 +38,22 @@ export const referralsSectionIt: Translation<typeof referralsSectionEn> = {
   referrals: referralsIt,
   partnerPortal: partnerPortalIt,
   adminPartners: adminPartnersIt,
+};
+
+export const referralsSectionEs: Translation<typeof referralsSectionEn> = {
+  referrals: referralsEs,
+  partnerPortal: partnerPortalEs,
+  adminPartners: adminPartnersEs,
+};
+
+export const referralsSectionRu: Translation<typeof referralsSectionEn> = {
+  referrals: referralsRu,
+  partnerPortal: partnerPortalRu,
+  adminPartners: adminPartnersRu,
+};
+
+export const referralsSectionFr: Translation<typeof referralsSectionEn> = {
+  referrals: referralsFr,
+  partnerPortal: partnerPortalFr,
+  adminPartners: adminPartnersFr,
 };

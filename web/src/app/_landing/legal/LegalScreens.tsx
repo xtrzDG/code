@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getI18n } from "@/i18n/server";
 import { isCabinetLanguage } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
+import { legalPath } from "@/lib/publicSite/paths";
 
 import { ContactDetails } from "./ContactDetails";
 import { loadDpaText, loadLegalOverview, loadLegalText, loadSupportContacts, type LegalTextKind } from "./legalData";
@@ -17,7 +18,11 @@ function Unavailable({ t }: { t: Translator["t"] }) {
   );
 }
 
-/** "/ru/terms", "/ka/privacy", "/en/security": the text in force, from GET /v1/legal/{kind}. */
+/**
+ * "/ru/terms", "/es/privacy", "/en/security": the text in force, from GET
+ * /v1/legal/{kind}, in the page's language when a translation of that
+ * version exists (with the courtesy translation's note), else in English.
+ */
 export async function LegalDocumentScreen({ locale, kind }: { locale: string; kind: LegalTextKind }) {
   if (!isCabinetLanguage(locale)) {
     notFound();
@@ -33,6 +38,7 @@ export async function LegalDocumentScreen({ locale, kind }: { locale: string; ki
           text={document.text}
           language={document.language}
           upcomingVersion={document.upcoming_version ?? null}
+          englishHref={legalPath("en", kind)}
         />
       ) : (
         <Unavailable t={translator.t} />
@@ -57,6 +63,7 @@ export async function DpaScreen({ locale }: { locale: string }) {
           text={dpa.text}
           language={dpa.language}
           lead={translator.t("legalPages.dpaLead")}
+          englishHref={legalPath("en", "dpa")}
         />
       ) : (
         <Unavailable t={translator.t} />

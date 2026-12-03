@@ -100,7 +100,9 @@ def test_each_text_ends_with_the_link_in_the_recipients_language() -> None:
     assert text(StaffTextStyle.BRIEF, "it", None).startswith(
         "Notifica di prova · Salobie Bia"
     )
-    assert text(StaffTextStyle.BRIEF, "fr", None).startswith("Test notification")
+    assert text(StaffTextStyle.BRIEF, "fr", None).startswith(
+        "Notification de test · Salobie Bia"
+    )
     # Georgian is not in the catalog: that recipient reads the English link line.
     assert text(StaffTextStyle.DETAILED, "ka", LINK) == (
         f"Nino: tooth hurts, +995 555 12 34 56\nOpen: {LINK}"

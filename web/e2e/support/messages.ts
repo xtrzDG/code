@@ -4,4 +4,7 @@
  */
 
 export { en } from "../../src/i18n/messages/en";
+export { es } from "../../src/i18n/messages/es";
+export { fr } from "../../src/i18n/messages/fr";
 export { it } from "../../src/i18n/messages/it";
+export { ru } from "../../src/i18n/messages/ru";

@@ -58,6 +58,7 @@ def test_visitors_see_the_seeded_demos_in_their_language() -> None:
         english = list_demos(client)
         italian = list_demos(client, "it")
         russian = list_demos(client, "ru")
+        german = list_demos(client, "de")
 
     assert english["messages_per_hour"] == 20
     by_name = {demo["business_name"]: demo for demo in english["demos"]}
@@ -73,11 +74,15 @@ def test_visitors_see_the_seeded_demos_in_their_language() -> None:
         demo for demo in italian["demos"] if demo["business_name"] == RESTAURANT
     )
     assert italian_restaurant["niche_name"] == "Ristoranti e bar"
-    # A language the catalog lacks reads English.
     russian_restaurant = next(
         demo for demo in russian["demos"] if demo["business_name"] == RESTAURANT
     )
-    assert russian_restaurant["niche_name"] == "Restaurants and cafes"
+    assert russian_restaurant["niche_name"] == "Рестораны и кафе"
+    # A language the catalog lacks reads English.
+    german_restaurant = next(
+        demo for demo in german["demos"] if demo["business_name"] == RESTAURANT
+    )
+    assert german_restaurant["niche_name"] == "Restaurants and cafes"
 
 
 def test_a_demo_booking_is_a_sandbox_record_the_owner_never_sees() -> None:

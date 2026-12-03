@@ -74,8 +74,11 @@ def test_check_lists_each_language_and_fails_on_a_missing_text(
 
     lines: list[str] = capsys.readouterr().out.splitlines()
     assert lines == [
-        "it: 2/4 texts, 2 missing, 2 waiting for review",
         "en: 4/4 texts, 0 missing, 0 waiting for review",
+        "es: 4/4 texts, 0 missing, 4 waiting for review",
+        "ru: 4/4 texts, 0 missing, 4 waiting for review",
+        "fr: 4/4 texts, 0 missing, 4 waiting for review",
+        "it: 2/4 texts, 2 missing, 2 waiting for review",
     ]
 
 

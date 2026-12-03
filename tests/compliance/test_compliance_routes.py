@@ -200,8 +200,9 @@ def test_customers_and_the_agreement_text_over_http() -> None:
     ]
     assert status.json()["document_url"] == "/v1/legal/dpa/2026-10-06"
     assert document.status_code == 200
-    # The agreement is published in English only; its Italian text is still a
-    # draft (docs/legal/drafts), so an Italian owner reads English.
+    # The agreement binds in English; its Italian text is still a draft
+    # (docs/legal/drafts), so an Italian owner reads English.
     assert document.json()["language"] == "en"
-    assert document.json()["available_languages"] == ["en"]
+    assert "en" in document.json()["available_languages"]
+    assert "it" not in document.json()["available_languages"]
     assert document.json()["text"].startswith("# ")

@@ -23,6 +23,18 @@ const EXAMPLES: Record<Locale, Example[]> = {
     { key: "business_lunch", kind: "menu_item", title: "Business lunch", duration_minutes: null },
     { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },
   ],
+  es: [
+    { key: "business_lunch", kind: "menu_item", title: "Almuerzo ejecutivo", duration_minutes: null },
+    { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },
+  ],
+  ru: [
+    { key: "business_lunch", kind: "menu_item", title: "Бизнес-ланч", duration_minutes: null },
+    { key: "khachapuri", kind: "menu_item", title: "Хачапури", duration_minutes: null },
+  ],
+  fr: [
+    { key: "business_lunch", kind: "menu_item", title: "Formule déjeuner", duration_minutes: null },
+    { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },
+  ],
   it: [
     { key: "business_lunch", kind: "menu_item", title: "Pranzo di lavoro", duration_minutes: null },
     { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },

@@ -13,10 +13,13 @@ import { describe, expect, it } from "vitest";
 import { holdsShownWords } from "@/test/labelInName";
 
 import { en } from "./messages/en";
+import { es } from "./messages/es";
+import { fr } from "./messages/fr";
 import { it as italian } from "./messages/it";
+import { ru } from "./messages/ru";
 import { interpolate, type MessageTree } from "./translate";
 
-const LANGUAGES = { en, it: italian } as const;
+const LANGUAGES = { en, es, ru, fr, it: italian } as const;
 
 describe.each(Object.entries(LANGUAGES))("names that hold what they show, in %s", (_, messages) => {
   it("the setup ring says its title and percent as the bar shows them", () => {

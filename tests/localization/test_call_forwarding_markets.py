@@ -1,6 +1,6 @@
 """
 Forwarding guides of the first markets after Georgia: named carriers with
-the GSM codes, in the owner's language (Italian or English; an owner
+the GSM codes, in the owner's language (a cabinet language; an owner
 language the cabinet lacks reads English), each marked as not yet confirmed
 with the carrier until someone checks the carrier's own documentation.
 """
@@ -13,7 +13,7 @@ from app.registries.localization.call_forwarding_carriers import (
 from app.registries.localization.call_forwarding_guide_registry import (
     CallForwardingGuideRegistry,
 )
-from app.schemas.constants.localization import TextReviewStatus
+from app.schemas.constants.localization import CABINET_LANGUAGES, TextReviewStatus
 from app.schemas.typings.localization.constrained_strings import (
     CountryCode,
     LanguageTag,
@@ -28,21 +28,27 @@ from tests.localization.test_call_forwarding import request_instructions
 
 UNCONFIRMED: dict[str, str] = {
     "en": "not yet confirmed with",
+    "es": "aún sin confirmar con",
+    "ru": "ещё не подтверждённые у",
+    "fr": "pas encore confirmés auprès de",
     "it": "non ancora confermati con",
 }
 DIAL_STEP: dict[str, str] = {
     "en": "Dial **61*{number}#",
+    "es": "Marca **61*{number}#",
+    "ru": "Наберите **61*{number}#",
+    "fr": "Composez **61*{number}#",
     "it": "Componi **61*{number}#",
 }
 # Market, assistant number, the owner's language, the language of the texts
-# the owner reads (ru is not a cabinet language: English), the carriers.
+# the owner reads (a language the cabinet lacks: English), the carriers.
 MARKETS: list[tuple[str, str, str, str, list[str]]] = [
     ("IT", "+390212345678", "it", "it", ["TIM", "Vodafone", "WindTre", "Iliad"]),
-    ("AM", "+37477123456", "ru", "en", ["Team Telecom Armenia", "Viva", "Ucom"]),
+    ("AM", "+37477123456", "ru", "ru", ["Team Telecom Armenia", "Viva", "Ucom"]),
     ("AZ", "+994501234567", "en", "en", ["Azercell", "Bakcell", "Nar"]),
     ("UA", "+380501234567", "it", "it", ["Kyivstar", "Vodafone Ukraine", "lifecell"]),
-    ("TR", "+905321234567", "en", "en", ["Turkcell", "Vodafone", "Türk Telekom"]),
-    ("DE", "+4915112345678", "it", "it", ["Telekom", "Vodafone", "O2"]),
+    ("TR", "+905321234567", "tr", "en", ["Turkcell", "Vodafone", "Türk Telekom"]),
+    ("DE", "+4915112345678", "fr", "fr", ["Telekom", "Vodafone", "O2"]),
     (
         "IL",
         "+972587654321",
@@ -107,7 +113,9 @@ def test_a_known_fact_and_the_review_note_join_in_every_language() -> None:
 
     assert team_telecom.review_status is TextReviewStatus.NEEDS_REVIEW
     assert team_telecom.notes is not None
-    assert {str(language) for language in team_telecom.notes.values} == {"en", "it"}
+    assert {str(language) for language in team_telecom.notes.values} == {
+        language.value for language in CABINET_LANGUAGES
+    }
     for language, note in team_telecom.notes.values.items():
         assert "30" in note
         assert UNCONFIRMED[str(language)] in note

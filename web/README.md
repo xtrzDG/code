@@ -8,8 +8,12 @@ then five calm sections (Overview, Inbox, Bookings, Assistant, Settings; see
 [Navigation](#navigation)) and the platform admin. It installs as an app (manifest, icons, service worker,
 offline page).
 Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4.
-Interface languages: English (`en`) and Italian (`it`, the first market);
-Italian is a draft awaiting a native speaker's review. The layout keeps
+Interface languages: English (`en`), Spanish (`es`), Russian (`ru`), French
+(`fr`) and Italian (`it`, the first market), in that order in the language
+switcher. All but English are drafts awaiting a native speaker's review
+(Italian written by the team; Spanish, Russian and French translated and
+read by a translator; the owner reviews the Russian himself). A text left
+identical to English fails `src/i18n/placeholderTexts.test.ts`. The layout keeps
 logical (start/end) classes, so a right-to-left language can join later.
 Colour themes: dark (the default), light and the system's setting.
 
@@ -63,7 +67,7 @@ Behind a reverse proxy, run the API with
 | `npm run dev` / `build` / `start` | Next.js development server, production build, production server |
 | `npm run lint` | ESLint (`eslint-config-next` + strict project rules), zero warnings allowed; every file in `src/` and `e2e/` has at most 300 lines (`max-lines`; the generated `schema.d.ts` and `*.generated.ts` are exempt) |
 | `npm run typecheck` | `next typegen` (route types) + `tsc --noEmit` |
-| `npm run check:intl` | Fails when this Node lacks full ICU or cannot format Italian and English (dates, numbers, plurals, relative time, lists); CI runs it before the build, and the cabinet's image before `next build` |
+| `npm run check:intl` | Fails when this Node lacks full ICU or cannot format the five interface languages (dates, numbers, plurals, relative time, lists); CI runs it before the build, and the cabinet's image before `next build` |
 | `npm test` | Vitest: the `unit` project (`src/**/*.test.ts` and the e2e suite's own helpers `e2e/**/*.test.ts`, in Node) and the `components` project (`src/**/*.test.tsx`: React components in jsdom with Testing Library and user-event; helpers in `src/test/`). Property tests (`*.property.test.ts`, fast-check) run with a fixed seed; `FC_SEED=<n>` replays another |
 | `npm run knip` | Unused files, exports and dependencies (`knip.config.ts`); CI fails on any |
 | `npm run e2e` | Playwright end-to-end tests against the real API (see [End-to-end tests](#end-to-end-tests)) |
@@ -543,8 +547,9 @@ web/
       managedBooking.ts        the booking page's lookup (GET /v1/public/bookings/{token}) and its language
       bodyLimits.ts            request body limits of the BFF (413)
     i18n/                      config.ts (locales, negotiation), translate.ts, server.ts, client.tsx
-      messages/en.ts it.ts     shared texts (common, auth, nav, theme, errors …); English is the reference,
-                               Italian a draft awaiting a native speaker's review
+      messages/en.ts es.ts ru.ts fr.ts it.ts
+                               shared texts (common, auth, nav, theme, errors …); English is the reference,
+                               the others drafts awaiting a native speaker's review
       messages/onboarding/     the business profile's texts (profileEdit.*), one file per language
       messages/landing/        the landing page's texts, one file per language
       messages/sections/       section texts, spread into every dictionary: insights.ts (dashboard, conversations,
@@ -1434,12 +1439,12 @@ as `reasonMessages` to `useMutation`); never match the English message.
 ### Translations
 
 - Shared texts (common, auth, nav, theme, pages, errors, validation) live
-  in `src/i18n/messages/{en,it}.ts`; section texts in
+  in `src/i18n/messages/{en,es,ru,fr,it}.ts`; section texts in
   `src/i18n/messages/sections/{insights,content,workspace}.ts`, whose
-  `*En`/`*It` objects are spread into those files; each is
+  `*En`/`*Es`/`*Ru`/`*Fr`/`*It` objects are spread into those files; each is
   composed of one file per namespace and language in its folder
-  (`sections/insights/bookings.en.ts`, `bookings.it.ts`; a large namespace
-  in a few parts); the business profile's and the landing page's in
+  (`sections/insights/bookings.en.ts`, `bookings.es.ts` … `bookings.it.ts`;
+  a large namespace in a few parts); the business profile's and the landing page's in
   `messages/onboarding/` and `messages/landing/` (one file per language).
   Translations are typed `Translation<typeof …En>`. English is the
   reference; the other dictionaries are typed as `Messages`, so a key added in
@@ -1449,15 +1454,26 @@ as `reasonMessages` to `useMutation`); never match the English message.
   `CABINET_LANGUAGES` those owners can pick (the language switcher, the
   public site, the sitemap and hreflang, notification languages; the backend
   keeps the same list), `NEEDS_REVIEW_LOCALES` the drafts no native speaker has
-  read yet (`it`, written by the team). A new language joins `LOCALES` while it is translated
+  read yet (`it`, written by the team; `es`, `ru`, `fr`, translated and read
+  by a translator, not yet by a native speaker). A new language joins `LOCALES` while it is translated
   and `CABINET_LANGUAGES` once every text is there: `i18n.test.ts` fails when
   the picker and completeness disagree.
   `node --no-warnings scripts/translation-status.mjs` prints each locale's
   share of texts and help articles; `--missing it` gives the English texts a
   locale lacks as JSON (the brief for a translator), `--check` fails like the
   test.
-- Right to left: `LOCALE_DIRECTION` sets `<html dir>` (both cabinet
-  languages read left to right today; the layout stays ready for a
+- Untranslated texts: Spanish, Russian and French mirror the Italian files
+  one to one (a new language starts from English placeholders the same way).
+  `npx vitest run src/i18n/placeholderTexts.test.ts` fails while any of
+  their texts is byte-identical to English (and while a Russian
+  counted text lacks `one`/`few`/`many`/`other`); texts that legitimately
+  stay English (plan names, unit symbols, words a translator has checked)
+  are listed by key and language in `src/i18n/sameAsEnglish.ts`
+  (`SAME_BY_KEY`), kept minimal; the backend's twin is
+  `tests/localization/same_as_english.py`. `glossary.test.ts` checks each
+  language's glossary on the texts already translated.
+- Right to left: `LOCALE_DIRECTION` sets `<html dir>` (every cabinet
+  language reads left to right today; the layout stays ready for a
   right-to-left one, which the `ar-XB` pseudo-locale run checks). Use
   logical classes (`ms-2`, `ps-3`, `start-0`, `text-start`, `border-s`,
   `rounded-e-lg`), never physical ones: `logicalClasses.policy.test.ts` fails on
@@ -1475,10 +1491,15 @@ as `reasonMessages` to `useMutation`); never match the English message.
 - Client Components: `const { t, tp, locale } = useI18n();` —
   `t("bookings.title")`, `t("tunnel.stepOf", { number: 2, total: 8 })`,
   plurals `tp("onboarding.gaps.times", count)` with Intl plural categories
-  (`one`/`two`/`few`/`many`/`other`; Italian has `one`, `other` and `many`
-  for the millions).
+  (`one`/`two`/`few`/`many`/`other`; Italian, Spanish and French have `one`,
+  `other` and `many` for the millions, Russian `one`, `few`, `many` and
+  `other`: "1 запись", "3 записи", "5 записей").
 - Server Components: `const { t } = await getI18n();` (`@/i18n/server`).
-- The public site (`/en`, `/it/for/hotel`, `/it/terms`…) renders its texts on
+- The public site (`/en`, `/es`, `/ru/for/hotel`, `/fr/terms`, `/it/terms`…)
+  has one address per language with hreflang alternates for the five and an
+  x-default (`languageAlternates`, the sitemap too); a legal page shows a
+  courtesy translation of its text when one exists, with a note that the
+  English text binds (docs/legal/README.md). It renders its texts on
   the server; its client components get only their own share of the
   dictionary (`PUBLIC_CLIENT_TEXTS`, `src/i18n/publicScope.ts`), not the
   cabinet's 280 KB. `publicScope.test.ts` walks the imports of the public

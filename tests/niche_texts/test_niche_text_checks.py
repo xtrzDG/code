@@ -85,7 +85,7 @@ def test_the_codes_own_wording_overrides_nothing() -> None:
 @pytest.mark.parametrize(
     ("language", "texts", "message"),
     [
-        ("ru", {"label": "Какая кухня?"}, "cabinet's languages"),
+        ("ka", {"label": "რა სამზარეულო?"}, "cabinet's languages"),
         ("it", {"unknown": "Testo"}, "has no text x.y"),
         ("it", {"label": "Una domanda troppo lunga sulla cucina?"}, "at most 30"),
         ("it", {"greeting": "Buongiorno!"}, "placeholders of the code's text: {name}"),
@@ -142,7 +142,9 @@ def test_an_older_versions_entries_are_kept_only_while_the_code_accepts_them() -
         field_key=GREETING, language=IT, text=NicheOverrideText("Ciao!")
     )
     other_language = NicheTextEntry(
-        field_key=LABEL, language=LanguageTag("ru"), text=NicheOverrideText("Кухня?")
+        field_key=LABEL,
+        language=LanguageTag("ka"),
+        text=NicheOverrideText("სამზარეულო?"),
     )
 
     assert still_valid_entries(
