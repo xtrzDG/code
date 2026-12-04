@@ -65,6 +65,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
+        id: uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
@@ -78,8 +79,10 @@ jobs:
         run: scripts/smoke.sh "$PRODUCTION_URL" ${PRODUCTION_CABINET_URL:+"$PRODUCTION_CABINET_URL"}
 
       # The code production runs, for its API contract (web/openapi.json).
+      # These run after a failed health check too, but not when production
+      # is not configured: the step above has already said what is missing.
       - name: Production's API contract (the release branch)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: release
@@ -89,7 +92,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: A booking created and cancelled
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
         env:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
           MONITORING_API_KEY: ${{ secrets.MONITORING_API_KEY }}
