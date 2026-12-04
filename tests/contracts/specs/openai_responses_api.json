@@ -1755,6 +1755,9 @@
       "service_tier": {
        "$ref": "#/$defs/ServiceTierResponses"
       },
+      "storage_routing": {
+       "$ref": "#/$defs/storage_routing"
+      },
       "store": {
        "anyOf": [
         {
@@ -7177,6 +7180,25 @@
    ],
    "type": "object"
   },
+  "StorageRoutingParam": {
+   "additionalProperties": false,
+   "properties": {
+    "routing_key": {
+     "anyOf": [
+      {
+       "maxLength": 128,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
   "SummaryTextContent": {
    "properties": {
     "text": {
@@ -8406,6 +8428,16 @@
   },
   "request:responses.create": {
    "$ref": "#/$defs/CreateResponse"
+  },
+  "storage_routing": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/StorageRoutingParam"
+    },
+    {
+     "type": "null"
+    }
+   ]
   }
  },
  "$schema": "https://json-schema.org/draft/2020-12/schema",
