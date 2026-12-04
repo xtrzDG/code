@@ -156,7 +156,7 @@ def test_declined_retries_run_on_days_three_and_six_then_stop() -> None:
         "Funicular VR: we tried to charge GEL517.00 again and the card was "
         "declined. The next try is on "
     )
-    assert "You can pay or update the card in Billing." in texts[0]
+    assert "You can pay now in Billing; paying saves the card you pay with." in texts[0]
     assert "The assistant keeps full service until" in texts[0]
     assert texts[2].startswith(
         "Funicular VR: the last try to charge GEL517.00 was declined."

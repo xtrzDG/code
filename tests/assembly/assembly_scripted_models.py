@@ -9,7 +9,10 @@ from app.contracts.llm import LlmAdapterContract
 from app.schemas.constants.assistants import AutotestScenarioKind
 from app.schemas.dto.conversations import AssistantReply, InboundMessage, LlmRequest
 from app.schemas.dto.llm_scripts import ScriptedLlmTurn
-from app.schemas.exceptions.application_errors import ExternalServiceError
+from app.schemas.exceptions.application_errors import (
+    ExternalServiceError,
+    LlmRefusedError,
+)
 from app.schemas.typings.billing.constrained_integers import CostMicroUsd
 from app.schemas.typings.conversations.strings import MessageText
 from tests.assembly.assembly_store import AssemblyStore
@@ -54,6 +57,8 @@ class AssemblyScriptedModels(AssemblyStore):
         self.judge_scores: dict[str, dict[str, int]] = {}
         self.judge_raw_answers: dict[str, str] = {}
         self.judge_errors: set[str] = set()
+        # Models (ids) that decline every judge request.
+        self.refusing_judge_models: set[str] = set()
         self.conversation = FakeConversationTurnOrchestrator(
             self._reply,
             self.message_repo,
@@ -91,6 +96,9 @@ class AssemblyScriptedModels(AssemblyStore):
         scenario_key: str = match.group(1)
         if scenario_key in self.judge_errors:
             raise ExternalServiceError("Judge model is unavailable.")
+
+        if str(request.model_id) in self.refusing_judge_models:
+            raise LlmRefusedError("The model declined to answer.")
 
         raw_answer: str | None = self.judge_raw_answers.get(scenario_key)
         if raw_answer is None:

@@ -35,11 +35,20 @@ export const callSettingsEn = {
       whatsapp: "Callers get your WhatsApp template.",
       sms: "Callers get an SMS.",
       none: "Nothing can be sent yet: connect WhatsApp and name the template, or allow SMS.",
+      /** "none" while SMS is not available (the reason sits under the SMS switch). */
+      noneWithoutSms: "Nothing can be sent yet: connect WhatsApp and name the approved template.",
       off: "Text-backs are off.",
     },
     whatsappMissing: "WhatsApp is not connected.",
     connectWhatsapp: "Connect WhatsApp",
+    /** Why the SMS switch cannot be used (`sms_unavailable_reason`): no SMS provider. */
     smsMissing: "SMS is not available right now. Contact support.",
+    /** The platform's SMS sender waits for the carriers' approval. */
+    smsNoSender:
+      "SMS cannot be sent while the platform's SMS number waits for the phone carriers' approval. Until then, callers are texted on WhatsApp only.",
+    /** The business's country wants a sender registered per business (the US). */
+    smsNeedsRegistration:
+      "SMS to your callers is not available: in your country, carriers accept business texts only from a sender registered for your business, which we do not offer yet. Callers are texted on WhatsApp.",
   },
   recording: {
     title: "Call recording",
@@ -47,9 +56,9 @@ export const callSettingsEn = {
       "Off unless you turn it on. When it is on, the audio of each call is kept for listening in the call's card, for as long as Settings → Privacy says. When it is off, the audio is deleted right after the call and the transcript is kept without phone, card and account numbers or e-mail addresses.",
     toggle: "Record calls",
     noticeTitle: "What callers hear at the start of every call",
-    noticeGreeting: "Hello! This is the AI assistant of {business}.",
+    noticeGreeting: "Hi, {business}, this is the AI assistant.",
     noticeRecorded: "The call is recorded. If you do not want it recorded, just say so and we will continue without a recording.",
-    noticeOperator: 'To talk to a staff member, say "operator".',
+    noticeOperator: 'Want a person instead? Just say "operator".',
     noticePrivacy: "{business} is responsible for your data and uses it only to handle your request. For the full privacy notice, ask me for the link or see our web page.",
     noticeHint: "In each language of your business. Callers may say no to the recording and the call goes on without one; who is responsible for their data, what it is used for and where to read the full privacy notice are said whether or not you record.",
     turnedOff: "Call recording is off",
@@ -59,20 +68,29 @@ export const callSettingsEn = {
   },
   transfers: {
     title: "Transfers to staff",
+    /** The card's description; a business in Italy reads `descriptionItaly`. */
     description:
-      "While you are open, a caller who asks for a person is put through to your staff number. After the transfer the voice platform may still process the call, so Italian labour law (art. 4 of the Workers' Statute) asks that the staff who take these calls are told beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
-    confirm: "The staff who take transferred calls have been told",
-    confirmHint: "Without this confirmation nobody is put through: the assistant takes a message and a colleague calls back.",
-    confirmedOn: "Confirmed on {date}",
+      "For rare cases only, while you are open: a complaint, an urgent matter your staff must handle, or a caller who still insists on a person after the assistant tried to help. Any other request for a person becomes a callback request in the Inbox. After the transfer the voice platform may still process the call, so tell the staff who take these calls beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
+    descriptionItaly:
+      "For rare cases only, while you are open: a complaint, an urgent matter your staff must handle, or a caller who still insists on a person after the assistant tried to help. Any other request for a person becomes a callback request in the Inbox. After the transfer the voice platform may still process the call, so Italian labour law (art. 4 of the Workers' Statute) asks that the staff who take these calls are told beforehand. We keep nothing of the staff part of the call: no transcript, summary or recording.",
+    /** The switch of transfers (off by default); turning it on confirms the staff notice. */
+    confirm: "Put callers through to staff in rare cases",
+    confirmHint: "Off by default. Turning it on confirms that the staff who take transferred calls have been told.",
+    confirmedOn: "Turned on on {date}",
     number: "Staff number for transfers",
-    numberRule: "Only a mobile or landline of your country or another EU country, never a premium, shared-cost or satellite number.",
+    numberHint: "Any country and format. Left empty, calls go to a manager's mobile from Settings → Notifications.",
+    /** The number transfers go to right now (the one above, else a manager's mobile). */
+    goesTo: "Calls go to",
+    /** Which numbers calls go to (the API's rule): a business outside the EU; one in the EU reads `numberRuleEu`. */
+    numberRule: "Only a mobile or landline of your country or an EU country, never a premium, shared-cost or satellite number.",
+    numberRuleEu: "Only a mobile or landline of your country or another EU country, never a premium, shared-cost or satellite number.",
     openContacts: "Staff numbers",
     noticeTemplate: "Notice template for your staff",
     turnedOff: "Transfers to staff are off",
     readiness: {
-      ready: "Callers who ask for a person are put through while you are open.",
-      unconfirmed: "Nobody is put through yet: confirm that your staff have been told.",
-      noNumber: "No staff number calls can be put through to. Add a mobile in Settings → Notifications.",
+      ready: "In rare cases callers are put through to your staff while you are open.",
+      off: "Transfers are off: a caller who needs a person leaves a callback request in the Inbox.",
+      noNumber: "No staff number calls can be put through to: add one above.",
     },
   },
   template: {

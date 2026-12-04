@@ -15,8 +15,9 @@ API, translations). In short:
 
 - Browser code calls the API only through `api` from `@/api/client`
   (the BFF at `/api/backend/*`); never `BACKEND_URL`, never the token.
-- Every UI text goes into the dictionaries in English and Italian: shared
-  texts in `src/i18n/messages/en.ts` and `it.ts`, section texts in
+- Every UI text goes into the dictionaries in English, Spanish, Russian,
+  French and Italian: shared texts in `src/i18n/messages/en.ts`, `es.ts`,
+  `ru.ts`, `fr.ts` and `it.ts`, section texts in
   `src/i18n/messages/sections/*/` (one file per namespace and language,
   composed in `sections/*.ts`); no hard-coded strings in components.
 - The layout stays ready for a right-to-left language (`<html dir="rtl">`):

@@ -35,6 +35,36 @@ import { passkeysEn } from "./security/passkeys.en";
 import { passkeysIt } from "./security/passkeys.it";
 import { securityNudgeEn } from "./security/securityNudge.en";
 import { securityNudgeIt } from "./security/securityNudge.it";
+import { adminAuditEs } from "./security/adminAudit.es";
+import { adminSessionsEs } from "./security/adminSessions.es";
+import { auditChainEs } from "./security/auditChain.es";
+import { devicesEs } from "./security/devices.es";
+import { legalConsentEs } from "./security/legalConsent.es";
+import { mfaEs } from "./security/mfa.es";
+import { securityEs } from "./security/security.es";
+import { supportAccessEs } from "./security/supportAccess.es";
+import { passkeysEs } from "./security/passkeys.es";
+import { securityNudgeEs } from "./security/securityNudge.es";
+import { adminAuditRu } from "./security/adminAudit.ru";
+import { adminSessionsRu } from "./security/adminSessions.ru";
+import { auditChainRu } from "./security/auditChain.ru";
+import { devicesRu } from "./security/devices.ru";
+import { legalConsentRu } from "./security/legalConsent.ru";
+import { mfaRu } from "./security/mfa.ru";
+import { securityRu } from "./security/security.ru";
+import { supportAccessRu } from "./security/supportAccess.ru";
+import { passkeysRu } from "./security/passkeys.ru";
+import { securityNudgeRu } from "./security/securityNudge.ru";
+import { adminAuditFr } from "./security/adminAudit.fr";
+import { adminSessionsFr } from "./security/adminSessions.fr";
+import { auditChainFr } from "./security/auditChain.fr";
+import { devicesFr } from "./security/devices.fr";
+import { legalConsentFr } from "./security/legalConsent.fr";
+import { mfaFr } from "./security/mfa.fr";
+import { securityFr } from "./security/security.fr";
+import { supportAccessFr } from "./security/supportAccess.fr";
+import { passkeysFr } from "./security/passkeys.fr";
+import { securityNudgeFr } from "./security/securityNudge.fr";
 
 export const securityFlowEn = {
   mfa: mfaEn,
@@ -60,4 +90,43 @@ export const securityFlowIt: Translation<typeof securityFlowEn> = {
   adminSessions: adminSessionsIt,
   passkeys: passkeysIt,
   securityNudge: securityNudgeIt,
+};
+
+export const securityFlowEs: Translation<typeof securityFlowEn> = {
+  mfa: mfaEs,
+  security: securityEs,
+  devices: devicesEs,
+  supportAccess: supportAccessEs,
+  legalConsent: legalConsentEs,
+  auditChain: auditChainEs,
+  adminAudit: adminAuditEs,
+  adminSessions: adminSessionsEs,
+  passkeys: passkeysEs,
+  securityNudge: securityNudgeEs,
+};
+
+export const securityFlowRu: Translation<typeof securityFlowEn> = {
+  mfa: mfaRu,
+  security: securityRu,
+  devices: devicesRu,
+  supportAccess: supportAccessRu,
+  legalConsent: legalConsentRu,
+  auditChain: auditChainRu,
+  adminAudit: adminAuditRu,
+  adminSessions: adminSessionsRu,
+  passkeys: passkeysRu,
+  securityNudge: securityNudgeRu,
+};
+
+export const securityFlowFr: Translation<typeof securityFlowEn> = {
+  mfa: mfaFr,
+  security: securityFr,
+  devices: devicesFr,
+  supportAccess: supportAccessFr,
+  legalConsent: legalConsentFr,
+  auditChain: auditChainFr,
+  adminAudit: adminAuditFr,
+  adminSessions: adminSessionsFr,
+  passkeys: passkeysFr,
+  securityNudge: securityNudgeFr,
 };

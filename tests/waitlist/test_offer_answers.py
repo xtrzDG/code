@@ -86,3 +86,23 @@ def test_a_late_yes_after_the_place_went_to_the_next_guest_waits_on() -> None:
     assert evening.evening_bookings() == []
     assert evening.world.entry(evening.nino_entry).status is WaitlistStatus.WAITING
     assert evening.world.entry(evening.tamar_entry).status is WaitlistStatus.OFFERED
+
+
+def test_a_yes_books_the_held_place_past_the_assistants_conversation_cap() -> None:
+    evening = OfferedEvening()
+    world = evening.world
+    # The assistant already booked Nino a lunch the next day in this chat.
+    lunch = world.add_booking(
+        world.business,
+        world.table_for_eight,
+        evening.nino,
+        "2026-10-08T13:00:00+04:00",
+        "2026-10-08T15:00:00+04:00",
+    )
+    lunch.conversation_id = evening.nino_chat.id
+    world.booking_repo.save(lunch)
+
+    reply = world.answer(evening.nino, evening.nino_chat, "Да!")
+
+    assert reply is not None and reply.booking_id is not None
+    assert world.entry(evening.nino_entry).status is WaitlistStatus.BOOKED

@@ -1,5 +1,7 @@
 """Setting up a business's voice agent from one version (publishing, re-sync)."""
 
+import logging
+
 from app.contracts.voice_platform import VoiceAgentProvisionerAdapterContract
 from app.schemas.domain.assistants import AssistantVersionDocument
 from app.schemas.domain.businesses import BusinessDocument
@@ -11,6 +13,8 @@ from app.use_cases.shared.voice_agent_specs import (
     VoiceAgentSources,
     build_voice_agent_spec,
 )
+
+LOGGER: logging.Logger = logging.getLogger(__name__)
 
 
 class VoiceAgentSetup:
@@ -70,9 +74,20 @@ class VoiceAgentSetup:
                     self._sources, business, version, existing_agent_id, base_url
                 )
             )
-        except ExternalServiceError:
+        except ExternalServiceError as error:
+            # The publish answers 502 with this text; the log keeps it too.
+            LOGGER.warning(
+                "The voice agent of business %s could not be set up: %s",
+                business.id,
+                error,
+            )
             raise
         except ApplicationError as error:
+            LOGGER.warning(
+                "The voice agent of business %s could not be set up: %s",
+                business.id,
+                error,
+            )
             raise ExternalServiceError(
                 f"The voice agent could not be set up: {error}"
             ) from error

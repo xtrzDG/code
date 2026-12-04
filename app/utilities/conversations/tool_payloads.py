@@ -37,6 +37,11 @@ from app.utilities.money.money_math import (
 )
 
 MAX_ERROR_MESSAGE_LENGTH: int = 300
+# Times checked without a service take the usual length, not the service's.
+SERVICE_LENGTH_NOTE: str = (
+    "These times assume the usual length; before you book, check again with "
+    "the customer's service_id."
+)
 
 
 def render_knowledge_search(result: KnowledgeSearchResult) -> LlmToolResultJson:
@@ -134,6 +139,8 @@ def render_availability(
         payload["bookable_services"] = [
             render_offer(offer) for offer in result.services
         ]
+        if any(slot.time is not None for slot in result.slots):
+            payload["note"] = SERVICE_LENGTH_NOTE
 
     if result.is_waitlist_open:
         payload["waitlist_open"] = True

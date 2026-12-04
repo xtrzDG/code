@@ -54,9 +54,9 @@ from tests.brain.scripted_turns import scripted
         ),
         (
             "en",
-            "Hello! This is the AI assistant of Sakhli. The call is recorded. If "
+            "Hi, Sakhli, this is the AI assistant. The call is recorded. If "
             "you do not want it recorded, just say so and we will continue without "
-            'a recording. To talk to a staff member, say "operator". Sakhli is '
+            'a recording. Want a person instead? Just say "operator". Sakhli is '
             "responsible for your data and uses it only to handle your request. "
             "For the full privacy notice, ask me for the link or see our web page.",
         ),
@@ -139,16 +139,41 @@ def test_the_greeting_offers_the_other_languages_of_the_business() -> None:
             ).text
         )
 
+    # Short, after the AI disclosure: "I also speak ...".
     assert greeting("en").startswith(
-        "Hello! This is the AI assistant of Sakhli. I can also speak other "
-        "languages: Georgian and Russian. Just answer in the language you "
-        "prefer. The call is recorded. If you do not want it recorded"
+        "Hi, Sakhli, this is the AI assistant. I also speak Georgian and "
+        "Russian. The call is recorded. If you do not want it recorded"
     )
     assert "სხვა ენებზეც ვსაუბრობ: რუსული და ინგლისური." in greeting("ka")
-    # A greeting outside the business's languages offers them all, in its own language.
-    assert "altre lingue: georgiano, russo e inglese." in greeting("it")
+    # A greeting outside the business's languages names two of them at most,
+    # in its own language and the business's order.
+    assert "Risponde l'assistente IA di Sakhli. Parlo anche georgiano e russo. " in (
+        greeting("it")
+    )
+    assert "inglese" not in greeting("it")
     # No offer text in Swahili: the greeting stays in one language.
     assert "Habari! Huyu ni msaidizi wa AI wa Sakhli. Simu hii" in greeting("sw")
+
+
+def test_a_business_in_the_usa_offers_spanish_in_english_and_back() -> None:
+    world = build_world(scripted(), BusinessSetup(languages=("en", "es")))
+
+    def greeting(language: str) -> str:
+        return str(
+            world.greeting.run(
+                CallGreetingRequest(
+                    business_id=world.business.id, language=LanguageTag(language)
+                )
+            ).text
+        )
+
+    assert greeting("en").startswith(
+        "Hi, Sakhli, this is the AI assistant. I also speak Spanish. Want a "
+        'person instead? Just say "operator".'
+    )
+    assert greeting("es").startswith(
+        "¡Hola! Le atiende el asistente de IA de Sakhli. También hablo inglés. "
+    )
 
 
 def test_a_business_of_one_language_offers_none() -> None:
@@ -160,7 +185,7 @@ def test_a_business_of_one_language_offers_none() -> None:
     )
 
     assert greeting.text.startswith(
-        "Hello! This is the AI assistant of Sakhli. The call is recorded."
+        "Hi, Sakhli, this is the AI assistant. The call is recorded."
     )
 
 
@@ -172,7 +197,7 @@ def test_a_language_without_a_greeting_is_greeted_and_labelled_in_english() -> N
         CallGreetingRequest(business_id=world.business.id, language=LanguageTag("yo"))
     )
 
-    assert greeting.text.startswith("Hello! This is the AI assistant of Sakhli.")
+    assert greeting.text.startswith("Hi, Sakhli, this is the AI assistant.")
     assert greeting.language == "en"
 
 

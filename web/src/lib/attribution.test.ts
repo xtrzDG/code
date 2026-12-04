@@ -17,8 +17,11 @@ describe("first-touch attribution", () => {
     // "/?ref=…" redirects to the site in the reader's language with the same query.
     expect(isAttributionPage("/it")).toBe(true);
     expect(isAttributionPage("/en/for/restaurant")).toBe(true);
-    // A language the site no longer has is not one of its pages.
-    expect(isAttributionPage("/ru")).toBe(false);
+    expect(isAttributionPage("/ru")).toBe(true);
+    expect(isAttributionPage("/es/for/hotel")).toBe(true);
+    expect(isAttributionPage("/fr/privacy")).toBe(true);
+    // A language the site does not have is not one of its pages.
+    expect(isAttributionPage("/ka")).toBe(false);
     expect(isAttributionPage("/rules")).toBe(false);
     expect(isAttributionPage("/login")).toBe(false);
     expect(isAttributionPage("/b/biz_1/overview")).toBe(false);

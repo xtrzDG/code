@@ -136,6 +136,16 @@ export function isCardPromptShown(view: PaymentMethodView | undefined): boolean 
 }
 
 /**
+ * "Paying the open bill saves the card you pay with": shown instead of
+ * "Update card" when no card can be saved while a payment is owed (a
+ * declined charge being retried, or any past-due subscription, which at
+ * Stripe always pays its bill instead).
+ */
+export function isPayToSaveShown(view: Pick<PaymentMethodView, "can_save_card" | "retry">, isPastDue: boolean): boolean {
+  return !view.can_save_card && (Boolean(view.retry) || isPastDue);
+}
+
+/**
  * Back from the provider's page: the card shows once the provider confirms
  * it. A card saved shortly before the owner came back is the new one.
  */

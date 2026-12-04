@@ -107,4 +107,17 @@ def voice_of(tag: str) -> dict[str, object]:
         "voice_id": str(profile.voice_id),
         "model_id": str(profile.tts_model),
         "stability": float(profile.stability),
+        "speed": float(profile.speed),
+    }
+
+
+def fillers_of(tag: str) -> dict[str, object]:
+    """The `turn` part a language preset of `build_spec` carries."""
+
+    first, *others = [str(text) for text in VOICES.get(LanguageTag(tag)).wait_fillers]
+    return {
+        "soft_timeout_config": {
+            "message": first,
+            "additional_soft_timeout_messages": others,
+        }
     }

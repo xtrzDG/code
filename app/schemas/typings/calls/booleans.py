@@ -22,9 +22,10 @@ IsSmsFallbackEnabled = bool
 # The owner lets staff play the business's call recordings (off by
 # default: owners only).
 IsStaffRecordingPlaybackAllowed = bool
-# The owner confirmed that the staff who take transferred calls were told,
-# as Italian labour law asks of tools that can monitor staff, that the
-# voice platform may process the call after the transfer.
+# The owner turned transfers to staff on (off by default), which confirms
+# that the staff who take transferred calls were told, as Italian labour
+# law asks of tools that can monitor staff, that the voice platform may
+# process the call after the transfer.
 IsStaffTransferConfirmed = bool
 IsTextBackEnabled = bool
 # A call's summary request asks for the caller's memory too.

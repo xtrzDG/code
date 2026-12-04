@@ -1,5 +1,7 @@
 """ElevenLabs' refusals as the platform reports them."""
 
+from typing import cast
+
 import httpx
 
 from app.schemas.exceptions.application_errors import (
@@ -11,6 +13,7 @@ from app.utilities.channels.json_values import (
     JsonObject,
     parse_json_object,
     read_object,
+    read_objects,
     read_text,
 )
 from app.utilities.channels.retry_after import read_retry_after_seconds
@@ -62,4 +65,24 @@ def _detail_suffix(response: httpx.Response) -> str:
     if detail_object is not None:
         detail_text = read_text(detail_object, "message") or ""
 
+    # A refused body's validation errors: [{"loc": [...], "msg": "..."}].
+    problems: list[str] = [
+        describe_problem(item) for item in read_objects(body, "detail")
+    ]
+    if problems:
+        detail_text = "; ".join(problem for problem in problems if problem)
+
     return f": {detail_text}" if detail_text else ""
+
+
+def describe_problem(item: JsonObject) -> str:
+    """One validation error: "conversation_config.tts.model_id: <msg>"."""
+
+    location: object = item.get("loc")
+    path: str = (
+        ".".join(str(part) for part in cast(list[object], location) if part != "body")
+        if isinstance(location, list)
+        else ""
+    )
+    message: str = read_text(item, "msg") or read_text(item, "message") or ""
+    return f"{path}: {message}" if path else message

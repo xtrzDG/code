@@ -1,5 +1,5 @@
 """
-The voice agent on publish: built, reused, removed, failing and transferring calls.
+The voice agent on publish: built, reused, removed and failing.
 """
 
 import pytest
@@ -118,7 +118,7 @@ def test_later_versions_and_rollbacks_reuse_the_voice_agent() -> None:
     ]
 
 
-def test_voice_failure_publishes_nothing() -> None:
+def test_voice_failure_publishes_nothing(caplog: pytest.LogCaptureFixture) -> None:
     testbed = AssemblyTestbed()
     business = seed_georgian_restaurant(testbed)
     first = ready_version(testbed, business)
@@ -129,6 +129,11 @@ def test_voice_failure_publishes_nothing() -> None:
     with pytest.raises(ExternalServiceError, match="ElevenLabs is down"):
         testbed.publish(business.id, second.id)
 
+    # The refusal is in the log too, not only in the 502 answer.
+    assert any(
+        "could not be set up: ElevenLabs is down" in record.getMessage()
+        for record in caplog.records
+    )
     assert testbed.version(business.id, first.id).status is (
         AssistantVersionStatus.PUBLISHED
     )
@@ -259,17 +264,6 @@ class UnreachableVoicePlatform:
     def remove_agent(self, agent_id: VoiceAgentId) -> None:
         self.attempts.append(agent_id)
         raise ExternalServiceError("Voice platform is down.")
-
-
-def test_the_voice_agent_can_put_callers_through_to_the_handoff_phone() -> None:
-    testbed = AssemblyTestbed()
-    business = seed_georgian_restaurant(testbed, PlanKey.VOICE_AND_CHAT)
-    version = ready_version(testbed, business)
-
-    testbed.publish(business.id, version.id)
-
-    [spec] = testbed.voice_provisioner.specs
-    assert spec.transfer_phone_number == "+995555123456"
 
 
 def test_a_version_from_before_the_phone_instruction_keeps_its_chat_instruction() -> (

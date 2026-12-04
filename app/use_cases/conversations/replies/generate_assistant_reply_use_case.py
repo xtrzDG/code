@@ -263,6 +263,7 @@ class GenerateAssistantReplyUseCase(UseCaseContract[PreparedTurn, GeneratedReply
                         progress,
                         response.tool_calls,
                         self._tool_call_limit,
+                        response.text,
                     )
                 ),
             )

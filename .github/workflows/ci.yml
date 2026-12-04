@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -201,7 +201,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -249,7 +249,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -453,7 +453,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -482,7 +482,7 @@ jobs:
       # token cannot comment: the summary stays in the run).
       - name: Dependencies this pull request changes (dependency review)
         if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           config-file: ./.github/dependency-review-config.yml
 
@@ -667,7 +667,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -720,11 +720,16 @@ jobs:
             # shellcheck disable=SC2086 # one word per package
             [[ "$(dpkg-query --show --showformat='${db:Status-Status}\n' $PDF_PACKAGES 2>/dev/null | grep -cx installed)" == "$(wc -w <<< "$PDF_PACKAGES")" ]]
           }
-          if [[ "$CACHE_HIT" == "true" ]] && sudo dpkg --install ~/system-packages/*.deb && installed; then
+          # --auto-deconfigure: a cached pair that replaces a library the image
+          # has (libasound2-data then libasound2t64) installs in one pass.
+          if [[ "$CACHE_HIT" == "true" ]] && sudo dpkg --install --auto-deconfigure ~/system-packages/*.deb && installed; then
             npx playwright install chromium
             exit 0
           fi
+          # Phased updates included: every runner resolves the versions the
+          # cache holds, not only the runners Ubuntu's phase has reached.
           printf '%s\n' 'APT::Keep-Downloaded-Packages "true";' 'Acquire::Retries "5";' 'Acquire::http::Timeout "30";' \
+            'APT::Get::Always-Include-Phased-Updates "true";' \
             | sudo tee /etc/apt/apt.conf.d/99ci-packages
           mkdir -p ~/system-packages
           find ~/system-packages -maxdepth 1 -name '*.deb' -exec sudo cp -t /var/cache/apt/archives {} +
@@ -809,7 +814,7 @@ jobs:
           (docker pull --quiet "$image" > "$RUNNER_TEMP/browser-pull.log" 2>&1; echo $? > "$RUNNER_TEMP/browser-pull.status") &
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
           enable-cache: true
@@ -1022,7 +1027,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
 

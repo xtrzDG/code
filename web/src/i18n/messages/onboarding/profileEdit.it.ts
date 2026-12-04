@@ -124,7 +124,7 @@ export const profileEditIt: Translation<typeof profileEditEn> = {
   },
   people: {
     handoffPhone: "Telefono per le chiamate che richiedono una persona",
-    handoffPhoneHint: "Quando chi chiama chiede di parlare con una persona, la chiamata arriva qui. Qualsiasi paese e formato.",
+    handoffPhoneHint: "Dove vengono trasferite le chiamate nei casi rari, una volta attivati i trasferimenti in Impostazioni → Chiamate. Qualsiasi paese e formato.",
     rulesLink: "Quando l’assistente chiama una persona si imposta in Regole.",
     openRules: "Apri Regole",
   },

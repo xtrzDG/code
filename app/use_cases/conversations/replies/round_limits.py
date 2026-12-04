@@ -9,7 +9,9 @@ The limits of one reply's model rounds.
   `spend_brake`), the business's spend of its day is checked again: past
   its hard limit no further model call is made and the turn goes to the
   team, so a long tool loop cannot run past the limit.
-- A call repeated too often in the turn does not run (`turn_budget`).
+- A call repeated too often in the turn does not run (`turn_budget`), nor
+  does a second booking of one response or a calm handoff that may wait
+  while free times or an open question stand (`tool_call_guards`).
 """
 
 from collections.abc import Sequence
@@ -24,6 +26,10 @@ from app.schemas.dto.conversation_engine import PreparedTurn
 from app.schemas.dto.conversations import LlmToolCall, LlmToolResult
 from app.schemas.dto.spend_guard import SpendCheckRequest, SpendVerdict
 from app.schemas.typings.assistants.constrained_integers import LlmToolCallLimit
+from app.schemas.typings.conversations.strings import MessageText
+from app.use_cases.conversations.replies.tool_call_guards import (
+    held_back_call_outcome,
+)
 from app.use_cases.conversations.replies.turn_budget import repeated_call_outcome
 from app.use_cases.conversations.replies.turn_progress import (
     TurnProgress,
@@ -33,8 +39,9 @@ from app.use_cases.conversations.tools.tool_outcomes import error_outcome
 
 MAX_TOOL_CALLS_PER_RESPONSE: LlmToolCallLimit = LlmToolCallLimit(5)
 TOO_MANY_TOOL_CALLS: str = (
-    "Not run: one response may call at most {limit} tools. Call what is still "
-    "needed in your next response, one step at a time."
+    "Not run: one response may call at most {limit} tools. A lookup still "
+    "needed may be called in your next response; never repeat a booking, "
+    "cancellation or move that was not run: ask the customer first."
 )
 
 type SpendCheck = UseCaseContract[SpendCheckRequest, SpendVerdict]
@@ -58,10 +65,12 @@ def run_tool_calls(
     progress: TurnProgress,
     calls: Sequence[LlmToolCall],
     limit: LlmToolCallLimit,
+    response_text: MessageText | None = None,
 ) -> list[LlmToolResult]:
     """
     Every call's result, recorded in the turn's progress: those past the
-    per-response limit and those repeated too often never ran.
+    per-response limit, those repeated too often and those held back
+    (`response_text` is what the response wrote with its calls) never ran.
     """
 
     results: list[LlmToolResult] = []
@@ -73,6 +82,10 @@ def run_tool_calls(
         else:
             outcome = repeated_call_outcome(progress, call)
             repeated = repeated or outcome is not None
+        if outcome is None:
+            outcome = held_back_call_outcome(
+                progress, call, calls[:position], response_text
+            )
         if outcome is None:
             outcome = run_assistant_tool.run(
                 AssistantToolInvocation(context=turn.tool_context, call=call)

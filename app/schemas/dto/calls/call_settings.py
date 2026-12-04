@@ -11,6 +11,7 @@ from app.schemas.constants.calls import (
     TextBackSkipReason,
     TextBackStatus,
 )
+from app.schemas.constants.messaging import SmsUnavailableReason
 from app.schemas.dto.paging import PageRequest
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.calls.booleans import (
@@ -41,10 +42,11 @@ class CallSettingsRequest(ImmutableDTO):
     The owner's choices: summaries to staff after every call, a message
     to a caller who did not get through (on WhatsApp, in the approved
     template `text_back_template_name`, else by SMS when allowed), the
-    recording of the calls (`is_recording_enabled`) and the confirmation
-    that staff taking transferred calls were told the voice platform may
-    process them (`is_staff_transfer_confirmed`); these two stay as they
-    are when the request leaves them out (null).
+    recording of the calls (`is_recording_enabled`) and the transfers to
+    staff in rare cases (`is_staff_transfer_confirmed`: off by default;
+    turning them on confirms that the staff taking transferred calls were
+    told the voice platform may process them); these two stay as they are
+    when the request leaves them out (null).
     """
 
     is_summary_enabled: IsCallSummaryEnabled = True
@@ -83,11 +85,23 @@ class TextBackTemplatePreview(ImmutableDTO):
 class CallSettingsView(ImmutableDTO):
     """
     The settings with what they rely on: whether the business's WhatsApp
-    number is connected, whether the platform can send SMS, and the
-    text-back in each language of the business; whether calls are
+    number is connected, whether its text-backs can go by SMS
+    (`is_sms_available`, and else why not: `sms_unavailable_reason`), and
+    the text-back in each language of the business; whether calls are
     recorded, and the staff number transfers go to (None: no allowed staff
-    number) with the owner's confirmation of the staff notice (who
-    confirmed it, when).
+    number) with the owner's switch of transfers, which is also the
+    confirmation of the staff notice (who turned it on, when).
+    `handoff_phone_number` is the profile's own staff number for transfers
+    (the cabinet edits it next to the switch; without it a manager's mobile
+    is used). `is_sms_fallback_enabled` is the owner's stored choice, kept
+    as it is while SMS is unavailable.
+
+    `sms_unavailable_reason`: `business_registration_required` where
+    carriers accept the business's texts only from a sender registered for
+    it (the US), which the platform does not offer yet, whatever SMS the
+    platform sends; else `no_sender` while the platform's SMS number waits
+    for the phone carriers' approval, `not_configured` without an SMS
+    provider.
     """
 
     is_summary_enabled: IsCallSummaryEnabled
@@ -96,6 +110,7 @@ class CallSettingsView(ImmutableDTO):
     is_sms_fallback_enabled: IsSmsFallbackEnabled
     is_whatsapp_connected: IsChannelConnected
     is_sms_available: IsProviderReady
+    sms_unavailable_reason: SmsUnavailableReason | None = None
     template_previews: list[TextBackTemplatePreview] = Field(
         default_factory=list[TextBackTemplatePreview]
     )
@@ -104,6 +119,7 @@ class CallSettingsView(ImmutableDTO):
     staff_transfer_confirmed_by: UserId | None = None
     staff_transfer_confirmed_at: Microseconds | None = None
     transfer_phone_number: E164PhoneNumber | None = None
+    handoff_phone_number: E164PhoneNumber | None = None
 
 
 class TextBackPageQuery(ImmutableDTO):

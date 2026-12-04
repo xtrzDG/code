@@ -35,10 +35,12 @@ def test_a_breach_tells_every_owner_of_the_affected_business_only() -> None:
     assert str(sms.contact.address) == "+995555123456"
     assert {sent.business_id for sent in world.notifier.sent} == {world.salon.id}
     assert str(email.subject) == f"incident:{view.id}"
-    # Neither Russian nor Georgian is a cabinet language any more: both
-    # owners read the English frame with the team's English texts.
-    assert str(email.text).startswith("Personal data breach notice: Salon Ia")
-    assert "An export was e-mailed wrongly." in str(email.text)
+    # The Russian owner reads the Russian frame, the Georgian owner (not a
+    # cabinet language) the English one; both with the team's English texts.
+    assert str(email.text).startswith(
+        "Уведомление об утечке персональных данных: Salon Ia"
+    )
+    assert "Что произошло: An export was e-mailed wrongly." in str(email.text)
     assert str(sms.text).startswith("Personal data breach notice: Salon Ia")
     assert "An export was e-mailed wrongly." in str(sms.text)
     assert "(Asia/Tbilisi)" in str(sms.text)

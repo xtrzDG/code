@@ -12,6 +12,7 @@ from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.deposits import DepositStatus
 from app.schemas.domain.calendar_sync import BookingSystemBookingRef
 from app.schemas.domain.deposits import BookingDeposit
+from app.schemas.typings.bookings.booleans import IsBookingAddedByStaff
 from app.schemas.typings.bookings.constrained_integers import (
     BookingEndsAtUnixSeconds,
     BookingLinkGeneration,
@@ -80,6 +81,10 @@ class BookingDocument(BaseDocument):
     `manage_link_generation` is signed inside every manage link of the
     booking: staff revoking the links sent so far draw a new one, and only
     links of the current generation open (0 until the first revocation).
+
+    `is_added_by_staff` marks a booking staff added in the cabinet (its
+    `source_channel` is where the customer reached them); False for the
+    assistant's, a guest's and the public API's.
     """
 
     # 2: `service_item_id`, `buffer_minutes`, `value_minor` and
@@ -88,8 +93,9 @@ class BookingDocument(BaseDocument):
     # upcaster writes it empty on older rows). 6: `deposit` and
     # `deposit_status` (optional; no deposit was ever asked of older rows).
     # 7: `manage_link_generation` (optional; 0, the generation of every link
-    # sent before revocations existed).
-    schema_version: SchemaVersion = SchemaVersion("7")
+    # sent before revocations existed). 8: `is_added_by_staff` (optional;
+    # False on older rows, whoever added them).
+    schema_version: SchemaVersion = SchemaVersion("8")
     id: BookingId = Field(default_factory=BookingId)
     business_id: BusinessId
     resource_id: ResourceId
@@ -116,6 +122,7 @@ class BookingDocument(BaseDocument):
     deposit: BookingDeposit | None = None
     deposit_status: DepositStatus | None = None
     manage_link_generation: BookingLinkGeneration = BookingLinkGeneration(0)
+    is_added_by_staff: IsBookingAddedByStaff = False
 
 
 class LeadDocument(BaseDocument):

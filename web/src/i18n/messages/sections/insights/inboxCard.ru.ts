@@ -1,0 +1,106 @@
+/** `inboxCard.*` in Russian: the conversation card in the inbox (draft awaiting a native speaker's review). */
+
+import type { Translation } from "../../../translate";
+import type { inboxCardEn } from "./inboxCard.en";
+
+export const inboxCardRu: Translation<typeof inboxCardEn> = {
+  back: "Назад во входящие",
+  openDetails: "Подробности",
+  openDetailsOf: "Подробности разговора с {name}",
+  openNotes: "Заметки",
+  openNotesCount: {
+    one: "Заметки ({count})",
+    few: "Заметки ({count})",
+    many: "Заметки ({count})",
+    other: "Заметки ({count})",
+  },
+  panelLabel: "Об этом разговоре",
+  panelTabs: "Панель",
+  messageContext: {
+    story_reply: "Ответ на вашу историю",
+    story_mention: "Упоминание в истории клиента",
+  },
+  offeredChoices: "Предложенные варианты",
+  actions: {
+    label: "Быстрые действия",
+    resolve: "Решено",
+    resolveHint: "Помощник снова отвечает этому клиенту",
+    call: "Позвонить",
+    callLabel: "Позвонить на {phone}",
+    book: "Записать",
+  },
+  work: {
+    needsPerson: "Нужен человек",
+    request: "Заявка",
+    requestStatus: "Статус заявки",
+    since: "с {time}",
+  },
+  details: {
+    customer: "Клиент",
+    channel: "Канал",
+    language: "Язык",
+    started: "Начат",
+    lastMessage: "Последнее сообщение",
+  },
+  technical: {
+    title: "Технические подробности",
+    hint: "Что стоит за ответами: обновление помощника, которое их дало, его точные запросы к данным заведения, токены и стоимость AI.",
+    tokens: "Токены",
+    cost: "Стоимость AI",
+    version: "Обновление помощника",
+    message: "Технические подробности этого сообщения",
+  },
+  notes: {
+    title: "Заметки",
+    hint: "Видит только ваша команда",
+    description: "Заметки остаются внутри команды: ни клиент, ни помощник их не видят.",
+    placeholder: "Что пообещали, кто перезвонит, что не забыть…",
+    add: "Добавить заметку",
+    adding: "Сохраняем…",
+    added: "Заметка сохранена. Её видит только ваша команда.",
+    unknownAuthor: "Бывший сотрудник",
+    delete: "Удалить заметку",
+    confirmDelete: {
+      title: "Удалить эту заметку?",
+      description: "Она исчезнет для всей команды.",
+      confirm: "Удалить",
+    },
+    deleted: "Заметка удалена",
+    empty: "Заметок пока нет. Заметка поможет коллегам: что пообещали, кто перезвонит.",
+    loading: "Загружаем заметки…",
+    length: "{count} / {max}",
+  },
+  quickReplies: {
+    open: "Быстрые ответы",
+    hint: "Введите / для быстрых ответов",
+    listLabel: "Быстрые ответы",
+    loading: "Загружаем быстрые ответы…",
+    empty: "Быстрых ответов пока нет.",
+    emptyOwner: "Создайте ответы, которые часто отправляете, в разделе «Настройки → Быстрые ответы».",
+    manage: "Управлять быстрыми ответами",
+    noMatch: "Нет быстрого ответа для «/{query}».",
+    missing: "Заполните перед отправкой:",
+    fillFieldLabel: "Значение для: {variable}",
+    fill: "Заполнить",
+    placeholdersLeft: "Перед отправкой заполните части в фигурных скобках: {variables}.",
+    variables: {
+      name: "имя клиента",
+      booking_time: "время записи",
+      business_name: "название заведения",
+    },
+  },
+  composer: {
+    placeholder: "Напишите клиенту…",
+    sendLabel: "Отправить",
+  },
+  request: {
+    updated: "Заявка: {status}",
+  },
+  resolveConfirm: {
+    title: "Отметить как решённый?",
+    description: "{name}: помощник снова начнёт отвечать этому клиенту.",
+    confirm: "Решено",
+  },
+  resolved: "Отмечено как решённое. Помощник снова отвечает этому клиенту.",
+  reopened: "Разговор снова ждёт человека. Помощник молчит, пока вопрос не решён.",
+};

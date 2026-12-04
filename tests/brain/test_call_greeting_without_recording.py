@@ -31,7 +31,7 @@ def test_a_business_without_call_settings_says_nothing_about_a_recording() -> No
     world = build_world(scripted(), BusinessSetup(languages=("en",)))
 
     assert greeting_of(world, "en") == (
-        "Hello! This is the AI assistant of Sakhli. To talk to a staff member, "
+        "Hi, Sakhli, this is the AI assistant. Want a person instead? Just "
         'say "operator". Sakhli is responsible for your data and uses it only to '
         "handle your request. For the full privacy notice, ask me for the link "
         "or see our web page."

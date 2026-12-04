@@ -8,9 +8,40 @@ then its base language, then English) and links it from
 `DPA_DOCUMENT_VERSION` (default `2026-10-06`); a version without a text cannot be
 accepted.
 
-The published texts are in English only. An Italian translation draft of the
-DPA (not served, not accepted, marked needs_review) waits in `drafts/` for a
-native-Italian lawyer, with the steps to publish it.
+The English texts are the legally binding ones. An Italian translation draft
+of the DPA (not served, not accepted, marked needs_review) waits in `drafts/`
+for a native-Italian lawyer, with the steps to publish it.
+
+## Courtesy translations
+
+The site and the cabinet speak English, Spanish, Russian, French and Italian
+(`CABINET_LANGUAGES`). A legal text may have a translation beside its English
+file: `<doc>-<date>.<language>.md` with the same date as the English version
+it translates (`privacy-2026-10-05.es.md` translates
+`privacy-2026-10-05.en.md`; for the DPA, `dpa-<version>.<language>.md`).
+
+- The API serves the translation of the version in force when one exists
+  (`?language=` or Accept-Language, then the base language, then English);
+  without one, the English text, and the page says it is shown in English.
+- A translation is a courtesy translation. Every translated page
+  (`/es/privacy`, `/ru/dpa`, …), the sign-in page's dialog and the cabinet's
+  DPA reader show at the top, in the reader's language, that the English
+  version is the legally binding one and prevails in case of any difference,
+  with a link (or a switch) to the English text
+  (`legalPages.document.translation` in the dictionaries,
+  `web/src/components/legal/CourtesyTranslationNotice.tsx`). English pages
+  show no notice.
+- The DPA an owner accepts is the English text of its version: the
+  acceptance records the version, never the language read.
+- **A new English version needs new translation files.** A translation
+  belongs to one dated version: when the English text gets a new date, the
+  old translations stay with the old version and the new version reads in
+  English until a translation with the new date is added. Never edit or
+  rename a published translation; add the new file and record it with
+  `scripts.publish_legal_texts` like any other published file.
+- A translation keeps the English text's structure: the same sections, the
+  same square-bracket fields while they exist, and for the DPA the generated
+  sub-processor and security-measure blocks between the same markers.
 
 **These texts are templates.** Before production the operator must have them
 reviewed by a lawyer for its own jurisdiction and its clients' countries, fill in
@@ -95,7 +126,8 @@ Every module in `app/clients/` must be named by an entry or listed in
 ## Terms, privacy policy, cookie statement
 
 `terms-<date>.<language>.md`, `privacy-<date>.<language>.md` and
-`cookies-<date>.<language>.md` (English today) are served at
+`cookies-<date>.<language>.md` (English, and the courtesy translations
+above) are served at
 `GET /v1/legal/{terms|privacy|cookies}?language=<tag>[&version=<date>]`. The
 version in force is the file with the latest date that is not after today
 (UTC); a file with a later date is announced as `upcoming_version` and takes

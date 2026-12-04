@@ -26,8 +26,9 @@ import { useBookingsPage } from "./_lib/useBookingsPage";
  * with free slots, status changes with Undo, edits (party, place, notes,
  * name), moving and cancelling with the text for the customer. A phone
  * opens on today's agenda for the front desk ("All bookings" is the list).
- * The calendar (Day by place, the Week's load, Nights for rooms) shows the
- * same bookings on a grid where they move by drag or by keyboard.
+ * The calendar (Day by place, the Week by the hour, the Month, the week's
+ * Occupancy, Nights for rooms) shows the same bookings on grids where they
+ * move by drag or by keyboard; a booking opens in a side panel there.
  */
 export function BookingsScreen({ initialFilters }: { initialFilters: BookingFilters }) {
   const { t, locale } = useI18n();
@@ -73,7 +74,8 @@ export function BookingsScreen({ initialFilters }: { initialFilters: BookingFilt
           view={filters.calendar}
           anchor={filters.date ?? page.today}
           includeTest={filters.includeTest}
-          onNavigate={({ view, anchor, includeTest }) => page.showCalendar({ view, anchor, includeTest })}
+          options={filters.calendarOptions}
+          onNavigate={page.showCalendar}
           onOpen={(booking) => setDialog({ kind: "details", booking })}
           onCreate={page.createAt}
         />

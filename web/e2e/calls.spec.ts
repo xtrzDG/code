@@ -39,8 +39,8 @@ test("the owner turns text-backs on and the settings stay", async ({ page, owner
   const switched = nextSave(page, "/call-settings");
   await page.getByRole("switch", { name: calls.textBack.toggle }).click();
   await switched;
-  // No WhatsApp number and no SMS sender on this platform: nothing can go yet.
-  await expect(page.getByText(calls.textBack.readiness.none)).toBeVisible();
+  // No WhatsApp number and no SMS provider on this platform: nothing can go yet, and SMS is no way out.
+  await expect(page.getByText(calls.textBack.readiness.noneWithoutSms)).toBeVisible();
   // A name Meta would refuse is not saved; the field says why.
   await page.getByLabel(calls.textBack.template).fill("Missed call");
   await expect(page.getByText(calls.textBack.templateInvalid)).toBeVisible();
@@ -58,7 +58,7 @@ test("the owner turns text-backs on and the settings stay", async ({ page, owner
   await expect(page.getByText(/You called us and we could not answer/).first()).toBeVisible();
 });
 
-test("the SMS fallback waits until messages to missed callers are on", async ({ page, owner }) => {
+test("the SMS fallback waits for messages to missed callers, then says why SMS cannot be sent", async ({ page, owner }) => {
   await page.goto(`/b/${owner.businessId}/settings/calls`);
   const sms = page.getByRole("switch", { name: calls.textBack.sms });
   await expect(page.getByRole("switch", { name: calls.textBack.toggle })).toHaveAttribute("aria-checked", "false");
@@ -66,8 +66,10 @@ test("the SMS fallback waits until messages to missed callers are on", async ({ 
   await expect(sms).toHaveAccessibleDescription(calls.textBack.smsNeedsTextBack);
 
   await page.getByRole("switch", { name: calls.textBack.toggle }).click();
-  await expect(sms).toBeEnabled();
-  await expect(sms).toHaveAccessibleDescription(calls.textBack.smsHint);
+  // This platform has no SMS provider (the suite blanks TWILIO_*): the switch stays off, with the reason.
+  await expect(sms).toBeDisabled();
+  await expect(sms).toHaveAttribute("aria-checked", "false");
+  await expect(sms).toHaveAccessibleDescription(calls.textBack.smsMissing);
 });
 
 test("switching text-backs off saves at once and offers Undo", async ({ page, owner }) => {
@@ -90,7 +92,7 @@ test("switching text-backs off saves at once and offers Undo", async ({ page, ow
   await expect(toggle).toHaveAttribute("aria-checked", "true");
 });
 
-test("recording is off until the owner turns it on, and transfers wait for the staff notice", async ({ page, owner }) => {
+test("recording and transfers to staff are off until the owner turns them on", async ({ page, owner }) => {
   await page.goto(`/b/${owner.businessId}/settings/calls`);
   const recording = page.getByRole("switch", { name: calls.recording.toggle });
   await expect(recording).toHaveAttribute("aria-checked", "false");
@@ -109,6 +111,8 @@ test("recording is off until the owner turns it on, and transfers wait for the s
   await expect(page.getByText(calls.recording.noticeRecorded)).toBeVisible();
   const confirm = page.getByRole("switch", { name: calls.transfers.confirm });
   await expect(confirm).toHaveAttribute("aria-checked", "false");
+  // Off by default: a caller who needs a person leaves a callback request.
+  await expect(page.getByText(calls.transfers.readiness.off)).toBeVisible();
   const confirmed = nextSave(page, "/call-settings");
   await confirm.click();
   await confirmed;

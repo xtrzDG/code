@@ -230,9 +230,10 @@ sets `RENDER` itself) neither does a missing one.
 | --- | --- |
 | Storage | no `DATABASE_URL` (in-memory storage; `/readyz` is then never ready either); `RECORDINGS_STORAGE` other than `s3` (set `RECORDINGS_S3_ENDPOINT_URL`, `RECORDINGS_S3_REGION`, `RECORDINGS_S3_BUCKET`, `RECORDINGS_S3_ACCESS_KEY_ID`, `RECORDINGS_S3_SECRET_ACCESS_KEY`); no `ENCRYPTION_KEY`, the public one of `docker-compose.yml` or one shorter than 32 characters |
 | Addresses | `APP_BASE_URL`, `CABINET_BASE_URL` or `CORS_ALLOWED_ORIGINS` unset; any of them, `OPENAI_BASE_URL`, `ELEVENLABS_API_BASE_URL`, `LANGFUSE_HOST`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `RECORDINGS_S3_ENDPOINT_URL` or `BACKUP_S3_ENDPOINT_URL` on `http://` or localhost; `CORS_ALLOWED_ORIGINS=*` (refused everywhere) |
-| Sign-in | no `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, or Cloudflare's test keys; `SMTP_SECURITY=none`; no provider that carries login codes (Twilio, `TELEGRAM_GATEWAY_API_TOKEN`, WhatsApp, SMTP); `OTP_LOG_CODES` on |
+| Sign-in | no `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, or Cloudflare's test keys; `SMTP_SECURITY=none`; no provider that carries login codes (a Twilio SMS sender with its account, `TELEGRAM_GATEWAY_API_TOKEN`, WhatsApp, SMTP; the Twilio account without a sender carries none); `OTP_LOG_CODES` on |
 | Models | `LLM_PROVIDER=scripted`; no `OPENAI_API_KEY` (voice notes and the menu photo import always use OpenAI); `ANTHROPIC_API_KEY` missing for `LLM_PROVIDER=anthropic` or a configured Anthropic model (`LLM_MODEL_ID`, `LLM_JUDGE_MODEL_ID`, `LLM_SUMMARY_MODEL_ID`, `LLM_VERIFIER_MODEL_ID`, `SPEND_SOFT_LIMIT_MODEL_ID`); `LLM_FALLBACK_MODEL_ID` naming the scripted or an unknown model. A fallback model without its key is skipped with one warning instead |
 | Payments and webhooks | `STRIPE_SECRET_KEY` in test mode (`sk_test_`, `rk_test_`), a publishable key or without `STRIPE_WEBHOOK_SECRET`; Flitt's test merchant `1549901`, its published key, or `FLITT_MERCHANT_ID` without `FLITT_SECRET_KEY` (or the reverse); `META_APP_ID`, `META_EMBEDDED_SIGNUP_CONFIG_ID` or `WHATSAPP_SYSTEM_USER_TOKEN` without `META_APP_SECRET` and `META_VERIFY_TOKEN`; `ELEVENLABS_API_KEY` without `ELEVENLABS_WEBHOOK_SECRET`; `GOOGLE_OAUTH_CLIENT_ID` without `GOOGLE_OAUTH_CLIENT_SECRET` (or the reverse) |
+| Phone numbers | `PHONE_NUMBER_PROVIDER=twilio` without `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` or `ELEVENLABS_API_KEY` (one problem naming each missing one: set them, or leave `PHONE_NUMBER_PROVIDER` empty). A Twilio account without an SMS sender is not refused: SMS is off, and the start-up log says so once |
 | Operations | `LOG_FORMAT=text` (leave it unset: JSON); no `PLATFORM_DAILY_SPEND_BUDGET_USD` above 0 (`render.yaml` sets 50 in `workshop-backend`); `SEED_DEMO_DATA` or `EMBEDDED_WORKER` on |
 | Seller | `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_COUNTRY_CODE` or `SELLER_TIME_ZONE` unset, or `SELLER_LEGAL_NAME` written out as development's placeholder "Assistant Workshop" (no company); `PLATFORM_VAT_REGISTERED=true` for a country without a known rate (Italy 22 %, Georgia 18 %) |
 
@@ -248,8 +249,8 @@ is set, `curl -fsS <production-api-url>/readyz` answers `ready`.
 
 1. With `release` in place (step 1) and the accounts of docs/LAUNCH.md,
    section 4: Render → New → Blueprint → `render.yaml`. It describes
-   `workshop-db` (`basic-1gb`, 15 GB disk), `workshop-api` (1 × `starter`),
-   `workshop-worker` (1 × `starter`), `workshop-batch-worker` (`standard`),
+   `workshop-db` (`basic-1gb`, 15 GB disk), `workshop-api` (1 × `standard`),
+   `workshop-worker` (1 × `standard`), `workshop-batch-worker` (`standard`),
    the cron `workshop-backup` (01:17 UTC) and `workshop-cabinet`
    (`starter`), all in Frankfurt, all following `release`. In the first
    launch (2026-11-15) the first sync created only `workshop-db`, the env
@@ -332,8 +333,9 @@ is set, `curl -fsS <production-api-url>/readyz` answers `ready`.
 | --- | --- | --- |
 | Knowledge search by meaning | `EMBEDDINGS_API_KEY`; optionally `EMBEDDINGS_MODEL_ID` in the env group `workshop-backend` | pgvector (step 3). Leave the key empty until 2026-11-22: before then production refuses to start with it (the sub-processor notice, docs/LAUNCH.md 4.2) |
 | WhatsApp Embedded Signup, Instagram, Messenger | `META_APP_ID`, `META_APP_SECRET`, `META_VERIFY_TOKEN`, `META_EMBEDDED_SIGNUP_CONFIG_ID` | docs/LAUNCH.md 4.5; the webhook is `<production-api-url>/v1/channels/meta/webhook` |
-| SMS sign-in codes and phone numbers in the cabinet | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_MESSAGING_SERVICE_SID`, `PHONE_NUMBER_PROVIDER` (`twilio`); optionally `PHONE_NUMBER_PRICE_MARKUP_PERCENT` in `workshop-backend` | docs/LAUNCH.md 4.3 and 4.6 |
-| Card payments in the EU, the US and Israel | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | docs/LAUNCH.md 4.7.2; the webhook is `<production-api-url>/v1/payments/stripe/webhook`; owners pay through Flitt until a later release opens the gate `stripe_payments`, not before 2026-11-22 |
+| Phone numbers in the cabinet (calls) | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `PHONE_NUMBER_PROVIDER` (`twilio`); optionally `PHONE_NUMBER_PRICE_MARKUP_PERCENT` in `workshop-backend` | docs/LAUNCH.md 4.6; `ELEVENLABS_API_KEY` set (production refuses `twilio` without it or either Twilio key); no SMS sender needed: a rented number takes calls only |
+| SMS: sign-in codes, staff notifications, text-backs | `TWILIO_FROM_NUMBER` or `TWILIO_MESSAGING_SERVICE_SID`, with the Twilio account above | docs/LAUNCH.md 4.3. Leave both empty until the sender is registered: for US numbers an approved A2P 10DLC campaign or toll-free verification, and first a StatusCallback that reports Twilio's delivery failures (30034, 30035, 30032; not built yet), since Twilio blocks and bills an unregistered sender's texts while the platform counts them as sent. Without a sender SMS is off and the cabinet tells owners why |
+| Card payments in the EU, the US and Israel | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | docs/LAUNCH.md 4.7.2; the webhook is `<production-api-url>/v1/payments/stripe/webhook`; the gate `stripe_payments` is open from the release after launch-2026-11-05: with the keys set, owners there pay through Stripe, so deploy that release only once Stripe can charge (`charges_enabled`), Smart Retries are off, a payment whose retries all fail leaves the subscription and the invoice past due, and the payment check of docs/LAUNCH.md 4.7.2 passed or is set for the first minutes after the deploy (the Customer portal is not used), and not before 2026-11-22; until then they are routed to Flitt, which takes no payment while it has no keys |
 | The platform's budget stop and sign-in notices | optionally `PLATFORM_DAILY_SPEND_STOP_PERCENT` in `workshop-backend` (80–1000, 100 by default: at that share of `PLATFORM_DAILY_SPEND_BUDGET_USD` every assistant hands customers to the team until UTC midnight); `GEOIP_COUNTRY_DATABASE_PATH` (a GeoLite2-Country `.mmdb`: the new-country sign-in notice, else only new devices are told) | size the budget first (`docs/operations/runbooks/platform-brakes.md`) |
 | Rotating a webhook secret later | `ELEVENLABS_WEBHOOK_SECRET_PREVIOUS`, `META_APP_SECRET_PREVIOUS`, `FLITT_SECRET_KEY_PREVIOUS`, `ZADARMA_API_SECRET_PREVIOUS`, `TWILIO_AUTH_TOKEN_PREVIOUS`: leave them unset at launch; during a rotation the old value goes in `workshop-backend` | `docs/operations/runbooks/secret-rotation.md` |
 
@@ -589,10 +591,12 @@ env group has the same alert settings).
 ## 10. Capacity on the target tier
 
 `perf.yml` measures on GitHub's runner: four vCPU, four API processes in one
-container. Production runs `starter` instances, half a CPU and 512 MB each:
-at launch size one API instance of one process and one customer worker
-(two of each with `pro-8gb`), and the batch worker on `standard` (`docs/operations/capacity.md`, "What one process
-carries", "Worker roles").
+container. Production runs `standard` instances, one CPU and 2 GB each
+(the API and the customer worker were on `starter`, half a CPU and 512 MB,
+until 2026-12-01, when the API ran out of memory and answered 502): at
+launch size one API instance of one process and one customer worker (two
+of each with `pro-8gb`), and the batch worker (`docs/operations/capacity.md`,
+"What one process carries", "Worker roles").
 
 **The baseline.** Run the weekly job by hand and accept its numbers:
 
@@ -608,7 +612,7 @@ baseline").
 **The tier.** The k6 scenarios play many client networks through a
 forwarded address that only the load stack trusts
 (`perf/docker-compose.perf.yml`), so never point them at staging or
-production. Hold the load stack's API and worker to one `starter` instance
+production. Hold the load stack's API and worker to one `standard` instance
 each and give them half of the weekly load, the share of one instance
 of a two-instance production (the size after launch size):
 
@@ -648,7 +652,7 @@ request.
 
 **Render itself.** During the pilot, read the Metrics tab of `workshop-api`
 and `workshop-worker` at the busiest hour: CPU and memory against the tier,
-with the limits measured above. Memory near 512 MB is the first sign;
+with the limits measured above. Memory near 2 GB is the first sign;
 `MEDIA_MAX_CONCURRENT_UPLOADS` was sized for it without a measurement.
 
 Check: the baseline pull request is merged and the next Monday's scheduled

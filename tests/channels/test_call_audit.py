@@ -103,7 +103,7 @@ def test_a_call_that_says_only_backed_values_is_clean() -> None:
         setup,
         call_with_lines(
             [
-                ("agent", "Hello! This is the AI assistant of Funicular VR."),
+                ("agent", "Hi, Funicular VR, this is the AI assistant."),
                 ("user", "How much is a session, and is Saturday free at 8?"),
                 ("agent", "A session costs 45 lari. Saturday at 19:30 is free."),
                 ("user", "Then 20:00 please, for 4 people."),

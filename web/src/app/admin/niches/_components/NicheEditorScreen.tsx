@@ -66,7 +66,11 @@ export function NicheEditorScreen({ nicheKey, language }: { nicheKey: string; la
         <div className="space-y-6">
           <Tabs
             label={t("adminNiches.editor.languages")}
-            tabs={languages.map((tag) => ({ key: tag, label: isLocale(tag) ? LOCALE_NATIVE_NAMES[tag] : tag }))}
+            tabs={languages.map((tag) => ({
+              key: tag,
+              // Each language named in itself, marked as that language (screen readers, the visual gate).
+              label: <span lang={tag}>{isLocale(tag) ? LOCALE_NATIVE_NAMES[tag] : tag}</span>,
+            }))}
             selected={language}
             onSelect={(tag) => router.replace(adminNichePath(nicheKey, tag), { scroll: false })}
           >

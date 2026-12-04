@@ -9,9 +9,11 @@ a staff member blocked is refused, so a blocked customer cannot reach the
 voice agent by phone either. The business's daily call minutes are
 capped (`MAX_DAILY_CALL_MINUTES`; `MAX_TRIAL_DAILY_CALL_MINUTES` in a free
 trial without a card on file), and a call is put through to staff only
-while the business is open, the owner confirmed the staff notice of
-transfers (Settings → Calls) and the staff number is an allowed
-destination (`find_transfer_phone_number`).
+while the business is open, the owner turned transfers on, confirming
+the staff notice (Settings → Calls; off by default), and the staff number
+is an allowed destination (`find_transfer_phone_number`). Which calls
+are put through (rare cases only) is the agent's transfer rule
+(`elevenlabs_call_prompt`).
 """
 
 from datetime import timedelta
@@ -153,9 +155,9 @@ def find_call_transfer_number(
 ) -> E164PhoneNumber | None:
     """
     The staff number this call may be put through to: only while the
-    business is open and once the owner confirmed the staff notice of
-    transfers; None means the agent hands off instead (a colleague calls
-    back).
+    business is open and once the owner turned transfers on (confirming
+    the staff notice); None means the agent hands off instead (a colleague
+    calls back).
     """
 
     if not is_open_now:

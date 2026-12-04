@@ -89,9 +89,11 @@ def test_georgian_quotes_come_from_the_lari_price_book() -> None:
     [
         ("it", "Voce + chat", "175,00\xa0€"),
         ("en", "Voice + chat", "€175.00"),
-        # Languages the cabinet lacks: English names, money in their locale.
-        ("ru", "Voice + chat", "175,00\xa0€"),
-        ("fr", "Voice + chat", "175,00\xa0€"),
+        ("es", "Voz + chat", "175,00\xa0€"),
+        ("ru", "Голос + чат", "175,00\xa0€"),
+        ("fr", "Voix + chat", "175,00\xa0€"),
+        # A language the cabinet lacks: English names, money in its locale.
+        ("de", "Voice + chat", "175,00\xa0€"),
     ],
 )
 def test_quotes_are_rendered_in_the_display_language(

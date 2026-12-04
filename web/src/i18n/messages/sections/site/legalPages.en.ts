@@ -21,6 +21,14 @@ export const legalPagesEn = {
   document: {
     upcoming: "A new version takes effect on {date}; it is already published.",
     otherLanguage: "This text is not available in your language yet; it is shown in {language}.",
+    // A translated text: the English one binds (the DPA is accepted in English).
+    translation: {
+      title: "Courtesy translation",
+      text: "This translation is provided for your convenience only. The English version is the legally binding text and prevails in case of any difference.",
+      englishLink: "Read the English version",
+      showEnglish: "Show the English version",
+      showTranslation: "Show the translation",
+    },
   },
   unavailable: "The text could not be loaded right now. Please try again later.",
   dpaLead: "Every business on the platform accepts this agreement in its cabinet before going live; it says how customers' data is processed on the business's behalf.",
