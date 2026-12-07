@@ -4,10 +4,26 @@
   "AdhocAgentConfigOverrideForTestRequestModel": {
    "properties": {
     "conversation_config": {
-     "$ref": "#/$defs/ConversationalConfig"
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConversationalConfig"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "platform_settings": {
-     "$ref": "#/$defs/AgentPlatformSettingsRequestModel"
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AgentPlatformSettingsRequestModel"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "workflow": {
      "anyOf": [
@@ -21,10 +37,6 @@
      "default": null
     }
    },
-   "required": [
-    "conversation_config",
-    "platform_settings"
-   ],
    "type": "object"
   },
   "AgentAnalysisItemsInput": {
@@ -806,6 +818,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -826,6 +840,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -842,7 +858,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -1455,6 +1470,9 @@
          },
          {
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Start"
+         },
+         {
+          "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_StartProcedure"
          },
          {
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Tool"
@@ -2093,6 +2111,47 @@
    },
    "type": "object"
   },
+  "AgentWorkflowRequestModelNodesValue_StartProcedure": {
+   "properties": {
+    "edge_order": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "position": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PositionInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "procedure_id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "start_procedure",
+     "default": "start_procedure",
+     "type": "string"
+    }
+   },
+   "required": [
+    "procedure_id"
+   ],
+   "type": "object"
+  },
   "AgentWorkflowRequestModelNodesValue_Tool": {
    "properties": {
     "edge_order": {
@@ -2316,6 +2375,20 @@
      "anyOf": [
       {
        "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "environments": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
       },
       {
        "type": "null"
@@ -2586,6 +2659,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -2606,6 +2681,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -2622,7 +2699,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -2835,6 +2911,64 @@
      "default": null
     }
    },
+   "type": "object"
+  },
+  "AnyOfJsonSchemaPropertyInput": {
+   "properties": {
+    "any_of": {
+     "items": {
+      "$ref": "#/$defs/ObjectJsonSchemaPropertyInput"
+     },
+     "type": "array"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "discriminator": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "any_of",
+    "discriminator"
+   ],
+   "type": "object"
+  },
+  "AnyOfJsonSchemaPropertyOutput": {
+   "properties": {
+    "any_of": {
+     "items": {
+      "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+     },
+     "type": "array"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "discriminator": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "any_of",
+    "discriminator"
+   ],
    "type": "object"
   },
   "ApiIntegrationWebhookOverrides": {
@@ -3071,6 +3205,9 @@
        "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
       },
       {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
+      },
+      {
        "type": "null"
       }
      ],
@@ -3166,6 +3303,9 @@
        "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
       },
       {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
+      },
+      {
        "type": "null"
       }
      ],
@@ -3208,7 +3348,9 @@
        "enum": [
         "elevenlabs",
         "scribe_realtime",
-        "scribe_v2_turbo"
+        "scribe_v2_turbo",
+        "scribe_v3_live",
+        "scribe_v3_live_medical"
        ],
        "type": "string"
       },
@@ -3312,7 +3454,9 @@
        "enum": [
         "elevenlabs",
         "scribe_realtime",
-        "scribe_v2_turbo"
+        "scribe_v2_turbo",
+        "scribe_v3_live",
+        "scribe_v3_live_medical"
        ],
        "type": "string"
       },
@@ -5606,6 +5750,8 @@
          "gpt-6-luna",
          "gpt-6.1-sol",
          "gpt-6.1-terra",
+         "gpt-6.2-astra",
+         "gpt-6.2-sol",
          "gpt-5-mini",
          "gpt-5-nano",
          "gpt-3.5-turbo",
@@ -5626,6 +5772,8 @@
          "gemini-3.7-flash",
          "gemini-3.8-flash",
          "gemini-4-argon",
+         "gemini-4-hydrogen",
+         "gemini-4-neon",
          "claude-sonnet-4-5",
          "claude-opus-4-6",
          "claude-opus-4-7",
@@ -5642,7 +5790,6 @@
          "claude-3-5-sonnet",
          "claude-3-5-sonnet-v1",
          "claude-3-haiku",
-         "grok-beta",
          "custom-llm",
          "qwen3-4b",
          "qwen3-30b-a3b",
@@ -7876,11 +8023,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -8449,6 +8598,7 @@
            "occupation",
            "physical_attribute",
            "language",
+           "criminal_record",
            "username",
            "password",
            "url",
@@ -13559,11 +13709,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -14193,6 +14345,20 @@
      "anyOf": [
       {
        "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mtls_auth_connection": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AuthConnectionLocator"
+      },
+      {
+       "$ref": "#/$defs/EnvironmentAuthConnectionLocator"
       },
       {
        "type": "null"
@@ -15601,6 +15767,17 @@
       }
      ],
      "default": null
+    },
+    "output_total_reasoning_portion": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LlmTokensCategoryUsage"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     }
    },
    "type": "object"
@@ -15722,6 +15899,91 @@
    },
    "type": "object"
   },
+  "McpToolConfigOutputInputOverridesValue_Constant": {
+   "properties": {
+    "constant_value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "items": {},
+       "type": "array"
+      },
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "source": {
+     "const": "constant",
+     "default": "constant",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "McpToolConfigOutputInputOverridesValue_DynamicVariable": {
+   "properties": {
+    "dynamic_variable": {
+     "type": "string"
+    },
+    "source": {
+     "const": "dynamic_variable",
+     "default": "dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dynamic_variable"
+   ],
+   "type": "object"
+  },
+  "McpToolConfigOutputInputOverridesValue_Llm": {
+   "properties": {
+    "prompt": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "source": {
+     "const": "llm",
+     "default": "llm",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "McpToolConfigOutputInputOverridesValue_Omit": {
+   "properties": {
+    "source": {
+     "const": "omit",
+     "default": "omit",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
   "MetricRecord": {
    "properties": {
     "elapsed_time": {
@@ -15793,6 +16055,9 @@
          },
          {
           "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
+         },
+         {
+          "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
          }
         ]
        },
@@ -15920,6 +16185,9 @@
          },
          {
           "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
+         },
+         {
+          "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
          }
         ]
        },
@@ -16547,6 +16815,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -16567,6 +16837,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -16583,7 +16855,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -16888,6 +17159,8 @@
          "gpt-6-luna",
          "gpt-6.1-sol",
          "gpt-6.1-terra",
+         "gpt-6.2-astra",
+         "gpt-6.2-sol",
          "gpt-5-mini",
          "gpt-5-nano",
          "gpt-3.5-turbo",
@@ -16908,6 +17181,8 @@
          "gemini-3.7-flash",
          "gemini-3.8-flash",
          "gemini-4-argon",
+         "gemini-4-hydrogen",
+         "gemini-4-neon",
          "claude-sonnet-4-5",
          "claude-opus-4-6",
          "claude-opus-4-7",
@@ -16924,7 +17199,6 @@
          "claude-3-5-sonnet",
          "claude-3-5-sonnet-v1",
          "claude-3-haiku",
-         "grok-beta",
          "custom-llm",
          "qwen3-4b",
          "qwen3-30b-a3b",
@@ -17357,15 +17631,271 @@
   },
   "PromptAgentApiModelOutputToolsItem_Mcp": {
    "properties": {
+    "approval_policy": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto_approve_all",
+        "require_approval_all",
+        "require_approval_per_tool"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "assignments": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/DynamicVariableAssignment"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "type": "string"
+    },
+    "disable_interruptions": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "post_tool_speech",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "force_pre_tool_speech": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "input_overrides": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Constant"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_DynamicVariable"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Llm"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Omit"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "integration_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "mcp_server",
+        "mcp_integration"
+       ],
+       "type": "string"
+      },
+      {}
+     ]
+    },
+    "interruption_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "allow",
+        "disable_during_tool",
+        "disable_during_tool_and_turn"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_input_schema": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_server_id": {
+     "type": "string"
+    },
+    "mcp_server_name": {
+     "type": "string"
+    },
+    "mcp_tool_description": {
+     "type": "string"
+    },
+    "mcp_tool_name": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pre_tool_speech": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "force",
+        "off"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "response_timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound": {
+     "anyOf": [
+      {
+       "enum": [
+        "typing",
+        "elevator1",
+        "elevator2",
+        "elevator3",
+        "elevator4"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound_behavior": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "always"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_error_handling_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "summarized",
+        "passthrough",
+        "hide"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "type": {
      "const": "mcp",
      "default": "mcp",
      "type": "string"
-    },
-    "value": {}
+    }
    },
    "required": [
-    "value"
+    "name",
+    "description",
+    "integration_type",
+    "mcp_tool_name",
+    "mcp_tool_description",
+    "mcp_server_id",
+    "mcp_server_name"
    ],
    "type": "object"
   },
@@ -17918,6 +18448,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -17938,6 +18470,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -17954,7 +18488,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -18134,6 +18667,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -18154,6 +18689,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -18170,7 +18707,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -18433,6 +18969,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -18453,6 +18991,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -18469,7 +19009,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -18698,9 +19237,6 @@
          },
          {
           "$ref": "#/$defs/PromptAgentApiModelWorkflowOverrideInputToolsItem_Client"
-         },
-         {
-          "$ref": "#/$defs/PromptAgentApiModelWorkflowOverrideInputToolsItem_Mcp"
          },
          {
           "$ref": "#/$defs/PromptAgentApiModelWorkflowOverrideInputToolsItem_Smb"
@@ -19137,20 +19673,6 @@
    "required": [
     "name",
     "description"
-   ],
-   "type": "object"
-  },
-  "PromptAgentApiModelWorkflowOverrideInputToolsItem_Mcp": {
-   "properties": {
-    "type": {
-     "const": "mcp",
-     "default": "mcp",
-     "type": "string"
-    },
-    "value": {}
-   },
-   "required": [
-    "value"
    ],
    "type": "object"
   },
@@ -19613,6 +20135,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -19633,6 +20157,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -19649,7 +20175,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -19838,11 +20363,184 @@
    ],
    "type": "object"
   },
+  "QueryArrayJsonSchemaPropertyInput": {
+   "properties": {
+    "constant_value": {
+     "anyOf": [
+      {
+       "items": {},
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "dynamic_variable": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "is_omitted": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      },
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyInput"
+      },
+      {
+       "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
+      },
+      {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "property_kind": {
+     "anyOf": [
+      {
+       "enum": [
+        "array",
+        "object"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "type": {
+     "const": "array",
+     "default": "array",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "QueryArrayJsonSchemaPropertyOutput": {
+   "properties": {
+    "constant_value": {
+     "anyOf": [
+      {
+       "items": {},
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "dynamic_variable": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "is_omitted": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      },
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
+      },
+      {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "type": {
+     "const": "array",
+     "default": "array",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
   "QueryParamsJsonSchemaInput": {
    "properties": {
     "properties": {
      "additionalProperties": {
-      "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      "anyOf": [
+       {
+        "$ref": "#/$defs/LiteralJsonSchemaProperty"
+       },
+       {
+        "$ref": "#/$defs/QueryArrayJsonSchemaPropertyInput"
+       }
+      ]
      },
      "type": "object"
     },
@@ -19870,7 +20568,14 @@
    "properties": {
     "properties": {
      "additionalProperties": {
-      "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      "anyOf": [
+       {
+        "$ref": "#/$defs/LiteralJsonSchemaProperty"
+       },
+       {
+        "$ref": "#/$defs/QueryArrayJsonSchemaPropertyOutput"
+       }
+      ]
      },
      "type": "object"
     },
@@ -21137,6 +21842,17 @@
      ],
      "default": null
     },
+    "pause_after_filler": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "randomize_fillers": {
      "anyOf": [
       {
@@ -21283,6 +21999,17 @@
      "anyOf": [
       {
        "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pause_after_filler": {
+     "anyOf": [
+      {
+       "type": "boolean"
       },
       {
        "type": "null"
@@ -22972,11 +23699,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -23128,11 +23857,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -23198,6 +23929,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -23218,6 +23951,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -23234,7 +23969,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -23349,6 +24083,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -23369,6 +24105,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -23385,7 +24123,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -23594,11 +24331,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -23923,20 +24662,6 @@
    "required": [
     "name",
     "description"
-   ],
-   "type": "object"
-  },
-  "ToolRequestModelToolConfig_Mcp": {
-   "properties": {
-    "type": {
-     "const": "mcp",
-     "default": "mcp",
-     "type": "string"
-    },
-    "value": {}
-   },
-   "required": [
-    "value"
    ],
    "type": "object"
   },
@@ -24628,15 +25353,271 @@
   },
   "ToolResponseModelToolConfig_Mcp": {
    "properties": {
+    "approval_policy": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto_approve_all",
+        "require_approval_all",
+        "require_approval_per_tool"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "assignments": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/DynamicVariableAssignment"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "type": "string"
+    },
+    "disable_interruptions": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "post_tool_speech",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "force_pre_tool_speech": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "input_overrides": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Constant"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_DynamicVariable"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Llm"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Omit"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "integration_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "mcp_server",
+        "mcp_integration"
+       ],
+       "type": "string"
+      },
+      {}
+     ]
+    },
+    "interruption_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "allow",
+        "disable_during_tool",
+        "disable_during_tool_and_turn"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_input_schema": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_server_id": {
+     "type": "string"
+    },
+    "mcp_server_name": {
+     "type": "string"
+    },
+    "mcp_tool_description": {
+     "type": "string"
+    },
+    "mcp_tool_name": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pre_tool_speech": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "force",
+        "off"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "response_timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound": {
+     "anyOf": [
+      {
+       "enum": [
+        "typing",
+        "elevator1",
+        "elevator2",
+        "elevator3",
+        "elevator4"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound_behavior": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "always"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_error_handling_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "summarized",
+        "passthrough",
+        "hide"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "type": {
      "const": "mcp",
      "default": "mcp",
      "type": "string"
-    },
-    "value": {}
+    }
    },
    "required": [
-    "value"
+    "name",
+    "description",
+    "integration_type",
+    "mcp_tool_name",
+    "mcp_tool_description",
+    "mcp_server_id",
+    "mcp_server_name"
    ],
    "type": "object"
   },
@@ -27235,11 +28216,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -27374,11 +28357,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -27444,6 +28429,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -27464,6 +28451,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -27480,7 +28469,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -27581,6 +28569,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -27601,6 +28591,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -27617,7 +28609,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -27823,11 +28814,13 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
@@ -31994,9 +32987,6 @@
        "$ref": "#/$defs/ToolRequestModelToolConfig_Client"
       },
       {
-       "$ref": "#/$defs/ToolRequestModelToolConfig_Mcp"
-      },
-      {
        "$ref": "#/$defs/ToolRequestModelToolConfig_System"
       },
       {
@@ -32107,6 +33097,6 @@
   "refresh": "uv run python -m scripts.refresh_vendor_specs --only elevenlabs",
   "source": "https://github.com/elevenlabs/elevenlabs-python",
   "title": "ElevenLabs Agents Platform (types of the Fern-generated Python SDK)",
-  "version": "elevenlabs 2.79.0"
+  "version": "elevenlabs 2.80.0"
  }
 }
