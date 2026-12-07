@@ -17,7 +17,10 @@ dependencies = [
     "pydantic>=2.13.5",
     "uvicorn[standard]>=0.54.0",
     "phonenumbers>=9.0.40",
-    "babel>=2.18.0",
+    # Minor-unit digits of stored prices come from Babel's CLDR data: 2.19
+    # moved HUF, IDR and COP to 0 and RSD to 2, which would read every
+    # stored amount in them 100 times off (tests/localization/test_currency_digits_frozen.py).
+    "babel>=2.18.0,<2.19",
     "anthropic>=1.11.0",
     "httpx>=0.28.1",
     # The safe web fetcher connects through httpcore to vetted addresses.
