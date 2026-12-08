@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { OperatorCard } from "@/components/legal/OperatorNotice";
 import { getI18n } from "@/i18n/server";
 import { isCabinetLanguage } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
@@ -9,6 +10,9 @@ import { ContactDetails } from "./ContactDetails";
 import { loadDpaText, loadLegalOverview, loadLegalText, loadSupportContacts, type LegalTextKind } from "./legalData";
 import { LegalShell } from "./LegalShell";
 import { LegalText } from "./LegalText";
+
+/** The documents that name the service's operator above their text: whom the reader contracts with. */
+const OPERATOR_FIRST: ReadonlySet<LegalTextKind> = new Set<LegalTextKind>(["terms", "privacy"]);
 
 function Unavailable({ t }: { t: Translator["t"] }) {
   return (
@@ -38,6 +42,7 @@ export async function LegalDocumentScreen({ locale, kind }: { locale: string; ki
           text={document.text}
           language={document.language}
           upcomingVersion={document.upcoming_version ?? null}
+          operator={OPERATOR_FIRST.has(kind) ? <OperatorCard t={translator.t} /> : null}
           englishHref={legalPath("en", kind)}
         />
       ) : (

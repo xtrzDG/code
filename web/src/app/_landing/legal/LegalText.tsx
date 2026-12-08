@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CourtesyTranslationNotice } from "@/components/legal/CourtesyTranslationNotice";
 import { Alert } from "@/components/ui";
 import { MarkdownDocument } from "@/components/workspace/MarkdownDocument";
@@ -16,8 +18,9 @@ function legalDay(day: string, locale: string): string {
 /**
  * One legal text: a courtesy translation's note first (the English text
  * binds; `englishHref` is the same page in English), its title as the
- * page's heading, a note when it is in another language or a newer version
- * is already published, then the text.
+ * page's heading, `operator` (who the reader contracts with: the Terms and
+ * the Privacy Policy), a note when it is in another language or a newer
+ * version is already published, then the text.
  */
 export function LegalText({
   translator,
@@ -26,6 +29,7 @@ export function LegalText({
   language,
   upcomingVersion = null,
   lead = null,
+  operator = null,
   englishHref,
 }: {
   translator: Translator;
@@ -34,6 +38,7 @@ export function LegalText({
   language: string;
   upcomingVersion?: string | null;
   lead?: string | null;
+  operator?: ReactNode;
   englishHref: string;
 }) {
   const { t, locale } = translator;
@@ -60,6 +65,7 @@ export function LegalText({
         {title}
       </h1>
       {lead ? <p className="text-base text-pretty text-ink-muted">{lead}</p> : null}
+      {operator}
       {language !== locale ? (
         <Alert tone="info">{t("legalPages.document.otherLanguage", { language: languageName(language, locale) })}</Alert>
       ) : null}

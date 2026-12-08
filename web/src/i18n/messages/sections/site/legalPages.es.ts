@@ -38,6 +38,14 @@ export const legalPagesEs: Translation<typeof legalPagesEn> = {
   related: "Otros documentos",
   contactTitle: "Contacto",
   contactLead: "Quién presta el servicio y cómo hablar con una persona.",
+  // The operator line of every public page's footer and the top of the Terms and the Privacy Policy
+  // ({name}, {id}, {address}: the registry's wording, never translated; src/lib/publicSite/operator.ts).
+  operatorNotice: {
+    title: "Operador del servicio",
+    operatedBy: "{app} es operado por el empresario individual {name} (Georgia), ID {id}.",
+    address: "Domicilio legal: {address}.",
+    contact: "Contacto:",
+  },
   operatorTitle: "Operador",
   legalName: "Razón social",
   address: "Dirección",
