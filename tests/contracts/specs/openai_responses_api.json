@@ -4308,12 +4308,6 @@
      "$ref": "#/$defs/CodeInterpreterToolCall"
     },
     {
-     "$ref": "#/$defs/LocalShellToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCallOutput"
-    },
-    {
      "$ref": "#/$defs/FunctionShellCallItemParam"
     },
     {
@@ -4421,149 +4415,6 @@
      "default": "local",
      "enum": [
       "local"
-     ],
-     "type": "string"
-    }
-   },
-   "required": [
-    "type"
-   ],
-   "type": "object"
-  },
-  "LocalShellExecAction": {
-   "properties": {
-    "command": {
-     "items": {
-      "type": "string"
-     },
-     "type": "array"
-    },
-    "env": {
-     "additionalProperties": {
-      "type": "string"
-     },
-     "type": "object"
-    },
-    "timeout_ms": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "type": {
-     "default": "exec",
-     "enum": [
-      "exec"
-     ],
-     "type": "string"
-    },
-    "user": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "working_directory": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    }
-   },
-   "required": [
-    "type",
-    "command",
-    "env"
-   ],
-   "type": "object"
-  },
-  "LocalShellToolCall": {
-   "properties": {
-    "action": {
-     "$ref": "#/$defs/LocalShellExecAction"
-    },
-    "call_id": {
-     "type": "string"
-    },
-    "id": {
-     "type": "string"
-    },
-    "status": {
-     "enum": [
-      "in_progress",
-      "completed",
-      "incomplete"
-     ],
-     "type": "string"
-    },
-    "type": {
-     "const": "local_shell_call",
-     "type": "string"
-    }
-   },
-   "required": [
-    "type",
-    "id",
-    "call_id",
-    "action",
-    "status"
-   ],
-   "type": "object"
-  },
-  "LocalShellToolCallOutput": {
-   "properties": {
-    "id": {
-     "type": "string"
-    },
-    "output": {
-     "type": "string"
-    },
-    "status": {
-     "anyOf": [
-      {
-       "enum": [
-        "in_progress",
-        "completed",
-        "incomplete"
-       ],
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "type": {
-     "const": "local_shell_call_output",
-     "type": "string"
-    }
-   },
-   "required": [
-    "id",
-    "type",
-    "call_id",
-    "output"
-   ],
-   "type": "object"
-  },
-  "LocalShellToolParam": {
-   "properties": {
-    "type": {
-     "default": "local_shell",
-     "enum": [
-      "local_shell"
      ],
      "type": "string"
     }
@@ -5650,12 +5501,6 @@
     },
     {
      "$ref": "#/$defs/CodeInterpreterToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCallOutput"
     },
     {
      "$ref": "#/$defs/FunctionShellCall"
@@ -7355,9 +7200,6 @@
      "$ref": "#/$defs/ImageGenTool"
     },
     {
-     "$ref": "#/$defs/LocalShellToolParam"
-    },
-    {
      "$ref": "#/$defs/FunctionShellToolParam"
     },
     {
@@ -7902,9 +7744,6 @@
     },
     {
      "$ref": "#/$defs/ImageGenTool"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolParam"
     },
     {
      "$ref": "#/$defs/FunctionShellToolParam"
