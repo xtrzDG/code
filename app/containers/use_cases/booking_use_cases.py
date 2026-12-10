@@ -111,6 +111,7 @@ class BookingUseCasesContainer(containers.DeclarativeContainer):
         live_events=facilitators.event_publisher,
         growth=facilitators.growth_bookings,
         busy_times_repo=repositories.calendar_busy_times_repo,
+        busy_time_sync=facilitators.busy_time_sync,
         rate_limits=registries.request_rate_limit_registry,
         wall_clock=time_provider.microsecond_wall_clock,
     )
@@ -161,6 +162,7 @@ class BookingUseCasesContainer(containers.DeclarativeContainer):
             live_events=facilitators.event_publisher,
             growth=facilitators.growth_bookings,
             busy_times_repo=repositories.calendar_busy_times_repo,
+            busy_time_sync=facilitators.busy_time_sync,
             wall_clock=time_provider.microsecond_wall_clock,
         ),
         repositories,

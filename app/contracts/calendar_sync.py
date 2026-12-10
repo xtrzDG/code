@@ -31,7 +31,10 @@ from app.schemas.dto.calendar_sync.busy_reads import (
 )
 from app.schemas.typings.bookings.prefixed_id import ResourceId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
-from app.schemas.typings.calendar_sync.booleans import HasLinkedCalendars
+from app.schemas.typings.calendar_sync.booleans import (
+    AreBusyTimesReadAgain,
+    HasLinkedCalendars,
+)
 from app.schemas.typings.calendar_sync.constrained_floats import BusyTimeFetchSeconds
 from app.schemas.typings.calendar_sync.constrained_strings import (
     CalendarFeedUrl,
@@ -186,6 +189,25 @@ class BookingSystemConnectorRegistryContract(RegistryContract, Protocol):
         raise NotImplementedError
 
 
+class BookingConflictNoticeFacilitatorContract(FacilitatorContract, Protocol):
+    """Tells the owner when a calendar outside takes a booked time."""
+
+    def notice_conflicts(
+        self,
+        resource: ResourceDocument,
+        link: ResourceCalendarLinkDocument,
+        busy_times: Sequence[CalendarBusyTimesDocument],
+    ) -> None:
+        """
+        After sources of the resource were read (`busy_times`, each as just
+        read): every booking of the resource not over yet that a busy time
+        overlaps is announced to the owner, once per booking and its time.
+        Busy times that are the platform's own bookings coming back are not
+        conflicts. Never raises.
+        """
+        raise NotImplementedError
+
+
 class BusyTimeSyncFacilitatorContract(FacilitatorContract, Protocol):
     """Reads a resource's outside calendars into its cached busy times."""
 
@@ -210,6 +232,22 @@ class BusyTimeSyncFacilitatorContract(FacilitatorContract, Protocol):
         periods (the sync job fell behind). Never raises. Whether any
         resource of the business links a calendar (only a link brings busy
         times; True when that could not be read).
+        """
+        raise NotImplementedError
+
+    def refresh_for_booking(
+        self,
+        business_id: BusinessId,
+        resource_ids: Sequence[ResourceId] | None,
+        timeout: BusyTimeFetchSeconds,
+    ) -> AreBusyTimesReadAgain:
+        """
+        Before a customer's booking is confirmed: read again, within
+        `timeout` in all, the calendars of those resources (None: every
+        resource of the business) not read in the last minute, the oldest
+        first. Never raises: a source that fails or does not answer in time
+        keeps its cached busy times, and that is logged. Whether any
+        resource was read again (its cached busy times may have changed).
         """
         raise NotImplementedError
 

@@ -2,7 +2,10 @@ from datetime import date
 
 from typed_time_provider import Microseconds, WallClock
 
-from app.contracts.calendar_sync import CalendarBusyTimesRepoContract
+from app.contracts.calendar_sync import (
+    BusyTimeSyncFacilitatorContract,
+    CalendarBusyTimesRepoContract,
+)
 from app.contracts.growth import GrowthBookingsFacilitatorContract
 from app.contracts.live_events import EventPublisherFacilitatorContract
 from app.contracts.localization_utilities import PhoneNumberParserContract
@@ -42,7 +45,10 @@ from app.schemas.dto.operations.message_texts import (
     BookingStaffNotificationInput,
 )
 from app.schemas.typings.conversations.strings import MessageText
-from app.use_cases.bookings.booking_creation import build_new_booking
+from app.use_cases.bookings.booking_creation import (
+    build_new_booking,
+    new_booking_request,
+)
 from app.use_cases.bookings.booking_limits import (
     count_customer_booking,
     refuse_beyond_horizon,
@@ -54,6 +60,7 @@ from app.use_cases.bookings.booking_support import (
     notify_staff_about_booking,
 )
 from app.use_cases.bookings.bookings_in_play import HeldPlaces, bookings_not_over_on
+from app.use_cases.bookings.fresh_busy_times import with_fresh_busy_times
 from app.use_cases.bookings.offer_selection import (
     BookedOffer,
     OfferChoice,
@@ -70,15 +77,10 @@ from app.use_cases.shared.operations_support import (
 from app.utilities.scheduling.booking_placement import place_booking
 from app.utilities.scheduling.booking_views import build_booking_view
 from app.utilities.scheduling.placement import Placement
-from app.utilities.scheduling.placement_request import PlacementRequest
-from app.utilities.scheduling.resource_selection import (
-    ensure_party_size_allowed,
-    min_notice_seconds,
-)
+from app.utilities.scheduling.resource_selection import ensure_party_size_allowed
 from app.utilities.scheduling.zoned_time import (
     microseconds_to_seconds,
     parse_local_date,
-    parse_time_of_day,
 )
 
 
@@ -88,6 +90,8 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
 
     The availability check is repeated under the business lock, so two
     customers cannot take the last unit; a taken time raises ConflictError.
+    The candidates' linked calendars are read again first unless read in
+    the last minute (`fresh_busy_times`).
     A named service (id or name in any script) books its full length with
     one of its performers (a named one, "Nino" or "ნინო", must perform it)
     and keeps the performer blocked for its buffer afterwards; the booking
@@ -129,9 +133,11 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
         live_events: EventPublisherFacilitatorContract,
         growth: GrowthBookingsFacilitatorContract,
         busy_times_repo: CalendarBusyTimesRepoContract,
+        busy_time_sync: BusyTimeSyncFacilitatorContract,
         rate_limits: RequestRateLimitRegistryContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._busy_time_sync: BusyTimeSyncFacilitatorContract = busy_time_sync
         self._rate_limits: RequestRateLimitRegistryContract = rate_limits
         self._growth: GrowthBookingsFacilitatorContract = growth
         self._busy_times_repo: CalendarBusyTimesRepoContract = busy_times_repo
@@ -198,38 +204,28 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
             input_data.party_size,
             "; pass the request to a manager",
         )
+        inputs = with_fresh_busy_times(
+            inputs,
+            self._busy_time_sync,
+            self._busy_times_repo,
+            [candidate.id for candidate in candidates],
+        )
         with self._lock_registry.lock_for(input_data.business_id):
             placement: Placement = place_booking(
                 candidates,
-                PlacementRequest(
-                    local_date=local_date,
-                    minute_of_day=(
-                        None
-                        if input_data.time is None
-                        else parse_time_of_day(input_data.time)
-                    ),
-                    duration_minutes=choice.duration_minutes,
-                    nights=None
-                    if input_data.nights is None
-                    else int(input_data.nights),
-                    zone=inputs.zone,
-                    business_hours=inputs.business_hours,
-                    exceptions=inputs.exceptions,
-                    bookings=bookings_not_over_on(
+                new_booking_request(
+                    input_data,
+                    inputs,
+                    choice,
+                    local_date,
+                    microseconds_to_seconds(int(now)),
+                    bookings_not_over_on(
                         self._booking_repo,
                         input_data.business_id,
                         local_date,
                         inputs.zone,
                         HeldPlaces(self._growth, now, contact.id),
                     ),
-                    rules=inputs.rules,
-                    stay_times=inputs.stay_times,
-                    earliest_start=microseconds_to_seconds(int(now))
-                    + min_notice_seconds(inputs.rules),
-                    include_sandbox=input_data.is_sandbox,
-                    sandbox_conversation_id=input_data.conversation_id,
-                    buffer_minutes=choice.buffer_minutes,
-                    blocked_times=inputs.blocked_times,
                 ),
             )
             booked: BookedOffer = price_placement(

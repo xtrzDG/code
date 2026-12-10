@@ -273,8 +273,8 @@ class FacilitatorsContainer(containers.DeclarativeContainer):
     # Bookings mirrored to Google Calendar; outside calendars' busy times.
     calendars: CalendarSyncFacilitatorsContainer = Container(  # type: ignore[assignment]
         CalendarSyncFacilitatorsContainer, adapters=adapters, clients=clients,
-        repositories=repositories, time_provider=time_provider,
-        transformers=transformers, utilities=utilities,
+        repositories=repositories, time_provider=time_provider, utilities=utilities,
+        transformers=transformers, staff_alerts=staff_alert_facilitator,
     )  # fmt: skip
     calendar_sync_facilitator = calendars.calendar_sync_facilitator
     calendar_guest_eraser = calendars.google_calendar_guest_eraser

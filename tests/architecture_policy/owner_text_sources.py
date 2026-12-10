@@ -36,6 +36,7 @@ OWNER_TEXT_MODULES: tuple[str, ...] = (
     "app.registries.localization.call_forwarding_carriers",
     "app.registries.localization.call_forwarding_us",
     "app.transformers.notifications.booking_cancelled_notification_transformer",
+    "app.transformers.notifications.booking_conflict_notification_transformer",
     "app.transformers.notifications.booking_moved_notification_transformer",
     "app.transformers.notifications.calendar_event_text_transformer",
     "app.transformers.notifications.call_report_texts",

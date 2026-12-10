@@ -1,5 +1,10 @@
 from dependency_injector import containers
-from dependency_injector.providers import DependenciesContainer, List, Singleton
+from dependency_injector.providers import (
+    DependenciesContainer,
+    Dependency,
+    List,
+    Singleton,
+)
 
 from app.adapters.booking_systems.cal_com_booking_system_adapter import (
     CalComBookingSystemAdapter,
@@ -22,6 +27,9 @@ from app.facilitators.calendar.google_calendar_guest_eraser import (
 from app.facilitators.calendar.google_calendar_sync_facilitator import (
     GoogleCalendarSyncFacilitator,
 )
+from app.facilitators.calendar_sync.booking_conflict_notice_facilitator import (
+    BookingConflictNoticeFacilitator,
+)
 from app.facilitators.calendar_sync.booking_mirrors import BookingMirrors
 from app.facilitators.calendar_sync.booking_system_busy_reader import (
     BookingSystemBusyReader,
@@ -35,6 +43,9 @@ from app.facilitators.calendar_sync.busy_time_sync_facilitator import (
 from app.facilitators.calendar_sync.google_busy_reader import GoogleBusyReader
 from app.facilitators.calendar_sync.ical_busy_reader import IcalBusyReader
 from app.facilitators.jobs.job_queue_facilitator import JobQueueFacilitator
+from app.facilitators.notifications.staff_alert_facilitator import (
+    StaffAlertFacilitator,
+)
 from app.registries.booking_systems.booking_system_connector_registry import (
     BookingSystemConnectorRegistry,
 )
@@ -46,7 +57,8 @@ class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
     business's Google Calendar and written to their resources' booking
     systems (queued), and the busy times of the calendars outside
     the platform that block resources (Google free/busy, iCal feeds, the
-    booking systems behind their connector registry: Cal.com). A child of
+    booking systems behind their connector registry: Cal.com), and the
+    owner's alert when one of them takes a booked time. A child of
     FacilitatorsContainer, which names its facilitators flat
     (`facilitators.calendar_sync_facilitator`, `facilitators.busy_time_sync`).
     """
@@ -57,6 +69,9 @@ class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
     time_provider: TimeProviderContainer = DependenciesContainer()  # type: ignore[assignment]
     transformers: TransformersContainer = DependenciesContainer()  # type: ignore[assignment]
     utilities: UtilitiesContainer = DependenciesContainer()  # type: ignore[assignment]
+    staff_alerts: Dependency[StaffAlertFacilitator] = Dependency(
+        instance_of=StaffAlertFacilitator
+    )
 
     # Google Calendar behind its circuit (REL-04): the mirror, the erasure
     # and the busy times stop waiting on it while it keeps failing.
@@ -123,6 +138,18 @@ class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
         fetcher=clients.safe_http_fetcher,
         secret_cipher=adapters.secret_cipher,
     )
+    # A booked time a calendar outside took since: the owner hears of it.
+    booking_conflict_notices: Singleton[BookingConflictNoticeFacilitator] = Singleton(
+        BookingConflictNoticeFacilitator,
+        business_repo=repositories.business_repo,
+        booking_repo=repositories.booking_repo,
+        contact_repo=repositories.contact_repo,
+        knowledge_item_repo=repositories.knowledge_item_repo,
+        staff_alerts=staff_alerts,
+        notification_transformer=transformers.booking_conflict_notification_transformer,
+        brief_transformer=transformers.staff_alert_brief_transformer,
+        wall_clock=time_provider.microsecond_wall_clock,
+    )
     busy_time_sync: Singleton[BusyTimeSyncFacilitator] = Singleton(
         BusyTimeSyncFacilitator,
         link_repo=repositories.resource_calendar_link_repo,
@@ -144,5 +171,6 @@ class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
             registry=booking_system_connectors,
             secret_cipher=adapters.secret_cipher,
         ),
+        conflict_notices=booking_conflict_notices,
         wall_clock=time_provider.microsecond_wall_clock,
     )
