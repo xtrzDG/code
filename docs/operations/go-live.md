@@ -114,8 +114,8 @@ repo-settings.yml has no successful run in 8 days" with the green run.
    (`RECORDINGS_S3_ENDPOINT_URL`, `RECORDINGS_S3_REGION`,
    `RECORDINGS_S3_BUCKET`, `RECORDINGS_S3_ACCESS_KEY_ID`,
    `RECORDINGS_S3_SECRET_ACCESS_KEY`), a test seller (`SELLER_LEGAL_NAME`,
-   `SELLER_ADDRESS`, `SELLER_COUNTRY_CODE` `IT`, `SELLER_TIME_ZONE`
-   `Europe/Rome`) and `SENTRY_DSN` (step 7). `workshop-staging-cabinet`:
+   `SELLER_ADDRESS`, `SELLER_COUNTRY_CODE` `GE`, `SELLER_TIME_ZONE`
+   `Asia/Tbilisi`, as production's seller) and `SENTRY_DSN` (step 7). `workshop-staging-cabinet`:
    `BACKEND_URL` (the API's internal address with `http://` and port 8000),
    `SITE_URL` (its own https address), `SECURITY_CONTACT_EMAIL` and
    `SENTRY_DSN`. Never production's keys.

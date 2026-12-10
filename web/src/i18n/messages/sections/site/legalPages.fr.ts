@@ -45,6 +45,8 @@ export const legalPagesFr: Translation<typeof legalPagesEn> = {
     operatedBy: "{app} est exploité par l’entrepreneur individuel {name} (Géorgie), ID {id}.",
     address: "Adresse légale : {address}.",
     contact: "Contact :",
+    stripePayers:
+      "Les clients qui paient via Stripe (les États-Unis, l’Union européenne et Israël) contractent avec {name} en tant qu’entrepreneur individuel (sole proprietor) aux États-Unis, qui reçoit leurs paiements et émet leurs factures.",
   },
   operatorTitle: "Exploitant",
   legalName: "Raison sociale",

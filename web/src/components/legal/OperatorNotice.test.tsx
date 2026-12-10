@@ -41,4 +41,13 @@ describe("OperatorNotice", () => {
 
     expect(screen.getByRole("region", { name: "Service operator" }).textContent).toContain("DANILA GONCHAROV");
   });
+
+  it.each(CABINET_LANGUAGES)("says in %s who Stripe payers contract with", (locale) => {
+    render(<OperatorCard t={textsIn(locale).t} />);
+
+    const text = screen.getByTestId("operator-stripe-payers").textContent ?? "";
+    expect(text).toContain("DANILA GONCHAROV");
+    expect(text).toContain("Stripe");
+    expect(text).toContain("sole proprietor");
+  });
 });

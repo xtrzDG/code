@@ -1443,7 +1443,48 @@ ElevenLabs не принимает звонок (сам недоступен и�
   `SELLER_INVOICE_SERIES`, `PLATFORM_VAT_REGISTERED`. Значений по умолчанию
   у продавца в рабочей версии нет: без `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`,
   `SELLER_COUNTRY_CODE` и `SELLER_TIME_ZONE` она не запускается. В разработке
-  и тестах продавец — «Assistant Workshop», Италия (`IT`, `Europe/Rome`).
+  и тестах продавец — «Assistant Workshop», Италия (`IT`, `Europe/Rome`);
+  это только заглушка разработки.
+- Значения рабочей версии (оператор сервиса — грузинский ИП, как на сайте,
+  `web/src/lib/publicSite/operator.ts`), Render → `workshop-api` →
+  Environment (воркеры берут их оттуда):
+
+  | Переменная | Значение |
+  |---|---|
+  | `SELLER_LEGAL_NAME` | `Individual Entrepreneur DANILA GONCHAROV` |
+  | `SELLER_TAX_ID` | `306581605` |
+  | `SELLER_ADDRESS` | `1st Police Dead-end No. 5, 2nd Floor, No. 4a\nTbilisi, Georgia` |
+  | `SELLER_COUNTRY_CODE` | `GE` |
+  | `SELLER_TIME_ZONE` | `Asia/Tbilisi` |
+  | `SELLER_EMAIL` | `danila@assistantworkshop.com` |
+  | `SELLER_INVOICE_SERIES` | не задавать (`AW`) |
+  | `PLATFORM_VAT_REGISTERED` | `false` (ИП не плательщик НДС) |
+
+  Смена продавца не меняет уже выставленные счета: в них продавец сохранён
+  на момент выставления.
+- Продавец тех, кто платит через Stripe (`STRIPE_SELLER_*`). Stripe не
+  открывает аккаунты для бизнеса из Грузии, поэтому платежи Stripe (ЕС, США,
+  Израиль; `app/registries/billing/payment_regions.py`) принимает аккаунт
+  Stripe Данилы Гончарова в США как sole proprietor. Кто получает деньги,
+  тот и выставляет счёт: этим бизнесам счета выставляет этот продавец, в
+  своей серии (`AWUS-2026-000001`) и без НДС; остальным — продавец
+  `SELLER_*`. На сайте это сказано в карточке оператора в начале Terms и
+  Privacy (`legalPages.operatorNotice.stripePayers`). Переменные (все
+  четыре первые вместе или ни одной; без них всем продаёт `SELLER_*`):
+
+  | Переменная | Значение |
+  |---|---|
+  | `STRIPE_SELLER_LEGAL_NAME` | `DANILA GONCHAROV (sole proprietor)` |
+  | `STRIPE_SELLER_ADDRESS` | адрес в США, указанный в аккаунте Stripe (строки через `\n`) |
+  | `STRIPE_SELLER_COUNTRY_CODE` | `US` |
+  | `STRIPE_SELLER_TIME_ZONE` | пояс этого адреса, например `America/New_York` |
+  | `STRIPE_SELLER_TAX_ID` | EIN, если он есть; номер социального страхования (SSN) не вписывать никогда: он печатается в счетах |
+  | `STRIPE_SELLER_EMAIL` | `danila@assistantworkshop.com` |
+  | `STRIPE_SELLER_INVOICE_SERIES` | не задавать (`AWUS`); совпадать с `SELLER_INVOICE_SERIES` не может |
+
+  Задавайте их вместе с ключами Stripe (раздел 4.7.2), до первой оплаты
+  через Stripe: продавец выбирается при выставлении счёта по стране бизнеса
+  (Stripe или Flitt), уже выставленные счета не меняются.
 - НДС: пока `PLATFORM_VAT_REGISTERED=false`, НДС не начисляется. После
   регистрации плательщиком НДС задайте `PLATFORM_VAT_REGISTERED=true` и
   `SELLER_TAX_ID`: бизнесы страны продавца платят её основную ставку сверху

@@ -7,6 +7,7 @@ from app.containers.repositories import RepositoriesContainer
 from app.containers.time_provider import TimeProviderContainer
 from app.registries.access.platform_admin_registry import PlatformAdminRegistry
 from app.registries.billing.exchange_rate_registry import ExchangeRateRegistry
+from app.registries.billing.payment_provider_registry import PaymentProviderRegistry
 from app.registries.billing.plan_registry import PlanRegistry
 from app.registries.billing.tax_policy_registry import TaxPolicyRegistry
 from app.registries.demo.demo_dataset_registry import DemoDatasetRegistry
@@ -143,6 +144,11 @@ class RegistriesContainer(containers.DeclarativeContainer):
     # VAT of the seller's invoices (SELLER_COUNTRY_CODE, PLATFORM_VAT_REGISTERED).
     tax_policy_registry: Singleton[TaxPolicyRegistry] = Singleton(
         TaxPolicyRegistry, seller=config.app_settings.provided.seller
+    )
+    # Who charges a business by its country (Flitt or Stripe): the invoice
+    # names the holder of the account that receives the money.
+    payment_provider_registry: Singleton[PaymentProviderRegistry] = Singleton(
+        PaymentProviderRegistry, payment_settings=config.app_settings.provided.payments
     )
     call_forwarding_guide_registry: Singleton[CallForwardingGuideRegistry] = Singleton(
         CallForwardingGuideRegistry

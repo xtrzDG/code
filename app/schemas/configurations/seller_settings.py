@@ -15,11 +15,14 @@ from app.schemas.typings.users.constrained_strings import EmailAddress
 
 # Development and tests only: production names its seller itself
 # (SELLER_LEGAL_NAME, SELLER_COUNTRY_CODE, SELLER_TIME_ZONE; the startup
-# check refuses these defaults there). Italy is the first market.
+# check refuses these defaults there; the live seller is a Georgian
+# individual entrepreneur, docs/LAUNCH.md 4.7.1).
 DEFAULT_SELLER_LEGAL_NAME: str = "Assistant Workshop"
 DEFAULT_SELLER_COUNTRY_CODE: str = "IT"
 DEFAULT_SELLER_TIME_ZONE: str = "Europe/Rome"
 DEFAULT_INVOICE_SERIES: str = "AW"
+# The series of the seller of Stripe payers (STRIPE_SELLER_*), when one is set.
+DEFAULT_STRIPE_INVOICE_SERIES: str = "AWUS"
 
 
 class SellerSettings(ImmutableDTO):
