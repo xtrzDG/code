@@ -16,6 +16,7 @@ from app.containers.integration_guards import (
     guard_booking_system,
     guard_google_calendar_client,
 )
+from app.containers.notification_factories import build_staff_link_signer
 from app.containers.repositories import RepositoriesContainer
 from app.containers.time_provider import TimeProviderContainer
 from app.containers.transformers import TransformersContainer
@@ -43,12 +44,19 @@ from app.facilitators.calendar_sync.busy_time_sync_facilitator import (
 from app.facilitators.calendar_sync.google_busy_reader import GoogleBusyReader
 from app.facilitators.calendar_sync.ical_busy_reader import IcalBusyReader
 from app.facilitators.jobs.job_queue_facilitator import JobQueueFacilitator
+from app.facilitators.notifications.manager_notification_facilitator import (
+    ManagerNotificationFacilitator,
+)
+from app.facilitators.notifications.owner_account_email_facilitator import (
+    OwnerAccountEmailFacilitator,
+)
 from app.facilitators.notifications.staff_alert_facilitator import (
     StaffAlertFacilitator,
 )
 from app.registries.booking_systems.booking_system_connector_registry import (
     BookingSystemConnectorRegistry,
 )
+from app.schemas.configurations.app_settings import AppSettings
 
 
 class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
@@ -71,6 +79,21 @@ class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
     utilities: UtilitiesContainer = DependenciesContainer()  # type: ignore[assignment]
     staff_alerts: Dependency[StaffAlertFacilitator] = Dependency(
         instance_of=StaffAlertFacilitator
+    )
+    app_settings: Dependency[AppSettings] = Dependency(instance_of=AppSettings)
+    manager_notifier: Dependency[ManagerNotificationFacilitator] = Dependency(
+        instance_of=ManagerNotificationFacilitator
+    )
+    # Each owner's account e-mail: the conflict reaches an owner without
+    # staff contacts or devices too.
+    owner_emails: Singleton[OwnerAccountEmailFacilitator] = Singleton(
+        OwnerAccountEmailFacilitator,
+        user_repo=repositories.user_repo,
+        manager_notifier=manager_notifier,
+        link_signer=Singleton(build_staff_link_signer, settings=app_settings),
+        text_transformer=transformers.staff_notification_text_transformer,
+        cabinet_base_url=app_settings.provided.cabinet_base_url,
+        wall_clock=time_provider.microsecond_wall_clock,
     )
 
     # Google Calendar behind its circuit (REL-04): the mirror, the erasure
@@ -146,6 +169,7 @@ class CalendarSyncFacilitatorsContainer(containers.DeclarativeContainer):
         contact_repo=repositories.contact_repo,
         knowledge_item_repo=repositories.knowledge_item_repo,
         staff_alerts=staff_alerts,
+        owner_emails=owner_emails,
         notification_transformer=transformers.booking_conflict_notification_transformer,
         brief_transformer=transformers.staff_alert_brief_transformer,
         wall_clock=time_provider.microsecond_wall_clock,

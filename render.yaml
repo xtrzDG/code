@@ -16,8 +16,12 @@
 #
 # Secrets are `sync: false`: the dashboard asks for them when the Blueprint is
 # created (leave unused ones empty) and never overwrites them later. The
-# workers copy exactly the API keys listed below (fromService copies one
-# named key, not the whole service). Any other variable (LLM_MODEL_ID,
+# workers copy exactly the API keys listed below with fromService (it copies
+# one named key, not the whole service), and only keys set on the API
+# service itself: a fromService key the API does not have stops every
+# Blueprint sync ("environment variable not found"). Every other secret a
+# worker declares is its own `sync: false` (set it on the worker, or once in
+# the env group). Any other variable (LLM_MODEL_ID,
 # OPENAI_BASE_URL, LANGFUSE_HOST, RECORDING_RETENTION_DAYS,
 # WORKER_POLL_SECONDS, ...) goes into the env group workshop-backend, which
 # every backend service reads. ENCRYPTION_KEY is generated once and shared; never
@@ -469,10 +473,7 @@ services:
           name: workshop-api
           envVarKey: PLATFORM_ADMIN_EMAILS
       - key: PLATFORM_ADMIN_PHONE_NUMBERS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: PLATFORM_ADMIN_PHONE_NUMBERS
+        sync: false
       - key: LLM_PROVIDER
         fromService:
           type: web
@@ -484,20 +485,14 @@ services:
           name: workshop-api
           envVarKey: OPENAI_API_KEY
       - key: OPENAI_PROJECT_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OPENAI_PROJECT_ID
+        sync: false
       - key: ANTHROPIC_API_KEY
         fromService:
           type: web
           name: workshop-api
           envVarKey: ANTHROPIC_API_KEY
       - key: EMBEDDINGS_API_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: EMBEDDINGS_API_KEY
+        sync: false
       - key: TWILIO_ACCOUNT_SID
         fromService:
           type: web
@@ -509,40 +504,19 @@ services:
           name: workshop-api
           envVarKey: TWILIO_AUTH_TOKEN
       - key: TWILIO_FROM_NUMBER
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TWILIO_FROM_NUMBER
+        sync: false
       - key: TWILIO_MESSAGING_SERVICE_SID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TWILIO_MESSAGING_SERVICE_SID
+        sync: false
       - key: TELEGRAM_GATEWAY_API_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TELEGRAM_GATEWAY_API_TOKEN
+        sync: false
       - key: WHATSAPP_OTP_PHONE_NUMBER_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_PHONE_NUMBER_ID
+        sync: false
       - key: WHATSAPP_OTP_ACCESS_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_ACCESS_TOKEN
+        sync: false
       - key: WHATSAPP_OTP_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_TEMPLATE
+        sync: false
       - key: WHATSAPP_OTP_TEMPLATE_LANGUAGES
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_TEMPLATE_LANGUAGES
+        sync: false
       - key: SMTP_HOST
         fromService:
           type: web
@@ -584,40 +558,22 @@ services:
           name: workshop-api
           envVarKey: TURNSTILE_SECRET_KEY
       - key: OTP_DENIED_PHONE_PREFIXES
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OTP_DENIED_PHONE_PREFIXES
+        sync: false
       - key: WEBAUTHN_RP_ID
         fromService:
           type: web
           name: workshop-api
           envVarKey: WEBAUTHN_RP_ID
       - key: GEOIP_COUNTRY_DATABASE_PATH
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: GEOIP_COUNTRY_DATABASE_PATH
+        sync: false
       - key: ELEVENLABS_API_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ELEVENLABS_API_KEY
+        sync: false
       - key: ELEVENLABS_WEBHOOK_SECRET
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ELEVENLABS_WEBHOOK_SECRET
+        sync: false
       - key: ZADARMA_API_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ZADARMA_API_KEY
+        sync: false
       - key: ZADARMA_API_SECRET
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ZADARMA_API_SECRET
+        sync: false
       - key: PHONE_NUMBER_PROVIDER
         fromService:
           type: web
@@ -659,100 +615,46 @@ services:
           name: workshop-api
           envVarKey: META_APP_ID
       - key: META_EMBEDDED_SIGNUP_CONFIG_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: META_EMBEDDED_SIGNUP_CONFIG_ID
+        sync: false
       - key: META_APP_SECRET
         fromService:
           type: web
           name: workshop-api
           envVarKey: META_APP_SECRET
       - key: META_VERIFY_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: META_VERIFY_TOKEN
+        sync: false
       - key: WHATSAPP_SYSTEM_USER_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_SYSTEM_USER_TOKEN
+        sync: false
       - key: WHATSAPP_NOTIFICATION_PHONE_NUMBER_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_NOTIFICATION_PHONE_NUMBER_ID
+        sync: false
       - key: WHATSAPP_NOTIFICATION_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_NOTIFICATION_TEMPLATE
+        sync: false
       - key: WHATSAPP_REMINDER_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_REMINDER_TEMPLATE
+        sync: false
       - key: WHATSAPP_BOOKING_CONFIRMATION_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_BOOKING_CONFIRMATION_TEMPLATE
+        sync: false
       - key: WHATSAPP_WAITLIST_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_WAITLIST_TEMPLATE
+        sync: false
       - key: WHATSAPP_REBOOKING_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_REBOOKING_TEMPLATE
+        sync: false
       - key: WHATSAPP_OWNER_REPORT_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OWNER_REPORT_TEMPLATE
+        sync: false
       - key: TELEGRAM_PLATFORM_BOT_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TELEGRAM_PLATFORM_BOT_TOKEN
+        sync: false
       - key: WEB_PUSH_VAPID_PUBLIC_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WEB_PUSH_VAPID_PUBLIC_KEY
+        sync: false
       - key: WEB_PUSH_VAPID_PRIVATE_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WEB_PUSH_VAPID_PRIVATE_KEY
+        sync: false
       - key: WEB_PUSH_VAPID_SUBJECT
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WEB_PUSH_VAPID_SUBJECT
+        sync: false
       - key: GOOGLE_OAUTH_CLIENT_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
       - key: GOOGLE_OAUTH_CLIENT_SECRET
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
       - key: FLITT_MERCHANT_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: FLITT_MERCHANT_ID
+        sync: false
       - key: FLITT_SECRET_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: FLITT_SECRET_KEY
+        sync: false
       - key: STRIPE_SECRET_KEY
         fromService:
           type: web
@@ -779,70 +681,34 @@ services:
           name: workshop-api
           envVarKey: SELLER_TIME_ZONE
       - key: SELLER_TAX_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SELLER_TAX_ID
+        sync: false
       - key: SELLER_ADDRESS
         fromService:
           type: web
           name: workshop-api
           envVarKey: SELLER_ADDRESS
       - key: SELLER_EMAIL
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SELLER_EMAIL
+        sync: false
       - key: STRIPE_SELLER_LEGAL_NAME
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_LEGAL_NAME
+        sync: false
       - key: STRIPE_SELLER_ADDRESS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_ADDRESS
+        sync: false
       - key: STRIPE_SELLER_COUNTRY_CODE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_COUNTRY_CODE
+        sync: false
       - key: STRIPE_SELLER_TIME_ZONE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_TIME_ZONE
+        sync: false
       - key: STRIPE_SELLER_TAX_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_TAX_ID
+        sync: false
       - key: STRIPE_SELLER_EMAIL
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_EMAIL
+        sync: false
       - key: STRIPE_SELLER_INVOICE_SERIES
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_INVOICE_SERIES
+        sync: false
       - key: LANGFUSE_PUBLIC_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: LANGFUSE_PUBLIC_KEY
+        sync: false
       - key: LANGFUSE_SECRET_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: LANGFUSE_SECRET_KEY
+        sync: false
       - key: SENTRY_DSN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SENTRY_DSN
+        sync: false
       - key: METRICS_TOKEN
         fromService:
           type: web
@@ -854,25 +720,13 @@ services:
           name: workshop-api
           envVarKey: WORKER_METRICS_PORT
       - key: OTEL_EXPORTER_OTLP_ENDPOINT
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
       - key: OTEL_EXPORTER_OTLP_HEADERS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
       - key: PLATFORM_ALERT_TELEGRAM_CHAT_IDS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: PLATFORM_ALERT_TELEGRAM_CHAT_IDS
+        sync: false
       - key: PLATFORM_ALERT_EMAILS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: PLATFORM_ALERT_EMAILS
+        sync: false
 
   - type: worker
     name: workshop-batch-worker
@@ -970,10 +824,7 @@ services:
           name: workshop-api
           envVarKey: PLATFORM_ADMIN_EMAILS
       - key: PLATFORM_ADMIN_PHONE_NUMBERS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: PLATFORM_ADMIN_PHONE_NUMBERS
+        sync: false
       - key: LLM_PROVIDER
         fromService:
           type: web
@@ -985,20 +836,14 @@ services:
           name: workshop-api
           envVarKey: OPENAI_API_KEY
       - key: OPENAI_PROJECT_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OPENAI_PROJECT_ID
+        sync: false
       - key: ANTHROPIC_API_KEY
         fromService:
           type: web
           name: workshop-api
           envVarKey: ANTHROPIC_API_KEY
       - key: EMBEDDINGS_API_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: EMBEDDINGS_API_KEY
+        sync: false
       - key: TWILIO_ACCOUNT_SID
         fromService:
           type: web
@@ -1010,40 +855,19 @@ services:
           name: workshop-api
           envVarKey: TWILIO_AUTH_TOKEN
       - key: TWILIO_FROM_NUMBER
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TWILIO_FROM_NUMBER
+        sync: false
       - key: TWILIO_MESSAGING_SERVICE_SID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TWILIO_MESSAGING_SERVICE_SID
+        sync: false
       - key: TELEGRAM_GATEWAY_API_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TELEGRAM_GATEWAY_API_TOKEN
+        sync: false
       - key: WHATSAPP_OTP_PHONE_NUMBER_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_PHONE_NUMBER_ID
+        sync: false
       - key: WHATSAPP_OTP_ACCESS_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_ACCESS_TOKEN
+        sync: false
       - key: WHATSAPP_OTP_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_TEMPLATE
+        sync: false
       - key: WHATSAPP_OTP_TEMPLATE_LANGUAGES
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OTP_TEMPLATE_LANGUAGES
+        sync: false
       - key: SMTP_HOST
         fromService:
           type: web
@@ -1085,40 +909,22 @@ services:
           name: workshop-api
           envVarKey: TURNSTILE_SECRET_KEY
       - key: OTP_DENIED_PHONE_PREFIXES
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OTP_DENIED_PHONE_PREFIXES
+        sync: false
       - key: WEBAUTHN_RP_ID
         fromService:
           type: web
           name: workshop-api
           envVarKey: WEBAUTHN_RP_ID
       - key: GEOIP_COUNTRY_DATABASE_PATH
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: GEOIP_COUNTRY_DATABASE_PATH
+        sync: false
       - key: ELEVENLABS_API_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ELEVENLABS_API_KEY
+        sync: false
       - key: ELEVENLABS_WEBHOOK_SECRET
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ELEVENLABS_WEBHOOK_SECRET
+        sync: false
       - key: ZADARMA_API_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ZADARMA_API_KEY
+        sync: false
       - key: ZADARMA_API_SECRET
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: ZADARMA_API_SECRET
+        sync: false
       - key: PHONE_NUMBER_PROVIDER
         fromService:
           type: web
@@ -1160,100 +966,46 @@ services:
           name: workshop-api
           envVarKey: META_APP_ID
       - key: META_EMBEDDED_SIGNUP_CONFIG_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: META_EMBEDDED_SIGNUP_CONFIG_ID
+        sync: false
       - key: META_APP_SECRET
         fromService:
           type: web
           name: workshop-api
           envVarKey: META_APP_SECRET
       - key: META_VERIFY_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: META_VERIFY_TOKEN
+        sync: false
       - key: WHATSAPP_SYSTEM_USER_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_SYSTEM_USER_TOKEN
+        sync: false
       - key: WHATSAPP_NOTIFICATION_PHONE_NUMBER_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_NOTIFICATION_PHONE_NUMBER_ID
+        sync: false
       - key: WHATSAPP_NOTIFICATION_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_NOTIFICATION_TEMPLATE
+        sync: false
       - key: WHATSAPP_REMINDER_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_REMINDER_TEMPLATE
+        sync: false
       - key: WHATSAPP_BOOKING_CONFIRMATION_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_BOOKING_CONFIRMATION_TEMPLATE
+        sync: false
       - key: WHATSAPP_WAITLIST_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_WAITLIST_TEMPLATE
+        sync: false
       - key: WHATSAPP_REBOOKING_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_REBOOKING_TEMPLATE
+        sync: false
       - key: WHATSAPP_OWNER_REPORT_TEMPLATE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WHATSAPP_OWNER_REPORT_TEMPLATE
+        sync: false
       - key: TELEGRAM_PLATFORM_BOT_TOKEN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: TELEGRAM_PLATFORM_BOT_TOKEN
+        sync: false
       - key: WEB_PUSH_VAPID_PUBLIC_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WEB_PUSH_VAPID_PUBLIC_KEY
+        sync: false
       - key: WEB_PUSH_VAPID_PRIVATE_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WEB_PUSH_VAPID_PRIVATE_KEY
+        sync: false
       - key: WEB_PUSH_VAPID_SUBJECT
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: WEB_PUSH_VAPID_SUBJECT
+        sync: false
       - key: GOOGLE_OAUTH_CLIENT_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
       - key: GOOGLE_OAUTH_CLIENT_SECRET
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
       - key: FLITT_MERCHANT_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: FLITT_MERCHANT_ID
+        sync: false
       - key: FLITT_SECRET_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: FLITT_SECRET_KEY
+        sync: false
       - key: STRIPE_SECRET_KEY
         fromService:
           type: web
@@ -1280,70 +1032,34 @@ services:
           name: workshop-api
           envVarKey: SELLER_TIME_ZONE
       - key: SELLER_TAX_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SELLER_TAX_ID
+        sync: false
       - key: SELLER_ADDRESS
         fromService:
           type: web
           name: workshop-api
           envVarKey: SELLER_ADDRESS
       - key: SELLER_EMAIL
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SELLER_EMAIL
+        sync: false
       - key: STRIPE_SELLER_LEGAL_NAME
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_LEGAL_NAME
+        sync: false
       - key: STRIPE_SELLER_ADDRESS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_ADDRESS
+        sync: false
       - key: STRIPE_SELLER_COUNTRY_CODE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_COUNTRY_CODE
+        sync: false
       - key: STRIPE_SELLER_TIME_ZONE
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_TIME_ZONE
+        sync: false
       - key: STRIPE_SELLER_TAX_ID
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_TAX_ID
+        sync: false
       - key: STRIPE_SELLER_EMAIL
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_EMAIL
+        sync: false
       - key: STRIPE_SELLER_INVOICE_SERIES
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: STRIPE_SELLER_INVOICE_SERIES
+        sync: false
       - key: LANGFUSE_PUBLIC_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: LANGFUSE_PUBLIC_KEY
+        sync: false
       - key: LANGFUSE_SECRET_KEY
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: LANGFUSE_SECRET_KEY
+        sync: false
       - key: SENTRY_DSN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SENTRY_DSN
+        sync: false
       - key: METRICS_TOKEN
         fromService:
           type: web
@@ -1355,25 +1071,13 @@ services:
           name: workshop-api
           envVarKey: WORKER_METRICS_PORT
       - key: OTEL_EXPORTER_OTLP_ENDPOINT
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
       - key: OTEL_EXPORTER_OTLP_HEADERS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false
       - key: PLATFORM_ALERT_TELEGRAM_CHAT_IDS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: PLATFORM_ALERT_TELEGRAM_CHAT_IDS
+        sync: false
       - key: PLATFORM_ALERT_EMAILS
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: PLATFORM_ALERT_EMAILS
+        sync: false
 
   - type: cron
     name: workshop-backup
@@ -1436,10 +1140,7 @@ services:
       - key: BACKUP_AGE_PUBLIC_KEY
         sync: false
       - key: SENTRY_DSN
-        fromService:
-          type: web
-          name: workshop-api
-          envVarKey: SENTRY_DSN
+        sync: false
 
   - type: web
     name: workshop-cabinet

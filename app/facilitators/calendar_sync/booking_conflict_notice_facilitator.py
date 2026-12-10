@@ -5,6 +5,7 @@ from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.calendar_sync import BookingConflictNoticeFacilitatorContract
 from app.contracts.notifications import StaffAlertFacilitatorContract
+from app.contracts.owner_emails import OwnerAccountEmailFacilitatorContract
 from app.contracts.repositories.booking_repositories import BookingRepoContract
 from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.repositories.conversation_repositories import ContactRepoContract
@@ -48,8 +49,9 @@ class BookingConflictNoticeFacilitator(BookingConflictNoticeFacilitatorContract)
     of the resource that is not over, not a test and still holds its place,
     whose time a calendar outside the platform now makes busy, is one staff
     alert, news whatever events its recipients chose, for the staff
-    contacts of the business and the owners' devices, with a link to the
-    booking. Its subject is the booking and its start, so the alert reaches
+    contacts of the business, the owners' devices and each owner's account
+    e-mail (its brief only, no customer), with a link to the booking. Its
+    subject is the booking and its start, so the alert reaches
     each recipient once (the outbox keeps the key for 30 days: a conflict
     still there a month later is told once more), and a booking moved to
     another time that clashes again is told again. The platform's own
@@ -64,6 +66,7 @@ class BookingConflictNoticeFacilitator(BookingConflictNoticeFacilitatorContract)
         contact_repo: ContactRepoContract,
         knowledge_item_repo: KnowledgeItemRepoContract,
         staff_alerts: StaffAlertFacilitatorContract,
+        owner_emails: OwnerAccountEmailFacilitatorContract,
         notification_transformer: TransformerContract[
             BookingConflictNoticeInput, MessageText
         ],
@@ -75,6 +78,7 @@ class BookingConflictNoticeFacilitator(BookingConflictNoticeFacilitatorContract)
         self._contact_repo: ContactRepoContract = contact_repo
         self._knowledge_item_repo: KnowledgeItemRepoContract = knowledge_item_repo
         self._staff_alerts: StaffAlertFacilitatorContract = staff_alerts
+        self._owner_emails: OwnerAccountEmailFacilitatorContract = owner_emails
         self._notification_transformer: TransformerContract[
             BookingConflictNoticeInput, MessageText
         ] = notification_transformer
@@ -130,20 +134,20 @@ class BookingConflictNoticeFacilitator(BookingConflictNoticeFacilitatorContract)
                 resource.id,
                 document.source.value,
             )
-            self._staff_alerts.alert(
-                business,
-                StaffAlert(
-                    business_id=business.id,
-                    target=StaffLinkTarget.BOOKING,
-                    booking_id=booking.id,
-                    tag=PushNotificationTag(f"calendar_conflict:{booking.id}"),
-                    subject=StaffAlertSubject(
-                        f"calendar_conflict:{booking.id}-{int(booking.starts_at)}"
-                    ),
-                    member_roles=[BusinessMemberRole.OWNER],
+            alert = StaffAlert(
+                business_id=business.id,
+                target=StaffLinkTarget.BOOKING,
+                booking_id=booking.id,
+                tag=PushNotificationTag(f"calendar_conflict:{booking.id}"),
+                subject=StaffAlertSubject(
+                    f"calendar_conflict:{booking.id}-{int(booking.starts_at)}"
                 ),
-                self._texts(business, resource, link, booking, document),
+                member_roles=[BusinessMemberRole.OWNER],
             )
+            texts = self._texts(business, resource, link, booking, document)
+            self._staff_alerts.alert(business, alert, texts)
+            # An owner without a staff contact or a device still hears it.
+            self._owner_emails.email_owners(business, alert, texts)
 
     def _texts(
         self,

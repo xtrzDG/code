@@ -43,11 +43,14 @@ from app.utilities.calendar_sync.calendar_sync_keys import (
 )
 from tests.bookings.salon_fixture import Salon
 from tests.calendar_sync.recording_staff_alerts import RecordingStaffAlerts
+from tests.meta_connection.token_refresh_fakes import RecordingOwnerEmails
 from tests.operations.builders import seconds
 
 
 def notices(
-    salon: Salon, alerts: StaffAlertFacilitatorContract | None = None
+    salon: Salon,
+    alerts: StaffAlertFacilitatorContract | None = None,
+    owner_emails: RecordingOwnerEmails | None = None,
 ) -> BookingConflictNoticeFacilitator:
     world = salon.world
     return BookingConflictNoticeFacilitator(
@@ -56,6 +59,7 @@ def notices(
         contact_repo=world.contact_repo,
         knowledge_item_repo=world.knowledge_repo,
         staff_alerts=world.staff_alerts if alerts is None else alerts,
+        owner_emails=RecordingOwnerEmails() if owner_emails is None else owner_emails,
         notification_transformer=BookingConflictNotificationTransformer(world.resolver),
         brief_transformer=StaffAlertBriefTransformer(world.resolver),
         wall_clock=world.clock.wall_clock,
@@ -128,6 +132,23 @@ def test_a_clashing_booking_is_one_alert_for_the_owner_with_its_link() -> None:
     assert "Salon Tsiskari" in str(owners_brief.title)
     assert "12:00" in str(brief.detail)
     assert "Ana" not in f"{brief.title} {brief.detail}"
+
+
+def test_each_owner_also_gets_the_brief_by_account_e_mail() -> None:
+    salon = Salon()
+    haircut = salon.book(service="Haircut", resource="Nino", time="12:00").booking
+    owner_emails = RecordingOwnerEmails()
+
+    for _ in range(2):
+        notices(salon, RecordingStaffAlerts(), owner_emails).notice_conflicts(
+            salon.nino,
+            google_link(salon.nino),
+            google_busy(salon.nino, *LUNCH_MEETING),
+        )
+
+    assert [str(alert.subject) for alert in owner_emails.mailed] == [
+        f"calendar_conflict:{haircut.id}-{seconds('2026-10-06T12:00:00+04:00')}"
+    ]
 
 
 def test_the_linked_chats_read_service_customer_time_and_calendar() -> None:
