@@ -30,6 +30,7 @@ from app.schemas.typings.calendar_sync.constrained_integers import (
     BusyEndsAtUnixSeconds,
     BusyStartsAtUnixSeconds,
 )
+from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.transformers.notifications.booking_conflict_notification_transformer import (
     BookingConflictNotificationTransformer,
 )
@@ -121,8 +122,10 @@ def test_a_clashing_booking_is_one_alert_for_the_owner_with_its_link() -> None:
     assert str(alert.subject) == (
         f"calendar_conflict:{haircut.id}-{seconds('2026-10-06T12:00:00+04:00')}"
     )
-    brief = texts.brief(salon.business.owner_language)
+    brief = texts.brief(LanguageTag("en"))
     assert "clashes with another calendar" in str(brief.title)
+    owners_brief = texts.brief(salon.business.owner_language)
+    assert "Salon Tsiskari" in str(owners_brief.title)
     assert "12:00" in str(brief.detail)
     assert "Ana" not in f"{brief.title} {brief.detail}"
 

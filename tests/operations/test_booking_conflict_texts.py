@@ -62,4 +62,4 @@ def test_a_booking_system_and_google_are_named_by_their_names() -> None:
         "The same time is now taken in another calendar: Cal.com. Move or "
         "cancel the booking, or free the time there."
     )
-    assert "another calendar: Google Calendar." in google
+    assert "un autre agenda\u00a0: Google Agenda." in google

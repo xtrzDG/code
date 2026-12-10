@@ -26,6 +26,9 @@ SAME_BY_VALUE: frozenset[str] = frozenset(
         "Mews",
         "HotelRunner",
         "EU-US Data Privacy Framework",
+        # Calendar products, named as their makers name them.
+        "Google Calendar",
+        "Cal.com",
     }
 )
 
