@@ -46,9 +46,14 @@ def add_calendar_months(
     months: int,
     timezone: TimezoneName,
 ) -> Microseconds:
-    """Same local time `months` later; the day is clamped to the month length."""
+    """Same local time `months` later, clamped to the month's last day."""
 
     local_moment: datetime = to_local_datetime(instant, timezone)
+    # A zero shift keeps the exact instant, including its side of a repeated
+    # hour. On a different date, prefer the first occurrence of a wall time.
+    if months == 0:
+        return instant
+
     month_index: int = local_moment.month - 1 + months
     year: int = local_moment.year + month_index // MONTHS_IN_YEAR
     month: int = month_index % MONTHS_IN_YEAR + 1
@@ -65,6 +70,9 @@ def add_local_days(
     """Same local time `days` calendar days later (daylight saving aware)."""
 
     local_moment: datetime = to_local_datetime(instant, timezone)
+    if days == 0:
+        return instant
+
     shifted_date = local_moment.date() + timedelta(days=days)
     shifted: datetime = local_moment.replace(
         year=shifted_date.year,

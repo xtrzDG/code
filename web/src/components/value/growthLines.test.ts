@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { growthLines } from "./growthLines";
+import { growthLines } from "./growthLinesModel";
 
 const NONE = { waitlist_booking_count: 0, campaign_booking_count: 0, waitlist_value_minor: null, campaign_value_minor: null };
 

@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { useToastList as UseToastList } from "./toastList";
+import type { useToastList as UseToastList } from "./useToastList";
 
 /** Shows whether the toast list has arrived for a viewport that needs it (or not yet). */
 function probeFor(useToastList: typeof UseToastList) {
@@ -15,7 +15,7 @@ describe("the toast list's own chunk", () => {
   it("is fetched when a toast first has to be shown, and is there at once for every viewport after", async () => {
     // A fresh copy of the loader: the test setup has already loaded the list for the other tests.
     vi.resetModules();
-    const { useToastList } = await import("./toastList");
+    const { useToastList } = await import("./useToastList");
     const Probe = probeFor(useToastList);
 
     const first = render(<Probe isNeeded={false} />);

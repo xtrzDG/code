@@ -144,6 +144,8 @@ test.describe("on a phone", () => {
     await block.click();
     const sheet = page.getByRole("dialog", { name: "Sofia Klein" });
     await expect(sheet).toBeVisible();
+    // A visible sheet can still be sliding up from below the viewport.
+    await expect(sheet).toHaveCSS("transform", "none");
     const box = await sheet.boundingBox();
     // A bottom sheet: the full width, down to the bottom edge.
     expect(box && [Math.round(box.width), Math.round(box.y + box.height)]).toEqual([390, 844]);
