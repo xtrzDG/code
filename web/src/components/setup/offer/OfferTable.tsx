@@ -85,7 +85,7 @@ export function OfferTable({
   // Several lines pasted at once (from a spreadsheet): each becomes a line of its own.
   const onPaste = (event: ClipboardEvent<HTMLUListElement>) => {
     const target = event.target as HTMLElement;
-    const pasted = target.tagName === "INPUT" ? parsePastedOffer(event.clipboardData.getData("text/plain")) : null;
+    const pasted = target.tagName === "INPUT" ? parsePastedOffer(event.clipboardData.getData("text/plain"), currency) : null;
     if (!pasted || pasted.length === 0) {
       return;
     }

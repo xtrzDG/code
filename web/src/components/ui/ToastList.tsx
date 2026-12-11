@@ -4,7 +4,7 @@
  * The toasts themselves, animated: a toast rises from the corner tipping
  * forward (3D), the others make room with a spring, a dismissed one shrinks
  * away. Its own chunk with the motion library under it, fetched when the
- * first toast of a visit appears (./toastList.ts): most visits to the public
+ * first toast of a visit appears (./useToastList.ts): most visits to the public
  * site never show one.
  */
 
@@ -163,7 +163,7 @@ function ToastList({ items, onDismiss, closeLabel }: ToastListProps) {
   );
 }
 
-/** The list as an element: what the viewport renders once this module has arrived (./toastList.ts). */
+/** The list as an element: what the viewport renders once this module has arrived (./useToastList.ts). */
 export function renderToastList(props: ToastListProps): ReactNode {
   return <ToastList {...props} />;
 }
