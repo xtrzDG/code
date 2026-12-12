@@ -118,6 +118,7 @@ export const profileEditEn = {
     useSuggestedBooking: "Use these rules",
     deposit: "Deposit, {currency}",
     depositHint: "Leave empty when there is none.",
+    addDayOff: "Add a day off",
     resourcesTitle: "What customers book",
     resourcesText: "Tables, rooms or specialists, and how many of each, are kept on their own page.",
     openResources: "Open what customers book",

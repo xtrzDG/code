@@ -116,6 +116,7 @@ export const profileEditFr: Translation<typeof profileEditEn> = {
     useSuggestedBooking: "Utiliser ces règles",
     deposit: "Acompte, {currency}",
     depositHint: "Laissez vide s’il n’y en a pas.",
+    addDayOff: "Ajouter un jour de fermeture",
     resourcesTitle: "Ce que réservent les clients",
     resourcesText: "Tables, chambres ou professionnels, et combien de chacun, se gèrent sur une page à part.",
     openResources: "Ouvrir « Ce que réservent les clients »",

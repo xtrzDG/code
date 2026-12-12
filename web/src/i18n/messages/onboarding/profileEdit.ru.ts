@@ -131,6 +131,7 @@ export const profileEditRu: Translation<typeof profileEditEn> = {
     useSuggestedBooking: "Использовать эти правила",
     deposit: "Предоплата, {currency}",
     depositHint: "Оставьте пустым, если предоплаты нет.",
+    addDayOff: "Добавить выходной",
     resourcesTitle: "На что записываются клиенты",
     resourcesText: "Столики, номера или специалисты и сколько их у вас — на отдельной странице.",
     openResources: "Открыть: на что записываются",

@@ -11,7 +11,7 @@
 import Link from "next/link";
 
 import { IconArrowRight } from "@/components/icons";
-import { Alert, Button, Field, Input } from "@/components/ui";
+import { Alert, Button, ButtonLink, Field, Input } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { businessPath } from "@/lib/navigation";
 import { useTimeZoneLabel } from "@/lib/useTimeZoneLabel";
@@ -42,6 +42,11 @@ export function HoursEdit({ ctx }: { ctx: StepContext }) {
             </h2>
             <p className="text-sm text-ink-subtle">{t("profileEdit.hours.timezone", { timezone: zoneLabel(ctx.wizard.timezone) })}</p>
           </div>
+          {step.takesBookings ? (
+            <ButtonLink href={`${businessPath(ctx.businessId, "assistant/knowledge")}/resources?add=day-off`} variant="secondary" size="sm">
+              {t("profileEdit.hours.addDayOff")}
+            </ButtonLink>
+          ) : null}
           {step.isHoursSuggested ? (
             <Alert
               title={t("profileEdit.hours.suggestedTitle")}
