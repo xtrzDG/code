@@ -3,6 +3,13 @@
 **Alert:** `llm_errors` (SEV1): over 5% of the model calls of the last
 15-30 minutes failed at the provider, with at least 20 calls.
 
+For the optional Documents pilot, `document_extraction_unavailable` (SEV2)
+fires after one failed or interrupted document extraction in the current or
+previous 15-minute window. Check the credentials, model access, balance and
+response status through the normal provider controls. Once service returns,
+owners can retry the existing encrypted originals. The counter contains no
+document details. Tenant spending limits are counted separately.
+
 ## What already happens by itself
 
 Every provider and model has a circuit breaker in each process

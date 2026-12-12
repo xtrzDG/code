@@ -51,6 +51,7 @@ OWNER_TEXT_MODULES: tuple[str, ...] = (
     "app.utilities.billing.dunning_texts",
     "app.utilities.billing.win_back_texts",
     "app.utilities.deposits.deposit_refund_texts",
+    "app.use_cases.accounting.document_reminders",
     "app.use_cases.deposits.payment_page_notice_texts",
     "app.utilities.security.sign_in_notice_texts",
     "app.utilities.security.security_change_notice_texts",

@@ -12,7 +12,9 @@ from app.containers.billing_jobs import billing_job_specs
 from app.containers.closure_periodic_jobs import closure_periodic_job_specs
 from app.containers.operators.operators_container import OperatorsContainer
 from app.containers.voice_periodic_jobs import voice_periodic_job_specs
+from app.contracts.jobs import PeriodicJobOperator
 from app.gateways.worker.background_worker import PeriodicJobSpec
+from app.gateways.worker.periodic.accounting import maintain_documents_job
 from app.gateways.worker.periodic.activation_follow_up import (
     notice_milestones_job,
     send_activation_nudges_job,
@@ -107,12 +109,10 @@ PURGE_FINISHED_JOBS_JOB: JobName = JobName("purge_finished_jobs")
 def periodic_job_specs(
     operators: OperatorsContainer,
     account_deletions: Provider[AccountDeletionOperatorFactories],
+    accounting_maintenance: Provider[PeriodicJobOperator],
 ) -> List:
     """The periodic jobs, each run by its operator."""
 
-    # Periodic jobs in the order they run within a tick, each once per
-    # period (day or interval) across workers; the billing jobs keep the
-    # order `billing_jobs.py` explains.
     return List(
         Factory(
             PeriodicJobSpec,
@@ -291,6 +291,7 @@ def periodic_job_specs(
         ),
         *voice_periodic_job_specs(operators),
         *closure_periodic_job_specs(account_deletions),
+        Factory(maintain_documents_job, operator=accounting_maintenance),
         # Erased customers erased again after a restore (the batch worker).
         Factory(
             reapply_contact_erasures_job,

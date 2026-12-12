@@ -10,7 +10,7 @@ help article "Using the AI assistant responsibly"
 (`docs/help/en/ai-use-guidance.md`, Italian `docs/help/it/ai-use-guidance.md`);
 staff training is `docs/security/ai-literacy.md`.
 
-Reviewed: 2026-11-03. Review with every release that touches the AI
+Reviewed: 2026-12-12. Review with every release that touches the AI
 features (the pull request template's "AI features" item: prompts, tools,
 models, the voice agent, anything that analyses callers or customers) and
 at least once a year. `tests/legal/test_ai_act_assessment.py` fails when
@@ -51,6 +51,13 @@ upload or clone a voice.
 | (f) | emotion recognition in the workplace or education | no: no emotion recognition at all, of callers or of staff |
 | (g) | biometric categorisation | no: speech is turned into text to answer; voices are not used to identify or categorise people |
 | (h) | real-time remote biometric identification | not applicable |
+
+The optional document assistant reads facts from owner-supplied files and
+compares two readings. It records decisions and permits corrections.
+It makes no eligibility, credit, employment or tax decisions. A document
+can concern a third party. The pilot requires review of data protection,
+provider terms and how auto-extracted values are identified in exports
+before enabling it. The evaluation uses synthetic material only.
 
 ## Article 6 and Annex III: not high-risk
 

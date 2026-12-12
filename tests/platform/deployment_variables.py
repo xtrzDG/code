@@ -83,6 +83,11 @@ RENDER_OPTIONAL_VARIABLES: frozenset[str] = frozenset(
         "LLM_FALLBACK_MODEL_ID",
         # The default follows LLM_PROVIDER (its cheap model; none: scripted).
         "LLM_VERIFIER_MODEL_ID",
+        # Documents default to a second prompt with the first model.
+        # Mail intake stays disabled without the relay configuration.
+        "DOCUMENTS_VERIFICATION_MODEL",
+        "DOCUMENTS_MAIL_DOMAIN",
+        "DOCUMENTS_MAIL_SIGNING_KEY",
         # Development and tests only; refused in production.
         "OTP_LOG_CODES",
         # The default follows APP_ENV (json in production) and THREADPOOL_SIZE.

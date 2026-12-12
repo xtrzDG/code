@@ -66,6 +66,7 @@ describe("notification links", () => {
       `${business}/overview/reports?report=value_report_1`,
     );
     expect(linkTargetPath(view({ target: "report" }))).toBe(`${business}/overview/reports`);
+    expect(linkTargetPath(view({ target: "documents" }))).toBe(`${business}/settings/documents#document-exceptions`);
     // A milestone's celebration and the activation reminders.
     expect(linkTargetPath(view({ target: "overview" }))).toBe(`${business}/overview`);
     expect(linkTargetPath(view({ target: "setup" }))).toBe(`${business}/setup`);

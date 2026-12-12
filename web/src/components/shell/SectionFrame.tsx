@@ -12,6 +12,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { useDocumentsAvailability } from "@/api/documents";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { SectionTabs, type SectionTab } from "@/components/content/SectionTabs";
 import { IconWrench } from "@/components/icons";
@@ -50,7 +51,8 @@ export function SectionFrame({
   const label = t(SECTION_LABELS[section]);
   const isConversationOpen = isConversationPath(pathname);
 
-  const pages = visiblePages(section, role);
+  const documents = useDocumentsAvailability(business.id, section === "settings" && role === "owner");
+  const pages = visiblePages(section, role, documents.data?.enabled);
   // The advanced pages stand apart at the end: one is "Advanced", several go by their names.
   const advanced = pages.filter((entry) => entry.isAdvanced);
   const tabs: SectionTab[] = pages.map((entry) => ({

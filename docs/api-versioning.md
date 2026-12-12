@@ -69,6 +69,8 @@ it document the header:
   `POST /v1/public-api/webhooks` (the public API; the keys belong to the
   user who created the API key).
 
+The owner document upload at `POST /v1/businesses/{business_id}/documents` also accepts `Idempotency-Key`. The same owner, business, key, options and file resolve to the existing document’s current view. Reuse with different content or while its original is still being stored returns 409. Authorisation and the feature flag are checked on every request. The document itself holds the fingerprint, and deleting it ends this association. The attachment relay separately deduplicates deliveries for 24 hours, including after the owner deletes the original. See [the relay contract](accounting-email.md).
+
 There is no creating `POST` for leads (the assistant records them), so
 they need no key. Other operations ignore the header. The rules:
 

@@ -8,7 +8,7 @@ like the other legal texts (`docs/legal/README.md`). The risks and
 measures are assessed in `docs/security/dpia.md`; classes and transfers
 are in `docs/security/data-classification.md`.
 
-Reviewed: 2026-11-03. Review with every release that adds a personal-data
+Reviewed: 2026-12-12. Review with every release that adds a personal-data
 field, a purpose or a vendor (the pull request template's "Records of
 processing" item) and at least every six months;
 `tests/legal/test_records_of_processing.py` fails when the review is older
@@ -46,6 +46,7 @@ Data protection). **Sub-processors:** DPA section 8 and
 | Processing on the business's behalf | People | Data | Sub-processors (location, safeguard) |
 | --- | --- | --- | --- |
 | The assistant in chats, messengers and the hosted chat page | the business's customers and visitors | messages, voice notes, photos, names, phones, messenger ids, language | OpenAI (EU residency; also the knowledge search's embeddings); Meta (Ireland, onward DPF and SCCs); Telegram (no SCCs, only when turned on); Langfuse (EU, traces 30 days) |
+| Owner document organisation, two independent readings, automatic checks, exception resolution, weekly and deadline notices, and accountant exports (opt-in) | suppliers, employees, customers and signatories named in owner uploads | receipt, invoice, contract and permit files, financial fields, tax identifiers, dates, crop coordinates, duplicate fingerprints, vendor preferences and correction history | Approved inbound mail relay when configured, EU object storage, OpenAI (existing EU residency configuration), e-mail provider and browser push services for generic owner notices. The owner downloads and chooses the accountant recipient. |
 | Calls, transcripts and recordings | callers | call audio, transcripts, caller number, recordings (only when the owner turns them on) | ElevenLabs (EU residency); Zadarma or the business's telephony (in transit); EU object storage |
 | Contacts and the team's card | customers | name, phones, channel ids, tags, VIP, block, marketing consent (when, where, by whom, wording version) | none beyond storage |
 | Bookings, requests, handoffs, waitlist | customers | dates, party, services, notes (allergies possible) | Google Calendar, Cal.com (when connected; Google: DPF and SCCs) |
@@ -67,6 +68,7 @@ Each period is enforced by the job named; the constants are the ones
 | Webhook receipts and inbox events | 30 days | `purge_stale_rows` | `CHANNEL_RECEIPT_RETENTION_SECONDS` |
 | Outbound webhook delivery log | 30 days | `purge_webhook_deliveries` | `app/utilities/integrations/webhook_schedule.py` |
 | Missed calls | 90 days | `purge_stale_rows` | `MISSED_CALL_RETENTION_SECONDS` |
+| Owner accounting documents and extracted fields | the business’s file retention period, from upload, or earlier owner deletion | `maintain_accounting_documents` daily, individual deletion and business file erasure | `app/use_cases/accounting/maintain_accounting_documents_use_case.py` |
 | Conversations, notes, transcripts | the business's choice, 30 days to 10 years (730 days by default) | `purge_expired_personal_data`, daily | `app/schemas/domain/business_privacy_settings.py` |
 | Records of model calls and their traces | 30 days at most | `purge_expired_personal_data` | `DEFAULT_LLM_TURN_RETENTION_DAYS` |
 | Call recordings, files customers sent | the business's choice (90 days by default) | `purge_expired_recordings`, daily | `recording_retention_days`, `app/schemas/domain/businesses.py` |

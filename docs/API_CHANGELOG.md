@@ -11,6 +11,20 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-12 — Owner documents and accountant exports
+
+Spec: `71521f6bc1a2326a`
+
+- **Added** `POST /v1/businesses/{business_id}/documents/{document_id}/retry`
+  to repeat extraction from the existing original using `expected_updated_at`.
+  Owner views distinguish `extraction_unavailable` with `can_retry` from an
+  unreadable source. Weekly totals include `retryable`. History records
+  `retry_started` and `extraction_unavailable`. The corresponding platform
+  alert code is `document_extraction_unavailable`.
+- **Added** the owner-only `/v1/businesses/{business_id}/documents` workspace, gated by `accounting_documents`. Its endpoints check availability, upload originals, list exceptions, read settings and the weekly summary, answer or undo a decision, correct fields, read decision history or source regions, delete documents, and export monthly totals and CSV/ZIP files. Revisions protect owner edits from overwriting a concurrent decision.
+- **Added** the optional signed attachment relay at `POST /v1/documents/mail/webhook` and the aggregate `GET /v1/admin/documents/precision` endpoint for admins with metrics access.
+- **Added** the signed notification destination `documents` to `StaffLinkTarget`.
+
 ## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
 
 Spec: `cdb9113854d96083`

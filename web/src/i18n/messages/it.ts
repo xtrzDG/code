@@ -1,4 +1,5 @@
 import type { Messages } from "../translate";
+import { documentsIt } from "./sections/documents/it";
 import { insightsIt } from "./sections/insights";
 import { contentIt } from "./sections/content";
 import { workspaceIt } from "./sections/workspace";
@@ -203,6 +204,7 @@ export const it: Messages = {
   ...setupFlowIt,
   ...assistantFlowIt,
   ...securityFlowIt,
+  ...documentsIt,
   ...helpIt,
   ...siteIt,
   ...customersSectionIt,

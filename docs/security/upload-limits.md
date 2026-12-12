@@ -10,6 +10,7 @@ the code disagree.
 
 | Surface | Accepted types | Type check | Size limits | Stored as |
 | --- | --- | --- | --- | --- |
+| Owner documents (`POST /v1/businesses/{business_id}/documents`) | static PDF, JPEG, PNG, WebP | isolated parser verifies container structure, blocks interactive or embedded PDF content, verifies and decodes a single image frame | 5 MiB decoded, 7 MiB request, 100 PDF pages, 16 million pixels per photo | original encrypted per tenant, returned only as an attachment with `no-store`, `nosniff` and sandbox CSP |
 | Website chat photo (`POST /v1/widget/{business_id}/attachments`) | JPEG, PNG, WebP | declared type and first bytes must agree (`app/utilities/media/upload_checks.py`, `media_sniffing.py`); metadata stripped | `MEDIA_MAX_IMAGE_BYTES` (default 5 MiB); request body 26 MiB (413 above); 4 files per message | encrypted, server-generated id under the business's path; served with `nosniff`, a sandbox CSP and `no-store` |
 | Website chat voice note (same route) | WebM or Ogg with Opus, MP4 with AAC or Opus | declared type, first bytes and audio tracks; length read from the audio | `MEDIA_MAX_VOICE_BYTES` (default 16 MiB), `MEDIA_MAX_VOICE_SECONDS` (default 300 s); request body 26 MiB | as above |
 | Messenger media (WhatsApp, Telegram, Instagram, Messenger) | pictures and audio | first bytes (`sniff_media_type`); HTML, SVG and PDF refused | the same `MEDIA_MAX_*` caps, while downloading (`app/clients/http/media_download.py`) | as above |

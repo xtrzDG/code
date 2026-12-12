@@ -1,3 +1,4 @@
+import { documentsEn } from "./sections/documents/en";
 import { insightsEn } from "./sections/insights";
 import { contentEn } from "./sections/content";
 import { workspaceEn } from "./sections/workspace";
@@ -205,6 +206,7 @@ export const en = {
   ...setupFlowEn,
   ...assistantFlowEn,
   ...securityFlowEn,
+  ...documentsEn,
   ...helpEn,
   ...siteEn,
   ...customersSectionEn,

@@ -22,10 +22,11 @@ import { IconAlert, IconCheck, IconInfo, IconX } from "../icons";
 import type { ToastItem, ToastTone } from "./ToastViewport";
 import { UserSentence } from "./UserContent";
 
+// Keep the text and Undo fully opaque while the toast moves in and out.
 const TOAST_MOTION = {
-  initial: { opacity: 0, y: 16, rotateX: -24, scale: 0.96, transformPerspective: 640 },
-  animate: { opacity: 1, y: 0, rotateX: 0, scale: 1, transition: springTransition("snappy") },
-  exit: { opacity: 0, scale: 0.94, transition: tweenTransition("fast", "exit") },
+  initial: { y: 16, rotateX: -24, scale: 0.96, transformPerspective: 640 },
+  animate: { y: 0, rotateX: 0, scale: 1, transition: springTransition("snappy") },
+  exit: { scale: 0.94, transition: tweenTransition("fast", "exit") },
   transition: { layout: springTransition("layout") },
 } as const;
 

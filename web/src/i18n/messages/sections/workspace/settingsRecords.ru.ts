@@ -122,6 +122,7 @@ export const settingsRecordsRu: Translation<typeof settingsRecordsEn> = {
       telegram_copies: "Копии в Telegram",
       assistant_apply: "Изменения, применённые к помощнику",
       audit_log: "Журнал действий",
+      accounting_document: "Бухгалтерский документ",
       billing_document: "Счёт или квитанция",
       billing_profile: "Платёжные реквизиты",
       business_export: "Полная выгрузка данных",

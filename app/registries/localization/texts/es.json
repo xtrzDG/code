@@ -3,6 +3,10 @@
   "review_status": "needs_review",
   "draft_keys": [],
   "texts": {
+    "accounting.week_title": "Tus documentos de la semana",
+    "accounting.week_detail": "Procesados: {processed}. Verificados: {verified}. Preguntas: {questions}. Requieren otra foto: {unreadable}. Pendientes de un nuevo intento de lectura: {retryable}.",
+    "accounting.due": "Se acerca un pago. Abre Documentos en Ajustes.",
+    "accounting.expiry": "Un documento caduca pronto. Abre Documentos en Ajustes.",
     "notifications.staff_alert.handoff_title": "Un cliente necesita a una persona",
     "notifications.staff_alert.urgent_handoff_title": "Urgente: un cliente necesita a una persona",
     "notifications.staff_alert.handoff_detail": "{business} · {reason}",

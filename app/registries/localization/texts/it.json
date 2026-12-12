@@ -33,6 +33,10 @@
     "notifications.calendar_conflict.calendar_labels.cal_com"
   ],
   "texts": {
+    "accounting.week_title": "I tuoi documenti della settimana",
+    "accounting.week_detail": "Elaborati: {processed}. Verificati: {verified}. Domande: {questions}. Foto da rifare: {unreadable}. In attesa di una nuova lettura: {retryable}.",
+    "accounting.due": "Un pagamento è in scadenza. Apri Documenti nelle impostazioni.",
+    "accounting.expiry": "Un documento sta per scadere. Apri Documenti nelle impostazioni.",
     "notifications.staff_alert.handoff_title": "Un cliente ha bisogno di una persona",
     "notifications.staff_alert.urgent_handoff_title": "Urgente: un cliente ha bisogno di una persona",
     "notifications.staff_alert.handoff_detail": "{business} · {reason}",

@@ -42,15 +42,20 @@ test.describe("every section of a business", () => {
         await expect(sectionLink).toHaveAttribute("aria-current", "page");
 
         for (const entry of SECTION_PAGES[section].slice(1)) {
-          if (entry.isAdvanced) {
-            await navigation.getByRole("button", { name: en.navigation.advanced }).click();
+          if (entry.page === "settings/documents") {
+            // The enabled case opens the link in accounting-documents.spec.ts.
+            await expect(navigation.getByRole("link", { name: en.documents.title, exact: true })).toHaveCount(0);
+          } else {
+            if (entry.isAdvanced) {
+              await navigation.getByRole("button", { name: en.navigation.advanced }).click();
+            }
+            await navigation.getByRole("link", { name: text(entry.label), exact: true }).click();
+            await expectPageOpened(page, owner.businessId, entry.page);
+            await expect(navigation.getByRole("link", { name: text(entry.label), exact: true })).toHaveAttribute("aria-current", "page");
+            // The section's own tabs mark the same page.
+            const tabs = page.getByRole("navigation", { name: new RegExp(text(`navigation.sections.${section}`)) });
+            await expect(tabs.locator('[aria-current="page"]')).toHaveCount(1);
           }
-          await navigation.getByRole("link", { name: text(entry.label), exact: true }).click();
-          await expectPageOpened(page, owner.businessId, entry.page);
-          await expect(navigation.getByRole("link", { name: text(entry.label), exact: true })).toHaveAttribute("aria-current", "page");
-          // The section's own tabs mark the same page.
-          const tabs = page.getByRole("navigation", { name: new RegExp(text(`navigation.sections.${section}`)) });
-          await expect(tabs.locator('[aria-current="page"]')).toHaveCount(1);
         }
       });
     }
@@ -111,6 +116,15 @@ test.describe("on a phone", () => {
     for (const entry of [...SECTION_PAGES.customers, ...SECTION_PAGES.settings]) {
       await test.step(entry.page, async () => {
         await tabBar.getByRole("button", { name: en.navigation.more }).click();
+        if (entry.page === "settings/documents") {
+          // Disabled here. The enabled journey exercises both entry points.
+          const menu = page.getByRole("dialog", { name: en.navigation.more });
+          await expect(menu).toBeVisible();
+          await expect(menu.getByRole("link", { name: en.documents.title, exact: true })).toHaveCount(0);
+          await page.keyboard.press("Escape");
+          await expect(menu).toBeHidden();
+          return;
+        }
         const sheet = page.getByRole("dialog", { name: en.navigation.more });
         await expect(sheet).toBeVisible();
         await sheet.getByRole("link", { name: text(entry.label), exact: true }).click();

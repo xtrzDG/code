@@ -33,16 +33,16 @@ at each request, so a change takes effect at the next one.
 | Access class | API operations | Of them changing state | Cabinet routes |
 | --- | ---: | ---: | ---: |
 | `public` | 46 | 11 | 14 |
-| `signed_webhook` | 13 | 11 | 0 |
+| `signed_webhook` | 14 | 12 | 0 |
 | `customer` | 17 | 8 | 0 |
 | `account` | 38 | 26 | 2 |
 | `staff` | 115 | 40 | 0 |
-| `owner` | 155 | 115 | 1 |
-| `platform_admin` | 63 | 35 | 0 |
+| `owner` | 172 | 122 | 1 |
+| `platform_admin` | 64 | 35 | 0 |
 | `api_key` | 14 | 5 | 0 |
 | `operator_token` | 1 | 0 | 0 |
 | `as_api` | 0 | 0 | 5 |
-| **All** | 462 | 251 | 22 |
+| **All** | 481 | 259 | 22 |
 
 ## A business's operations by area
 
@@ -87,6 +87,7 @@ owner's consent.
 | `/deposit-settings` | 5 | 4 | 1 | 0 |
 | `/deposits` | 2 | 0 | 1 | 1 |
 | `/digest-preferences` | 2 | 2 | 0 | 0 |
+| `/documents` | 17 | 17 | 0 | 0 |
 | `/dpa` | 2 | 1 | 1 | 0 |
 | `/events` | 1 | 0 | 1 | 0 |
 | `/exports` | 1 | 1 | 0 | 0 |

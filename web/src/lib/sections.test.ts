@@ -30,6 +30,12 @@ describe("the sections", () => {
     expect(BUSINESS_PAGES.every((page) => canOpenPage(page, "owner"))).toBe(true);
   });
 
+  it("offers documents in Settings only to an owner whose feature is enabled", () => {
+    expect(visiblePages("settings", "owner").some((entry) => entry.page === "settings/documents")).toBe(false);
+    expect(visiblePages("settings", "owner", true).some((entry) => entry.page === "settings/documents")).toBe(true);
+    expect(visiblePages("settings", "staff", true).some((entry) => entry.page === "settings/documents")).toBe(false);
+  });
+
   it("show staff the overview, the inbox, bookings, customers, the test chat and their notifications", () => {
     expect(visibleSections("staff")).toEqual(["overview", "inbox", "bookings", "customers", "assistant", "settings"]);
     expect(visiblePages("customers", "staff").map((entry) => entry.page)).toEqual(["customers"]);

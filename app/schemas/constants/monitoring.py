@@ -67,6 +67,7 @@ class PlatformAlertCode(StrEnum):
     INBOUND_BACKLOG = "inbound_backlog"
     OUTBOUND_FAILURES = "outbound_failures"
     LLM_ERRORS = "llm_errors"
+    DOCUMENT_EXTRACTION_UNAVAILABLE = "document_extraction_unavailable"
     HANDOFF_SPIKE = "handoff_spike"
     TOOL_ERRORS = "tool_errors"
     STALE_WORKER = "stale_worker"
@@ -137,6 +138,7 @@ class PlatformSignal(StrEnum):
 
     LLM_CALL = "llm_call"
     LLM_ERROR = "llm_error"
+    DOCUMENT_EXTRACTION_UNAVAILABLE = "document_extraction_unavailable"
     OTP_CAP_TRIP = "otp_cap_trip"
     VOICE_API_CALL = "voice_api_call"
     VOICE_API_ERROR = "voice_api_error"

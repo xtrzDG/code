@@ -49,7 +49,7 @@ class PlatformAlertStateDocument(BaseDocument):
     # 10: `code` may be `tenant_payment_declines` (card testing, LOG-05).
     # 11: `code` may be `campaign_opt_outs` (a campaign held for review,
     # ABUSE-05).
-    schema_version: SchemaVersion = SchemaVersion("11")
+    schema_version: SchemaVersion = SchemaVersion("12")
     code: PlatformAlertCode
     status: PlatformAlertStatus
     figure: AlertFigure

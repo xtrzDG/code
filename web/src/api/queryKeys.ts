@@ -2,14 +2,12 @@
  * Every query key of the cabinet, in one place. A key starts with its
  * section and the business, so a prefix names a whole section:
  *
- *     useQuery(queryKeys.leads.list(businessId, tab, includeTest), ...);
- *     invalidate(queryKeys.leads.all(businessId));   // every leads list of the business
- *
  * Keys hold plain values only (strings, numbers, booleans, null): an
  * optional filter is `null` when unset, never `undefined`.
  */
 
 import { brandQueryKeys } from "./brandQueryKeys";
+import { documentQueryKeys } from "./documentQueryKeys";
 import { closureQueryKeys } from "./closureQueryKeys";
 import { customerQueryKeys } from "./customerQueryKeys";
 import { depositQueryKeys } from "./depositQueryKeys";
@@ -30,6 +28,7 @@ export const queryKeys = {
     detail: (businessId: Id) => ["business", businessId, "detail"] as const,
   },
 
+  documents: documentQueryKeys,
   dashboard: {
     all: (businessId: Id) => ["dashboard", businessId] as const,
     stats: (businessId: Id, from: string, to: string) => ["dashboard", businessId, "stats", from, to] as const,

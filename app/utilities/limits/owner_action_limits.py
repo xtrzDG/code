@@ -40,6 +40,13 @@ OWNER_ACTION_LIMITS: dict[OwnerAction, OwnerActionLimit] = {
         window_seconds=MINUTE_SECONDS,
         refusal="Too many test messages in a minute; wait a moment.",
     ),
+    OwnerAction.DOCUMENT_EXTRACTION: OwnerActionLimit(
+        "owner-document-extraction",
+        False,
+        60,
+        HOUR_SECONDS,
+        "Automatic document reading is limited to 60 per hour.",
+    ),
     OwnerAction.MENU_IMPORT: OwnerActionLimit(
         key_prefix="owner-menu-import",
         is_per_person=False,

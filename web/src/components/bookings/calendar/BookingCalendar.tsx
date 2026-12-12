@@ -42,8 +42,8 @@ export interface CalendarChange {
  * the week by the hour, the month's counts, the week's occupancy heatmap
  * or the rooms by night, loaded in one call per window (GET
  * …/bookings/grid; the month and the heatmap read the load alone), with
- * the cancelled bookings of the window when asked for. The previous window
- * stays, dimmed, while the next one loads. After a move, the message about
+ * the cancelled bookings of the window when asked for. Each period gets its own loading
+ * state so earlier counts cannot appear under new dates. After a move, the message about
  * the new time for the customer is offered above the grid.
  */
 export function BookingCalendar({
@@ -114,7 +114,7 @@ export function BookingCalendar({
           </LoadingRegion>
         )
       ) : (
-        <div className={grid.isPlaceholder ? "animate-settle opacity-60 transition-opacity" : "animate-settle transition-opacity"} aria-busy={grid.isPlaceholder || undefined}>
+        <div>
           {view === "day" ? (
             <DayView
               grid={data}

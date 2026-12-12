@@ -32,7 +32,10 @@ from app.schemas.typings.feature_flags.constrained_strings import (
     FeatureFlagName,
 )
 from app.schemas.typings.users.prefixed_id import UserId
-from app.utilities.feature_flags.feature_flag_catalog import RELEASE_CANARY
+from app.utilities.feature_flags.feature_flag_catalog import (
+    ACCOUNTING_DOCUMENTS,
+    RELEASE_CANARY,
+)
 from tests.feature_flags.flag_world import FlagWorld
 from tests.spend_guard.platform_pause_world import NOW
 
@@ -78,9 +81,13 @@ def test_every_registry_flag_is_listed_off_until_first_set() -> None:
 
     listed = world.list_use_case().run(FeatureFlagListQuery(user_id=world.support))
 
-    assert [item.name for item in listed.items] == [RELEASE_CANARY]
-    assert listed.items[0].is_enabled is False
-    assert listed.items[0].changed_at is None
+    assert [item.name for item in listed.items] == [
+        ACCOUNTING_DOCUMENTS,
+        RELEASE_CANARY,
+    ]
+    assert all(
+        item.is_enabled is False and item.changed_at is None for item in listed.items
+    )
     assert check(world, PILOT) is FeatureFlagDecision.OFF
 
 

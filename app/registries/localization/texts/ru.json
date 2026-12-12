@@ -3,6 +3,10 @@
   "review_status": "needs_review",
   "draft_keys": [],
   "texts": {
+    "accounting.week_title": "Документы за неделю",
+    "accounting.week_detail": "Обработано: {processed}. Проверено: {verified}. Вопросы: {questions}. Нужно переснять: {unreadable}. Ожидают повторного считывания: {retryable}.",
+    "accounting.due": "Скоро срок оплаты по документу. Открой документы в настройках.",
+    "accounting.expiry": "Скоро истечёт срок действия документа. Открой документы в настройках.",
     "notifications.staff_alert.handoff_title": "Клиенту нужен человек",
     "notifications.staff_alert.urgent_handoff_title": "Срочно: клиенту нужен человек",
     "notifications.staff_alert.handoff_detail": "{business} · {reason}",

@@ -41,6 +41,7 @@ class StaffLinkTarget(StrEnum):
     ACCOUNT_SECURITY = "account_security"
     PRIVACY = "privacy"
     INTEGRATIONS = "integrations"
+    DOCUMENTS = "documents"
 
 
 class StaffTextStyle(StrEnum):

@@ -1,4 +1,5 @@
 import type { Messages } from "../translate";
+import { documentsRu } from "./sections/documents/ru";
 import { insightsRu } from "./sections/insights";
 import { contentRu } from "./sections/content";
 import { workspaceRu } from "./sections/workspace";
@@ -201,6 +202,7 @@ export const ru: Messages = {
   ...setupFlowRu,
   ...assistantFlowRu,
   ...securityFlowRu,
+  ...documentsRu,
   ...helpRu,
   ...siteRu,
   ...customersSectionRu,

@@ -24,6 +24,7 @@
 import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
 
+import { useDocumentsAvailability } from "@/api/documents";
 import { useI18n } from "@/i18n/client";
 import { helpSlugForPage } from "@/lib/help/helpTopics";
 import { sectionBadge, pageBadge } from "@/lib/inboxBadges";
@@ -72,8 +73,9 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
   const counts = useAttentionCounts();
   const current = businessLocation(usePathname())?.page ?? null;
 
+  const documents = useDocumentsAvailability(business.id, role === "owner");
   const items: ShellNavItem[] = visibleSections(role).map((section) => {
-    const pages = visiblePages(section, role);
+    const pages = visiblePages(section, role, documents.data?.enabled);
     const home = pages[0]?.page ?? section;
     return {
       key: section,

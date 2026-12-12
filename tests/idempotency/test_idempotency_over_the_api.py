@@ -29,6 +29,7 @@ IDEMPOTENT_OPERATIONS: set[str] = {
     "POST /v1/businesses/{business_id}/conversations/{conversation_id}/messages",
     "POST /v1/businesses/{business_id}/deposit-settings/payment-links",
     "POST /v1/businesses/{business_id}/deposits/{deposit_id}/paid",
+    "POST /v1/businesses/{business_id}/documents",
     "POST /v1/businesses/{business_id}/billing/checkout",
     "POST /v1/businesses/{business_id}/billing/payment-method",
     "POST /v1/businesses/{business_id}/billing/subscribe",

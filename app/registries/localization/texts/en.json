@@ -3,6 +3,10 @@
   "review_status": "reviewed",
   "draft_keys": [],
   "texts": {
+    "accounting.week_title": "Your weekly document summary",
+    "accounting.week_detail": "Processed: {processed}. Verified: {verified}. Questions: {questions}. New photos needed: {unreadable}. Awaiting another reading: {retryable}.",
+    "accounting.due": "A document payment is due soon. Open Documents in Settings.",
+    "accounting.expiry": "A document will expire soon. Open Documents in Settings.",
     "notifications.staff_alert.handoff_title": "A customer needs a person",
     "notifications.staff_alert.urgent_handoff_title": "Urgent: a customer needs a person",
     "notifications.staff_alert.handoff_detail": "{business} · {reason}",

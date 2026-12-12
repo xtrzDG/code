@@ -96,6 +96,7 @@ export const SECTION_PAGES: Record<BusinessSection, readonly PageEntry[]> = {
     { page: "settings/deposits", label: "navigation.pages.settingsDeposits", roles: OWNERS },
     { page: "settings/integrations", label: "navigation.pages.settingsIntegrations", roles: OWNERS },
     { page: "settings/billing", label: "navigation.pages.settingsBilling", roles: OWNERS },
+    { page: "settings/documents", label: "documents.title", roles: OWNERS },
     { page: "settings/privacy", label: "navigation.pages.settingsPrivacy", roles: OWNERS },
     { page: "settings/audit", label: "navigation.pages.settingsAudit", roles: OWNERS },
   ],
@@ -144,8 +145,8 @@ export function canOpenPage(page: BusinessPage, role: MemberRole): boolean {
 }
 
 /** The pages of a section this role may open, in order. */
-export function visiblePages(section: BusinessSection, role: MemberRole): readonly PageEntry[] {
-  return SECTION_PAGES[section].filter((entry) => entry.roles.includes(role));
+export function visiblePages(section: BusinessSection, role: MemberRole, documentsEnabled = false): readonly PageEntry[] {
+  return SECTION_PAGES[section].filter((entry) => entry.roles.includes(role) && (entry.page !== "settings/documents" || documentsEnabled));
 }
 
 /** The sections with at least one page for this role. */
