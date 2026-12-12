@@ -8,7 +8,7 @@ like the other legal texts (`docs/legal/README.md`). The risks and
 measures are assessed in `docs/security/dpia.md`; classes and transfers
 are in `docs/security/data-classification.md`.
 
-Reviewed: 2026-11-03. Review with every release that adds a personal-data
+Reviewed: 2026-12-12. Review with every release that adds a personal-data
 field, a purpose or a vendor (the pull request template's "Records of
 processing" item) and at least every six months;
 `tests/legal/test_records_of_processing.py` fails when the review is older
@@ -34,6 +34,7 @@ another EU provider.
 | Security and audit | detect misuse, prove who did what; legitimate interest | owners, staff, admins, customers named by id | audit entries (ids, IP addresses), security events | none outside the platform | none |
 | Operations telemetry | keep the service running; legitimate interest | everyone, scrubbed | errors, traces, metrics (no personal data by design) | Sentry (EU), the OTLP collector (EU) | Sentry's US support access under SCCs |
 | Public site and growth | attribution of sign-ups with consent (cookie banner, art. 122 Codice privacy), web vitals | visitors | first-touch campaign tags, referrer host, landing path; vitals buckets | none | none |
+| Owner-requested onboarding test call | demonstrate the owner's saved service in a private call at the owner's request, as part of the account service (art. 6(1)(b)) | an owner signed in with their verified phone number | destination number, interface language, service name and price, call audio in transit | ElevenLabs (dedicated EU-residency agent), Twilio (dedicated telephone line) | ElevenLabs EU residency, Twilio US and Ireland under its Binding Corporate Rules as recorded in the vendor register |
 | Owner communications | service notices, breach notices (DPA 12.1), sub-processor notices | owners | name, phone, e-mail | the e-mail provider, Twilio | Twilio: BCRs |
 
 ## B. The platform as processor (for each business)
@@ -55,6 +56,12 @@ Data protection). **Sub-processors:** DPA section 8 and
 | Exports and erasures on request | customers | everything of one customer | none |
 
 ## Retention
+
+For the onboarding call the platform requests recording off. The dedicated
+agent must have recording, post-call callbacks and conversation retention
+disabled before the test line is enabled. The verified number remains part
+of the owner's existing account and the service stays in the business's
+knowledge. Provider configuration is in `docs/operations/runbooks/voice-outage.md`.
 
 Each period is enforced by the job named; the constants are the ones
 `tests/legal/test_data_classification.py` checks.

@@ -194,8 +194,8 @@ class AdaptersContainer(containers.DeclarativeContainer):
     recording_storage = files.recording_storage
     export_archive_storage = files.export_archive_storage
 
-    # --- Voice platform (ElevenLabs Agents) and the numbers rented for the
-    # phone line (1213), built with the call adapters.
+    # --- Voice platform, private previews and rented lines (1213).
+    first_answer_caller = calls.first_answer_caller
     voice_webhook_adapter = calls.voice_webhook_adapter
     voice_agent_provisioner = calls.voice_agent_provisioner
     voice_check_adapter = calls.voice_check_adapter

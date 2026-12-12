@@ -37,12 +37,12 @@ at each request, so a change takes effect at the next one.
 | `customer` | 17 | 8 | 0 |
 | `account` | 38 | 26 | 2 |
 | `staff` | 115 | 40 | 0 |
-| `owner` | 155 | 115 | 1 |
+| `owner` | 157 | 116 | 1 |
 | `platform_admin` | 63 | 35 | 0 |
 | `api_key` | 14 | 5 | 0 |
 | `operator_token` | 1 | 0 | 0 |
 | `as_api` | 0 | 0 | 5 |
-| **All** | 462 | 251 | 22 |
+| **All** | 464 | 252 | 22 |
 
 ## A business's operations by area
 
@@ -116,7 +116,7 @@ owner's consent.
 | `/search` | 1 | 0 | 1 | 0 |
 | `/security` | 2 | 1 | 1 | 0 |
 | `/security-nudge` | 2 | 1 | 1 | 0 |
-| `/setup` | 12 | 6 | 3 | 3 |
+| `/setup` | 14 | 8 | 3 | 3 |
 | `/share-links` | 1 | 0 | 1 | 0 |
 | `/support-access` | 3 | 2 | 1 | 0 |
 | `/test-chat` | 1 | 0 | 0 | 1 |

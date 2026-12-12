@@ -37,6 +37,7 @@ async function walkToLaunch(page: Page, email: string, onEachStep: () => Promise
   await page.goto("/businesses");
   // An account without businesses starts in the tunnel.
   await expect(page).toHaveURL(/\/create$/);
+  await page.getByRole("link", { name: en.tunnelBusiness.first.full }).click();
   await onEachStep();
   await answerBusiness(page, "Salon Aurora");
   await onEachStep();
@@ -82,6 +83,7 @@ test("a reload keeps the screen and a later visit continues where the owner left
   test.setTimeout(180_000);
   expect(account.token).toBeTruthy();
   await page.goto("/create");
+  await page.getByRole("link", { name: en.tunnelBusiness.first.full }).click();
   await answerBusiness(page, "Salon Aurora");
   // The first two answers live in this browser until the business exists.
   await page.reload();

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CreateEntry } from "@/components/setup/create/CreateEntry";
 import { CreateTunnel } from "@/components/setup/create/CreateTunnel";
 import { getI18n } from "@/i18n/server";
 import { getCurrentUser } from "@/server/api";
@@ -15,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * without businesses). Visitors without a session sign in first and come
  * back here (src/proxy.ts).
  */
-export default async function CreatePage() {
-  const me = await getCurrentUser();
-  return <CreateTunnel me={me} />;
+export default async function CreatePage({ searchParams }: PageProps<"/create">) {
+  const [me, params] = await Promise.all([getCurrentUser(), searchParams]);
+  if (params.mode === "full" || params.step === "business" || params.step === "place") return <CreateTunnel me={me} />;
+  return <CreateEntry me={me} preview={typeof params.preview === "string" ? params.preview : null} />;
 }

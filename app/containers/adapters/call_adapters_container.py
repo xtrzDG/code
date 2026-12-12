@@ -21,6 +21,7 @@ from app.adapters.voice.elevenlabs_voice_check_adapter import (
 from app.adapters.voice.elevenlabs_voice_webhook_adapter import (
     ElevenLabsVoiceWebhookAdapter,
 )
+from app.adapters.voice.first_answer_caller import ElevenLabsFirstAnswerCaller
 from app.adapters.voice.guarded_elevenlabs_client import GuardedElevenLabsClient
 from app.adapters.voice.zadarma_pbx_webhook_adapter import ZadarmaPbxWebhookAdapter
 from app.containers.adapters.document_collection_provider import document_collection
@@ -29,6 +30,7 @@ from app.containers.config import ConfigContainer
 from app.containers.phone_number_factories import build_phone_number_provisioner
 from app.containers.time_provider import TimeProviderContainer
 from app.containers.utilities import UtilitiesContainer
+from app.contracts.first_answer_call import FirstAnswerCallerContract
 from app.contracts.phone_numbers import PhoneNumberProvisionerAdapterContract
 from app.schemas.constants.resilience import OutboundProvider
 from app.schemas.domain.call_settings import CallSettingsDocument
@@ -77,6 +79,12 @@ class CallAdaptersContainer(containers.DeclarativeContainer):
         ),
         circuit_breaker=circuit_breaker,
         circuit=Callable(provider_circuit, OutboundProvider.ELEVENLABS),
+    )
+
+    first_answer_caller: Singleton[FirstAnswerCallerContract] = Singleton(
+        ElevenLabsFirstAnswerCaller,
+        settings=config.app_settings,
+        client=elevenlabs_client,
     )
 
     missed_call_collection = document_collection(

@@ -140,6 +140,8 @@ class BusinessUseCasesContainer(CoreUseCasesContainer):
     )
     setup: SetupUseCasesContainer = Container(  # type: ignore[assignment]
         SetupUseCasesContainer,
+        check_business_spend=CoreUseCasesContainer.spend_guard.check_business_spend_use_case,
+        first_answer_caller=CoreUseCasesContainer.adapters.first_answer_caller,
         facilitators=CoreUseCasesContainer.facilitators,
         config=CoreUseCasesContainer.config,
         registries=CoreUseCasesContainer.registries,

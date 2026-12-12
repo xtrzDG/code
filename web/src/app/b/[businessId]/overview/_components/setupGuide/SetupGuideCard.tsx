@@ -9,6 +9,7 @@
  * short "all set" the owner puts away.
  */
 
+import Link from "next/link";
 import { useState } from "react";
 
 import type { Schema } from "@/api/types";
@@ -18,7 +19,7 @@ import { FadeIn } from "@/components/motion";
 import { ProgressRing } from "@/components/setupGuide/ProgressRing";
 import { Button, ButtonLink } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
-import { setupPath } from "@/lib/navigation";
+import { businessPath, setupPath } from "@/lib/navigation";
 import { guideRows, reachedWins } from "@/lib/setupGuide/guide";
 
 import { PhoneTestPanel } from "./PhoneTestPanel";
@@ -96,6 +97,17 @@ export function SetupGuideCard({ setup, isFinished }: { setup: SetupView; isFini
           </SetupGuideRow>
         ))}
       </ol>
+      {!setup.is_live ? (
+        <details className="mt-3 border-t border-line pt-3">
+          <summary className="cursor-pointer text-sm font-medium text-ink">{t("tunnelBusiness.first.details")}</summary>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {(["business", "place", "hours", "people"] as const).map((section) => (
+              <li key={section}><Link className="underline" href={businessPath(businessId, "assistant/profile") + "/" + section}>{t(`profileEdit.sections.${section}.title`)}</Link></li>
+            ))}
+            <li><Link className="underline" href={businessPath(businessId, "assistant/channels")}>{t("tunnelTeam.channels.title")}</Link></li>
+          </ul>
+        </details>
+      ) : null}
       {setup.is_live ? null : <p className="mt-3 text-xs text-ink-subtle">{t("setupGuide.afterLaunchHint")}</p>}
       {wins.length > 0 ? <GuideWins wins={wins} /> : null}
     </FadeIn>

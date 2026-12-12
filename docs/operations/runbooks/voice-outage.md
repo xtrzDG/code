@@ -92,3 +92,23 @@ or resolve an ownership conflict before the next maintenance tick.
 
 - Postmortem for SEV2: how many calls were missed (Zadarma call log), and
   whether text-back covered them.
+
+## Private onboarding test calls
+
+A new owner may request one interactive test call per rolling 24 hours. The
+whole platform admits at most 100 of these requests in the same window.
+Delivery uses a dedicated ElevenLabs agent and its Twilio-backed line. Set
+`ELEVENLABS_PREVIEW_AGENT_ID` and `ELEVENLABS_PREVIEW_PHONE_NUMBER_ID`
+only after configuring both. Clearing either setting disables the feature.
+
+Configure the agent to identify the call as an assistant test and describe
+only the saved service `{{service}}` at `{{price}}` in `{{language}}`.
+Set its maximum call duration to two minutes. Disable tools, transfers,
+recordings, callbacks and data retention for this agent. The test line
+must be separate from the live customer and staff lines.
+
+The server takes the destination from the signed-in owner's verified phone
+login, checks the normal outbound destination rules and checks the business
+and platform spend stops before placing the call. An ambiguous provider
+failure still consumes the daily allowance. The cabinet confirms a request
+only when the provider accepts it.

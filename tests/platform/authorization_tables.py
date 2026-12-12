@@ -37,6 +37,8 @@ OWNER_ONLY_OPERATIONS: frozenset[str] = frozenset(
         f"POST {B}/assistant-versions/{{version_id}}/publish",
         f"POST {B}/assistant-versions/{{version_id}}/rollback",
         f"POST {B}/assistant/apply",
+        f"GET {B}/setup/first-call/{{item_id}}",
+        f"POST {B}/setup/first-call/{{item_id}}",
         f"DELETE {B}/assistant/drafts/{{version_id}}",
         f"GET {B}/audit-log",
         f"GET {B}/audit-log/chain",

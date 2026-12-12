@@ -10,7 +10,7 @@ help article "Using the AI assistant responsibly"
 (`docs/help/en/ai-use-guidance.md`, Italian `docs/help/it/ai-use-guidance.md`);
 staff training is `docs/security/ai-literacy.md`.
 
-Reviewed: 2026-11-03. Review with every release that touches the AI
+Reviewed: 2026-12-12. Review with every release that touches the AI
 features (the pull request template's "AI features" item: prompts, tools,
 models, the voice agent, anything that analyses callers or customers) and
 at least once a year. `tests/legal/test_ai_act_assessment.py` fails when
@@ -38,6 +38,14 @@ date, time and party size (`app/schemas/domain/call_analysis.py`). Voices
 are presets the platform chose per language
 (`app/registries/localization/voice_profile_registry.py`): owners cannot
 upload or clone a voice.
+
+The owner can also ask for a private draft answer and request an
+outbound demonstration on the owner's verified phone number. This adds
+no customer audience or voice cloning. The separate preview agent must
+identify itself as AI, have no production tools and use no recordings.
+Check its configuration and the owner's request before enabling the line.
+The application requests recording off. Account settings and the audible
+disclosure still need a test by the operator.
 
 ## Article 5: no prohibited practice
 

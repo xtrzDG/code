@@ -1,5 +1,7 @@
 from base_pydantic_schemas import ImmutableDTO
 
+from app.schemas.typings.assistants.strings import VoiceAgentId
+from app.schemas.typings.telephony.strings import VoicePlatformPhoneNumberId
 from app.schemas.typings.voice.booleans import AreVoiceChecksEnabled
 from app.schemas.typings.voice.constrained_floats import VoiceAgentTemperature
 from app.schemas.typings.voice.constrained_integers import VoiceTurnTimeoutSeconds
@@ -37,3 +39,7 @@ class VoiceAgentSettings(ImmutableDTO):
         DEFAULT_VOICE_TURN_TIMEOUT_SECONDS
     )
     are_checks_enabled: AreVoiceChecksEnabled = True
+
+    # A tool-free preview agent and its dedicated line, separate from live tenants.
+    preview_agent_id: VoiceAgentId | None = None
+    preview_phone_number_id: VoicePlatformPhoneNumberId | None = None

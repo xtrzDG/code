@@ -6,6 +6,8 @@ customer's language.
 
 import json
 
+import pytest
+
 from app.adapters.llm.llm_payloads import (
     build_tool_results_payload,
     build_user_text_payload,
@@ -232,3 +234,28 @@ def test_other_questions_get_the_test_answer_in_the_customers_script() -> None:
 
     assert str(georgian.text) == ASSISTANT_PHRASES["ka"][RehearsalReply.ANSWER]
     assert str(russian.text) == ASSISTANT_PHRASES["ru"][RehearsalReply.ANSWER]
+
+
+@pytest.mark.parametrize(
+    ("language", "mark"),
+    [
+        ("en", "Test reply"),
+        ("es", "Respuesta de prueba"),
+        ("fr", "Réponse de test"),
+        ("it", "Risposta di prova"),
+        ("ru", "Тестовый ответ"),
+    ],
+)
+def test_a_price_reply_quotes_the_saved_fact_and_marks_the_test(
+    language: str, mark: str
+) -> None:
+    request = build_user_text_payload(
+        MessageText(
+            f"Reply language: test ({language}).\n{CUSTOMER_HEADER}\n"
+            + fence_customer_text('How much is "Lemon soup"?', "abc7")
+        )
+    )
+    response = ask("- Dish: Lemon soup: Price: 14.50 EUR", [str(request)])
+    assert response.text is not None
+    assert "14.50 EUR" in response.text and mark in response.text
+    assert len(response.text) < 80

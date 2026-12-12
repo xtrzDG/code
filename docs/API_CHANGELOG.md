@@ -11,6 +11,18 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-12 — A private first answer during setup
+
+Spec: `69f17a84d1948545`
+
+- **Added** `GET` and `POST /v1/businesses/{business_id}/setup/first-call/{item_id}`
+  to check eligibility and request a test on the owner's verified phone.
+  The POST returns 202 after the provider accepts the request.
+- **Changed** `POST /v1/businesses/{business_id}/knowledge` accepts the
+  standard optional `Idempotency-Key` so retrying a save keeps one service.
+  `POST /v1/businesses/{business_id}/test-chat` accepts the same optional
+  header so a lost response can be replayed without a second model turn.
+
 ## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
 
 Spec: `cdb9113854d96083`

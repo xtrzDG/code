@@ -10,6 +10,10 @@
         "integrity": "sha384-w1OChgUsMz6Qk5chKcfnqibG8VNLM2FcpIoMlpX/PTNfc9SE68eLEzTKv7bV3aY7"
       },
       {
+        "path": "static/chunks/0n8gcktgm06ro.js",
+        "integrity": "sha384-2iejTZoek+GdW+trLEqATvt1rkT5WkWO1DtMPKdftA99ZMDPtHREatcMRaQLeBSi"
+      },
+      {
         "path": "static/chunks/11uylkj0f4g8a.js",
         "integrity": "sha384-myXgJFkJC3v/F2MBHsVVhxG5MpiocC2MlcIk7xl6vHO1GtD1VaLT9sKMs7y9M9p0"
       },
@@ -64,10 +68,6 @@
       {
         "path": "static/chunks/2dt2-hmpmuesx.js",
         "integrity": "sha384-XhwBunqV30luAvK6td0zZhX3MO0h3QYmZGbjxj1EJPwL/mkUMBFxvJDgxj7ZPMdM"
-      },
-      {
-        "path": "static/chunks/2gifuliui9p8l.js",
-        "integrity": "sha384-eC3puOQm2rZjDWMV1KURCz39/LelYbXN3Q9bRNr1/3h5OsdnrxAAf7xym/Q/SIbx"
       },
       {
         "path": "static/chunks/2rmtxf62xs5in.js",

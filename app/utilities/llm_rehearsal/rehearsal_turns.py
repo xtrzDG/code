@@ -35,6 +35,7 @@ from app.utilities.llm_rehearsal.assistant_phrases import (
     ASSISTANT_PHRASES,
     CUSTOMER_NAMES,
     FALLBACK_LANGUAGE,
+    PRICE_REPLIES,
     RehearsalReply,
 )
 from app.utilities.llm_rehearsal.customer_phrases import (
@@ -107,6 +108,9 @@ def play_assistant(request: LlmRequest) -> ScriptedLlmTurn:
 
     price: str | None = find_price(str(request.system_prompt), customer_text)
     if price is not None:
+        template = PRICE_REPLIES.get(language)
+        if template is not None:
+            return say(template.format(price=price))
         return say(f"{reply_text(language, RehearsalReply.ANSWER)} {price}")
 
     intent: RehearsalIntent = read_intent(customer_text)

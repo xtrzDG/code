@@ -107,6 +107,10 @@ RENDER_OPTIONAL_VARIABLES: frozenset[str] = frozenset(
         # in the env group workshop-backend for the switch-over and removed
         # again (docs/dev/environment.md).
         "ELEVENLABS_WEBHOOK_SECRET_PREVIOUS",
+        # Private first-answer previews use an isolated line. Without these
+        # settings the chat trial works and no test call is offered.
+        "ELEVENLABS_PREVIEW_AGENT_ID",
+        "ELEVENLABS_PREVIEW_PHONE_NUMBER_ID",
         "META_APP_SECRET_PREVIOUS",
         "FLITT_SECRET_KEY_PREVIOUS",
         "ZADARMA_API_SECRET_PREVIOUS",

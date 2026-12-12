@@ -28,6 +28,10 @@ class UnconfiguredElevenLabsClient(ElevenLabsPlatformClientContract):
         del agent_config
         raise ExternalServiceError(NOT_CONFIGURED_MESSAGE)
 
+    def request_outbound_call(self, payload: JsonObject) -> None:
+        del payload
+        raise ExternalServiceError(NOT_CONFIGURED_MESSAGE)
+
     def get_agent_tool_ids(
         self,
         agent_id: VoiceAgentId,

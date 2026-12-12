@@ -59,6 +59,8 @@ same key again on every retry of that action. The operations that honour
 it document the header:
 
 - `POST /v1/assistants` (create an assistant);
+- `POST /v1/businesses/{business_id}/knowledge`, `…/test-chat` and
+  `…/setup/first-call/{item_id}` (save a fact and preview it by chat or phone);
 - `POST /v1/businesses/{business_id}/bookings`;
 - `POST /v1/businesses/{business_id}/conversations/{conversation_id}/messages`
   (a staff message);

@@ -32,6 +32,7 @@ test("the setup invitation, the tunnel, the businesses, sign-in and the offline 
     );
   }
   await audit(page, "/create");
+  await audit(page, "/create?step=business");
   await audit(page, "/businesses");
   await audit(page, "/offline");
   await page.context().clearCookies();

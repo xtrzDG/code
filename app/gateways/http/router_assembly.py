@@ -150,6 +150,7 @@ def build_application_routers(app_container: AppContainer) -> list[APIRouter]:
             compute_profile_gaps_operator=knowledge.compute_profile_gaps_operator(),
         ),
         build_knowledge_router(
+            idempotent=idempotency_of(operators, current_user),
             current_user=current_user,
             business_access_operator=business_access_operator,
             list_knowledge_items_operator=knowledge.list_knowledge_items_operator(),

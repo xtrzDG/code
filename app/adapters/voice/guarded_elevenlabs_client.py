@@ -66,6 +66,9 @@ class GuardedElevenLabsClient(ElevenLabsPlatformClientContract):
     def create_agent(self, agent_config: JsonObject) -> VoiceAgentId:
         return self._counted(lambda: self._inner.create_agent(agent_config))
 
+    def request_outbound_call(self, payload: JsonObject) -> None:
+        self._counted(lambda: self._inner.request_outbound_call(payload))
+
     def get_agent_tool_ids(
         self, agent_id: VoiceAgentId
     ) -> list[VoicePlatformToolId] | None:

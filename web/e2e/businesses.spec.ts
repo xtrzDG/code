@@ -11,7 +11,7 @@ import { expect, test } from "./support/fixtures";
 import { en } from "./support/messages";
 
 async function describeSalon(page: Page, name: string): Promise<void> {
-  await page.goto("/create");
+  await page.goto("/create?step=business");
   await page.getByLabel(en.tunnelBusiness.business.name).fill(name);
   await page.locator("label").filter({ hasText: /^Beauty salons/ }).click();
   await page.getByRole("checkbox", { name: "Hair" }).check();
