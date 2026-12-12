@@ -41,7 +41,7 @@ SPOKEN_FIRST: JsonObject = {
     "pre_tool_speech": "force",
     "execution_mode": "immediate",
     "tool_call_sound": "typing",
-    "tool_call_sound_behavior": "auto",
+    "tool_call_sound_behavior": "always",
 }
 LEFT_TO_THE_MODEL: JsonObject = {"pre_tool_speech": "auto"}
 

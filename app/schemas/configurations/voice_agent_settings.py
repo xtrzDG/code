@@ -5,7 +5,7 @@ from app.schemas.typings.voice.constrained_floats import VoiceAgentTemperature
 from app.schemas.typings.voice.constrained_integers import VoiceTurnTimeoutSeconds
 from app.schemas.typings.voice.constrained_strings import VoiceAgentLlmId
 
-DEFAULT_VOICE_AGENT_LLM: str = "gemini-2.5-flash"
+DEFAULT_VOICE_AGENT_LLM: str = "gemini-3.5-flash"
 DEFAULT_VOICE_AGENT_TEMPERATURE: float = 0.2
 DEFAULT_VOICE_TURN_TIMEOUT_SECONDS: int = 8
 
@@ -15,7 +15,7 @@ class VoiceAgentSettings(ImmutableDTO):
     How every business's voice agent is tuned (R16-VOICE-TUNING), written
     into the agent whenever it is set up:
 
-    - `llm_model` (ELEVENLABS_AGENT_LLM, `gemini-2.5-flash`): the language
+    - `llm_model` (ELEVENLABS_AGENT_LLM, `gemini-3.5-flash`): the language
       model the voice platform runs the agent on, by the platform's name;
       a fast one, as a caller hears every second of its thinking;
     - `temperature` (ELEVENLABS_AGENT_TEMPERATURE, 0.2, from 0 to 1): low,

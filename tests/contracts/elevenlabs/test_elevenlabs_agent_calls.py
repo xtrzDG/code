@@ -80,6 +80,10 @@ def test_agent_and_tool_configs_match_the_sdk_types(
     [agent] = sent(setup, method, path_end)
     tools = sent(setup, "POST", "/convai/tools")
     assert_outbound(agent.json(), AGENTS_SPEC, root)
+    config = agent.json()["conversation_config"]
+    assert config["agent"]["prompt"]["llm"] == "gemini-3.5-flash"
+    assert config["agent"]["prompt"]["reasoning_effort"] == "minimal"
+    assert config["turn"]["turn_eagerness"] == "eager"
     assert len(tools) == 2
     for tool in tools:
         assert_outbound(tool.json(), AGENTS_SPEC, "request:tools.create")

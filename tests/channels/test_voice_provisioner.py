@@ -257,3 +257,17 @@ class TestCurrentCallBlock:
             prompt
         )
         assert "When the local date is unknown, ask the caller" in prompt
+        for direction in (
+            "Match their language",
+            "thank compliments",
+            "joke if invited",
+            "Anger or distress: listen, no jokes",
+            "children be clear",
+            "Yield to interruptions",
+            "noise or mumbling",
+            "silence check once",
+            "Wrong number",
+            "End robocalls",
+            "Never invent prices",
+        ):
+            assert direction in prompt

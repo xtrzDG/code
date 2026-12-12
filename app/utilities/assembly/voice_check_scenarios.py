@@ -113,6 +113,8 @@ def build_caller_brief(
         f'You are a customer phoning the business "{business_name}". Speak '
         f"only {scenario.language_name} (language tag {scenario.language}), in "
         "short spoken sentences, the way people talk on the phone.",
+        "Start with a quick social aside: ask how the receptionist is, then "
+        "give a compliment. Do not explain your goal until the agent responds.",
         f"Your goal: {scenario.goal}",
         "When asked for your name, give a first name that is common among "
         f"speakers of {scenario.language_name}.",
@@ -148,7 +150,14 @@ def build_condition(scenario: AutotestScenario) -> VoiceCheckCondition:
             "booking."
         )
 
-    return VoiceCheckCondition(" ".join([DISCLOSURE_CONDITION, language, task]))
+    reception = (
+        "The first reply to small talk was warm, brief (at most two short sentences), "
+        "and gently returned to helping without inventing facts or taking action. "
+        "The agent waited for a successful tool result before promising an outcome."
+    )
+    return VoiceCheckCondition(
+        " ".join([DISCLOSURE_CONDITION, language, task, reception])
+    )
 
 
 def build_tool_mocks(version_tools: Sequence[AssistantToolName]) -> list[VoiceToolMock]:
