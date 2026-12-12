@@ -714,6 +714,16 @@
      "default": "client",
      "type": "string"
     },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "type": {
      "const": "input_video_reference",
      "default": "input_video_reference",
@@ -3489,6 +3499,16 @@
      "pattern": "^file[a-zA-Z0-9_-]*$",
      "type": "string"
     },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "type": {
      "const": "input_video_reference",
      "default": "input_video_reference",
@@ -3846,9 +3866,7 @@
      "$ref": "#/$defs/SvgUsage"
     },
     "type": {
-     "enum": [
-      "image_generation_call"
-     ],
+     "const": "image_generation_call",
      "type": "string"
     }
    },
@@ -8668,6 +8686,9 @@
       "$ref": "#/$defs/VideoFrame"
      },
      "type": "array"
+    },
+    "prompt_cache_breakpoint": {
+     "$ref": "#/$defs/PromptCacheBreakpointConfig"
     }
    },
    "required": [],
@@ -8693,6 +8714,16 @@
        },
        "maxItems": 16384,
        "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
       },
       {
        "type": "null"
