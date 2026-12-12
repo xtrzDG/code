@@ -1,5 +1,7 @@
 """Connect or reconnect a channel of a business."""
 
+from contextlib import ExitStack
+
 from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.analytics import RecordProductEventFacilitatorContract
@@ -8,7 +10,10 @@ from app.contracts.channel_clients import (
     TelegramBotApiClientContract,
 )
 from app.contracts.localization_utilities import PhoneNumberParserContract
-from app.contracts.phone_numbers import PhoneNumberRepoContract
+from app.contracts.phone_numbers import (
+    PhoneLineLockRegistryContract,
+    PhoneNumberRepoContract,
+)
 from app.contracts.repositories.business_closure_repositories import (
     BusinessClosureRepoContract,
 )
@@ -75,20 +80,9 @@ class ConnectChannelUseCase(UseCaseContract[ConnectChannelCommand, ChannelView])
     Owner connects or reconnects a channel (concept section 6, cabinet
     /channels). One channel per kind per business.
 
-    - Telegram: the @BotFather token is checked with getMe, the webhook is
-      set to APP_BASE_URL/v1/channels/telegram/{channel id}/webhook with a
-      secret derived from the token; the account is the bot username.
-    - WhatsApp: the phone number id from WhatsApp Manager (API setup) must
-      be reachable with the platform system user token (the business shares
-      its WhatsApp Business account with the platform's portfolio, see
-      docs/LAUNCH.md); the app is subscribed to the business account's
-      webhooks when its id is given.
-    - Messenger / Instagram: the page token must open the page; the app is
-      subscribed to the page; Instagram uses the linked professional account.
-    - Phone: the assistant line (bought from Zadarma by hand) as E.164;
-      while the platform rents the business a number, only that one.
-    - Web chat: switched on, nothing to check; the widget's colour and
-      launcher corner are saved (fields left out keep their values).
+    Provider credentials are verified, then encrypted. A phone connection
+    holds its own business lock and the platform-wide lock of its E.164
+    through its channel write. Web chat stores the widget's appearance.
 
     A closing business (a closure not cancelled) connects nothing:
     ConflictError. Tokens are stored only encrypted. An account already
@@ -113,9 +107,11 @@ class ConnectChannelUseCase(UseCaseContract[ConnectChannelCommand, ChannelView])
         storage_scope: StorageScopeContract,
         product_events: RecordProductEventFacilitatorContract,
         step_up: StepUpGuardContract,
+        phone_line_lock: PhoneLineLockRegistryContract,
         phone_number_repo: PhoneNumberRepoContract | None = None,
         closure_repo: BusinessClosureRepoContract | None = None,
     ) -> None:
+        self._phone_line_lock = phone_line_lock
         self._closure_repo: BusinessClosureRepoContract | None = closure_repo
         self._step_up: StepUpGuardContract = step_up
         self._phone_number_repo: PhoneNumberRepoContract | None = phone_number_repo
@@ -164,44 +160,48 @@ class ConnectChannelUseCase(UseCaseContract[ConnectChannelCommand, ChannelView])
             )
 
         now: Microseconds = self._wall_clock.now_unix()
-        existing_channel: ChannelDocument | None = find_business_channel(
-            self._channel_repo,
-            business.id,
-            input_data.channel,
-        )
-        channel: ChannelDocument = existing_channel or ChannelDocument(
-            business_id=business.id,
-            kind=input_data.channel,
-            created_at=now,
-            updated_at=now,
-        )
-        connection: ChannelConnection = self._connect(
-            business,
-            channel.id,
-            input_data.channel,
-            input_data.request,
-        )
-        channel.external_id = connection.external_id
-        channel.encrypted_secret = (
-            None
-            if connection.secret is None
-            else self._secret_cipher.encrypt(connection.secret)
-        )
-        channel.public_profile = connection.public_profile
-        channel.status = ChannelStatus.CONNECTED
-        channel.last_error = None
-        channel.last_error_at = None
-        channel.last_error_reason = None
-        # What the token check knew of the old credential (the next asks anew).
-        channel.credential_expires_at = None
-        channel.credential_checked_at = None
-        if input_data.channel is ChannelKind.WEB_CHAT:
-            channel.web_chat_appearance = merge_web_chat_appearance(
-                channel.web_chat_appearance, input_data.request
+        with ExitStack() as locks:
+            if input_data.channel is ChannelKind.PHONE:
+                locks.enter_context(self._phone_line_lock.lock_for(business.id))
+            existing_channel: ChannelDocument | None = find_business_channel(
+                self._channel_repo,
+                business.id,
+                input_data.channel,
             )
+            channel: ChannelDocument = existing_channel or ChannelDocument(
+                business_id=business.id,
+                kind=input_data.channel,
+                created_at=now,
+                updated_at=now,
+            )
+            connection: ChannelConnection = self._connect(
+                business,
+                channel.id,
+                input_data.channel,
+                input_data.request,
+                locks,
+            )
+            channel.external_id = connection.external_id
+            channel.encrypted_secret = (
+                None
+                if connection.secret is None
+                else self._secret_cipher.encrypt(connection.secret)
+            )
+            channel.public_profile = connection.public_profile
+            channel.status = ChannelStatus.CONNECTED
+            channel.last_error = None
+            channel.last_error_at = None
+            channel.last_error_reason = None
+            # What the token check knew of the old credential (the next asks anew).
+            channel.credential_expires_at = None
+            channel.credential_checked_at = None
+            if input_data.channel is ChannelKind.WEB_CHAT:
+                channel.web_chat_appearance = merge_web_chat_appearance(
+                    channel.web_chat_appearance, input_data.request
+                )
 
-        channel.updated_at = now
-        self._channel_repo.save(channel)
+            channel.updated_at = now
+            self._channel_repo.save(channel)
         self._audit_log_repo.append(
             AuditLogEntryDocument(
                 business_id=business.id,
@@ -231,6 +231,7 @@ class ConnectChannelUseCase(UseCaseContract[ConnectChannelCommand, ChannelView])
         channel_id: ChannelId,
         channel_kind: ChannelKind,
         request: ConnectChannelRequest,
+        locks: ExitStack,
     ) -> ChannelConnection:
         def require_free_account(
             kind: ChannelKind,
@@ -267,6 +268,8 @@ class ConnectChannelUseCase(UseCaseContract[ConnectChannelCommand, ChannelView])
                 require_free_account,
                 business,
                 request,
+                locks,
+                self._phone_line_lock,
                 self._phone_number_repo,
             )
 

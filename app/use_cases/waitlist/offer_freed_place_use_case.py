@@ -152,7 +152,6 @@ class OfferFreedPlaceUseCase(UseCaseContract[QueuedJobInput, JobReport]):
         # The busy times of the resource's calendars, read again when stale,
         # as availability reads them (before the lock: it may call out).
         self._busy_time_sync.refresh_stale(business.id, ON_DEMAND_READ_SECONDS)
-        blocked = blocked_times_of(self._busy_times_repo.list_by_business(business.id))
         buffer_seconds: int = int(freed.buffer_minutes or 0) * SECONDS_PER_MINUTE
         offer = WaitlistOffer(
             freed_booking_id=freed.id,
@@ -166,6 +165,10 @@ class OfferFreedPlaceUseCase(UseCaseContract[QueuedJobInput, JobReport]):
             offered_at=now,
         )
         with self._lock_registry.lock_for(business.id):
+            blocked = blocked_times_of(
+                self._busy_times_repo.list_by_business(business.id),
+                self._busy_times_repo.list_links(business.id),
+            )
             if not is_place_free(
                 self._booking_repo,
                 self._entry_repo,

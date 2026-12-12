@@ -6,13 +6,17 @@
 import type { Page } from "@playwright/test";
 
 /**
- * A desktop the scene is meant for (8 cores, 8 GB): headless runners report
- * whatever their virtual machine has, which may be too little for the scene.
+ * A desktop the scene is meant for. A runner's CPU, memory or measured
+ * connection speed would otherwise sometimes select the static poster.
  */
 export async function emulateCapableDesktop(page: Page): Promise<void> {
   await page.addInitScript(() => {
     Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 8, configurable: true });
     Object.defineProperty(Navigator.prototype, "deviceMemory", { get: () => 8, configurable: true });
+    const connection = (navigator as Navigator & { connection?: object }).connection;
+    if (connection) {
+      Object.defineProperty(connection, "effectiveType", { get: () => "4g", configurable: true });
+    }
   });
 }
 

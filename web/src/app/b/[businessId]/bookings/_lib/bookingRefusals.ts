@@ -1,4 +1,5 @@
 import type { ReasonMessages } from "@/api/errors";
+import { CALENDAR_REFUSAL_MESSAGES } from "@/components/bookings/calendarRefusals";
 
 /**
  * Booking refusals in the user's language, by the API's reason codes
@@ -7,10 +8,10 @@ import type { ReasonMessages } from "@/api/errors";
  * instead of a generic title and the backend's English sentence.
  */
 export const BOOKING_REFUSAL_MESSAGES: ReasonMessages = {
+  ...CALENDAR_REFUSAL_MESSAGES,
   closed: (reason) => ({ key: "bookings.errors.closed", values: { day: reason.details[0] ?? "" } }),
   too_soon: () => ({ key: "bookings.errors.tooSoon" }),
   time_required: () => ({ key: "bookings.errors.timeRequired" }),
-  taken: (reason) => ({ key: "bookings.errors.taken", values: { day: reason.details[0] ?? "" } }),
   party_too_large: (reason) => ({
     pluralKey: "bookings.errors.partyTooLarge",
     count: Number(reason.details[0]),

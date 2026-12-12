@@ -24,6 +24,7 @@ from app.registries.billing.plan_registry import PlanRegistry
 from app.registries.locks.billing_credit_lock_registry import (
     BillingCreditLockRegistry,
 )
+from app.registries.locks.plan_change_lock_registry import PlanChangeLockRegistry
 from app.repositories.activation_repositories import OnboardingRequestRepository
 from app.repositories.assistant_repositories import (
     AssistantVersionRepository,
@@ -162,6 +163,7 @@ class BillingInfrastructure:
             )
         )
         self.credit_lock = BillingCreditLockRegistry(InMemoryAdvisoryLockAdapter())
+        self.plan_change_lock = PlanChangeLockRegistry(InMemoryAdvisoryLockAdapter())
         self.subscription_event_repo = SubscriptionEventRepository(
             InMemoryDocumentCollectionAdapter[SubscriptionEventDocument](
                 SubscriptionEventDocument

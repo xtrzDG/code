@@ -130,6 +130,7 @@ class BillingUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[ChangePlanCommand, BillingOverview]
     ] = Factory(
         ChangePlanUseCase,
+        plan_change_lock=registries.plan_change_lock_registry,
         authorize_business_access=account_use_cases.authorize_business_access_use_case,
         subscription_repo=repositories.subscription_repo,
         invoice_repo=repositories.invoice_repo,

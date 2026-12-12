@@ -72,6 +72,22 @@ The alert's detail line names both figures:
   dead letters once the provider answers; recordings are archived from the
   provider while it keeps them.
 
+### Interrupted number purchase
+
+The API commits a receipt in `phone_number_purchase_intents` before it
+asks Twilio to buy a number. Its ID becomes the number's Twilio
+`FriendlyName`. Every five minutes `maintain_phone_numbers` checks
+outstanding receipts against the account's inventory. It closes a receipt
+for an existing rental and returns a verified orphan by its immutable
+Twilio SID. A phone number claimed by a rental or channel is left alone.
+
+An unanswered purchase can appear in inventory later. Its receipt stays
+open across worker restarts and tenant deletion. When investigating an
+old receipt, check its non-secret account SID, ID and full E.164 number
+against that account's inventory and check current channel ownership. A worker
+configured for a different account leaves the receipt pending. Restore carrier access
+or resolve an ownership conflict before the next maintenance tick.
+
 ## Afterwards
 
 - Postmortem for SEV2: how many calls were missed (Zadarma call log), and

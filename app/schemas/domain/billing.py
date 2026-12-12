@@ -25,6 +25,7 @@ from app.schemas.typings.billing.booleans import IsSetupFeeWaived
 from app.schemas.typings.billing.constrained_integers import (
     ClientDiscountPercent,
     CostMicroUsd,
+    IncludedVoiceMinutes,
     MoneyAmountMinor,
     UsageQuantity,
 )
@@ -60,6 +61,14 @@ class SubscriptionDiscount(PersistentDocument):
     granted_at: Microseconds
 
 
+class VoicePackageTerms(PersistentDocument):
+    """The monthly voice allowance effective from this instant (inclusive)."""
+
+    effective_at: Microseconds
+    plan_key: PlanKey
+    included_voice_minutes: IncludedVoiceMinutes
+
+
 class SubscriptionDocument(BaseDocument):
     """
     Subscription of a business to a plan (concept table `subscriptions`).
@@ -80,9 +89,11 @@ class SubscriptionDocument(BaseDocument):
     runs the automatic charges of `provider_reference` (rows of version 4
     with charges running are Flitt's), and `payment_method_summary`, the
     card those charges go to as the provider reported it.
+    Version 6: dated voice allowances protect already included usage when a plan
+    changes. Earlier rows can only attest to the plan at their last update.
     """
 
-    schema_version: SchemaVersion = SchemaVersion("5")
+    schema_version: SchemaVersion = SchemaVersion("6")
     id: SubscriptionId = Field(default_factory=SubscriptionId)
     business_id: BusinessId
     plan_key: PlanKey
@@ -102,6 +113,9 @@ class SubscriptionDocument(BaseDocument):
     pause_until: Microseconds | None = None
     payment_provider: PaymentProvider | None = None
     payment_method_summary: PaymentMethodSummary | None = None
+    voice_package_history: list[VoicePackageTerms] = Field(
+        default_factory=list[VoicePackageTerms]
+    )
 
 
 class OnboardingRequestDocument(BaseDocument):

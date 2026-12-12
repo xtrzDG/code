@@ -33,6 +33,11 @@ from app.use_cases.shared.subscription_pricing import (
     select_subscription_currency,
 )
 from app.utilities.billing.billing_periods import add_local_days
+from app.utilities.billing.voice_packages import (
+    record_voice_package_change,
+    voice_package_at,
+    voice_package_history,
+)
 
 
 def is_trial_due_at_go_live(
@@ -97,8 +102,14 @@ def open_trial_subscription(
     )
     if unpaid is not None:
         void_unpaid_invoices(invoice_repo, unpaid, now)
+        record_voice_package_change(unpaid, plan, plan_registry, now)
 
     subscription = SubscriptionDocument(
+        voice_package_history=(
+            [voice_package_at(plan, now)]
+            if unpaid is None
+            else voice_package_history(unpaid, plan_registry)
+        ),
         id=SubscriptionId() if unpaid is None else unpaid.id,
         business_id=business.id,
         plan_key=plan_key,

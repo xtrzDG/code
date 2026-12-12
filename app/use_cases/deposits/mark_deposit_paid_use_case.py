@@ -1,5 +1,6 @@
 from typed_time_provider import Microseconds, WallClock
 
+from app.contracts.calendar_sync import CalendarBusyTimesRepoContract
 from app.contracts.live_events import EventPublisherFacilitatorContract
 from app.contracts.operations import BusinessLockRegistryContract
 from app.contracts.repositories.booking_repositories import (
@@ -29,14 +30,17 @@ from app.schemas.typings.compliance.strings import AuditEntityName
 from app.schemas.typings.users.prefixed_id import UserId
 from app.use_cases.deposits.deposit_request_views import build_request_view
 from app.use_cases.shared.operations_support import build_audit_entry
+from app.utilities.calendar_sync.busy_periods import blocked_times_of
 from app.utilities.deposits.booking_deposit_state import show_deposit
 from app.utilities.deposits.deposit_refusals import deposit_conflict
 from app.utilities.deposits.lead_deposit_state import follow_lead_deposit
+from app.utilities.scheduling.held_booking_calendar import (
+    HELD_STATUSES,
+    verify_held_calendar,
+)
+from app.utilities.scheduling.zoned_time import load_time_zone
 
 DEPOSIT_REQUEST_ENTITY: AuditEntityName = AuditEntityName("deposit_request")
-HELD_STATUSES: frozenset[BookingStatus] = frozenset(
-    {BookingStatus.PENDING, BookingStatus.PENDING_DEPOSIT}
-)
 
 
 class MarkDepositPaidUseCase(
@@ -61,6 +65,7 @@ class MarkDepositPaidUseCase(
         deposit_request_repo: DepositRequestRepoContract,
         deposit_settings_repo: DepositSettingsRepoContract,
         booking_repo: BookingRepoContract,
+        busy_times_repo: CalendarBusyTimesRepoContract,
         lead_repo: LeadRepoContract,
         lock_registry: BusinessLockRegistryContract,
         audit_log_repo: AuditLogRepoContract,
@@ -72,6 +77,7 @@ class MarkDepositPaidUseCase(
         ] = authorize_business_access
         self._request_repo: DepositRequestRepoContract = deposit_request_repo
         self._settings_repo: DepositSettingsRepoContract = deposit_settings_repo
+        self._busy_times_repo = busy_times_repo
         self._booking_repo: BookingRepoContract = booking_repo
         self._lead_repo: LeadRepoContract = lead_repo
         self._lock_registry: BusinessLockRegistryContract = lock_registry
@@ -96,6 +102,25 @@ class MarkDepositPaidUseCase(
                     stored, self._settings_repo.get_by_business(business.id)
                 )
 
+            if (
+                stored.status is DepositStatus.AWAITING
+                and stored.booking_id is not None
+            ):
+                held = self._booking_repo.get(business.id, stored.booking_id)
+                if (
+                    held is not None
+                    and held.status in HELD_STATUSES
+                    and held.deposit is not None
+                    and held.deposit.request_id == stored.id
+                ):
+                    verify_held_calendar(
+                        held,
+                        blocked_times_of(
+                            self._busy_times_repo.list_by_business(business.id),
+                            self._busy_times_repo.list_links(business.id),
+                        ),
+                        load_time_zone(business.timezone),
+                    )
             paid = self._request_repo.update(
                 business.id,
                 stored.id,

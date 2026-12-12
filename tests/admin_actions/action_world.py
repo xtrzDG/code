@@ -105,6 +105,7 @@ class ActionWorld:
             testbed.voice_agent_removals,
             testbed.product_events,
             clock,
+            testbed.plan_change_lock,
         )
         self.complete_onboarding = CompleteOnboardingUseCase(
             self.authorize,

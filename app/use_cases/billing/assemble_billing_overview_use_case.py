@@ -36,7 +36,6 @@ from app.schemas.dto.catalog.plan_quotes import QuotedMoney
 from app.schemas.typings.billing.booleans import IsPriceEstimated
 from app.schemas.typings.billing.constrained_integers import (
     MoneyAmountMinor,
-    OverageVoiceMinutes,
 )
 from app.schemas.typings.localization.constrained_strings import (
     CurrencyCode,
@@ -47,7 +46,6 @@ from app.use_cases.shared.billing_records import (
     is_trial_available,
 )
 from app.use_cases.shared.package_usage import (
-    compute_overage_minutes,
     compute_usage_percent,
     summarize_package_usage,
 )
@@ -62,6 +60,10 @@ from app.use_cases.shared.trial_subscriptions import (
 )
 from app.utilities.billing.billing_periods import find_usage_window
 from app.utilities.billing.invoice_lines import word_invoice_line
+from app.utilities.billing.voice_packages import (
+    voice_overage_in_window,
+    voice_package_history,
+)
 from app.utilities.localization.babel_locales import require_babel_locale
 from app.utilities.money.money_math import multiply_money
 
@@ -215,18 +217,17 @@ class AssembleBillingOverviewUseCase(
             self._wall_clock.now_unix(),
             business.timezone,
         )
+        events = self._usage_event_repo.list_by_business_between(
+            business.id, window_start, window_end
+        )
         totals: PackageUsageTotals = summarize_package_usage(
-            self._usage_event_repo.list_by_business_between(
-                business.id,
-                window_start,
-                window_end,
-            ),
+            events, window_start, window_end
+        )
+        overage_minutes = voice_overage_in_window(
+            events,
+            voice_package_history(subscription, self._plan_registry),
             window_start,
             window_end,
-        )
-        overage_minutes: OverageVoiceMinutes = compute_overage_minutes(
-            totals.used_voice_minutes,
-            int(plan.included_voice_minutes),
         )
         overage_price: Money
         is_estimated: IsPriceEstimated

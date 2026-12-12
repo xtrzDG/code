@@ -99,6 +99,7 @@ class BookingRefusalCode(StrEnum):
     TOO_SOON = "too_soon"
     TIME_REQUIRED = "time_required"
     TAKEN = "taken"
+    CALENDAR_UNVERIFIED = "calendar_unverified"
     PARTY_TOO_LARGE = "party_too_large"
     NO_SEATING_RESOURCE = "no_seating_resource"
     # A service, package or room type no name or id matches, or several.

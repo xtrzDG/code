@@ -51,6 +51,7 @@ def phone_number_root_provider(
                 registries, facilitators, time_provider
             ),
             step_up=utilities.step_up_guard,
+            purchase_intent_repo=repositories.purchase_intent_repo,
             phone_number_repo=repositories.phone_number_repo,
             phone_number_request_repo=repositories.phone_number_request_repo,
             channel_repo=repositories.channel_repo,
@@ -76,6 +77,7 @@ def phone_number_root_provider(
             invoice_line_texts_transformer=transformers.invoice_line_texts_transformer,
             billing_notice_transformer=transformers.billing_notice_transformer,
             storage_scope=utilities.storage_scope,
+            unit_of_work=adapters.storage_unit_of_work,
             app_settings=config.app_settings,
             wall_clock=time_provider.microsecond_wall_clock,
         ),

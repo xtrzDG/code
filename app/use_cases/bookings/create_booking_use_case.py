@@ -60,7 +60,10 @@ from app.use_cases.bookings.booking_support import (
     notify_staff_about_booking,
 )
 from app.use_cases.bookings.bookings_in_play import HeldPlaces, bookings_not_over_on
-from app.use_cases.bookings.fresh_busy_times import with_fresh_busy_times
+from app.use_cases.bookings.fresh_busy_times import (
+    refresh_calendars,
+    with_current_busy_times,
+)
 from app.use_cases.bookings.offer_selection import (
     BookedOffer,
     OfferChoice,
@@ -174,7 +177,6 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
             self._resource_repo,
             self._schedule_exception_repo,
             input_data.business_id,
-            self._busy_times_repo,
         )
         ensure_party_size_allowed(input_data.party_size, inputs.rules)
         contact: ContactDocument = require_contact(
@@ -204,13 +206,13 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
             input_data.party_size,
             "; pass the request to a manager",
         )
-        inputs = with_fresh_busy_times(
+        refresh_calendars(
             inputs,
             self._busy_time_sync,
-            self._busy_times_repo,
             [candidate.id for candidate in candidates],
         )
         with self._lock_registry.lock_for(input_data.business_id):
+            inputs = with_current_busy_times(inputs, self._busy_times_repo)
             placement: Placement = place_booking(
                 candidates,
                 new_booking_request(

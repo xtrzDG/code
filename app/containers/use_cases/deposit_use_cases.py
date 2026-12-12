@@ -178,6 +178,7 @@ class DepositUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[MarkDepositPaidCommand, DepositRequestView]
     ] = Factory(
         MarkDepositPaidUseCase,
+        busy_times_repo=repositories.calendar_busy_times_repo,
         authorize_business_access=authorize,
         deposit_request_repo=repositories.deposit_request_repo,
         deposit_settings_repo=repositories.deposit_settings_repo,

@@ -10,7 +10,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeAll, vi } from "vitest";
 
-import { loadToastList } from "@/components/ui/toastList";
+import { loadToastList } from "@/components/ui/useToastList";
 
 import { installModalDialog, resetModalDialogs } from "./modalDialog";
 

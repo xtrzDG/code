@@ -147,6 +147,7 @@ class ChannelUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[ConnectChannelCommand, ChannelView]
     ] = Factory(
         ConnectChannelUseCase,
+        phone_line_lock=registries.phone_line_lock_registry,
         authorize_business_access=account_use_cases.authorize_business_access_use_case,
         channel_repo=repositories.channel_repo,
         secret_cipher=adapters.secret_cipher,

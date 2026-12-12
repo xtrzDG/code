@@ -172,6 +172,7 @@ export const bookingsFr: Translation<typeof bookingsEn> = {
     nights: "Saisissez entre 1 et 365 nuits",
     conflict: "Ce créneau n’est plus libre ou la réservation a changé. Actualisez et réessayez.",
     closed: "L’établissement est fermé à cette heure le {day} : hors des horaires d’ouverture ou jour férié.",
+    calendarUnverified: "Le calendrier associé ne couvre pas encore toute la réservation. Vérifiez la connexion ou choisissez une date plus proche.",
     tooSoon: "Cet horaire est trop proche : les réservations demandent un délai plus long.",
     taken: "Ce créneau du {day} est déjà réservé. Choisissez une autre heure ou une autre place.",
     partyTooLarge: {
