@@ -30,7 +30,7 @@ export const digestChannelsRu: Translation<typeof digestChannelsEn> = {
   whatsappNumberHint: "С кодом страны. Выбирая WhatsApp, вы соглашаетесь получать эти сообщения.",
   whatsappNotReady: "Сводки в WhatsApp сейчас недоступны.",
   save: "Сохранить",
-  invalidNumber: "Введите номер с кодом страны, например +7 912 345-67-89.",
+  invalidNumber: "Введите полный номер, начиная с плюса и международного кода страны.",
   refusals: {
     telegramNotAvailable: "Сводки в Telegram сейчас недоступны.",
     telegramChatNotLinked: "Этот чат больше не привязан к бизнесу. Выберите другой или привяжите его снова.",

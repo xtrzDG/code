@@ -2,24 +2,28 @@
   "pages": {
     "/b/[businessId]/settings/billing": [
       {
+        "path": "static/chunks/026s_6t4b9lh3.js",
+        "integrity": "sha384-/fD+QCLUYZ0HELtY5BldwHqmF+cwxbeMOhxqZOsD6cQaddoLKUPkI+6MxNUMSA9m"
+      },
+      {
         "path": "static/chunks/06r7mo_ahsxag.js",
         "integrity": "sha384-OG/uCRr9YAZJJB3r4A0Mssz22zoyaJnqvytWjDx2Ooo+Cf1t/MlzyYwgSAWU8E+Q"
+      },
+      {
+        "path": "static/chunks/0a6c-bwyvvg8x.js",
+        "integrity": "sha384-NS2oC5dDz20EhmSL68UsvAWKMYmIxVuyRZvlxUuyppPchzLDyek6JJRXPcT5agor"
       },
       {
         "path": "static/chunks/0cz1d0mv5g_q7.js",
         "integrity": "sha384-w1OChgUsMz6Qk5chKcfnqibG8VNLM2FcpIoMlpX/PTNfc9SE68eLEzTKv7bV3aY7"
       },
       {
-        "path": "static/chunks/11uylkj0f4g8a.js",
-        "integrity": "sha384-myXgJFkJC3v/F2MBHsVVhxG5MpiocC2MlcIk7xl6vHO1GtD1VaLT9sKMs7y9M9p0"
+        "path": "static/chunks/14n-lkndl6l2h.js",
+        "integrity": "sha384-fV52a6uNqftDYxS7qbVvUjRbtgEvQP+IsTKsjVQvGqWFyjKVSYJLabiOzzYhA7XI"
       },
       {
         "path": "static/chunks/15yb9m1g21ba4.js",
         "integrity": "sha384-k+3o7kZfeKML7wp0DQbz2V1Xdr1vI4yt7eHmVJMbnPLJJqqR+bAGnYMA2b4aFco3"
-      },
-      {
-        "path": "static/chunks/16t9roezrcy8d.js",
-        "integrity": "sha384-c1IlpWCP1Ynyczi/s3Z/UoQFPIp6siIBvi+K4pDliIdQVPT0ttmhFdUvq9u/EGYG"
       },
       {
         "path": "static/chunks/17x-pd1nwm8eg.js",
@@ -34,20 +38,12 @@
         "integrity": "sha384-GEUqzZEsI8ofQo9+eoBHNbByGRjCCLS96SY5VVi9hIiLRCteLuniE4xd7zSdvoCF"
       },
       {
-        "path": "static/chunks/1g54zmyxl3efv.js",
-        "integrity": "sha384-W5UdWBshYWUPCypFD1jxGCBFU9pqhtjKWzs1xUo3wbqk5afdfPkp2V9+G+qjdhZb"
-      },
-      {
         "path": "static/chunks/1l4bgj-sk2uwj.js",
         "integrity": "sha384-aPPMUaEqoRvbGhQXD5mQPO10GESsgpEIxvb4wOQkaTqiQBrcoX9UFZaIXcgDexhb"
       },
       {
         "path": "static/chunks/1o1sy-aem_xjz.js",
         "integrity": "sha384-zCN26p04j6+eUkyU9fqfGV5s3LZS3FjUmW+66yWuHJ87xDD+dAGbWm7pgbr3AcZC"
-      },
-      {
-        "path": "static/chunks/21nl5xszhi54_.js",
-        "integrity": "sha384-DBCp8he92OdCbbUk/16OGVuKSHWhrrFckYRW2MWRt/PDX404+Pm7f8zKgbcuu6GB"
       },
       {
         "path": "static/chunks/2_s2il5fumhjn.js",
@@ -90,6 +86,10 @@
         "integrity": "sha384-GXHwr85Xoe7M8LuwNj7gX3pr41iwYTVflcRsLQ1eMSjJXK4diK8LKrQeJ54m21OD"
       },
       {
+        "path": "static/chunks/3ofx8azkteu5c.js",
+        "integrity": "sha384-/oswBiyjW4AUy3HuG5Ju75r6ZZMSgG6YcP2dJj7ET3SgKiouwQKFg2mBRCWFQIVE"
+      },
+      {
         "path": "static/chunks/407d8ivf9na-4.js",
         "integrity": "sha384-yCbKyCtPZw1J/YT8sUY5akjs87w6U9pDMwdA6yqFv5Nnv06Cf5bur/D2x1lKgzAI"
       },
@@ -100,16 +100,20 @@
     ],
     "/c/[slug]": [
       {
+        "path": "static/chunks/026s_6t4b9lh3.js",
+        "integrity": "sha384-/fD+QCLUYZ0HELtY5BldwHqmF+cwxbeMOhxqZOsD6cQaddoLKUPkI+6MxNUMSA9m"
+      },
+      {
+        "path": "static/chunks/0a6c-bwyvvg8x.js",
+        "integrity": "sha384-NS2oC5dDz20EhmSL68UsvAWKMYmIxVuyRZvlxUuyppPchzLDyek6JJRXPcT5agor"
+      },
+      {
         "path": "static/chunks/0cz1d0mv5g_q7.js",
         "integrity": "sha384-w1OChgUsMz6Qk5chKcfnqibG8VNLM2FcpIoMlpX/PTNfc9SE68eLEzTKv7bV3aY7"
       },
       {
         "path": "static/chunks/15yb9m1g21ba4.js",
         "integrity": "sha384-k+3o7kZfeKML7wp0DQbz2V1Xdr1vI4yt7eHmVJMbnPLJJqqR+bAGnYMA2b4aFco3"
-      },
-      {
-        "path": "static/chunks/16t9roezrcy8d.js",
-        "integrity": "sha384-c1IlpWCP1Ynyczi/s3Z/UoQFPIp6siIBvi+K4pDliIdQVPT0ttmhFdUvq9u/EGYG"
       },
       {
         "path": "static/chunks/17x-pd1nwm8eg.js",
@@ -122,10 +126,6 @@
       {
         "path": "static/chunks/1b45dokbfzl1h.js",
         "integrity": "sha384-GEUqzZEsI8ofQo9+eoBHNbByGRjCCLS96SY5VVi9hIiLRCteLuniE4xd7zSdvoCF"
-      },
-      {
-        "path": "static/chunks/1g54zmyxl3efv.js",
-        "integrity": "sha384-W5UdWBshYWUPCypFD1jxGCBFU9pqhtjKWzs1xUo3wbqk5afdfPkp2V9+G+qjdhZb"
       },
       {
         "path": "static/chunks/1l4bgj-sk2uwj.js",

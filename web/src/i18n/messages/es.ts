@@ -79,6 +79,7 @@ export const es: Messages = {
     methodEmail: "Correo",
     country: "País",
     phone: "Número de teléfono",
+    phoneWithCountry: "Elige un país o introduce el número completo con su prefijo internacional.",
     phonePlaceholder: "Número sin el código de país",
     phoneHint: "Sirve cualquier formato: con o sin +{code}.",
     email: "Correo electrónico",

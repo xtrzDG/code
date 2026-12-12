@@ -124,22 +124,23 @@ describe("the phone card's number from us", () => {
     expect(onChanged).toHaveBeenCalledOnce();
   });
 
-  it("asks our team where the country wants the business's documents", async () => {
-    answer({ ...EMPTY_LINE, default_country_code: "GE" }, { country_code: "GE", number_type: "local", availability: "requires_documents" });
+  it.each(["GE", "IT"])("uses the business country %s even outside the loaded catalogue or self-service list", async (country) => {
+    answer({ ...EMPTY_LINE, default_country_code: country }, { country_code: country, number_type: "local", availability: "requires_documents" });
     vi.mocked(api.POST).mockImplementation((() =>
-      ok({ country_code: "GE", number_type: "local", status: "open", requested_at: 1 })) as never);
+      ok({ country_code: country, number_type: "local", status: "open", requested_at: 1 })) as never);
     renderPanel();
     const user = userEvent.setup();
 
     await user.click(await screen.findByText(t("phoneNumbers.panel.getNumber")));
     const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole<HTMLSelectElement>("combobox", { name: t("phoneNumbers.dialog.country") }).value).toBe(country);
     await user.click(within(dialog).getByText(t("phoneNumbers.dialog.search")));
     expect(await within(dialog).findByText(t("phoneNumbers.request.requires_documents"))).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: t("phoneNumbers.request.ask") }));
 
     const [path, init] = vi.mocked(api.POST).mock.calls[0]! as [string, { body: unknown }];
     expect(path).toBe("/v1/businesses/{business_id}/phone-line/request");
-    expect(init.body).toEqual({ country_code: "GE", number_type: "local" });
+    expect(init.body).toEqual({ country_code: country, number_type: "local" });
   });
 
   it("words a number someone else has just taken", async () => {

@@ -5,6 +5,7 @@ dates, SMS senders registered per business.
 
 import pytest
 
+from app.registries.localization import country_registry
 from app.registries.localization.country_registry import CountryRegistry
 from app.schemas.constants.localization import (
     CountryOnboardingStatus,
@@ -126,6 +127,35 @@ def test_restrictions_and_data_region_come_from_the_constructor() -> None:
         CountryOnboardingStatus.SUPPORTED
     )
     assert registry.get(CountryCode("GE")).data_region is DataRegion.US
+
+
+def test_an_explicit_country_pilot_respects_restrictions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        country_registry,
+        "PILOT_COUNTRIES",
+        frozenset({CountryCode("NZ"), CountryCode("IR")}),
+    )
+    registry = CountryRegistry(
+        language_registry=get_language_registry(),
+        wall_clock=build_wall_clock(),
+        default_data_region=DataRegion.EU,
+        restricted_country_codes=[CountryCode("IR")],
+    )
+
+    assert (
+        registry.get(CountryCode("NZ")).onboarding_status
+        is CountryOnboardingStatus.PILOT
+    )
+    assert (
+        registry.get(CountryCode("IR")).onboarding_status
+        is CountryOnboardingStatus.RESTRICTED
+    )
+    assert (
+        registry.get(CountryCode("IT")).onboarding_status
+        is CountryOnboardingStatus.SUPPORTED
+    )
 
 
 def test_currency_depends_on_the_clock_date() -> None:

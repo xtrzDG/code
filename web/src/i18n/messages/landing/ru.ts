@@ -105,6 +105,7 @@ export const landingRu: Translation<typeof landingEn> = {
       subtitle: "Один помощник для всех каналов. Цены для выбранной страны.",
       country: "Цены для страны",
       show: "Показать",
+      chooseCountry: "Выберите страну бизнеса, чтобы увидеть цены.",
       perMonth: "в месяц",
       annual: "или {price} в год — на {percent}% дешевле",
       inEuros: "{price} в евро",

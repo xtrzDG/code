@@ -50,7 +50,7 @@ export function PhoneFields({ destination, onUseEmail }: { destination: Destinat
       ) : null}
       <Field
         label={t("auth.phone")}
-        hint={country ? t("auth.phoneHint", { code: formatCallingCode(country.calling_code).slice(1) }) : undefined}
+        hint={country ? t("auth.phoneHint", { code: formatCallingCode(country.calling_code).slice(1) }) : t("auth.phoneWithCountry")}
         error={error ? t(error) : undefined}
       >
         {(control) => (
@@ -68,7 +68,7 @@ export function PhoneFields({ destination, onUseEmail }: { destination: Destinat
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder={t("auth.phonePlaceholder")}
+              placeholder={country ? t("auth.phonePlaceholder") : undefined}
               value={destination.phoneNumber}
               onChange={(event) => destination.setPhoneNumber(event.target.value)}
             />

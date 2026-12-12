@@ -105,6 +105,7 @@ export const landingFr: Translation<typeof landingEn> = {
       subtitle: "Un seul assistant pour tous les canaux. Les prix du pays que vous choisissez.",
       country: "Prix pour",
       show: "Afficher",
+      chooseCountry: "Choisissez le pays de votre établissement pour voir ses tarifs.",
       perMonth: "par mois",
       annual: "ou {price} par an, soit {percent} % de moins",
       inEuros: "{price} en euros",

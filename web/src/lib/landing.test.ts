@@ -31,28 +31,22 @@ function quote(overrides: Partial<PlanQuote> = {}): PlanQuote {
 
 describe("landing country", () => {
   const available = ["GE", "DE", "TR", "US", "RU"];
-  const priced = ["GE", "DE"];
 
   it("always shows the country the visitor picked", () => {
-    expect(pickLandingCountry({ requested: "us", available, priced })).toBe("US");
-    expect(pickLandingCountry({ requested: "XX", geoCountry: "DE", available, priced })).toBe("DE");
+    expect(pickLandingCountry({ requested: "us", available })).toBe("US");
+    expect(pickLandingCountry({ requested: "XX", geoCountry: "DE", available })).toBe("DE");
   });
 
-  it("guesses only countries with a price book", () => {
-    expect(pickLandingCountry({ geoCountry: "US", acceptLanguage: "en-US", available, priced })).toBe("GE");
-    expect(pickLandingCountry({ acceptLanguage: "ru-RU,ru;q=0.9", available, priced })).toBe("GE");
-    expect(pickLandingCountry({ acceptLanguage: "de-DE", available, priced })).toBe("DE");
-    expect(pickLandingCountry({ acceptLanguage: "ka", available, priced })).toBe("GE");
+  it("shows the visitor's available region even when prices need a currency conversion", () => {
+    expect(pickLandingCountry({ geoCountry: "TR", acceptLanguage: "en-US", available })).toBe("TR");
+    expect(pickLandingCountry({ geoCountry: "XX", acceptLanguage: "ru-RU,ru;q=0.9", available })).toBe("RU");
+    expect(pickLandingCountry({ acceptLanguage: "de-DE", available })).toBe("DE");
   });
 
-  it("treats every country as priced when the catalog does not say", () => {
-    expect(pickLandingCountry({ acceptLanguage: "en-US,en;q=0.9", available })).toBe("US");
-    expect(pickLandingCountry({ geoCountry: "TR", available })).toBe("TR");
-  });
-
-  it("falls back to Georgia, then the first country", () => {
-    expect(pickLandingCountry({ acceptLanguage: "fr-FR", available, priced })).toBe("GE");
-    expect(pickLandingCountry({ available: ["DE"], priced: [] })).toBe("DE");
+  it("asks for a country when no supported region is known", () => {
+    expect(pickLandingCountry({ acceptLanguage: "fr-FR", available })).toBeNull();
+    expect(pickLandingCountry({ available: ["IT", "US"], acceptLanguage: "it" })).toBeNull();
+    expect(pickLandingCountry({ requested: "XX", available })).toBeNull();
     expect(pickLandingCountry({ available: [] })).toBeNull();
   });
 

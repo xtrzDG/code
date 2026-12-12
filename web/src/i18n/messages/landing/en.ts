@@ -108,6 +108,7 @@ export const landingEn = {
       subtitle: "One assistant for all channels. Prices for the country you choose.",
       country: "Prices for",
       show: "Show",
+      chooseCountry: "Choose your business country to see its prices.",
       perMonth: "per month",
       annual: "or {price} a year, {percent}% less",
       inEuros: "{price} in euros",

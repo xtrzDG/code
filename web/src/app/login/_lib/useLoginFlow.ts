@@ -16,7 +16,7 @@ import type { OtpChallengeView, OtpDeliveryChannel } from "@/api/types";
 import { useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
-import { buildOtpStartBody, classifyOtpStartError, classifyOtpVerifyError, type LoginMethod } from "@/lib/countries";
+import { buildOtpStartBody, classifyOtpStartError, classifyOtpVerifyError, hasInternationalPrefix, type LoginMethod } from "@/lib/countries";
 import { afterSignInPath } from "@/lib/security/secondFactorSuggestion";
 
 import { findBotCheckSiteKey } from "./botCheck";
@@ -139,6 +139,10 @@ export function useLoginFlow(next: string, openingMethod: LoginMethod) {
     const parsed = (isPhone ? PhoneSchema : EmailSchema).safeParse(isPhone ? destination.phoneNumber : destination.email);
     if (!parsed.success) {
       destination.setError((parsed.error.issues[0]?.message ?? "validation.required") as MessageKey);
+      return;
+    }
+    if (isPhone && !destination.countryCode && !hasInternationalPrefix(destination.phoneNumber)) {
+      destination.setError("auth.phoneWithCountry");
       return;
     }
     destination.setError(null);

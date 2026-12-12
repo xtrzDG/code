@@ -100,7 +100,7 @@ CURATED_EMERGENCY_NUMBERS: dict[CountryCode, EmergencyNumber] = {
 
 # One-time login codes go first through the channel people actually read.
 # WhatsApp dominates personal messaging in these countries (concept: Israel
-# and Kazakhstan "live in WhatsApp"; Italy, the first market, too);
+# and Kazakhstan "live in WhatsApp");
 # elsewhere SMS comes first.
 WHATSAPP_FIRST_COUNTRIES: frozenset[CountryCode] = build_country_codes(
     "AR", "BR", "CO", "ID", "IL", "IN", "IT", "KZ", "MX", "NG", "ZA"
@@ -145,6 +145,5 @@ PER_BUSINESS_SMS_REGISTRATION_COUNTRIES: frozenset[CountryCode] = build_country_
     "US"
 )
 
-# Countries where the product is still in its pilot: Italy, the first
-# European market.
-PILOT_COUNTRIES: frozenset[CountryCode] = build_country_codes("IT")
+# Country-specific onboarding pilots, independent of sales outreach.
+PILOT_COUNTRIES: frozenset[CountryCode] = frozenset()

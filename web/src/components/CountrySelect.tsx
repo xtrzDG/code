@@ -25,7 +25,7 @@ export function CountrySelect({
   const { t } = useI18n();
   return (
     <Select value={value ?? ""} onChange={(event) => onValueChange(event.target.value)} {...props}>
-      {value === null ? (
+      {!value ? (
         <option value="" disabled>
           {placeholder ?? t("common.select")}
         </option>

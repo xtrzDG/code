@@ -9,7 +9,7 @@ then five calm sections (Overview, Inbox, Bookings, Assistant, Settings; see
 offline page).
 Next.js (App Router) + TypeScript (strict) + Tailwind CSS v4.
 Interface languages: English (`en`), Spanish (`es`), Russian (`ru`), French
-(`fr`) and Italian (`it`, the first market), in that order in the language
+(`fr`) and Italian (`it`), in that order in the language
 switcher. All but English are drafts awaiting a native speaker's review
 (Italian written by the team; Spanish, Russian and French translated and
 read by a translator; the owner reviews the Russian himself). A text left
@@ -1933,10 +1933,11 @@ until then they are `noindex` and show a "Draft" banner); both it and
 The data comes from the public API on the server (`_landing/landingData.ts`):
 countries, niches, `GET /v1/public-demos` and `GET /v1/catalog/plans` for the
 country in `?country=` (else the visitor's country from `x-vercel-ip-country`
-/ `cf-ipcountry`, else a guess from Accept-Language, both only among the
-countries with a price book, else Italy). Honest prices
+/ `cf-ipcountry`, else an explicit region in Accept-Language). When there is
+no supported region, visitors choose their country. The interface language
+can be changed independently. Honest prices
 (`lib/publicSite/prices.ts`): the price a plan is billed at comes first (the
-price book's currency, lari in Georgia, else euros), a conversion second and rounded to whole
+currency returned by the catalogue), a conversion second and rounded to whole
 units ("≈ $199"), and the note under the cards names who set its rate (the
 National Bank of Georgia, the ECB, or the platform's planning rate).
 

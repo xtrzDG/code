@@ -18,7 +18,6 @@ import { useI18n } from "@/i18n/client";
 import {
   PHONE_NUMBER_REFUSALS,
   cityQuery,
-  initialCountry,
   rentBody,
   type PhoneLineView,
   type PhoneNumberOffer,
@@ -49,7 +48,7 @@ export function GetNumberDialog({
   const list = countries.data?.countries ?? [];
   const actions = usePhoneLineActions(businessId);
   const [form, setForm] = useState<NumberSearchForm>(() => ({
-    countryCode: initialCountry(line, list),
+    countryCode: line.default_country_code,
     numberType: "local",
     city: "",
   }));

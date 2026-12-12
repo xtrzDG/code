@@ -17,7 +17,7 @@ def test_countries_are_listed_in_the_requested_language(client: TestClient) -> N
     georgia = next(c for c in body["countries"] if c["country_code"] == "GE")
     assert italy["display_name"] == "Italia"
     assert italy["calling_code"] == 39
-    assert italy["onboarding_status"] == "pilot"
+    assert italy["onboarding_status"] == "supported"
     assert georgia["display_name"] == "Georgia"
     assert georgia["onboarding_status"] == "supported"
 

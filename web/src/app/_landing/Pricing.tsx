@@ -41,7 +41,7 @@ export function Pricing({
         </div>
       ) : null}
       {quotes === null ? (
-        <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">{t("landing.pricing.unavailable")}</p>
+        <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">{t(countryCode === null && countries.length > 0 ? "landing.pricing.chooseCountry" : "landing.pricing.unavailable")}</p>
       ) : quotes.length === 0 ? (
         <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">{t("landing.pricing.empty")}</p>
       ) : (

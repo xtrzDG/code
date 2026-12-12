@@ -64,8 +64,7 @@ class CountryRegistry(CountryRegistryContract):
     then refined by curated tables: launch languages, default time zones of
     multi-zone countries, emergency numbers, login code channels, local
     numbers, recording consent and the carriers that accept a business's
-    SMS only from a sender registered for it. The pilot country (Georgia)
-    follows the concept exactly. Profiles are built once, on first use, with the
+    SMS only from a sender registered for it. Profiles are built once, with the
     currency in force on that day; callers receive independent copies.
     """
 

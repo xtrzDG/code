@@ -78,6 +78,7 @@ export const ru: Messages = {
     methodEmail: "Эл. почта",
     country: "Страна",
     phone: "Номер телефона",
+    phoneWithCountry: "Выберите страну или введите полный номер с международным кодом.",
     phonePlaceholder: "Номер без кода страны",
     phoneHint: "Подойдёт любой формат: с +{code} или без.",
     email: "Эл. почта",
