@@ -1,5 +1,7 @@
 """Registries the billing tests swap in: a fixed price book and static rates."""
 
+import pytest
+
 from app.contracts.registries import PlanRegistryContract
 from app.registries.billing.exchange_rate_registry import ExchangeRateRegistry
 from app.registries.billing.plan_registry import PlanRegistry
@@ -42,6 +44,11 @@ class PriceBookPlanRegistry(PlanRegistryContract):
 
         return Money(amount_minor=MoneyAmountMinor(amount), currency_code=currency_code)
 
+    def find_local_overage_price(
+        self, plan_key: PlanKey, currency_code: CurrencyCode
+    ) -> Money | None:
+        return self._plans.find_local_overage_price(plan_key, currency_code)
+
     def find_local_setup_fee(
         self,
         plan_key: PlanKey,
@@ -79,3 +86,16 @@ def static_rate_registry(rates: list[tuple[str, str, str]]) -> ExchangeRateRegis
     """
 
     return rate_registry(rates, fallback=())
+
+
+def disable_phone_in_legacy_chat(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Supply the retired, chat-only entitlement to exercise callers' refusal paths."""
+    get_plan = PlanRegistry.get
+
+    def legacy_get(registry: PlanRegistry, key: PlanKey) -> PlanDefinition:
+        plan = get_plan(registry, key)
+        if key is PlanKey.CHAT:
+            return plan.model_copy(update={"is_voice_included": False})
+        return plan
+
+    monkeypatch.setattr(PlanRegistry, "get", legacy_get)

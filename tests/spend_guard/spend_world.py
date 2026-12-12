@@ -1,7 +1,7 @@
 """
 A business, its owner, its usage events and the spend guard over in-memory
-collections, with fixed prices: EUR -> USD at 1.20, so the Chat plan's
-planned daily cost is exactly $0.80 (20 EUR / 30 days * 1.2).
+collections. Small costs $89.33 at full usage including the processor fee.
+Dividing by 30 rounds to 2,977,667 micro-dollars in the spend guard.
 """
 
 from collections.abc import Callable
@@ -89,7 +89,7 @@ from tests.operations.fakes import FakeLocalizedTextResolver, RecordingManagerNo
 NOON: datetime = datetime.fromisoformat("2026-10-05T12:00:00+04:00")
 DAY_START: datetime = datetime.fromisoformat("2026-10-05T00:00:00+04:00")
 DOLLAR: int = 1_000_000
-CHAT_PLANNED_DAILY_MICRO_USD: int = 800_000
+SMALL_PLANNED_DAILY_MICRO_USD: int = 2_977_667
 TEAM_CHAT: AlertChatId = AlertChatId("-1001234567890")
 
 

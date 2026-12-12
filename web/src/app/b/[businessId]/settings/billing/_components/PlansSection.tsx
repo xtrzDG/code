@@ -4,7 +4,7 @@ import { useBusinessFormat } from "@/components/business/BusinessContext";
 import { IconCheck } from "@/components/icons";
 import { TiltCard } from "@/components/motion";
 import { Badge, Button, Card, ErrorState, LoadingRegion, SkeletonCard } from "@/components/ui";
-import { CHANNEL_NAMES } from "@/components/workspace/channelNames";
+import { PLAN_CHANNEL_NAMES } from "@/components/workspace/channelNames";
 import { useI18n } from "@/i18n/client";
 import type { ApiError } from "@/api/errors";
 import type { Schema } from "@/api/types";
@@ -27,7 +27,6 @@ import {
   type PlanAction,
   type PlanQuote,
 } from "../_lib/billing";
-import { setupOptionFee } from "../_lib/setupOptions";
 
 export interface PlanChoice {
   quote: PlanQuote;
@@ -82,6 +81,7 @@ export function PlansSection({
           <h2 id="billing-plans-title" className="text-lg font-semibold text-ink">
             {t("billing.plans.title")}
           </h2>
+          <p className="text-sm text-ink-muted">{t("billing.plans.sharedFeatures")}</p>
           {discount > 0 ? <p className="text-sm text-ink-muted">{t("billing.plans.description", { percent: discount })}</p> : null}
         </div>
         <fieldset className="flex rounded-xl border border-line bg-surface-muted p-1">
@@ -149,13 +149,9 @@ export function PlansSection({
                   ? t("billing.plans.voiceMinutes", { count: format.number(quote.included_voice_minutes) })
                   : t("billing.plans.noVoice"),
                 t("billing.plans.dialogs", { count: format.number(quote.included_dialogs) }),
-                period === "annual"
-                  ? t("billing.plans.setupFeeAnnual")
-                  : pricing?.isSetupFeeCovered
-                    ? t("billing.plans.setupFeeCovered")
-                    : t("billing.plans.setupFee", {
-                        price: quotedMoneyText(setupOptionFee(quote, "done_for_you", period) ?? planSetupFee(quote), format.money),
-                      }),
+                pricing?.isSetupFeeCovered
+                  ? t("billing.plans.setupFeeCovered")
+                  : t("billing.plans.setupFee", { price: quotedMoneyText(planSetupFee(quote), format.money) }),
                 quote.is_voice_included
                   ? t("billing.plans.overage", { price: quotedMoneyText(planOveragePrice(quote), format.money) })
                   : null,
@@ -202,7 +198,7 @@ export function PlansSection({
                     <p className="mt-3 text-xs text-ink-subtle">
                       <span className="font-medium">{t("billing.plans.channelsLabel")}: </span>
                       {listFormat(locale, { type: "conjunction" }).format(
-                        quote.channels.map((channel) => t(CHANNEL_NAMES[channel])),
+                        quote.channels.map((channel) => t(PLAN_CHANNEL_NAMES[channel])),
                       )}
                     </p>
                     <div className="mt-auto space-y-2 pt-5">

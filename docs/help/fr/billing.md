@@ -12,11 +12,13 @@ Tout se trouve dans **Paramètres → [Formule et facturation](cabinet:settings/
 
 ## L’essai gratuit
 
-L’essai démarre de lui-même quand l’assistant est mis en ligne : chaque jour d’essai se passe donc avec de vrais clients. Rien n’est facturé pendant l’essai. Quelques jours avant la fin, votre espace vous rappelle de payer.
+Chaque formule comprend un essai gratuit de 14 jours. Par défaut, il commence à la mise en ligne de votre assistant. La facturation indique la date de fin.
 
 ## Formules et consommation
 
-Chaque formule comprend un certain nombre de conversations et de minutes d’appel par mois ; les compteurs indiquent ce qui a déjà été utilisé. Les prix sont dans la devise de votre pays. Vous pouvez changer de formule à tout moment.
+Small, Medium et Large comprennent les appels, le chat sur votre site et sur une page hébergée, WhatsApp, Telegram, Instagram, Messenger, les réservations, les rappels et les résumés. Choisissez selon votre volume mensuel de minutes d’appel et de conversations écrites. Les compteurs indiquent votre consommation.
+
+La facturation indique le prix pour votre pays, la devise et le tarif par minute supplémentaire. La configuration en autonomie est gratuite. Si vous choisissez notre équipe, la mise en place est facturée une seule fois, que vous payiez au mois ou à l’année. La location d’un numéro de téléphone fait l’objet de frais mensuels distincts.
 
 ## Paiement et factures
 
@@ -24,7 +26,7 @@ Payez par carte sur la page de paiement sécurisée. Les factures apparaissent d
 
 ## Si un paiement échoue
 
-L’assistant continue de fonctionner pendant un délai de grâce, le temps que vous payiez ; votre espace indique combien de jours il reste. Ensuite, il se met en pause jusqu’à ce que le paiement aboutisse, et rien n’est perdu.
+Vous disposez de sept jours pour régler une facture impayée. La facturation indique la date limite. Au-delà, l’assistant recueille les demandes pour votre équipe jusqu’à la réception du paiement.
 
 ## Résilier
 

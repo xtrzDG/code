@@ -5,14 +5,19 @@ from bisect import bisect_right
 from typed_time_provider import Microseconds
 
 from app.contracts.registries import PlanRegistryContract
-from app.schemas.constants.billing import UsageKind
+from app.schemas.constants.billing import PlanKey, UsageKind
 from app.schemas.domain.billing import (
     SubscriptionDocument,
     UsageEventDocument,
     VoicePackageTerms,
 )
 from app.schemas.dto.billing import PlanDefinition
-from app.schemas.typings.billing.constrained_integers import OverageVoiceMinutes
+from app.schemas.typings.billing.constrained_integers import (
+    IncludedDialogs,
+    IncludedVoiceMinutes,
+    OverageVoiceMinutes,
+)
+from app.utilities.billing.launch_price_snapshot import LAUNCH_VOLUMES
 
 SECONDS_PER_MINUTE = 60
 
@@ -29,9 +34,55 @@ def voice_package_history(
     subscription: SubscriptionDocument, plans: PlanRegistryContract
 ) -> list[VoicePackageTerms]:
     """A legacy row proves its current plan only as far back as its last write."""
-    return subscription.voice_package_history or [
+    terms = subscription.voice_package_history or [
         voice_package_at(plans.get(subscription.plan_key), subscription.updated_at)
     ]
+    cutoff = subscription.launch_pricing_at
+    if cutoff is None:
+        return terms
+    # A late first known term cannot establish coverage before its timestamp.
+    effective_at = max(cutoff, min(term.effective_at for term in terms))
+    at_renewal = max(
+        (term for term in reversed(terms) if term.effective_at <= effective_at),
+        key=lambda term: term.effective_at,
+    )
+    launch_minutes = IncludedVoiceMinutes(LAUNCH_VOLUMES[at_renewal.plan_key][0])
+    if at_renewal.included_voice_minutes == launch_minutes:
+        return terms
+    return [
+        *terms,
+        VoicePackageTerms(
+            effective_at=effective_at,
+            plan_key=at_renewal.plan_key,
+            included_voice_minutes=launch_minutes,
+        ),
+    ]
+
+
+def effective_plan(
+    subscription: SubscriptionDocument, plans: PlanRegistryContract, now: Microseconds
+) -> PlanDefinition:
+    plan = plans.get(subscription.plan_key)
+    if subscription.launch_pricing_at is None or now >= subscription.launch_pricing_at:
+        return plan
+    term = max(
+        (
+            term
+            for term in reversed(subscription.voice_package_history)
+            if term.effective_at <= now
+        ),
+        key=lambda term: term.effective_at,
+        default=None,
+    )
+    if term is None or term.included_voice_minutes == LAUNCH_VOLUMES[term.plan_key][0]:
+        return plan
+    old_dialogs = {PlanKey.CHAT: 1000, PlanKey.VOICE_AND_CHAT: 1500, PlanKey.PLUS: 3000}
+    return plan.model_copy(
+        update={
+            "included_voice_minutes": term.included_voice_minutes,
+            "included_dialogs": IncludedDialogs(old_dialogs[term.plan_key]),
+        }
+    )
 
 
 def record_voice_package_change(
@@ -42,7 +93,14 @@ def record_voice_package_change(
 ) -> None:
     if subscription.plan_key != new_plan.key:
         subscription.voice_package_history = [
-            *voice_package_history(subscription, plans),
+            *(
+                subscription.voice_package_history
+                or [
+                    voice_package_at(
+                        plans.get(subscription.plan_key), subscription.updated_at
+                    )
+                ]
+            ),
             voice_package_at(new_plan, now),
         ]
 

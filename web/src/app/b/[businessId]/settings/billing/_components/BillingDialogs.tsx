@@ -85,7 +85,6 @@ export function BillingDialogs({
         {choice?.action === "subscribe" ? (
           <SetupOptionPicker
             quote={choice.quote}
-            period={choice.period}
             value={actions.setupOption}
             onChange={actions.setSetupOption}
             disabled={actions.isChoosing}

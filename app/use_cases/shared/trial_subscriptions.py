@@ -36,7 +36,6 @@ from app.utilities.billing.billing_periods import add_local_days
 from app.utilities.billing.voice_packages import (
     record_voice_package_change,
     voice_package_at,
-    voice_package_history,
 )
 
 
@@ -108,8 +107,10 @@ def open_trial_subscription(
         voice_package_history=(
             [voice_package_at(plan, now)]
             if unpaid is None
-            else voice_package_history(unpaid, plan_registry)
+            else unpaid.voice_package_history
+            or [voice_package_at(plan, unpaid.updated_at)]
         ),
+        launch_pricing_at=None if unpaid is None else unpaid.launch_pricing_at,
         id=SubscriptionId() if unpaid is None else unpaid.id,
         business_id=business.id,
         plan_key=plan_key,

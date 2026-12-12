@@ -1,6 +1,6 @@
 """
 "Studio Lindenblatt": a hair and beauty salon in Berlin Prenzlauer Berg,
-on the chat plan, with three stylists as bookable staff. Shows the same
+on the Small plan, with three stylists as bookable staff. Shows the same
 product in another country, currency and pair of languages.
 """
 

@@ -26,6 +26,7 @@ from tests.assembly.international_business_seeds import (
     seed_israeli_clinic,
     seed_italian_restaurant,
 )
+from tests.assembly.legacy_chat import legacy_chat
 from tests.assembly.publish_helpers import (
     assert_nothing_went_live,
     ready_version,
@@ -33,10 +34,14 @@ from tests.assembly.publish_helpers import (
     rollback,
 )
 from tests.assembly.testbed import AssemblyTestbed
+from tests.assembly.voice_resync_helpers import connect_phone_line
 
 
-def test_chat_plan_publishes_without_a_voice_agent() -> None:
+def test_chat_plan_publishes_without_a_voice_agent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     testbed = AssemblyTestbed()
+    legacy_chat(testbed, monkeypatch)
     business = seed_italian_restaurant(testbed)
     version = ready_version(testbed, business)
 
@@ -165,6 +170,7 @@ def test_voice_needs_its_settings_in_production() -> None:
         EnvironmentVariableName("ELEVENLABS_API_KEY")
     ]
     business = seed_georgian_restaurant(testbed)
+    connect_phone_line(testbed.channel_repo, business.id)
     version = ready_version(testbed, business)
 
     with pytest.raises(ConflictError, match="Phone calls are not available") as (
@@ -199,8 +205,11 @@ def test_voice_versions_go_live_without_an_agent_when_development_lacks_voice(
     assert "goes live without a voice agent" in caplog.text
 
 
-def test_publishing_a_version_without_voice_removes_the_voice_agent() -> None:
+def test_publishing_a_version_without_voice_removes_the_voice_agent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     testbed = AssemblyTestbed()
+    legacy_chat(testbed, monkeypatch)
     business = seed_georgian_restaurant(testbed, PlanKey.VOICE_AND_CHAT)
     with_voice = ready_version(testbed, business)
     testbed.publish(business.id, with_voice.id)

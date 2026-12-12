@@ -217,9 +217,9 @@ class PackageUsageView(ImmutableDTO):
     """
     Use of the plan package in the current billing period.
 
-    Percents are empty for a package of zero (the Chat plan has no minutes).
-    Overage is priced in the subscription currency when an official rate
-    allows it (then marked estimated), otherwise in the plan currency.
+    Percents are empty for a package of zero (historical plans may have no minutes).
+    Overage uses the explicit subscription-currency price. For historical terms
+    and currencies outside the book, a converted rate is marked estimated.
     """
 
     period_start: Microseconds

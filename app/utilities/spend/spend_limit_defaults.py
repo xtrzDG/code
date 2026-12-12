@@ -2,12 +2,11 @@
 A business's daily spend limits: its own (set by the platform team) or its
 plan's defaults, multiples of the plan's planned daily provider cost.
 
-The planned monthly cost of a plan (`planned_provider_costs`, EUR) over 30
+The planned monthly cost of a plan (`planned_provider_costs`, USD) over 30
 days is what a typical client of the plan costs in a day; the soft limit
 is SPEND_SOFT_LIMIT_MULTIPLE times that (5 by default), the hard one
-SPEND_HARD_LIMIT_MULTIPLE times (15). Chat: about $3.6 and $10.8 a day.
-Usage is priced in US dollars, so the planned cost is converted with the
-newest EUR -> USD rate; without one it counts one dollar per euro.
+SPEND_HARD_LIMIT_MULTIPLE times (15).
+The launch budget and the usage are both denominated in US dollars.
 """
 
 from decimal import ROUND_HALF_UP, Decimal
@@ -34,7 +33,7 @@ SPEND_CURRENCY: CurrencyCode = CurrencyCode("USD")
 def planned_daily_cost_micro_usd(
     plan_key: PlanKey, exchange_rate_registry: ExchangeRateRegistryContract
 ) -> int:
-    """The plan's planned daily provider cost in micro-USD (Chat's for others)."""
+    """The plan's planned daily provider cost in micro-USD (Small's for others)."""
 
     monthly: Money = PLANNED_MONTHLY_PROVIDER_COSTS.get(
         plan_key, PLANNED_MONTHLY_PROVIDER_COSTS[PlanKey.CHAT]

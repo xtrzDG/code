@@ -1,6 +1,6 @@
 """
 The "Powered by" link with the business's code: on the widget, the hosted
-page and the printed card; only a Plus business may take it off.
+page and the printed card; the owner can take it off at every volume.
 """
 
 from httpx2 import Response
@@ -40,7 +40,7 @@ def test_every_business_shows_the_link_with_its_code(workshop: Workshop) -> None
     code = view["code"]
     assert view["powered_by"] == {
         "is_shown": True,
-        "is_removable": False,
+        "is_removable": True,
         "is_hidden": False,
         "url": f"{CABINET_BASE_URL}/?ref={code}&src=powered_by",
     }
@@ -52,15 +52,17 @@ def test_every_business_shows_the_link_with_its_code(workshop: Workshop) -> None
     assert hosted.json()["powered_by_url"] == view["powered_by"]["url"]
 
 
-def test_only_a_plus_business_may_take_the_link_off(workshop: Workshop) -> None:
+def test_the_smallest_plan_also_allows_the_owner_to_hide_the_link(
+    workshop: Workshop,
+) -> None:
     owner = open_business(workshop, OWNER_PHONE)
 
-    refused = powered_by(workshop, owner, is_hidden=True)
+    hidden = powered_by(workshop, owner, is_hidden=True)
 
-    assert refused.status_code == 409
-    body: dict[str, list[dict[str, str]]] = refused.json()
-    assert [reason["code"] for reason in body["reasons"]] == ["plan_required"]
-    assert program(workshop, owner)["powered_by"]["is_shown"] is True
+    assert hidden.status_code == 200, hidden.text
+    assert hidden.json()["is_hidden"] is True
+    assert program(workshop, owner)["powered_by"]["is_shown"] is False
+    assert share_links(workshop, owner)["powered_by_url"] is None
 
 
 def test_the_powered_by_link_disappears_on_plus(workshop: Workshop) -> None:

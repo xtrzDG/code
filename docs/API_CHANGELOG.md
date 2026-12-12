@@ -11,6 +11,17 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-12 — Launch prices and included channels
+
+Spec: `6a626ca29825306b`
+
+- **Changed** the plan data returned by `GET /v1/plans` and billing views.
+  The stable keys `chat`, `voice_and_chat`, and `plus` now identify Small,
+  Medium, and Large. Each includes the same channels and explicit per-currency
+  voice overage. Clients can continue sending and reading the same keys.
+- **Changed** the “Powered by” preference to be available on every tier.
+  Monetary fields, response types and invoice history keep their formats.
+
 ## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
 
 Spec: `cdb9113854d96083`

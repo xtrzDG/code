@@ -65,7 +65,7 @@ class StartCheckoutUseCase(UseCaseContract[StartCheckoutCommand, CheckoutSession
     Without open invoices the next service period is invoiced first: during
     the trial it starts when the trial ends (paid ahead, the trial is kept),
     otherwise at the end of the current period or of a period already paid
-    ahead, or now if that has passed; the first monthly invoice brings the
+    ahead, or now if that has passed; the first service invoice brings the
     one-time setup fee. A bill that is already paid is never collected
     again, and while automatic charges run (in the trial too) there is
     nothing to pay. An unpaid period that has already ended is voided and

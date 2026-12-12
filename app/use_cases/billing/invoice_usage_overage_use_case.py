@@ -58,8 +58,8 @@ OVERAGE_LOOKBACK_MICROSECONDS: int = 62 * 24 * 60 * 60 * 1_000_000
 
 class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
     """
-    Background job: bill call minutes above the package (concept: 0.15 EUR
-    a minute above the package, "безлимита нет").
+    Background job: bill call minutes above the package (explicit price-book rate
+    per additional voice minute).
 
     Packages are monthly whatever the billing interval, so every month of a
     paid service period that has ended is checked once: the voice minutes
@@ -215,7 +215,12 @@ class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
         )
         plan = self._plan_registry.get(closing_terms.plan_key)
         price_per_minute, _ = price_overage_per_minute(
-            plan, subscription.currency_code, self._exchange_rate_registry
+            plan,
+            subscription.currency_code,
+            self._exchange_rate_registry,
+            self._plan_registry,
+            legacy=subscription.launch_pricing_at is not None
+            and window_start < subscription.launch_pricing_at,
         )
         if price_per_minute.currency_code != subscription.currency_code:
             return None

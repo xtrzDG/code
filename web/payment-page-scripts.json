@@ -10,10 +10,6 @@
         "integrity": "sha384-w1OChgUsMz6Qk5chKcfnqibG8VNLM2FcpIoMlpX/PTNfc9SE68eLEzTKv7bV3aY7"
       },
       {
-        "path": "static/chunks/11uylkj0f4g8a.js",
-        "integrity": "sha384-myXgJFkJC3v/F2MBHsVVhxG5MpiocC2MlcIk7xl6vHO1GtD1VaLT9sKMs7y9M9p0"
-      },
-      {
         "path": "static/chunks/15yb9m1g21ba4.js",
         "integrity": "sha384-k+3o7kZfeKML7wp0DQbz2V1Xdr1vI4yt7eHmVJMbnPLJJqqR+bAGnYMA2b4aFco3"
       },
@@ -44,10 +40,6 @@
       {
         "path": "static/chunks/1o1sy-aem_xjz.js",
         "integrity": "sha384-zCN26p04j6+eUkyU9fqfGV5s3LZS3FjUmW+66yWuHJ87xDD+dAGbWm7pgbr3AcZC"
-      },
-      {
-        "path": "static/chunks/21nl5xszhi54_.js",
-        "integrity": "sha384-DBCp8he92OdCbbUk/16OGVuKSHWhrrFckYRW2MWRt/PDX404+Pm7f8zKgbcuu6GB"
       },
       {
         "path": "static/chunks/2_s2il5fumhjn.js",
@@ -88,6 +80,14 @@
       {
         "path": "static/chunks/3dmbveky39m6q.js",
         "integrity": "sha384-GXHwr85Xoe7M8LuwNj7gX3pr41iwYTVflcRsLQ1eMSjJXK4diK8LKrQeJ54m21OD"
+      },
+      {
+        "path": "static/chunks/3gz9n9ot2gpfz.js",
+        "integrity": "sha384-UP2hTWduTK4P0ihyGYhgO/DCfcfGeVEnqEfK91tUhh0GeVTKHi1ixKsNZBQb6LUR"
+      },
+      {
+        "path": "static/chunks/3jvf1503uq-8x.js",
+        "integrity": "sha384-ukftuC4gpgmTFVrqI3oXvvqzlf4Fm2UQIRKwrel4kG4+OiUI7lMz20hRRAKpxHIT"
       },
       {
         "path": "static/chunks/407d8ivf9na-4.js",

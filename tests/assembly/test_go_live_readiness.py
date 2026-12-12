@@ -15,7 +15,9 @@ from tests.assembly.international_business_seeds import (
     seed_italian_restaurant,
     seed_online_shop,
 )
+from tests.assembly.legacy_chat import legacy_chat
 from tests.assembly.testbed import AssemblyTestbed
+from tests.assembly.voice_resync_helpers import connect_phone_line
 
 
 def readiness(
@@ -61,6 +63,7 @@ def test_a_ready_version_of_a_launch_ready_business_may_go_live() -> None:
         ("profile_gaps", True, True, []),
         ("staff_contact", True, True, []),
         ("autotests", True, True, ["ready", "finished"]),
+        ("voice_configuration", True, True, []),
     ]
     assert result.autotest_run is not None
     assert result.autotest_run.is_passed is True
@@ -92,6 +95,7 @@ def test_every_missing_condition_is_listed_with_its_details() -> None:
         ("profile_gaps", False, True, ["no_opening_hours"]),
         ("staff_contact", False, True, ["no_handoff_contact"]),
         ("autotests", False, True, ["draft"]),
+        ("voice_configuration", True, True, []),
     ]
     assert str(result.checks[2].message) == (
         "Complete the profile (see what to add: no_opening_hours)."
@@ -140,6 +144,7 @@ def test_missing_voice_settings_block_going_live_in_production() -> None:
         EnvironmentVariableName("ELEVENLABS_WEBHOOK_SECRET")
     ]
     business = seed_georgian_restaurant(testbed, PlanKey.VOICE_AND_CHAT)
+    connect_phone_line(testbed.channel_repo, business.id)
     version = testbed.assemble(business.id, run_autotests=True)
 
     result = readiness(testbed, business.id, version.id)
@@ -154,8 +159,9 @@ def test_missing_voice_settings_block_going_live_in_production() -> None:
     assert result.is_ready is False
 
 
-def test_chat_versions_have_no_voice_check() -> None:
+def test_chat_versions_have_no_voice_check(monkeypatch: pytest.MonkeyPatch) -> None:
     testbed = AssemblyTestbed()
+    legacy_chat(testbed, monkeypatch)
     business = seed_online_shop(testbed)
     version = testbed.assemble(business.id, run_autotests=True)
 

@@ -127,6 +127,8 @@ class AssistantUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[GoLiveReadinessRequest, GoLiveReadiness]
     ] = Factory(
         CheckGoLiveReadinessUseCase,
+        channel_repo=repositories.channel_repo,
+        assistant_version_repo=repositories.assistant_version_repo,
         subscription_repo=repositories.subscription_repo,
         dpa_acceptance_repo=repositories.dpa_acceptance_repo,
         business_profile_repo=repositories.business_profile_repo,

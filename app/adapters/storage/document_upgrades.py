@@ -53,6 +53,9 @@ from app.adapters.storage.conversation_upgrades import upgrade_conversations_fro
 from app.adapters.storage.knowledge_item_upgrades import (
     upgrade_knowledge_items_from_v1,
 )
+from app.adapters.storage.launch_subscription_upgrade import (
+    upgrade_subscriptions_from_v6,
+)
 from app.adapters.storage.subscription_upgrades import (
     upgrade_subscriptions_from_v4,
     upgrade_subscriptions_from_v5,
@@ -99,6 +102,7 @@ DOCUMENT_UPCASTERS: Mapping[
     DocumentCollectionName("subscriptions"): {
         DocumentSchemaVersionNumber(4): upgrade_subscriptions_from_v4,
         DocumentSchemaVersionNumber(5): upgrade_subscriptions_from_v5,
+        DocumentSchemaVersionNumber(6): upgrade_subscriptions_from_v6,
     },
 }
 NO_UPCASTERS: Mapping[DocumentSchemaVersionNumber, DocumentUpcaster] = {}

@@ -1,7 +1,7 @@
 {
   "collection": "subscriptions",
   "document_type": "SubscriptionDocument",
-  "schema_version": 6,
+  "schema_version": 7,
   "shape": {
     "additionalProperties": false,
     "properties": {
@@ -78,6 +78,17 @@
       "is_setup_fee_waived": {
         "default": false,
         "type": "boolean"
+      },
+      "launch_pricing_at": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "pause_starts_at": {
         "anyOf": [
@@ -225,7 +236,7 @@
         "default": null
       },
       "schema_version": {
-        "default": "6",
+        "default": "7",
         "type": "string"
       },
       "setup_option": {

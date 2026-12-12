@@ -108,8 +108,8 @@ def test_the_invoice_pdf_names_the_discount_the_credit_and_the_transfer() -> Non
     )
 
     assert "Discount 30%" in html
-    assert "−GEL155.10" in html
+    assert "−GEL320.70" in html
     assert "Credit applied" in html
     assert "−GEL100.00" in html
-    assert "517.00" in html
+    assert "1,069.00" in html
     assert "Bank transfer, reference TBC #1" in html

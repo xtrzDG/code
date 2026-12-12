@@ -211,9 +211,14 @@ for (const [locale, texts] of Object.entries({ en, it })) {
       await expect(views.getByRole("radio", { name: new RegExp(`^${texts.inbox.views.all}`) })).toHaveCount(0);
       if (size.width >= 1440) {
         // In English and Italian the whole row fits beside a conversation: Mine ends before More, nothing scrolls away.
-        const mine = await views.locator('label[data-inbox-view="mine"]').boundingBox();
-        const more = await views.locator("[data-more-views]").boundingBox();
-        expect((mine?.x ?? 0) + (mine?.width ?? 0), `${where}: Mine is whole`).toBeLessThanOrEqual(more?.x ?? 0);
+        // Counters arrive asynchronously. Compare both edges in the same layout.
+        const { mineEnd, moreStart } = await views.evaluate((group) => {
+          const mine = group.querySelector('label[data-inbox-view="mine"]');
+          const more = group.querySelector("[data-more-views]");
+          if (!mine || !more) throw new Error("Missing Mine or More");
+          return { mineEnd: mine.getBoundingClientRect().right, moreStart: more.getBoundingClientRect().left };
+        });
+        expect(mineEnd, `${where}: Mine is whole`).toBeLessThanOrEqual(moreStart);
       }
       await views.getByRole("button", { name: texts.inbox.moreViews }).click();
       await page.getByRole("menuitemradio", { name: new RegExp(`^${texts.inbox.views.unassigned}`) }).click();
@@ -222,10 +227,17 @@ for (const [locale, texts] of Object.entries({ en, it })) {
       const chosen = views.locator("[data-more-views]");
       await expect(chosen).toContainText(texts.inbox.views.unassigned);
       await expect(chosen).toBeInViewport({ ratio: 1 });
-      const row = await views.locator("[data-inbox-views]").boundingBox();
-      const box = await chosen.boundingBox();
-      expect((box?.x ?? 0) + (box?.width ?? 0), where).toBeLessThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) + 1);
-      expect(await chosen.evaluate((node) => node.scrollWidth <= node.clientWidth), `${where}: the label is not cut`).toBe(true);
+      const { right, rowEnd, fits } = await chosen.evaluate((node) => {
+        const row = node.closest("[data-inbox-views]");
+        if (!row) throw new Error("The chosen view must be inside the tab row");
+        return {
+          right: node.getBoundingClientRect().right,
+          rowEnd: row.getBoundingClientRect().right,
+          fits: node.scrollWidth <= node.clientWidth,
+        };
+      });
+      expect(right, where).toBeLessThanOrEqual(rowEnd + 1);
+      expect(fits, `${where}: the label is not cut`).toBe(true);
     }
   });
 }

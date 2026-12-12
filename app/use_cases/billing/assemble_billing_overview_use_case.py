@@ -61,6 +61,7 @@ from app.use_cases.shared.trial_subscriptions import (
 from app.utilities.billing.billing_periods import find_usage_window
 from app.utilities.billing.invoice_lines import word_invoice_line
 from app.utilities.billing.voice_packages import (
+    effective_plan,
     voice_overage_in_window,
     voice_package_history,
 )
@@ -211,7 +212,9 @@ class AssembleBillingOverviewUseCase(
         subscription: SubscriptionDocument,
         language: LanguageTag,
     ) -> PackageUsageView:
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = effective_plan(
+            subscription, self._plan_registry, self._wall_clock.now_unix()
+        )
         window_start, window_end = find_usage_window(
             subscription,
             self._wall_clock.now_unix(),
@@ -235,6 +238,9 @@ class AssembleBillingOverviewUseCase(
             plan,
             subscription.currency_code,
             self._exchange_rate_registry,
+            self._plan_registry,
+            legacy=subscription.launch_pricing_at is not None
+            and window_start < subscription.launch_pricing_at,
         )
         return PackageUsageView(
             period_start=window_start,

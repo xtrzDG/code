@@ -15,8 +15,8 @@ export const workspaceCommonRu: Translation<typeof workspaceCommonEn> = {
     notIncluded: "Не входит",
   },
   plans: {
-    chat: "Chat",
-    voice_and_chat: "Голос + чат",
-    plus: "Plus",
+    chat: "Тариф Small",
+    voice_and_chat: "Тариф Medium",
+    plus: "Тариф Large",
   },
 };

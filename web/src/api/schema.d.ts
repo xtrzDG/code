@@ -12936,7 +12936,7 @@ export interface components {
          *     and a booking button when it takes bookings (`booking_url`: the
          *     owner's own booking page, else the button starts a booking in the
          *     chat). `powered_by_url` is the platform's "Powered by" link with the
-         *     business's referral code (None when a Plus owner switched it off).
+         *     business's referral code (None when the owner switched it off).
          *     `phone_calls` is set when the business's AI assistant answers its phone
          *     (its live version has voice and its number is connected).
          */
@@ -15919,9 +15919,9 @@ export interface components {
          * PackageUsageView
          * @description Use of the plan package in the current billing period.
          *
-         *     Percents are empty for a package of zero (the Chat plan has no minutes).
-         *     Overage is priced in the subscription currency when an official rate
-         *     allows it (then marked estimated), otherwise in the plan currency.
+         *     Percents are empty for a package of zero (historical plans may have no minutes).
+         *     Overage uses the explicit subscription-currency price. For historical terms
+         *     and currencies outside the book, a converted rate is marked estimated.
          */
         PackageUsageView: {
             /** Dialog Usage Percent */
@@ -17140,7 +17140,7 @@ export interface components {
         /**
          * PoweredByView
          * @description The "Powered by" link of the chat, the hosted page and the table card:
-         *     whether it is shown, whether the plan lets the owner remove it (Plus),
+         *     whether it is shown, whether the plan lets the owner remove it,
          *     the owner's choice and the link itself (None while it is not shown).
          */
         PoweredByView: {
@@ -18646,7 +18646,7 @@ export interface components {
          *     `hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per
          *     channel that is switched on, hosted page first. `source` is the tag the
          *     links carry; `powered_by_url` is the "Powered by" link the printed table
-         *     card carries (None when a Plus owner switched it off).
+         *     card carries (None when the owner switched it off).
          */
         ShareLinksView: {
             /** Business Id */
@@ -20655,7 +20655,7 @@ export interface components {
          *     default one for it; None without CABINET_BASE_URL), linked from the
          *     footer; `contact_links` are the other channels, offered on the hosted
          *     chat page. `powered_by_url` is the footer's "Powered by" link with the
-         *     business's referral code (None when a Plus owner switched it off).
+         *     business's referral code (None when the owner switched it off).
          *     `attachments` says which photos and voice notes the visitor may send
          *     and how large or long they may be. `business_phone_number` is the
          *     business's public phone (its profile), offered when the chat cannot

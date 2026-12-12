@@ -1,15 +1,21 @@
 """Whether the phone assistant may take a new call (concept section 7)."""
 
+from app.contracts.repositories.assistant_repositories import (
+    AssistantVersionRepoContract,
+)
+from app.contracts.repositories.business_repositories import ChannelRepoContract
 from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.constants.businesses import BusinessStatus
-from app.schemas.constants.channels import ChannelStatus
+from app.schemas.constants.channels import ChannelKind, ChannelStatus
 from app.schemas.constants.handoffs import ManagerContactChannel
 from app.schemas.domain.assistants import AssistantVersionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.channels import ChannelDocument
 from app.schemas.domain.profiles import BusinessProfileDocument
 from app.schemas.dto.billing import PlanDefinition
+from app.schemas.typings.businesses.booleans import IsVoiceEnabled
 from app.schemas.typings.localization.constrained_strings import E164PhoneNumber
+from app.utilities.channels.delivery_targets import find_business_channel
 from app.utilities.channels.transfer_destinations import (
     is_transfer_destination_allowed,
 )
@@ -131,3 +137,19 @@ def find_transfer_phone_number(
             return candidate
 
     return None
+
+
+def requires_voice(
+    business: BusinessDocument,
+    channels: ChannelRepoContract,
+    versions: AssistantVersionRepoContract,
+) -> IsVoiceEnabled:
+    """Never replace an existing agent or a requested voice line with silence."""
+    line = find_business_channel(channels, business.id, ChannelKind.PHONE)
+    if line and line.status is not ChannelStatus.DISABLED:
+        return True
+    live_id = business.published_assistant_version_id
+    if live_id is None:
+        return False
+    live = versions.get(business.id, live_id)
+    return live is None or live.voice_agent_id is not None

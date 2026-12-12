@@ -12,11 +12,13 @@ Todo está en **Configuración → [Plan y facturación](cabinet:settings/billin
 
 ## La prueba gratis
 
-La prueba empieza sola cuando el asistente sale en vivo, así que cada día de prueba lo pasas con clientes reales. Durante la prueba no te cobramos nada. Unos días antes de que termine, el panel te recuerda que debes pagar.
+Todos los planes tienen una prueba gratuita de 14 días. Por defecto empieza cuando publicas el asistente. En facturación puedes ver cuándo termina.
 
 ## Planes y uso
 
-Cada plan incluye cierta cantidad de conversaciones y minutos de llamada al mes; los indicadores muestran cuánto llevas usado. Los precios están en la moneda de tu país. Puedes cambiar de plan cuando quieras.
+Small, Medium y Large incluyen llamadas, chat en tu sitio y en una página alojada, WhatsApp, Telegram, Instagram, Messenger, reservas, recordatorios y resúmenes. Elige según los minutos de llamadas y las conversaciones de chat que necesitas al mes. Los indicadores muestran lo que has usado.
+
+En facturación aparecen el precio para tu país, la tarifa por cada minuto adicional y la moneda. La configuración por tu cuenta es gratis. Si eliges a nuestro equipo, la tarifa de configuración se cobra una sola vez tanto con el pago mensual como con el anual. Los números de teléfono alquilados tienen su propio cargo mensual.
 
 ## Pago y facturas
 
@@ -24,7 +26,7 @@ Pagas con tarjeta en la página de pago segura. Las facturas aparecen en **Factu
 
 ## Si un pago no se completa
 
-El asistente sigue funcionando durante un periodo de gracia para que tengas tiempo de pagar; el panel muestra cuántos días quedan. Después se pausa hasta que el pago se complete, y no se pierde nada.
+Tienes siete días para pagar una factura pendiente. En facturación aparece la fecha límite. Pasado ese plazo, el asistente recoge solicitudes para tu equipo hasta que se reciba el pago.
 
 ## Cancelar
 

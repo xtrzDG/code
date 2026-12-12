@@ -47,14 +47,9 @@ class IssueDueInvoicesUseCase(
     currency and at the subscription price, with the localized service
     wording (concept tax rule: never "license" or "consultation").
 
-    The one-time setup fee is invoiced together with the first monthly
-    period, and only for a business set up by the platform team
-    (DONE_FOR_YOU): an owner who set the assistant up in the cabinet
-    (SELF_SERVE, or a subscription from before the choice existed) pays no
-    setup fee. An annual subscription includes it (concept: the setup fee
-    is credited to an annual payment), so a business that has already paid
-    any service period (an annual one included) never gets it again, for
-    example after switching from annual to monthly. Issuing is idempotent:
+    The assisted setup fee is invoiced with the first monthly or annual
+    period. Self-serve setup is free. Once any period is paid, the fee
+    cannot be charged again. Issuing is idempotent:
     an existing invoice of the same period is reused, and an open one takes
     the requested PAID or FAILED status. A new invoice is numbered, names
     the seller and the buyer, and carries the VAT of the tax policy on top

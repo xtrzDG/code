@@ -16738,7 +16738,7 @@
       },
       "HostedChatView": {
         "additionalProperties": false,
-        "description": "What the hosted chat page needs before the widget loads: the business,\nits current address (`slug`; a page opened under an older address or\nthe id moves there), its name, colour and customer languages, whether\nthe chat is on, where the widget script and API live (None while\nAPP_BASE_URL is not set), and the privacy notice with how long the\nbusiness keeps conversations and the records of model calls (its\nSettings → Privacy, the defaults until it chose).\n\nAs a \"link in bio\" page it also shows the business: its opening hours\n(local minutes of the day in `timezone`), its address with a map link\nand a booking button when it takes bookings (`booking_url`: the\nowner's own booking page, else the button starts a booking in the\nchat). `powered_by_url` is the platform's \"Powered by\" link with the\nbusiness's referral code (None when a Plus owner switched it off).\n`phone_calls` is set when the business's AI assistant answers its phone\n(its live version has voice and its number is connected).",
+        "description": "What the hosted chat page needs before the widget loads: the business,\nits current address (`slug`; a page opened under an older address or\nthe id moves there), its name, colour and customer languages, whether\nthe chat is on, where the widget script and API live (None while\nAPP_BASE_URL is not set), and the privacy notice with how long the\nbusiness keeps conversations and the records of model calls (its\nSettings → Privacy, the defaults until it chose).\n\nAs a \"link in bio\" page it also shows the business: its opening hours\n(local minutes of the day in `timezone`), its address with a map link\nand a booking button when it takes bookings (`booking_url`: the\nowner's own booking page, else the button starts a booking in the\nchat). `powered_by_url` is the platform's \"Powered by\" link with the\nbusiness's referral code (None when the owner switched it off).\n`phone_calls` is set when the business's AI assistant answers its phone\n(its live version has voice and its number is connected).",
         "properties": {
           "accent_color": {
             "anyOf": [
@@ -24239,7 +24239,7 @@
       },
       "PackageUsageView": {
         "additionalProperties": false,
-        "description": "Use of the plan package in the current billing period.\n\nPercents are empty for a package of zero (the Chat plan has no minutes).\nOverage is priced in the subscription currency when an official rate\nallows it (then marked estimated), otherwise in the plan currency.",
+        "description": "Use of the plan package in the current billing period.\n\nPercents are empty for a package of zero (historical plans may have no minutes).\nOverage uses the explicit subscription-currency price. For historical terms\nand currencies outside the book, a converted rate is marked estimated.",
         "properties": {
           "dialog_usage_percent": {
             "anyOf": [
@@ -27233,7 +27233,7 @@
       },
       "PoweredByView": {
         "additionalProperties": false,
-        "description": "The \"Powered by\" link of the chat, the hosted page and the table card:\nwhether it is shown, whether the plan lets the owner remove it (Plus),\nthe owner's choice and the link itself (None while it is not shown).",
+        "description": "The \"Powered by\" link of the chat, the hosted page and the table card:\nwhether it is shown, whether the plan lets the owner remove it,\nthe owner's choice and the link itself (None while it is not shown).",
         "properties": {
           "is_hidden": {
             "title": "Is Hidden",
@@ -30983,7 +30983,7 @@
       },
       "ShareLinksView": {
         "additionalProperties": false,
-        "description": "Everything the owner shares: the hosted chat page's address (`slug`,\n`hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per\nchannel that is switched on, hosted page first. `source` is the tag the\nlinks carry; `powered_by_url` is the \"Powered by\" link the printed table\ncard carries (None when a Plus owner switched it off).",
+        "description": "Everything the owner shares: the hosted chat page's address (`slug`,\n`hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per\nchannel that is switched on, hosted page first. `source` is the tag the\nlinks carry; `powered_by_url` is the \"Powered by\" link the printed table\ncard carries (None when the owner switched it off).",
         "properties": {
           "business_id": {
             "title": "Business Id",
@@ -36010,7 +36010,7 @@
       },
       "WidgetConfigView": {
         "additionalProperties": false,
-        "description": "Public configuration the widget script loads before it shows itself.\n\n`business_name` is the name visitors see in the widget header.\n`greetings` holds the first message in the languages the live assistant\nanswers in (the business languages before anything is published) where\na text exists; the widget uses its own text for the others. `accent_color`\nand `position` are the owner's choices (None: the widget's defaults); the\nembed tag's data-color and data-position still win.\n\n`starter_questions` are up to three of the business's FAQ questions per\nlanguage, shown as one-tap chips before the visitor writes;\n`privacy_url` is the business's privacy notice (or the platform's\ndefault one for it; None without CABINET_BASE_URL), linked from the\nfooter; `contact_links` are the other channels, offered on the hosted\nchat page. `powered_by_url` is the footer's \"Powered by\" link with the\nbusiness's referral code (None when a Plus owner switched it off).\n`attachments` says which photos and voice notes the visitor may send\nand how large or long they may be. `business_phone_number` is the\nbusiness's public phone (its profile), offered when the chat cannot\nanswer (the assistant or the API is down); None when not given.",
+        "description": "Public configuration the widget script loads before it shows itself.\n\n`business_name` is the name visitors see in the widget header.\n`greetings` holds the first message in the languages the live assistant\nanswers in (the business languages before anything is published) where\na text exists; the widget uses its own text for the others. `accent_color`\nand `position` are the owner's choices (None: the widget's defaults); the\nembed tag's data-color and data-position still win.\n\n`starter_questions` are up to three of the business's FAQ questions per\nlanguage, shown as one-tap chips before the visitor writes;\n`privacy_url` is the business's privacy notice (or the platform's\ndefault one for it; None without CABINET_BASE_URL), linked from the\nfooter; `contact_links` are the other channels, offered on the hosted\nchat page. `powered_by_url` is the footer's \"Powered by\" link with the\nbusiness's referral code (None when the owner switched it off).\n`attachments` says which photos and voice notes the visitor may send\nand how large or long they may be. `business_phone_number` is the\nbusiness's public phone (its profile), offered when the chat cannot\nanswer (the assistant or the API is down); None when not given.",
         "properties": {
           "accent_color": {
             "anyOf": [
@@ -82352,7 +82352,7 @@
             "application/json": {
               "schema": {
                 "additionalProperties": false,
-                "description": "HTTP body of a Plus owner's choice to leave the \"Powered by\" link off.\n\nExample: {\"is_hidden\": true}.",
+                "description": "HTTP body of the owner's choice to leave the \"Powered by\" link off.\n\nExample: {\"is_hidden\": true}.",
                 "properties": {
                   "is_hidden": {
                     "title": "Is Hidden",

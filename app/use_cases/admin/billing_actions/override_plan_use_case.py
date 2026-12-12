@@ -34,6 +34,7 @@ from app.use_cases.shared.billing_records import (
     require_current_subscription,
     void_superseded_invoices,
 )
+from app.use_cases.shared.brand_billing import is_additional_location
 from app.use_cases.shared.recurring_charges import stop_recurring_charges
 from app.use_cases.shared.subscription_pricing import price_subscription
 from app.utilities.analytics.billing_event_drafts import billing_event
@@ -107,7 +108,11 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
             raise ConflictError("The client is on this plan already.")
 
         price: Money = price_subscription(
-            self._plan_registry, plan_key, period, subscription.currency_code
+            self._plan_registry,
+            plan_key,
+            period,
+            subscription.currency_code,
+            is_additional_location(self._business_repo, target.business),
         )
         now: Microseconds = self._wall_clock.now_unix()
         is_charge_changed: bool = (

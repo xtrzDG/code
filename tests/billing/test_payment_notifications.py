@@ -95,7 +95,7 @@ def test_approved_amount_must_match_the_order() -> None:
 
     with pytest.raises(ValidationFailedError):
         world.testbed.deliver_flitt_callback(
-            world.testbed.callback_parameters(order, "approved", amount=51700)
+            world.testbed.callback_parameters(order, "approved", amount=106900)
         )
 
     with pytest.raises(ValidationFailedError):

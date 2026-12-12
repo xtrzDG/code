@@ -149,6 +149,7 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.start_checkout = self.payments.start_checkout
         self.choose_setup_option = ChooseSetupOptionUseCase(
+            plan_registry=self.plan_registry,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
             onboarding_request_repo=self.onboarding_request_repo,

@@ -35,6 +35,7 @@ from app.use_cases.shared.package_usage import (
 )
 from app.use_cases.shared.subscription_pricing import price_overage_per_minute
 from app.utilities.billing.billing_periods import find_usage_window
+from app.utilities.billing.voice_packages import effective_plan
 
 WARNING_THRESHOLD_PERCENT: int = 80
 
@@ -108,7 +109,9 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
         subscription: SubscriptionDocument,
     ) -> int:
         now: Microseconds = self._wall_clock.now_unix()
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = effective_plan(
+            subscription, self._plan_registry, self._wall_clock.now_unix()
+        )
         window_start, window_end = find_usage_window(
             subscription,
             now,
@@ -153,7 +156,15 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
             ):
                 continue
 
-            if self._warn(business, subscription, plan, totals, metric, usage_percent):
+            if self._warn(
+                business,
+                subscription,
+                plan,
+                totals,
+                metric,
+                usage_percent,
+                window_start,
+            ):
                 self._package_usage_warning_repo.save(
                     PackageUsageWarningDocument(
                         business_id=business.id,
@@ -177,6 +188,7 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
         totals: PackageUsageTotals,
         metric: PackageMetric,
         usage_percent: PackageUsagePercent,
+        window_start: Microseconds,
     ) -> bool:
         is_voice: bool = metric is PackageMetric.VOICE_MINUTES
         notice = BillingNotice(
@@ -195,6 +207,9 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
                     plan,
                     subscription.currency_code,
                     self._exchange_rate_registry,
+                    self._plan_registry,
+                    legacy=subscription.launch_pricing_at is not None
+                    and window_start < subscription.launch_pricing_at,
                 )[0]
                 if is_voice
                 else None

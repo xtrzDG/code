@@ -15,7 +15,6 @@ from app.contracts.repositories.business_repositories import BusinessRepoContrac
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.analytics import ProductEventName
 from app.schemas.constants.billing import (
-    BillingPeriod,
     PlanKey,
     SubscriptionStatus,
 )
@@ -54,9 +53,8 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
     at once; the new price applies from the next invoice. When the price or
     the charge interval changes, automatic charges at the old price are
     stopped at the provider and unpaid invoices at the old price are voided,
-    so the owner pays the new price at the next checkout. Moving to annual
-    voids an unpaid setup fee: an annual payment includes it. Moving to a
-    plan without voice removes the voice agent at once. A paused
+    so the owner pays the new price at the next checkout. Any open assisted
+    setup fee stays due. A paused
     subscription keeps its plan until it is resumed.
     """
 
@@ -149,7 +147,6 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
             subscription,
             now,
             price_changed=is_charge_changed,
-            setup_included=input_data.request.billing_period is BillingPeriod.ANNUAL,
         )
         previous_plan_key: PlanKey = subscription.plan_key
         record_voice_package_change(

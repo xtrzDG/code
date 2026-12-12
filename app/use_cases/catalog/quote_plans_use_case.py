@@ -111,11 +111,7 @@ class QuotePlansUseCase(UseCaseContract[PlanQuoteRequest, PlanQuoteList]):
         )
         local_overage_price: QuotedMoney | None = price_locally(
             plan.overage_price_per_minute,
-            (
-                plan.overage_price_per_minute
-                if plan.overage_price_per_minute.currency_code == local_currency_code
-                else None
-            ),
+            self._plan_registry.find_local_overage_price(plan.key, local_currency_code),
             exchange_rate,
             display_language,
         )

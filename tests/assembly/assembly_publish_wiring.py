@@ -71,6 +71,8 @@ class AssemblyPublishWiring(AssemblyAutotestWiring):
         authorize = self.authorize
         details_transformer = self.details_transformer
         check_readiness = self.check_readiness_use_case = CheckGoLiveReadinessUseCase(
+            channel_repo=self.channel_repo,
+            assistant_version_repo=self.version_repo,
             subscription_repo=self.subscription_repo,
             dpa_acceptance_repo=self.dpa_repo,
             business_profile_repo=self.profile_repo,

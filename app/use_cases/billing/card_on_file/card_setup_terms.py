@@ -76,7 +76,7 @@ def describe_charges(
 ) -> InvoiceDescription:
     """
     The automatic charges named like the invoice of the first period they
-    pay ("Call and message handling service — Voice + chat, monthly, …"),
+    pay ("Call and message handling service — Medium, monthly, …"),
     in the language of the provider's page.
     """
 

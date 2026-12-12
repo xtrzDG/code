@@ -21,6 +21,7 @@ from app.schemas.typings.localization.constrained_strings import (
     E164PhoneNumber,
     LanguageTag,
 )
+from tests.billing.billing_registries import disable_phone_in_legacy_chat
 from tests.brain.brain_world import BrainWorld, build_world
 from tests.brain.scripted_turns import say, scripted
 
@@ -194,7 +195,10 @@ def test_a_paused_business_takes_no_new_calls_but_a_call_in_progress_goes_on() -
     assert len(world.conversations()) == 1
 
 
-def test_a_new_call_needs_voice_in_the_plan_and_a_connected_number() -> None:
+def test_a_new_call_needs_voice_in_the_plan_and_a_connected_number(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    disable_phone_in_legacy_chat(monkeypatch)
     downgraded = build_world(scripted())
     downgraded.business.plan_key = PlanKey.CHAT
     downgraded.save_business(downgraded.business)

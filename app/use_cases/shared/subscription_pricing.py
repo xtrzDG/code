@@ -18,7 +18,10 @@ from app.schemas.dto.billing import Money, PlanDefinition
 from app.schemas.dto.catalog.plan_quotes import ExchangeRateQuote, QuotedMoney
 from app.schemas.exceptions.application_errors import ValidationFailedError
 from app.schemas.typings.billing.booleans import IsPriceEstimated
-from app.schemas.typings.billing.constrained_integers import DiscountPercent
+from app.schemas.typings.billing.constrained_integers import (
+    DiscountPercent,
+    MoneyAmountMinor,
+)
 from app.schemas.typings.brands.booleans import IsAdditionalLocation
 from app.schemas.typings.localization.constrained_strings import (
     CurrencyCode,
@@ -165,16 +168,29 @@ def price_overage_per_minute(
     plan: PlanDefinition,
     currency_code: CurrencyCode,
     exchange_rate_registry: ExchangeRateRegistryContract,
+    plan_registry: PlanRegistryContract,
+    *,
+    legacy: bool = False,
 ) -> tuple[Money, IsPriceEstimated]:
     """
     Overage price per minute in the subscription currency.
 
-    The plan sets it in its own currency only (concept: 0.15 EUR,
-    "≈ 0.44 GEL"); another currency gets an estimate with the official rate,
-    and without a rate the plan currency price is returned unchanged.
+    Price-book values are exact. A legacy/custom currency outside the books
+    can still use its former exchange-rate estimate.
     """
 
     overage_price: Money = plan.overage_price_per_minute
+    if legacy:
+        overage_price = Money(
+            amount_minor=MoneyAmountMinor(15), currency_code=CurrencyCode("EUR")
+        )
+    local = (
+        None
+        if legacy
+        else plan_registry.find_local_overage_price(plan.key, currency_code)
+    )
+    if local is not None:
+        return local, False
     if overage_price.currency_code == currency_code:
         return overage_price, False
 
