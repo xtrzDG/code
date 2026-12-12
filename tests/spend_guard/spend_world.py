@@ -27,7 +27,10 @@ from app.registries.limits.platform_spend_gauge_registry import (
 from app.repositories.assistant_settings_repository import (
     AssistantSettingsRepository,
 )
-from app.repositories.billing_repositories import UsageEventRepository
+from app.repositories.billing_repositories import (
+    SubscriptionRepository,
+    UsageEventRepository,
+)
 from app.repositories.compliance_repositories import AuditLogRepository
 from app.repositories.platform_safety_repositories import PlatformPauseRepository
 from app.repositories.spend_guard_repositories import (
@@ -43,7 +46,7 @@ from app.schemas.constants.localization import DataRegion
 from app.schemas.constants.niches import NicheKey
 from app.schemas.constants.users import BusinessMemberRole, LoginMethod
 from app.schemas.domain.assistant_settings import AssistantSettingsDocument
-from app.schemas.domain.billing import UsageEventDocument
+from app.schemas.domain.billing import SubscriptionDocument, UsageEventDocument
 from app.schemas.domain.business_limits import (
     BusinessLimitsDocument,
     SpendLimitMarkDocument,
@@ -75,6 +78,7 @@ from app.schemas.typings.monitoring.constrained_strings import AlertChatId
 from app.schemas.typings.spend.constrained_integers import DailySpendLimitMicroUsd
 from app.schemas.typings.users.constrained_strings import EmailAddress
 from app.schemas.typings.users.prefixed_id import UserId
+from app.use_cases.spend_guard.business_spend_terms import RepositorySpendTermsReader
 from app.use_cases.spend_guard.check_business_spend_use_case import (
     CheckBusinessSpendUseCase,
 )
@@ -118,6 +122,7 @@ class FixedEuroRates(ExchangeRateRegistryContract):
 @dataclass
 class SpendWorld:
     business: BusinessDocument
+    subscriptions: SubscriptionRepository
     owner: UserDocument
     usage_events: UsageEventRepository
     limits: BusinessLimitsRepository
@@ -239,7 +244,13 @@ def build_spend_world(
     assistant_settings = AssistantSettingsRepository(
         InMemoryDocumentCollectionAdapter(AssistantSettingsDocument)
     )
+    subscriptions = SubscriptionRepository(
+        InMemoryDocumentCollectionAdapter(SubscriptionDocument)
+    )
     check = CheckBusinessSpendUseCase(
+        spend_terms_reads=RepositorySpendTermsReader(
+            limits, subscriptions, StorageScopeContext()
+        ),
         business_limits_repo=limits,
         spend_limit_mark_repo=marks if wrap_marks is None else wrap_marks(marks),
         usage_spend_repo=usage_spend,
@@ -261,6 +272,7 @@ def build_spend_world(
     )
     return SpendWorld(
         business=business,
+        subscriptions=subscriptions,
         owner=owner,
         usage_events=UsageEventRepository(usage_collection),
         limits=limits,

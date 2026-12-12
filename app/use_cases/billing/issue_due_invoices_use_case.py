@@ -37,6 +37,7 @@ from app.use_cases.shared.brand_billing import owes_brand_setup_fee
 from app.use_cases.shared.invoice_payments import record_invoice_payment
 from app.use_cases.shared.setup_fee_rules import is_setup_fee_pending
 from app.use_cases.shared.subscription_pricing import price_setup_fee
+from app.utilities.billing.volume_plan import subscribed_plan
 
 
 class IssueDueInvoicesUseCase(
@@ -121,7 +122,7 @@ class IssueDueInvoicesUseCase(
     def run(self, input_data: DueInvoicesRequest) -> list[InvoiceDocument]:
         business: BusinessDocument = input_data.business
         subscription: SubscriptionDocument = input_data.subscription
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = subscribed_plan(self._plan_registry, subscription)
         business_invoices: list[InvoiceDocument] = self._invoice_repo.list_by_business(
             business.id
         )

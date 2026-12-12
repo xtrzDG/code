@@ -23,6 +23,7 @@ from app.utilities.billing.voice_packages import (
     voice_overage_in_window,
     voice_package_history,
 )
+from app.utilities.billing.volume_plan import subscribed_plan
 
 
 def build_dashboard_package_usage(
@@ -43,7 +44,7 @@ def build_dashboard_package_usage(
     if subscription is None or subscription.status is SubscriptionStatus.INCOMPLETE:
         return None
 
-    plan: PlanDefinition = plan_registry.get(subscription.plan_key)
+    plan: PlanDefinition = subscribed_plan(plan_registry, subscription)
     window_start, window_end = find_usage_window(
         subscription, wall_clock.now_unix(), business.timezone
     )

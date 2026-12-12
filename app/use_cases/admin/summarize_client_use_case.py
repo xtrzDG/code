@@ -54,6 +54,7 @@ from app.use_cases.admin.client_usage_window import (
 )
 from app.use_cases.shared.billing_records import find_current_subscription
 from app.use_cases.shared.package_usage import summarize_package_usage
+from app.utilities.billing.volume_plan import subscribed_plan
 from app.utilities.client_health.reply_speed import (
     REPLY_LATENCY_BUCKET_STARTS,
     build_client_reply_speed,
@@ -124,8 +125,10 @@ class SummarizeClientUseCase(UseCaseContract[ClientSummarySource, AdminClientSum
             self._subscription_repo,
             business.id,
         )
-        plan: PlanDefinition = self._plan_registry.get(
-            business.plan_key if subscription is None else subscription.plan_key
+        plan: PlanDefinition = (
+            self._plan_registry.get(business.plan_key)
+            if subscription is None
+            else subscribed_plan(self._plan_registry, subscription)
         )
         window_start, window_end = find_client_usage_window(business, subscription, now)
         usage: PackageUsageTotals = summarize_package_usage(

@@ -200,6 +200,7 @@
     "billing.win_back.pause_hint": "À la fin de la prochaine saison, au lieu de résilier, vous pourrez faire une pause pour une partie du prix et continuer à recevoir des demandes.",
     "billing.win_back.price_hint": "Les petites formules coûtent moins cher, et une pause saisonnière ne coûte qu’une partie du prix.",
     "billing.win_back.quality_hint": "Dites-nous où l’assistant s’est trompé : répondez à ce message, et l’équipe l’examinera avec vous.",
+    "plans.custom.name": "Volume sur mesure",
     "plans.chat.name": "Chat",
     "plans.chat.description": "Jusqu’à 1 000 conversations par mois sur WhatsApp, Instagram, Messenger, Telegram et le chat du site. Pour les cafés, salons, boutiques, excursions et maisons d’hôtes.",
     "plans.voice_and_chat.name": "Voix + chat",

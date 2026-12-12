@@ -3756,6 +3756,16 @@
                 "type": "null"
               }
             ]
+          },
+          "volume_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -20219,6 +20229,16 @@
             },
             "title": "Quotes",
             "type": "array"
+          },
+          "volume_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -26590,6 +26610,16 @@
             },
             "title": "Quotes",
             "type": "array"
+          },
+          "volume_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -32380,6 +32410,16 @@
           "billing_period": {
             "$ref": "#/components/schemas/BillingPeriod"
           },
+          "custom_volume": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "grace_until": {
             "anyOf": [
               {
@@ -34408,6 +34448,146 @@
           "count"
         ],
         "title": "VisitScoreCount",
+        "type": "object"
+      },
+      "VolumeChoice": {
+        "additionalProperties": false,
+        "description": "Desired monthly package and both displayed rates in the quote currency.",
+        "properties": {
+          "dialogs": {
+            "minimum": 0.0,
+            "title": "Dialogs",
+            "type": "integer"
+          },
+          "expected_overage_minor": {
+            "minimum": 0.0,
+            "title": "Expected Overage Minor",
+            "type": "integer"
+          },
+          "expected_price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "minutes": {
+            "minimum": 0.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "dialogs",
+          "expected_price",
+          "expected_overage_minor"
+        ],
+        "title": "VolumeChoice",
+        "type": "object"
+      },
+      "VolumeFloor": {
+        "additionalProperties": false,
+        "description": "A package cannot undercut a fixed plan that it completely covers.",
+        "properties": {
+          "amount_minor": {
+            "minimum": 0.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "dialogs": {
+            "minimum": 0.0,
+            "title": "Dialogs",
+            "type": "integer"
+          },
+          "minutes": {
+            "minimum": 0.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "dialogs",
+          "amount_minor"
+        ],
+        "title": "VolumeFloor",
+        "type": "object"
+      },
+      "VolumeRules": {
+        "additionalProperties": false,
+        "description": "Integer quote coefficients for offline, instant previews in the cabinet.",
+        "properties": {
+          "currency_code": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "dialog_units": {
+            "minimum": 1.0,
+            "title": "Dialog Units",
+            "type": "integer"
+          },
+          "floors": {
+            "items": {
+              "$ref": "#/components/schemas/VolumeFloor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "max_dialogs": {
+            "minimum": 0.0,
+            "title": "Max Dialogs",
+            "type": "integer"
+          },
+          "max_minutes": {
+            "minimum": 0.0,
+            "title": "Max Minutes",
+            "type": "integer"
+          },
+          "minimum_usd": {
+            "minimum": 1.0,
+            "title": "Minimum Usd",
+            "type": "integer"
+          },
+          "minor_per_usd": {
+            "minimum": 1.0,
+            "title": "Minor Per Usd",
+            "type": "integer"
+          },
+          "minute_units": {
+            "minimum": 1.0,
+            "title": "Minute Units",
+            "type": "integer"
+          },
+          "monthly_units": {
+            "minimum": 1.0,
+            "title": "Monthly Units",
+            "type": "integer"
+          },
+          "overage_minor": {
+            "minimum": 0.0,
+            "title": "Overage Minor",
+            "type": "integer"
+          },
+          "units_per_usd": {
+            "minimum": 1.0,
+            "title": "Units Per Usd",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency_code",
+          "max_minutes",
+          "max_dialogs",
+          "minimum_usd",
+          "minute_units",
+          "dialog_units",
+          "monthly_units",
+          "units_per_usd",
+          "minor_per_usd",
+          "overage_minor",
+          "floors"
+        ],
+        "title": "VolumeRules",
         "type": "object"
       },
       "WaitlistEndReason": {
@@ -57493,6 +57673,66 @@
                     "title": "BillingPeriod",
                     "type": "string"
                   },
+                  "custom_volume": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Desired monthly package and both displayed rates in the quote currency.",
+                        "properties": {
+                          "dialogs": {
+                            "minimum": 0,
+                            "title": "Dialogs",
+                            "type": "integer"
+                          },
+                          "expected_overage_minor": {
+                            "minimum": 0,
+                            "title": "Expected Overage Minor",
+                            "type": "integer"
+                          },
+                          "expected_price": {
+                            "additionalProperties": false,
+                            "description": "Amount in minor units of an ISO 4217 currency.",
+                            "properties": {
+                              "amount_minor": {
+                                "minimum": 0,
+                                "title": "Amount Minor",
+                                "type": "integer"
+                              },
+                              "currency_code": {
+                                "maxLength": 3,
+                                "minLength": 3,
+                                "pattern": "^[A-Z]{3}$",
+                                "title": "Currency Code",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "amount_minor",
+                              "currency_code"
+                            ],
+                            "title": "Money",
+                            "type": "object"
+                          },
+                          "minutes": {
+                            "minimum": 0,
+                            "title": "Minutes",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "minutes",
+                          "dialogs",
+                          "expected_price",
+                          "expected_overage_minor"
+                        ],
+                        "title": "VolumeChoice",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "plan_key": {
                     "description": "Subscription plan of one assistant (\"employee\").",
                     "enum": [
@@ -58261,6 +58501,66 @@
                     "title": "BillingPeriod",
                     "type": "string"
                   },
+                  "custom_volume": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Desired monthly package and both displayed rates in the quote currency.",
+                        "properties": {
+                          "dialogs": {
+                            "minimum": 0,
+                            "title": "Dialogs",
+                            "type": "integer"
+                          },
+                          "expected_overage_minor": {
+                            "minimum": 0,
+                            "title": "Expected Overage Minor",
+                            "type": "integer"
+                          },
+                          "expected_price": {
+                            "additionalProperties": false,
+                            "description": "Amount in minor units of an ISO 4217 currency.",
+                            "properties": {
+                              "amount_minor": {
+                                "minimum": 0,
+                                "title": "Amount Minor",
+                                "type": "integer"
+                              },
+                              "currency_code": {
+                                "maxLength": 3,
+                                "minLength": 3,
+                                "pattern": "^[A-Z]{3}$",
+                                "title": "Currency Code",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "amount_minor",
+                              "currency_code"
+                            ],
+                            "title": "Money",
+                            "type": "object"
+                          },
+                          "minutes": {
+                            "minimum": 0,
+                            "title": "Minutes",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "minutes",
+                          "dialogs",
+                          "expected_price",
+                          "expected_overage_minor"
+                        ],
+                        "title": "VolumeChoice",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "plan_key": {
                     "description": "Subscription plan of one assistant (\"employee\").",
                     "enum": [
@@ -58456,6 +58756,66 @@
                     ],
                     "title": "BillingPeriod",
                     "type": "string"
+                  },
+                  "custom_volume": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Desired monthly package and both displayed rates in the quote currency.",
+                        "properties": {
+                          "dialogs": {
+                            "minimum": 0,
+                            "title": "Dialogs",
+                            "type": "integer"
+                          },
+                          "expected_overage_minor": {
+                            "minimum": 0,
+                            "title": "Expected Overage Minor",
+                            "type": "integer"
+                          },
+                          "expected_price": {
+                            "additionalProperties": false,
+                            "description": "Amount in minor units of an ISO 4217 currency.",
+                            "properties": {
+                              "amount_minor": {
+                                "minimum": 0,
+                                "title": "Amount Minor",
+                                "type": "integer"
+                              },
+                              "currency_code": {
+                                "maxLength": 3,
+                                "minLength": 3,
+                                "pattern": "^[A-Z]{3}$",
+                                "title": "Currency Code",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "amount_minor",
+                              "currency_code"
+                            ],
+                            "title": "Money",
+                            "type": "object"
+                          },
+                          "minutes": {
+                            "minimum": 0,
+                            "title": "Minutes",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "minutes",
+                          "dialogs",
+                          "expected_price",
+                          "expected_overage_minor"
+                        ],
+                        "title": "VolumeChoice",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "plan_key": {
                     "anyOf": [

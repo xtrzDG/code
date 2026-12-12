@@ -230,6 +230,7 @@
     "billing.win_back.pause_hint": "La prossima volta che finisce la stagione, invece di disdire puoi mettere in pausa pagando solo una parte del prezzo, e continuare a raccogliere richieste.",
     "billing.win_back.price_hint": "I piani più piccoli costano meno, e una pausa stagionale costa solo una parte del prezzo.",
     "billing.win_back.quality_hint": "Raccontaci cosa ha sbagliato l'assistente: rispondi a questo messaggio e il team lo esaminerà insieme a te.",
+    "plans.custom.name": "Volume su misura",
     "plans.chat.name": "Chat",
     "plans.chat.description": "Fino a 1.000 conversazioni al mese su WhatsApp, Instagram, Messenger, Telegram e nella chat del sito. Per bar, saloni, negozi, tour e B&B.",
     "plans.voice_and_chat.name": "Voce + chat",

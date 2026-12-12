@@ -97,6 +97,7 @@ class BillingUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[BillingOverviewSource, BillingOverview]
     ] = Factory(
         AssembleBillingOverviewUseCase,
+        business_repo=repositories.business_repo,
         subscription_repo=repositories.subscription_repo,
         invoice_repo=repositories.invoice_repo,
         usage_event_repo=repositories.usage_event_repo,

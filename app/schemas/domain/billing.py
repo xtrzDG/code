@@ -25,6 +25,7 @@ from app.schemas.typings.billing.booleans import IsSetupFeeWaived
 from app.schemas.typings.billing.constrained_integers import (
     ClientDiscountPercent,
     CostMicroUsd,
+    IncludedDialogs,
     IncludedVoiceMinutes,
     MoneyAmountMinor,
     UsageQuantity,
@@ -61,12 +62,22 @@ class SubscriptionDiscount(PersistentDocument):
     granted_at: Microseconds
 
 
+class VolumePackage(PersistentDocument):
+    """Monthly volume and rates accepted in the subscription currency."""
+
+    minutes: IncludedVoiceMinutes
+    dialogs: IncludedDialogs
+    monthly_minor: MoneyAmountMinor
+    overage_minor: MoneyAmountMinor
+
+
 class VoicePackageTerms(PersistentDocument):
     """The monthly voice allowance effective from this instant (inclusive)."""
 
     effective_at: Microseconds
     plan_key: PlanKey
     included_voice_minutes: IncludedVoiceMinutes
+    custom_volume: VolumePackage | None = None
 
 
 class SubscriptionDocument(BaseDocument):
@@ -91,9 +102,11 @@ class SubscriptionDocument(BaseDocument):
     card those charges go to as the provider reported it.
     Version 6: dated voice allowances protect already included usage when a plan
     changes. Earlier rows can only attest to the plan at their last update.
+    Version 7: optional negotiated volume and rate. Absent on fixed plans.
     """
 
-    schema_version: SchemaVersion = SchemaVersion("6")
+    schema_version: SchemaVersion = SchemaVersion("7")
+    custom_volume: VolumePackage | None = None
     id: SubscriptionId = Field(default_factory=SubscriptionId)
     business_id: BusinessId
     plan_key: PlanKey

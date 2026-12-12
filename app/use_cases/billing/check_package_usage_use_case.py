@@ -35,6 +35,7 @@ from app.use_cases.shared.package_usage import (
 )
 from app.use_cases.shared.subscription_pricing import price_overage_per_minute
 from app.utilities.billing.billing_periods import find_usage_window
+from app.utilities.billing.volume_plan import subscribed_plan
 
 WARNING_THRESHOLD_PERCENT: int = 80
 
@@ -108,7 +109,7 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
         subscription: SubscriptionDocument,
     ) -> int:
         now: Microseconds = self._wall_clock.now_unix()
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = subscribed_plan(self._plan_registry, subscription)
         window_start, window_end = find_usage_window(
             subscription,
             now,

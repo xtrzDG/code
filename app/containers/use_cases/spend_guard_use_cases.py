@@ -119,6 +119,7 @@ class SpendGuardUseCasesContainer(containers.DeclarativeContainer):
     ] = Factory(
         CheckBusinessSpendUseCase,
         business_limits_repo=repositories.business_limits_repo,
+        spend_terms_reads=repositories.spend_terms_reads,
         spend_limit_mark_repo=repositories.spend_limit_mark_repo,
         usage_spend_repo=repositories.usage_spend_repo,
         user_repo=repositories.user_repo,

@@ -1,5 +1,6 @@
 "use client";
 
+import { VolumeBuilder } from "@/components/VolumeBuilder";
 import { useBusinessFormat } from "@/components/business/BusinessContext";
 import { IconCheck } from "@/components/icons";
 import { TiltCard } from "@/components/motion";
@@ -16,6 +17,7 @@ import { rateDayLabel, rateSourceKey } from "@/lib/publicSite/prices";
 import {
   hasEstimatedPrices,
   maxAnnualDiscount,
+  needsSubscription,
   monthlyEquivalentMinor,
   planActions,
   planOveragePrice,
@@ -33,6 +35,7 @@ export interface PlanChoice {
   quote: PlanQuote;
   period: BillingPeriod;
   action: PlanAction;
+  custom?: Schema<"VolumeChoice">;
 }
 
 const ACTION_LABELS: Record<PlanAction, "billing.plans.switchTo" | "billing.plans.startTrial" | "billing.subscribe.subscribe"> = {
@@ -73,6 +76,9 @@ export function PlansSection({
 }) {
   const { t, tp, locale } = useI18n();
   const format = useBusinessFormat();
+  const base = quotes?.find((quote) => quote.plan_key === "voice_and_chat");
+  const customAction = base && (overview.subscription && !needsSubscription(overview)
+    ? "switch" : planActions(base, "monthly", overview).actions[0]);
   const discount = quotes ? maxAnnualDiscount(quotes) : 0;
 
   return (
@@ -232,6 +238,24 @@ export function PlansSection({
               );
             })}
           </ul>
+          {canManage && base && customAction && overview.subscription?.status !== "paused" && overview.volume_rules !== undefined ? (
+            <VolumeBuilder
+              rules={overview.volume_rules}
+              current={needsSubscription(overview) ? null : overview.subscription?.custom_volume}
+              action={t(ACTION_LABELS[customAction])}
+              onChoose={(custom) => {
+                const money = custom.expected_price;
+                const monthly = { money, text: format.money(money.amount_minor, money.currency_code), is_estimated: false };
+                onChoose({
+                  action: customAction, custom, period: "monthly",
+                  quote: {
+                    ...base, name: t("publicPricing.volume.name"), included_voice_minutes: custom.minutes,
+                    included_dialogs: custom.dialogs, local_monthly_price: monthly, monthly_price: monthly,
+                  },
+                });
+              }}
+            />
+          ) : null}
           {exchangeRate && hasEstimatedPrices(quotes, period) ? (
             <p className="text-xs text-ink-subtle">
               {t("billing.plans.estimatedNote", {

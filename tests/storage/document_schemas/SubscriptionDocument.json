@@ -1,7 +1,7 @@
 {
   "collection": "subscriptions",
   "document_type": "SubscriptionDocument",
-  "schema_version": 6,
+  "schema_version": 7,
   "shape": {
     "additionalProperties": false,
     "properties": {
@@ -24,6 +24,42 @@
         "minLength": 3,
         "pattern": "^[A-Z]{3}$",
         "type": "string"
+      },
+      "custom_volume": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "dialogs": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "minutes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "monthly_minor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "overage_minor": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "minutes",
+              "dialogs",
+              "monthly_minor",
+              "overage_minor"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "discount": {
         "anyOf": [
@@ -225,7 +261,7 @@
         "default": null
       },
       "schema_version": {
-        "default": "6",
+        "default": "7",
         "type": "string"
       },
       "setup_option": {
@@ -272,6 +308,42 @@
         "items": {
           "additionalProperties": false,
           "properties": {
+            "custom_volume": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "dialogs": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "minutes": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "monthly_minor": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "overage_minor": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "minutes",
+                    "dialogs",
+                    "monthly_minor",
+                    "overage_minor"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
             "effective_at": {
               "type": "integer"
             },

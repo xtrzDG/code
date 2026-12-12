@@ -49,6 +49,7 @@ OWNER_TEXT_MODULES: tuple[str, ...] = (
     "app.transformers.notifications.value_digest_texts",
     "app.transformers.billing.billing_texts",
     "app.utilities.billing.dunning_texts",
+    "app.utilities.billing.volume_plan",
     "app.utilities.billing.win_back_texts",
     "app.utilities.deposits.deposit_refund_texts",
     "app.use_cases.deposits.payment_page_notice_texts",

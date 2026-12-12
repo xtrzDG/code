@@ -16,7 +16,11 @@ from app.schemas.constants.billing import (
     PlanKey,
     SubscriptionStatus,
 )
-from app.schemas.domain.billing import InvoiceDocument, SubscriptionDocument
+from app.schemas.domain.billing import (
+    InvoiceDocument,
+    SubscriptionDocument,
+    VolumePackage,
+)
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.billing import Money, PlanDefinition
 from app.schemas.typings.billing.prefixed_id import SubscriptionId
@@ -77,6 +81,7 @@ def open_trial_subscription(
     billing_period: BillingPeriod,
     now: Microseconds,
     is_additional_location: IsAdditionalLocation = False,
+    package: VolumePackage | None = None,
 ) -> SubscriptionDocument:
     """
     Store the TRIALING subscription that runs until the plan's trial days
@@ -102,11 +107,12 @@ def open_trial_subscription(
     )
     if unpaid is not None:
         void_unpaid_invoices(invoice_repo, unpaid, now)
-        record_voice_package_change(unpaid, plan, plan_registry, now)
+        record_voice_package_change(unpaid, plan, plan_registry, now, package)
 
     subscription = SubscriptionDocument(
+        custom_volume=package,
         voice_package_history=(
-            [voice_package_at(plan, now)]
+            [voice_package_at(plan, now, package)]
             if unpaid is None
             else voice_package_history(unpaid, plan_registry)
         ),
@@ -114,7 +120,7 @@ def open_trial_subscription(
         business_id=business.id,
         plan_key=plan_key,
         billing_period=billing_period,
-        price_minor=price.amount_minor,
+        price_minor=price.amount_minor if package is None else package.monthly_minor,
         currency_code=price.currency_code,
         status=SubscriptionStatus.TRIALING,
         trial_ends_at=trial_ends_at,

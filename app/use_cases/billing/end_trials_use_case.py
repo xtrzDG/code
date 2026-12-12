@@ -35,6 +35,7 @@ from app.use_cases.shared.billing_records import (
 from app.use_cases.shared.business_walk import walk_businesses
 from app.utilities.analytics.billing_event_drafts import billing_event
 from app.utilities.billing.billing_periods import add_local_days
+from app.utilities.billing.volume_plan import subscribed_plan
 
 # How long a trial with a saved card waits for the card's first charge.
 CARD_CHARGE_WAIT_HOURS: CardChargeWaitHours = CardChargeWaitHours(24)
@@ -152,7 +153,7 @@ class EndTrialsUseCase(UseCaseContract[JobTick, JobReport]):
             )
             return True
 
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = subscribed_plan(self._plan_registry, subscription)
         subscription.status = SubscriptionStatus.PAST_DUE
         subscription.grace_until = add_local_days(
             now,

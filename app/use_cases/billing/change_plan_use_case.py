@@ -36,6 +36,7 @@ from app.use_cases.shared.billing_records import (
     void_superseded_invoices,
 )
 from app.use_cases.shared.brand_billing import is_additional_location
+from app.use_cases.shared.custom_volume import resolve_volume
 from app.use_cases.shared.recurring_charges import stop_recurring_charges
 from app.use_cases.shared.subscription_pricing import price_subscription
 from app.utilities.analytics.billing_event_drafts import billing_event
@@ -121,12 +122,29 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
         if subscription.status is SubscriptionStatus.PAUSED:
             raise ConflictError("Resume the paused subscription to change its plan.")
 
-        new_price: Money = price_subscription(
+        request = input_data.request
+        package = resolve_volume(
             self._plan_registry,
-            input_data.request.plan_key,
-            input_data.request.billing_period,
+            self._business_repo,
+            business,
             subscription.currency_code,
-            is_additional_location(self._business_repo, business),
+            request.plan_key,
+            request.billing_period,
+            request.custom_volume,
+        )
+        new_price: Money = (
+            Money(
+                amount_minor=package.monthly_minor,
+                currency_code=subscription.currency_code,
+            )
+            if package
+            else price_subscription(
+                self._plan_registry,
+                input_data.request.plan_key,
+                input_data.request.billing_period,
+                subscription.currency_code,
+                is_additional_location(self._business_repo, business),
+            )
         )
         is_charge_changed: bool = (
             new_price.amount_minor != subscription.price_minor
@@ -134,6 +152,7 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
         )
         if (
             not is_charge_changed
+            and subscription.custom_volume == package
             and input_data.request.plan_key is subscription.plan_key
         ):
             return self._overview(business, input_data)
@@ -157,7 +176,9 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
             self._plan_registry.get(input_data.request.plan_key),
             self._plan_registry,
             now,
+            package,
         )
+        subscription.custom_volume = package
         subscription.plan_key = input_data.request.plan_key
         subscription.billing_period = input_data.request.billing_period
         subscription.price_minor = new_price.amount_minor

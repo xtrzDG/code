@@ -61,7 +61,10 @@ export function useBillingActions(overview: Query<BillingOverview>) {
     if (!choice) {
       return;
     }
-    const body = { plan_key: choice.quote.plan_key, billing_period: choice.period };
+    const body = {
+      plan_key: choice.quote.plan_key, billing_period: choice.period,
+      ...(choice.custom ? { custom_volume: choice.custom } : {}),
+    };
     if (choice.action === "subscribe") {
       setSubscribing(true);
       try {

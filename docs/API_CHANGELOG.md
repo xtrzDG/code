@@ -11,6 +11,14 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-12 — Monthly custom packages
+
+Spec: `aea12691360191c4`
+
+**Added** optional volume rules on plan quotes and billing overview and custom volume on
+trial, subscribe, plan change and subscription view. The server verifies both the monthly
+price and the additional minute rate before checkout.
+
 ## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
 
 Spec: `cdb9113854d96083`

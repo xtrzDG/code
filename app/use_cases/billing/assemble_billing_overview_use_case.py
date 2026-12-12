@@ -11,6 +11,7 @@ from app.contracts.repositories.billing_repositories import (
     SubscriptionRepoContract,
     UsageEventRepoContract,
 )
+from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.billing import (
     InvoiceStatus,
@@ -33,6 +34,7 @@ from app.schemas.dto.billing_cabinet import (
 )
 from app.schemas.dto.billing_ledger import PackageUsageTotals
 from app.schemas.dto.catalog.plan_quotes import QuotedMoney
+from app.schemas.dto.custom_volume import VolumeChoice
 from app.schemas.typings.billing.booleans import IsPriceEstimated
 from app.schemas.typings.billing.constrained_integers import (
     MoneyAmountMinor,
@@ -45,6 +47,7 @@ from app.use_cases.shared.billing_records import (
     find_current_subscription,
     is_trial_available,
 )
+from app.use_cases.shared.custom_volume import volume_rules
 from app.use_cases.shared.package_usage import (
     compute_usage_percent,
     summarize_package_usage,
@@ -58,12 +61,13 @@ from app.use_cases.shared.trial_subscriptions import (
     choose_go_live_trial,
     is_trial_due_at_go_live,
 )
+from app.use_cases.shared.voice_charges import voice_charges
 from app.utilities.billing.billing_periods import find_usage_window
 from app.utilities.billing.invoice_lines import word_invoice_line
 from app.utilities.billing.voice_packages import (
-    voice_overage_in_window,
     voice_package_history,
 )
+from app.utilities.billing.volume_plan import subscribed_plan
 from app.utilities.localization.babel_locales import require_babel_locale
 from app.utilities.money.money_math import multiply_money
 
@@ -73,20 +77,11 @@ MAX_LISTED_INVOICES: int = 50
 class AssembleBillingOverviewUseCase(
     UseCaseContract[BillingOverviewSource, BillingOverview]
 ):
-    """
-    Billing page of an already authorized business.
-
-    Shows the current subscription (plan name in the reader's language,
-    price, status, period, grace), package use in the billing window that
-    contains now (voice minutes from VOICE_SECONDS events rounded up, dialogs
-    from DIALOG events), minutes above the package with their price, and the
-    newest invoices. The trial is offered until the business has started
-    it or paid; a subscription still waiting for its first payment has no
-    package yet.
-    """
+    """Billing, usage and monthly quotes for an authorized business."""
 
     def __init__(
         self,
+        business_repo: BusinessRepoContract,
         subscription_repo: SubscriptionRepoContract,
         invoice_repo: InvoiceRepoContract,
         usage_event_repo: UsageEventRepoContract,
@@ -96,6 +91,7 @@ class AssembleBillingOverviewUseCase(
         localized_text_resolver: LocalizedTextResolverContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._business_repo = business_repo
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
         self._invoice_repo: InvoiceRepoContract = invoice_repo
         self._usage_event_repo: UsageEventRepoContract = usage_event_repo
@@ -135,6 +131,9 @@ class AssembleBillingOverviewUseCase(
             )
         )
         return BillingOverview(
+            volume_rules=volume_rules(
+                self._plan_registry, self._business_repo, business, currency_code
+            ),
             business_id=business.id,
             display_language=language,
             currency_code=currency_code,
@@ -168,10 +167,18 @@ class AssembleBillingOverviewUseCase(
         subscription: SubscriptionDocument,
         language: LanguageTag,
     ) -> SubscriptionView:
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = subscribed_plan(self._plan_registry, subscription)
         return SubscriptionView(
             id=subscription.id,
             plan_key=subscription.plan_key,
+            custom_volume=None
+            if subscription.custom_volume is None
+            else VolumeChoice(
+                minutes=subscription.custom_volume.minutes,
+                dialogs=subscription.custom_volume.dialogs,
+                expected_price=plan.monthly_price,
+                expected_overage_minor=subscription.custom_volume.overage_minor,
+            ),
             plan_name=self._localized_text_resolver.resolve(plan.names, language),
             billing_period=subscription.billing_period,
             status=subscription.status,
@@ -211,7 +218,7 @@ class AssembleBillingOverviewUseCase(
         subscription: SubscriptionDocument,
         language: LanguageTag,
     ) -> PackageUsageView:
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = subscribed_plan(self._plan_registry, subscription)
         window_start, window_end = find_usage_window(
             subscription,
             self._wall_clock.now_unix(),
@@ -223,7 +230,10 @@ class AssembleBillingOverviewUseCase(
         totals: PackageUsageTotals = summarize_package_usage(
             events, window_start, window_end
         )
-        overage_minutes = voice_overage_in_window(
+        overage_minutes, cost, estimated_cost = voice_charges(
+            self._plan_registry,
+            self._exchange_rate_registry,
+            subscription.currency_code,
             events,
             voice_package_history(subscription, self._plan_registry),
             window_start,
@@ -254,8 +264,8 @@ class AssembleBillingOverviewUseCase(
             overage_voice_minutes=overage_minutes,
             overage_price_per_minute=quote_money(overage_price, is_estimated, language),
             overage_cost=quote_money(
-                multiply_money(overage_price, Decimal(int(overage_minutes))),
-                is_estimated,
+                cost if overage_minutes else multiply_money(overage_price, Decimal(0)),
+                estimated_cost if overage_minutes else is_estimated,
                 language,
             ),
         )

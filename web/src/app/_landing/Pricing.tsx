@@ -1,4 +1,5 @@
 import type { CountryListItem, Schema } from "@/api/types";
+import { VolumeBuilder } from "@/components/VolumeBuilder";
 import { Stagger } from "@/components/siteMotion";
 import type { Translator } from "@/i18n/translate";
 import { pricedCountryChoices } from "@/lib/publicSite/countryChoices";
@@ -51,6 +52,7 @@ export function Pricing({
               <PlanCard key={quote.plan_key} quote={quote} translator={translator} />
             ))}
           </Stagger>
+          {plans && plans.volume_rules !== undefined ? <VolumeBuilder rules={plans.volume_rules} /> : null}
           <div className="mt-6 space-y-1 text-xs text-ink-subtle" data-testid="pricing-notes">
             <p>{t("landing.pricing.note")}</p>
             {rate && hasConversion(quotes) ? (

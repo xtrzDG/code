@@ -32,11 +32,13 @@ SPEND_CURRENCY: CurrencyCode = CurrencyCode("USD")
 
 
 def planned_daily_cost_micro_usd(
-    plan_key: PlanKey, exchange_rate_registry: ExchangeRateRegistryContract
+    plan_key: PlanKey,
+    exchange_rate_registry: ExchangeRateRegistryContract,
+    monthly_cost: Money | None = None,
 ) -> int:
     """The plan's planned daily provider cost in micro-USD (Chat's for others)."""
 
-    monthly: Money = PLANNED_MONTHLY_PROVIDER_COSTS.get(
+    monthly: Money = monthly_cost or PLANNED_MONTHLY_PROVIDER_COSTS.get(
         plan_key, PLANNED_MONTHLY_PROVIDER_COSTS[PlanKey.CHAT]
     )
     major: Decimal = Decimal(int(monthly.amount_minor)).scaleb(
@@ -58,13 +60,16 @@ def resolve_spend_limits(
     plan_key: PlanKey,
     settings: SpendGuardSettings,
     exchange_rate_registry: ExchangeRateRegistryContract,
+    monthly_cost: Money | None = None,
 ) -> SpendLimits:
     """
     The business's own limits where the team set them, the plan's defaults
     otherwise; a soft limit above the hard one is held at the hard one.
     """
 
-    daily: int = planned_daily_cost_micro_usd(plan_key, exchange_rate_registry)
+    daily: int = planned_daily_cost_micro_usd(
+        plan_key, exchange_rate_registry, monthly_cost
+    )
     hard: int = (
         daily * int(settings.hard_limit_multiple)
         if limits.daily_hard_limit_micro_usd is None

@@ -7725,6 +7725,7 @@ export interface components {
             service_mode: components["schemas"]["ServiceMode"];
             subscription?: components["schemas"]["SubscriptionView"] | null;
             usage?: components["schemas"]["PackageUsageView"] | null;
+            volume_rules?: components["schemas"]["VolumeRules"] | null;
         };
         /**
          * BillingPeriod
@@ -14345,6 +14346,7 @@ export interface components {
             local_currency_code: string;
             /** Quotes */
             quotes: components["schemas"]["PlanQuote"][];
+            volume_rules?: components["schemas"]["VolumeRules"] | null;
         };
         /**
          * LocationSharedItemView
@@ -16844,6 +16846,7 @@ export interface components {
             local_currency_code: string;
             /** Quotes */
             quotes: components["schemas"]["PlanQuote"][];
+            volume_rules?: components["schemas"]["VolumeRules"] | null;
         };
         /**
          * PlatformAdminPermission
@@ -19254,6 +19257,7 @@ export interface components {
          */
         SubscriptionView: {
             billing_period: components["schemas"]["BillingPeriod"];
+            custom_volume?: components["schemas"]["VolumeChoice"] | null;
             /** Grace Until */
             grace_until?: number | null;
             /** Has Auto Debit */
@@ -20059,6 +20063,59 @@ export interface components {
             count: number;
             /** Score */
             score: number;
+        };
+        /**
+         * VolumeChoice
+         * @description Desired monthly package and both displayed rates in the quote currency.
+         */
+        VolumeChoice: {
+            /** Dialogs */
+            dialogs: number;
+            /** Expected Overage Minor */
+            expected_overage_minor: number;
+            expected_price: components["schemas"]["Money"];
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * VolumeFloor
+         * @description A package cannot undercut a fixed plan that it completely covers.
+         */
+        VolumeFloor: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Dialogs */
+            dialogs: number;
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * VolumeRules
+         * @description Integer quote coefficients for offline, instant previews in the cabinet.
+         */
+        VolumeRules: {
+            /** Currency Code */
+            currency_code: string;
+            /** Dialog Units */
+            dialog_units: number;
+            /** Floors */
+            floors: components["schemas"]["VolumeFloor"][];
+            /** Max Dialogs */
+            max_dialogs: number;
+            /** Max Minutes */
+            max_minutes: number;
+            /** Minimum Usd */
+            minimum_usd: number;
+            /** Minor Per Usd */
+            minor_per_usd: number;
+            /** Minute Units */
+            minute_units: number;
+            /** Monthly Units */
+            monthly_units: number;
+            /** Overage Minor */
+            overage_minor: number;
+            /** Units Per Usd */
+            units_per_usd: number;
         };
         /**
          * WaitlistEndReason
@@ -33795,6 +33852,24 @@ export interface operations {
                      * @enum {string}
                      */
                     billing_period: "monthly" | "annual";
+                    custom_volume?: {
+                        /** Dialogs */
+                        dialogs: number;
+                        /** Expected Overage Minor */
+                        expected_overage_minor: number;
+                        /**
+                         * Money
+                         * @description Amount in minor units of an ISO 4217 currency.
+                         */
+                        expected_price: {
+                            /** Amount Minor */
+                            amount_minor: number;
+                            /** Currency Code */
+                            currency_code: string;
+                        };
+                        /** Minutes */
+                        minutes: number;
+                    } | null;
                     /**
                      * PlanKey
                      * @description Subscription plan of one assistant ("employee").
@@ -34271,6 +34346,24 @@ export interface operations {
                      * @enum {string}
                      */
                     billing_period?: "monthly" | "annual";
+                    custom_volume?: {
+                        /** Dialogs */
+                        dialogs: number;
+                        /** Expected Overage Minor */
+                        expected_overage_minor: number;
+                        /**
+                         * Money
+                         * @description Amount in minor units of an ISO 4217 currency.
+                         */
+                        expected_price: {
+                            /** Amount Minor */
+                            amount_minor: number;
+                            /** Currency Code */
+                            currency_code: string;
+                        };
+                        /** Minutes */
+                        minutes: number;
+                    } | null;
                     /**
                      * PlanKey
                      * @description Subscription plan of one assistant ("employee").
@@ -34389,6 +34482,24 @@ export interface operations {
                      * @enum {string}
                      */
                     billing_period?: "monthly" | "annual";
+                    custom_volume?: {
+                        /** Dialogs */
+                        dialogs: number;
+                        /** Expected Overage Minor */
+                        expected_overage_minor: number;
+                        /**
+                         * Money
+                         * @description Amount in minor units of an ISO 4217 currency.
+                         */
+                        expected_price: {
+                            /** Amount Minor */
+                            amount_minor: number;
+                            /** Currency Code */
+                            currency_code: string;
+                        };
+                        /** Minutes */
+                        minutes: number;
+                    } | null;
                     plan_key?: ("chat" | "voice_and_chat" | "plus") | null;
                 };
             };

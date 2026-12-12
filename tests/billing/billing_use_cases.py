@@ -82,6 +82,7 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.authorize = authorize
         self.assemble_overview = AssembleBillingOverviewUseCase(
+            business_repo=self.business_repo,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
             usage_event_repo=self.usage_event_repo,

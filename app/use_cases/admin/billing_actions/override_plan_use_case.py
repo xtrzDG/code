@@ -103,7 +103,11 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
         period: BillingPeriod = (
             input_data.body.billing_period or subscription.billing_period
         )
-        if plan_key is subscription.plan_key and period is subscription.billing_period:
+        if (
+            subscription.custom_volume is None
+            and plan_key is subscription.plan_key
+            and period is subscription.billing_period
+        ):
             raise ConflictError("The client is on this plan already.")
 
         price: Money = price_subscription(
@@ -127,6 +131,7 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
                 self._plan_registry,
                 now,
             )
+            subscription.custom_volume = None
             subscription.plan_key = plan_key
             subscription.billing_period = period
             subscription.price_minor = price.amount_minor
