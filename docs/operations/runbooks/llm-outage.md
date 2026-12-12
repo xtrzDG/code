@@ -21,11 +21,11 @@ answers, not lost ones.
   `LLM_CALL_TIMEOUT_SECONDS` (25 s, retried once) before it fails. Use
   `off` only when the other provider must not see customer messages (a
   contract, a data-residency promise).
-- Without the fallback's key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`)
-  every fallback call fails at once (`Anthropic is not configured: set
-  ANTHROPIC_API_KEY.`); the fallback's circuit opens, and once the
-  primary's opens too, turns fail at once (`... and its fallback ... are
-  both unavailable`).
+- If the fallback provider has no key (`ANTHROPIC_API_KEY` or
+  `OPENAI_API_KEY`), the process logs `LLM_FALLBACK_MODEL_ID … is skipped`
+  once at startup. The router disables that fallback. It will make no
+  requests to that provider when the primary fails. Verify the key on
+  the affected service and check the next startup before relying on it.
 - A turn whose model calls fail is not lost: the customer gets the
   handoff notice in their language ("your question went to a colleague",
   with the opening hours when closed), the conversation waits in the
