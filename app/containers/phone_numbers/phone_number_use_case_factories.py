@@ -87,6 +87,7 @@ class PhoneNumberUseCaseFactories:
     ) -> UseCaseContract[RentPhoneNumberCommand, RentedPhoneNumberView]:
         given = self._dependencies
         return rent.RentPhoneNumberUseCase(
+            purchase_intent_repo=given.purchase_intent_repo,
             authorize_business_access=given.authorize_business_access,
             step_up=given.step_up,
             phone_number_repo=given.phone_number_repo,
@@ -94,6 +95,7 @@ class PhoneNumberUseCaseFactories:
             assistant_version_repo=given.assistant_version_repo,
             audit_log_repo=given.audit_log_repo,
             storage_scope=given.storage_scope,
+            unit_of_work=given.unit_of_work,
             app_settings=given.app_settings,
             phone_number_provisioner=given.phone_number_provisioner,
             phone_number_country_registry=given.phone_number_country_registry,
@@ -147,6 +149,7 @@ class PhoneNumberUseCaseFactories:
     def maintain_phone_numbers(self) -> UseCaseContract[JobTick, JobReport]:
         given = self._dependencies
         return maintain.MaintainPhoneNumbersUseCase(
+            purchase_intent_repo=given.purchase_intent_repo,
             phone_number_repo=given.phone_number_repo,
             phone_number_request_repo=given.phone_number_request_repo,
             business_repo=given.business_repo,

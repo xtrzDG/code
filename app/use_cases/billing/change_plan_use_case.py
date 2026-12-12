@@ -5,6 +5,7 @@ from app.contracts.billing import (
     PaymentGatewayAdapterContract,
     PaymentOrderRepoContract,
 )
+from app.contracts.plan_changes import PlanChangeLockRegistryContract
 from app.contracts.registries import PlanRegistryContract
 from app.contracts.repositories.billing_repositories import (
     InvoiceRepoContract,
@@ -15,13 +16,11 @@ from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.analytics import ProductEventName
 from app.schemas.constants.billing import (
     BillingPeriod,
-    InvoiceKind,
-    InvoiceStatus,
     PlanKey,
     SubscriptionStatus,
 )
 from app.schemas.constants.users import BusinessMemberRole
-from app.schemas.domain.billing import InvoiceDocument, SubscriptionDocument
+from app.schemas.domain.billing import SubscriptionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.access import BusinessAccessRequest
 from app.schemas.dto.billing import Money
@@ -33,14 +32,14 @@ from app.schemas.dto.billing_cabinet import (
 from app.schemas.exceptions.application_errors import ConflictError
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.use_cases.shared.billing_records import (
-    list_open_invoices,
-    list_subscription_invoices,
     require_current_subscription,
+    void_superseded_invoices,
 )
 from app.use_cases.shared.brand_billing import is_additional_location
 from app.use_cases.shared.recurring_charges import stop_recurring_charges
 from app.use_cases.shared.subscription_pricing import price_subscription
 from app.utilities.analytics.billing_event_drafts import billing_event
+from app.utilities.billing.voice_packages import record_voice_package_change
 
 
 class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
@@ -80,7 +79,9 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
         wall_clock: WallClock[Microseconds],
         remove_voice_agent: UseCaseContract[BusinessId, None],
         product_events: RecordProductEventFacilitatorContract,
+        plan_change_lock: PlanChangeLockRegistryContract,
     ) -> None:
+        self._plan_change_lock = plan_change_lock
         self._authorize_business_access: UseCaseContract[
             BusinessAccessRequest,
             BusinessDocument,
@@ -107,6 +108,12 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
                 required_role=BusinessMemberRole.OWNER,
             )
         )
+        with self._plan_change_lock.lock_for(business.id):
+            return self._change(business, input_data)
+
+    def _change(
+        self, business: BusinessDocument, input_data: ChangePlanCommand
+    ) -> BillingOverview:
         subscription: SubscriptionDocument = require_current_subscription(
             self._subscription_repo,
             business.id,
@@ -137,13 +144,20 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
                 self._payment_gateway, self._payment_order_repo, subscription
             )
 
-        self._void_outdated_invoices(
+        void_superseded_invoices(
+            self._invoice_repo,
             subscription,
-            input_data.request.billing_period,
-            is_charge_changed,
             now,
+            price_changed=is_charge_changed,
+            setup_included=input_data.request.billing_period is BillingPeriod.ANNUAL,
         )
         previous_plan_key: PlanKey = subscription.plan_key
+        record_voice_package_change(
+            subscription,
+            self._plan_registry.get(input_data.request.plan_key),
+            self._plan_registry,
+            now,
+        )
         subscription.plan_key = input_data.request.plan_key
         subscription.billing_period = input_data.request.billing_period
         subscription.price_minor = new_price.amount_minor
@@ -169,29 +183,6 @@ class ChangePlanUseCase(UseCaseContract[ChangePlanCommand, BillingOverview]):
             self._remove_voice_agent.run(business.id)
 
         return self._overview(business, input_data)
-
-    def _void_outdated_invoices(
-        self,
-        subscription: SubscriptionDocument,
-        billing_period: BillingPeriod,
-        is_charge_changed: bool,
-        now: Microseconds,
-    ) -> None:
-        open_invoices: list[InvoiceDocument] = list_open_invoices(
-            list_subscription_invoices(self._invoice_repo, subscription)
-        )
-        for invoice in open_invoices:
-            is_outdated_period: bool = (
-                invoice.kind is InvoiceKind.SERVICE_PERIOD and is_charge_changed
-            )
-            is_included_setup_fee: bool = (
-                invoice.kind is InvoiceKind.SETUP_FEE
-                and billing_period is BillingPeriod.ANNUAL
-            )
-            if is_outdated_period or is_included_setup_fee:
-                invoice.status = InvoiceStatus.VOID
-                invoice.updated_at = now
-                self._invoice_repo.save(invoice)
 
     def _overview(
         self,

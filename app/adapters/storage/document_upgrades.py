@@ -53,7 +53,10 @@ from app.adapters.storage.conversation_upgrades import upgrade_conversations_fro
 from app.adapters.storage.knowledge_item_upgrades import (
     upgrade_knowledge_items_from_v1,
 )
-from app.adapters.storage.subscription_upgrades import upgrade_subscriptions_from_v4
+from app.adapters.storage.subscription_upgrades import (
+    upgrade_subscriptions_from_v4,
+    upgrade_subscriptions_from_v5,
+)
 from app.adapters.storage.topic_upgrades import upgrade_conversation_topics_from_v1
 from app.schemas.exceptions.storage_errors import UnreadableStoredDocumentError
 from app.schemas.typings.storage.constrained_integers import (
@@ -95,6 +98,7 @@ DOCUMENT_UPCASTERS: Mapping[
     },
     DocumentCollectionName("subscriptions"): {
         DocumentSchemaVersionNumber(4): upgrade_subscriptions_from_v4,
+        DocumentSchemaVersionNumber(5): upgrade_subscriptions_from_v5,
     },
 }
 NO_UPCASTERS: Mapping[DocumentSchemaVersionNumber, DocumentUpcaster] = {}

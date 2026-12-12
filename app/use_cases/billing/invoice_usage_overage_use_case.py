@@ -20,17 +20,19 @@ from app.schemas.constants.billing import (
     InvoiceKind,
     InvoiceStatus,
 )
-from app.schemas.domain.billing import InvoiceDocument, SubscriptionDocument
+from app.schemas.domain.billing import (
+    InvoiceDocument,
+    SubscriptionDocument,
+    VoicePackageTerms,
+)
 from app.schemas.domain.billing_profiles import InvoiceLineText
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.billing import Money, PlanDefinition
 from app.schemas.dto.billing_ledger import (
     BillingNotice,
     InvoiceDescriptionInput,
-    PackageUsageTotals,
 )
 from app.schemas.dto.jobs import JobReport, JobTick
-from app.schemas.typings.billing.constrained_integers import OverageVoiceMinutes
 from app.schemas.typings.billing.strings import InvoiceDescription
 from app.schemas.typings.conversations.strings import MessageText
 from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
@@ -41,12 +43,12 @@ from app.use_cases.shared.billing_records import (
     sum_invoice_amounts,
 )
 from app.use_cases.shared.business_walk import walk_businesses
-from app.use_cases.shared.package_usage import (
-    compute_overage_minutes,
-    summarize_package_usage,
-)
 from app.use_cases.shared.subscription_pricing import price_overage_per_minute
 from app.utilities.billing.billing_periods import add_local_days, list_package_windows
+from app.utilities.billing.voice_packages import (
+    voice_overage_in_window,
+    voice_package_history,
+)
 from app.utilities.money.money_math import multiply_money
 
 # Months older than this are not looked at again (usage of a closed month
@@ -146,16 +148,7 @@ class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
         subscription: SubscriptionDocument,
     ) -> list[InvoiceDocument]:
         now: Microseconds = self._wall_clock.now_unix()
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
-        price_per_minute: Money
-        price_per_minute, _ = price_overage_per_minute(
-            plan,
-            subscription.currency_code,
-            self._exchange_rate_registry,
-        )
-        if price_per_minute.currency_code != subscription.currency_code:
-            return []
-
+        history = voice_package_history(subscription, self._plan_registry)
         invoices: list[InvoiceDocument] = list_subscription_invoices(
             self._invoice_repo,
             subscription,
@@ -189,8 +182,7 @@ class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
                 invoice: InvoiceDocument | None = self._invoice_window(
                     business,
                     subscription,
-                    plan,
-                    price_per_minute,
+                    history,
                     window_start,
                     window_end,
                 )
@@ -204,27 +196,29 @@ class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
         self,
         business: BusinessDocument,
         subscription: SubscriptionDocument,
-        plan: PlanDefinition,
-        price_per_minute: Money,
+        history: list[VoicePackageTerms],
         window_start: Microseconds,
         window_end: Microseconds,
     ) -> InvoiceDocument | None:
-        totals: PackageUsageTotals = summarize_package_usage(
-            self._usage_event_repo.list_by_business_between(
-                business.id,
-                window_start,
-                window_end,
-            ),
-            window_start,
-            window_end,
+        events = self._usage_event_repo.list_by_business_between(
+            business.id, window_start, window_end
         )
-        overage_minutes: OverageVoiceMinutes = compute_overage_minutes(
-            totals.used_voice_minutes,
-            int(plan.included_voice_minutes),
+        overage_minutes = voice_overage_in_window(
+            events, history, window_start, window_end
         )
-        if int(overage_minutes) == 0:
+        if not overage_minutes:
             return None
 
+        closing_terms = max(
+            (term for term in reversed(history) if term.effective_at < window_end),
+            key=lambda term: term.effective_at,
+        )
+        plan = self._plan_registry.get(closing_terms.plan_key)
+        price_per_minute, _ = price_overage_per_minute(
+            plan, subscription.currency_code, self._exchange_rate_registry
+        )
+        if price_per_minute.currency_code != subscription.currency_code:
+            return None
         amount: Money = multiply_money(price_per_minute, Decimal(int(overage_minutes)))
         now: Microseconds = self._wall_clock.now_unix()
         line = InvoiceDescriptionInput(

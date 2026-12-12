@@ -172,6 +172,7 @@ export const bookingsIt: Translation<typeof bookingsEn> = {
     nights: "Inserisci da 1 a 365 notti",
     conflict: "Questo orario non è più libero o la prenotazione è cambiata. Aggiorna la pagina e riprova.",
     closed: "Il {day} a quell'ora l'attività è chiusa: fuori dagli orari di apertura o per festività.",
+    calendarUnverified: "Il calendario collegato non copre ancora tutta la prenotazione. Controlla il collegamento o scegli una data precedente.",
     tooSoon: "Quell'orario è troppo vicino: le prenotazioni richiedono più preavviso.",
     taken: "Il {day} quell'orario è già prenotato. Scegli un altro orario o un altro posto.",
     partyTooLarge: {

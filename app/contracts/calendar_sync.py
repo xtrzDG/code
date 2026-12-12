@@ -90,6 +90,10 @@ class CalendarBusyTimesRepoContract(RepoContract, Protocol):
     ) -> list[CalendarBusyTimesDocument]:
         raise NotImplementedError
 
+    def list_links(self, business_id: BusinessId) -> list[ResourceCalendarLinkDocument]:
+        """Includes sources with no successful read yet."""
+        raise NotImplementedError
+
     def store_if_newer(self, busy_times: CalendarBusyTimesDocument) -> bool:
         """
         Store the read unless a newer read of the same source is stored

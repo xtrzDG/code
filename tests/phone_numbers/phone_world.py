@@ -1,9 +1,4 @@
-"""
-Rented phone numbers over the billing testbed: the phone line use cases,
-the maintenance job and the monthly rental bills, wired over the same
-in-memory storage, clock and notifier, with a fake carrier and voice
-platform (`provisioner_fakes.py`). Nothing touches the network.
-"""
+"""Phone line use cases over the billing testbed with a fake carrier."""
 
 from typed_time_provider import Microseconds
 
@@ -25,6 +20,9 @@ from app.registries.telephony.phone_number_country_registry import (
     PhoneNumberCountryRegistry,
 )
 from app.repositories.business_repositories import ChannelRepository
+from app.repositories.phone_number_purchase_intent_repository import (
+    PhoneNumberPurchaseIntentRepository,
+)
 from app.repositories.phone_number_repositories import (
     PhoneNumberRepository,
     PhoneNumberRequestRepository,
@@ -33,6 +31,9 @@ from app.schemas.constants.phone_numbers import PhoneNumberType
 from app.schemas.domain.assistants import AssistantVersionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.channels import ChannelDocument
+from app.schemas.domain.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentDocument,
+)
 from app.schemas.domain.phone_numbers import (
     PhoneNumberDocument,
     PhoneNumberRequestDocument,
@@ -122,6 +123,9 @@ class PhoneWorld(BillingTestbed):
         )
         wall_clock = self.clock.wall_clock
         self.provisioner = provisioner or FakePhoneNumberProvisioner()
+        self.purchase_intent_repo = PhoneNumberPurchaseIntentRepository(
+            InMemoryDocumentCollectionAdapter(PhoneNumberPurchaseIntentDocument)
+        )
         self.phone_number_repo = PhoneNumberRepository(
             InMemoryDocumentCollectionAdapter(PhoneNumberDocument)
         )
@@ -162,6 +166,7 @@ class PhoneWorld(BillingTestbed):
             wall_clock,
         )
         self.rent = rent.RentPhoneNumberUseCase(
+            purchase_intent_repo=self.purchase_intent_repo,
             authorize_business_access=self.authorize,
             step_up=AllowStepUp(),
             phone_number_repo=self.phone_number_repo,
@@ -200,6 +205,7 @@ class PhoneWorld(BillingTestbed):
             self.phone_number_repo, self.phone_line_lock, wall_clock
         )
         self.maintain = maintain.MaintainPhoneNumbersUseCase(
+            purchase_intent_repo=self.purchase_intent_repo,
             phone_number_repo=self.phone_number_repo,
             phone_number_request_repo=self.request_repo,
             business_repo=self.business_repo,

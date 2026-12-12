@@ -103,6 +103,7 @@ class CalendarSyncUseCasesContainer(containers.DeclarativeContainer):
     changes: Factory[CalendarChanges] = Factory(
         CalendarChanges,
         reader=reader,
+        lock_registry=registries.business_lock_registry,
         busy_time_sync=facilitators.busy_time_sync,
         audit_log_repo=repositories.audit_log_repo,
     )

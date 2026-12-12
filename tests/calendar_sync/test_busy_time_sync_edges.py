@@ -12,7 +12,10 @@ from typed_time_provider import Microseconds
 from app.adapters.storage.in_memory_document_collection import (
     InMemoryDocumentCollectionAdapter,
 )
-from app.repositories.calendar_sync_repositories import CalendarBusyTimesRepository
+from app.repositories.calendar_sync_repositories import (
+    CalendarBusyTimesRepository,
+    ResourceCalendarLinkRepository,
+)
 from app.schemas.constants.calendar_sync import BusyTimeSource
 from app.schemas.domain.calendar_sync import (
     BusyBlock,
@@ -159,7 +162,10 @@ def test_an_older_read_never_replaces_a_newer_one() -> None:
     repo = CalendarBusyTimesRepository(
         InMemoryDocumentCollectionAdapter[CalendarBusyTimesDocument](
             CalendarBusyTimesDocument
-        )
+        ),
+        ResourceCalendarLinkRepository(
+            InMemoryDocumentCollectionAdapter(ResourceCalendarLinkDocument)
+        ),
     )
 
     first = repo.store_if_newer(busy_times(fetched_at=20, starts_at=100))

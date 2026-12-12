@@ -1,7 +1,12 @@
 """Connect the assistant's phone line."""
 
+from contextlib import ExitStack
+
 from app.contracts.localization_utilities import PhoneNumberParserContract
-from app.contracts.phone_numbers import PhoneNumberRepoContract
+from app.contracts.phone_numbers import (
+    PhoneLineLockRegistryContract,
+    PhoneNumberRepoContract,
+)
 from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.phone_numbers import PhoneNumberStatus
 from app.schemas.domain.businesses import BusinessDocument
@@ -24,6 +29,8 @@ def connect_phone(
     require_free_account: AccountCheck,
     business: BusinessDocument,
     request: ConnectChannelRequest,
+    locks: ExitStack,
+    phone_line_lock: PhoneLineLockRegistryContract,
     phone_number_repo: PhoneNumberRepoContract | None = None,
 ) -> ChannelConnection:
     """
@@ -39,6 +46,7 @@ def connect_phone(
         request.phone_number,
         request.country_hint or business.country_code,
     )
+    locks.enter_context(phone_line_lock.lock_number(details.e164))
     external_id = ChannelExternalId(str(details.e164))
     rented: PhoneNumberDocument | None = (
         None if phone_number_repo is None else phone_number_repo.find_held(business.id)
@@ -54,4 +62,7 @@ def connect_phone(
         )
 
     require_free_account(ChannelKind.PHONE, external_id)
+    # Acquire the transaction lock after the cross-tenant check. A surrounding
+    # transaction keeps it until the channel write becomes visible at COMMIT.
+    locks.enter_context(phone_line_lock.lock_number(details.e164, through_commit=True))
     return ChannelConnection(external_id=external_id, secret=None)

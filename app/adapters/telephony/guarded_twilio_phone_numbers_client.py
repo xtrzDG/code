@@ -57,6 +57,15 @@ class GuardedTwilioPhoneNumbersClient(TwilioPhoneNumbersClientContract):
             lambda: self._inner.get_monthly_price(country_code, number_type),
         )
 
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        return call_integration(
+            self._circuit_breaker,
+            self._circuit,
+            lambda: self._inner.find_purchase(purchase),
+        )
+
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProviderPhoneNumberId:
         return call_integration(
             self._circuit_breaker,

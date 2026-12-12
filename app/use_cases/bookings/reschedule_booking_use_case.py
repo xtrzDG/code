@@ -73,7 +73,10 @@ from app.use_cases.bookings.booking_versions import (
 )
 from app.use_cases.bookings.bookings_in_play import HeldPlaces, bookings_not_over_on
 from app.use_cases.bookings.freed_places import held_place_of, notice_if_freed
-from app.use_cases.bookings.fresh_busy_times import with_fresh_busy_times
+from app.use_cases.bookings.fresh_busy_times import (
+    refresh_calendars,
+    with_current_busy_times,
+)
 from app.use_cases.bookings.moved_placements import dropped_place, place_moved_booking
 from app.use_cases.bookings.reschedule_candidates import (
     booked_offer,
@@ -175,7 +178,6 @@ class RescheduleBookingUseCase(
             self._resource_repo,
             self._schedule_exception_repo,
             input_data.business_id,
-            self._busy_times_repo,
         )
         is_customer_request: bool = isinstance(requester, CustomerRequester)
         old_date: date | None = (
@@ -191,11 +193,10 @@ class RescheduleBookingUseCase(
         now_seconds: int = microseconds_to_seconds(int(now))
         if is_customer_request:
             refuse_beyond_horizon(new_date, inputs.zone, now_seconds)
-            inputs = with_fresh_busy_times(
-                inputs, self._busy_time_sync, self._busy_times_repo, None
-            )
+            refresh_calendars(inputs, self._busy_time_sync, None)
 
         with self._lock_registry.lock_for(input_data.business_id):
+            inputs = with_current_busy_times(inputs, self._busy_times_repo)
             booking: BookingDocument = find_target_booking(
                 self._booking_repo,
                 self._contact_repo,

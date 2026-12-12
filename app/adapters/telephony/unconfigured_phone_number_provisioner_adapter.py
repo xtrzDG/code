@@ -15,6 +15,7 @@ from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.billing.constrained_integers import CostMicroUsd
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.localization.constrained_strings import CountryCode
+from app.schemas.typings.messaging.constrained_strings import TwilioAccountSid
 from app.schemas.typings.platform.constrained_strings import EnvironmentVariableName
 from app.schemas.typings.telephony.constrained_strings import VoiceFallbackUrl
 from app.schemas.typings.telephony.strings import (
@@ -47,6 +48,15 @@ class UnconfiguredPhoneNumberProvisionerAdapter(PhoneNumberProvisionerAdapterCon
         self, country_code: CountryCode, number_type: PhoneNumberType
     ) -> CostMicroUsd | None:
         del country_code, number_type
+        raise self._not_configured()
+
+    def carrier_account(self) -> TwilioAccountSid:
+        raise self._not_configured()
+
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        del purchase
         raise self._not_configured()
 
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProvisionedPhoneNumber:

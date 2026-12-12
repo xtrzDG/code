@@ -120,6 +120,7 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.voice_agent_removals = RecordingVoiceAgentRemoval()
         self.change_plan = ChangePlanUseCase(
+            plan_change_lock=self.plan_change_lock,
             authorize_business_access=authorize,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,

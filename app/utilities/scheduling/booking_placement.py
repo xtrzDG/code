@@ -22,6 +22,7 @@ from app.utilities.scheduling.placement_errors import (
     FAILURE_TAKEN,
     FAILURE_TIME_REQUIRED,
     FAILURE_TOO_SOON,
+    FAILURE_UNVERIFIED,
     placement_error,
 )
 from app.utilities.scheduling.placement_request import PlacementRequest
@@ -130,6 +131,9 @@ def place_stay(
         request.sandbox_conversation_id,
         request.blocked_times,
     )
+    if outside_coverage(resource, request, bounds.ends_at):
+        return FAILURE_UNVERIFIED
+
     if not has_free_unit(
         busy, bounds.starts_at, bounds.ends_at, int(resource.unit_count)
     ):
@@ -169,10 +173,14 @@ def place_time_slot(
         request.sandbox_conversation_id,
         request.blocked_times,
     )
+    blocked_until = slot.ends_at + buffer_seconds(request)
+    if outside_coverage(resource, request, blocked_until):
+        return FAILURE_UNVERIFIED
+
     if not has_free_unit(
         busy,
         slot.starts_at,
-        slot.ends_at + buffer_seconds(request),
+        blocked_until,
         int(resource.unit_count),
     ):
         return FAILURE_TAKEN
@@ -187,3 +195,15 @@ def buffer_seconds(request: PlacementRequest) -> int:
         return 0
 
     return int(request.buffer_minutes) * SECONDS_PER_MINUTE
+
+
+def outside_coverage(
+    resource: ResourceDocument, request: PlacementRequest, ends_at: int
+) -> bool:
+    """A booking may end exactly where the first unchecked interval begins."""
+    return any(
+        block.resource_id == resource.id
+        and block.ends_at is None
+        and ends_at > block.starts_at
+        for block in request.blocked_times
+    )

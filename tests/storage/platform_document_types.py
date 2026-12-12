@@ -46,6 +46,9 @@ from app.schemas.domain.partners import PartnerDocument
 from app.schemas.domain.passkeys import PasskeyChallengeDocument, PasskeyDocument
 from app.schemas.domain.payment_reconciliations import PaymentReconciliationDocument
 from app.schemas.domain.periodic_job_heartbeats import PeriodicJobHeartbeatDocument
+from app.schemas.domain.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentDocument,
+)
 from app.schemas.domain.platform_admins import PlatformAdminDocument
 from app.schemas.domain.platform_alerts import PlatformAlertStateDocument
 from app.schemas.domain.platform_monitors import PlatformMonitorDocument
@@ -106,6 +109,7 @@ PLATFORM_DOCUMENT_TYPES: frozenset[type[PersistentDocument]] = frozenset(
         IncidentDocument,
         # The platform admin team belongs to the platform (1103).
         PlatformAdminDocument,
+        PhoneNumberPurchaseIntentDocument,
         # The status page belongs to the platform, help progress to a person.
         platform_status.PlatformAnnouncementDocument,
         platform_status.PlatformStatusDayDocument,
