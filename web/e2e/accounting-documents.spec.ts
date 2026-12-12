@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "@playwright/test";
 import { signInAsPlatformAdmin } from "./support/admin";
+import { cashBookJourney } from "./support/cashBook";
 import { seriousViolations } from "./support/axe";
 import { API_URL, WEB_URL } from "./support/env";
 import { expect, test } from "./support/fixtures";
@@ -129,6 +130,9 @@ for (const width of [390, 1440]) {
       await history.getByText(words.history, { exact: true }).click();
       await expect(history.getByText(words.events.retry_started, { exact: true })).toBeVisible();
       expect((await download(page, history.getByRole("button", { name: words.original }))).data).toEqual(unavailable);
+      await history.getByRole("button", { name: en.common.close, exact: true }).first().click();
+      await expect(history).toBeHidden();
+      await cashBookJourney(page);
     } finally {
       const reset = await request.put(flag, { headers: apiHeaders, data: {
         is_enabled: false, rollout_percent: 0, included_business_ids: [], excluded_business_ids: [], reason: "Offline documents complete",

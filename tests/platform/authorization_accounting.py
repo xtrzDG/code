@@ -18,6 +18,9 @@ OWNER_ONLY_DOCUMENT_OPERATIONS = {
     f"GET {B}",
     f"POST {B}",
     f"GET {B}/availability",
+    f"GET {B}/books/{{month}}",
+    f"POST {B}/books/{{month}}",
+    f"GET {B}/books/{{month}}/export",
     f"GET {B}/settings",
     f"PUT {B}/settings",
     f"GET {B}/weekly",
@@ -35,6 +38,13 @@ OWNER_ONLY_DOCUMENT_OPERATIONS = {
 }
 DOCUMENT_BODIES: dict[str, dict[str, object]] = {
     f"PUT {B}/settings": {"strict": True},
+    f"POST {B}/books/{{month}}": {
+        "expected_revision": 0,
+        "action": "balance",
+        "currency": "EUR",
+        "opening_minor": 0,
+        "closing_minor": 0,
+    },
     f"POST {B}/{{document_id}}/answer": {"choice": "first", "expected_updated_at": 1},
     f"POST {B}/{{document_id}}/undo": {"expected_updated_at": 1},
     f"POST {B}/{{document_id}}/retry": {"expected_updated_at": 1},

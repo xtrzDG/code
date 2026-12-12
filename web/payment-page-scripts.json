@@ -2,6 +2,10 @@
   "pages": {
     "/b/[businessId]/settings/billing": [
       {
+        "path": "static/chunks/04efxwgjog1l2.js",
+        "integrity": "sha384-eKcJb54zOHRN9//5TaIYO5/66vEIUXa+QNNuyj1opAEIirLtY7BoZQRcMUVMTsfb"
+      },
+      {
         "path": "static/chunks/0cz1d0mv5g_q7.js",
         "integrity": "sha384-w1OChgUsMz6Qk5chKcfnqibG8VNLM2FcpIoMlpX/PTNfc9SE68eLEzTKv7bV3aY7"
       },
@@ -48,10 +52,6 @@
       {
         "path": "static/chunks/2e-8rs68lbg5e.js",
         "integrity": "sha384-f0oH+/FDxR14RaTDGaPbXTn/6S+AzRkOn7aUZoLWwjRLG+ekztIrw8ErIXezANO8"
-      },
-      {
-        "path": "static/chunks/2fgibzy-1vncb.js",
-        "integrity": "sha384-61i4zy7T6biQmy6BRfy6pPngEt1yOEo1NcNv63Tpxf4/7OKStzQHi6Fne6C4A+va"
       },
       {
         "path": "static/chunks/2g1l-0_dyycbd.js",

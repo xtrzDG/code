@@ -21,7 +21,8 @@
  * help).
  */
 
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { ComponentType, ReactNode } from "react";
 
 import { useDocumentsAvailability } from "@/api/documents";
@@ -39,7 +40,7 @@ import { PendingChangesBanner } from "../assistant/PendingChangesBanner";
 import { BusinessSwitcher } from "../BusinessSwitcher";
 import { UserContent } from "../ui";
 import { useBusiness } from "../business/BusinessContext";
-import { IconCalendar, IconGauge, IconInbox, IconSettings, IconShield, IconSparkles, IconUsers, type IconProps } from "../icons";
+import { IconClipboard, IconCalendar, IconGauge, IconInbox, IconSettings, IconShield, IconSparkles, IconUsers, type IconProps } from "../icons";
 import { LiveEventsProvider, useAttentionCounts } from "./LiveEvents";
 import { OwnersOnlyPage } from "./OwnersOnlyPage";
 import { SetupEntry } from "./setup/SetupEntry";
@@ -73,7 +74,9 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
   const counts = useAttentionCounts();
   const current = businessLocation(usePathname())?.page ?? null;
 
+  const view = useSearchParams().get("view");
   const documents = useDocumentsAvailability(business.id, role === "owner");
+  const inCashBook = current === "settings/documents" && view === "books" && !!documents.data?.enabled;
   const items: ShellNavItem[] = visibleSections(role).map((section) => {
     const pages = visiblePages(section, role, documents.data?.enabled);
     const home = pages[0]?.page ?? section;
@@ -82,7 +85,7 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
       href: businessPath(business.id, home),
       label: t(SECTION_LABELS[section]),
       icon: SECTION_ICONS[section],
-      isActive: current !== null && sectionOf(current) === section,
+      isActive: !inCashBook && current !== null && sectionOf(current) === section,
       badge: sectionBadge(
         pages.map((entry) => entry.page),
         counts,
@@ -93,13 +96,17 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
       pages: pages.map((entry) => ({
         href: businessPath(business.id, entry.page),
         label: t(entry.label),
-        isActive: current === entry.page,
+        isActive: !inCashBook && current === entry.page,
         badge: pageBadge(entry.page, counts),
         isAdvanced: entry.isAdvanced,
         onPrefetch: prefetch[entry.page],
       })),
     };
   });
+  if (documents.data?.enabled && role === "owner") {
+    items.push({ key: "cash-books", href: businessPath(business.id, "settings/documents") + "?view=books",
+      label: t("books.title"), icon: IconClipboard, isActive: inCashBook });
+  }
   if (isPlatformAdmin) {
     items.push({ key: "admin", href: ADMIN_PATH, label: t("nav.admin"), icon: IconShield, isActive: false, secondary: true });
   }
@@ -161,10 +168,12 @@ function CabinetFrame({ children, prefetch, initialCollapsed }: { children: Reac
   );
 }
 
-function SetupFrame({ initialCollapsed }: { initialCollapsed: boolean }) {
+function SetupFrame({ initialCollapsed, children }: { initialCollapsed: boolean; children: ReactNode }) {
   const { t } = useI18n();
   const { business, me, isOwner, isPlatformAdmin } = useBusiness();
   const canSetUp = isOwner || isPlatformAdmin;
+  const documents = useDocumentsAvailability(business.id, canSetUp);
+  const viewingBooks = businessLocation(usePathname())?.page === "settings/documents";
 
   return (
     <ShellFrame
@@ -186,7 +195,11 @@ function SetupFrame({ initialCollapsed }: { initialCollapsed: boolean }) {
       )}
     >
       <SupportBanner />
-      <SetupHero canSetUp={canSetUp} />
+      {viewingBooks && canSetUp && documents.data?.enabled ? children : <>
+        <SetupHero canSetUp={canSetUp} />
+        {documents.data?.enabled && canSetUp ? <Link className="inline-flex min-h-11 items-center gap-2 text-accent underline"
+          href={businessPath(business.id, "settings/documents") + "?view=books"}><IconClipboard className="size-4" aria-hidden />{t("books.title")}</Link> : null}
+      </>}
     </ShellFrame>
   );
 }
@@ -219,7 +232,7 @@ export function BusinessShell({
           </CabinetFrame>
         </ApplyChangesProvider>
       ) : (
-        <SetupFrame initialCollapsed={initialCollapsed} />
+        <SetupFrame initialCollapsed={initialCollapsed}>{children}</SetupFrame>
       )}
     </LiveEventsProvider>
   );

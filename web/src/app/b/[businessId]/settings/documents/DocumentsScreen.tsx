@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { businessPath } from "@/lib/navigation";
+import { CashBooks } from "./books/CashBooks";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/api/client";
 import { useDocumentsAvailability } from "@/api/documents";
@@ -18,7 +21,7 @@ import { ReviewCard } from "./ReviewCard";
 import { UploadButton } from "./UploadCard";
 import type { OwnerDocument } from "./documentFields";
 
-export function DocumentsScreen() {
+export function DocumentsScreen({ showBooks = false }: { showBooks?: boolean }) {
   const { business, isOwner, isPlatformAdmin } = useBusiness();
   const { t } = useI18n();
   const permitted = isOwner || isPlatformAdmin;
@@ -27,7 +30,15 @@ export function DocumentsScreen() {
   if (availability.isLoading) return <p role="status">{t("common.loading")}</p>;
   if (availability.error) return <ErrorState error={availability.error} onRetry={availability.reload} />;
   if (!availability.data?.enabled) return <p>{t("documents.unavailable")}</p>;
-  return <DocumentWorkspace key={business.id} id={business.id} timezone={business.timezone} />;
+  const base = businessPath(business.id, "settings/documents");
+  return <div className="space-y-5">
+    <nav aria-label={t("books.workspace")} className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface-muted p-1">
+      {([[true, base + "?view=books", t("books.title")], [false, base, t("documents.title")]] as const).map(([books, href, label]) =>
+        <Link key={href} href={href} aria-current={showBooks === books ? "page" : undefined}
+          className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-focus ${showBooks === books ? "bg-surface text-ink shadow-sm" : "text-ink-muted"}`}>{label}</Link>)}
+    </nav>
+    {showBooks ? <CashBooks key={business.id} /> : <DocumentWorkspace key={business.id} id={business.id} timezone={business.timezone} />}
+  </div>;
 }
 
 const needsOwner = (doc: OwnerDocument) => doc.state === "needs_one_answer" || doc.state === "unreadable" || doc.state === "extraction_unavailable";

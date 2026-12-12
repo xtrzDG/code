@@ -4,6 +4,7 @@ from dependency_injector.providers import DependenciesContainer, Singleton
 from app.containers.adapters.media_collections_container import (
     MediaCollectionsContainer,
 )
+from app.repositories.accounting_book_repository import AccountingBookRepository
 from app.repositories.accounting_document_repository import AccountingDocumentRepository
 from app.repositories.message_media_repository import MessageMediaRepository
 from app.repositories.widget_upload_repository import WidgetUploadRepository
@@ -28,6 +29,10 @@ class MediaRepositoriesContainer(containers.DeclarativeContainer):
         AccountingDocumentRepository,
         collection=media_collections.accounting_documents_collection,
         settings_collection=media_collections.accounting_settings_collection,
+    )
+    accounting_book_repo: Singleton[AccountingBookRepository] = Singleton(
+        AccountingBookRepository,
+        collection=media_collections.accounting_books_collection,
     )
     widget_upload_repo: Singleton[WidgetUploadRepository] = Singleton(
         WidgetUploadRepository,

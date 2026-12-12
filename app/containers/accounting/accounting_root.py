@@ -38,6 +38,7 @@ from app.use_cases.accounting.list_accounting_documents_use_case import (
 from app.use_cases.accounting.maintain_accounting_documents_use_case import (
     MaintainAccountingDocumentsUseCase,
 )
+from app.use_cases.accounting.monthly_books import MonthlyBooks
 from app.use_cases.accounting.monthly_spend_use_case import MonthlySpendUseCase
 from app.use_cases.accounting.review_accounting_document_use_case import (
     ReviewAccountingDocumentUseCase,
@@ -55,6 +56,14 @@ class AccountingRoot:
         businesses: BusinessRepoContract,
         reminders: DocumentReminders,
     ) -> None:
+        books = MonthlyBooks(access)
+        self.read_book = business_scoped_operator(Operation(books.get), storage_scope)
+        self.change_book = business_scoped_operator(
+            Operation(books.change), storage_scope
+        )
+        self.export_book = business_scoped_operator(
+            Operation(books.export), storage_scope
+        )
         self.access = access
         self._scope = storage_scope
         self._businesses = businesses

@@ -3188,6 +3188,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/businesses/{business_id}/documents/books/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly Book */
+        get: operations["documents_monthly_book"];
+        put?: never;
+        /** Change Monthly Book */
+        post: operations["documents_change_monthly_book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/books/{month}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Monthly Book */
+        get: operations["documents_export_monthly_book"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/businesses/{business_id}/documents/exports/csv": {
         parameters: {
             query?: never;
@@ -8174,6 +8209,139 @@ export interface components {
             /** Tax Rate Basis Points */
             tax_rate_basis_points: number;
             tax_treatment: components["schemas"]["TaxTreatment"];
+        };
+        /**
+         * BookAction
+         * @enum {string}
+         */
+        BookAction: "add" | "import" | "void" | "restore" | "match" | "unmatch" | "close" | "reopen" | "balance" | "erase_link";
+        /** BookBalance */
+        BookBalance: {
+            /** Closing Minor */
+            closing_minor: number;
+            /** Currency */
+            currency: string;
+            /** Opening Minor */
+            opening_minor: number;
+        };
+        /** BookEntry */
+        BookEntry: {
+            /** Amount Minor */
+            amount_minor: number;
+            category?: components["schemas"]["ExpenseCategory"] | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Description */
+            description: string;
+            /** Document Id */
+            document_id?: string | null;
+            /** Id */
+            id?: string;
+            kind: components["schemas"]["BookKind"];
+            source: components["schemas"]["BookOrigin"];
+            /**
+             * Voided
+             * @default false
+             */
+            voided: boolean;
+        };
+        /** BookEvent */
+        BookEvent: {
+            action: components["schemas"]["BookAction"];
+            /** Actor Id */
+            actor_id?: string | null;
+            /** At */
+            at: number;
+            balance?: components["schemas"]["BookBalance"] | null;
+            /** Count */
+            count: number;
+            /** Entry Ids */
+            entry_ids?: string[];
+            /** Revision */
+            revision: number;
+        };
+        /**
+         * BookKind
+         * @enum {string}
+         */
+        BookKind: "income" | "expense" | "refund" | "reimbursement" | "transfer_in" | "transfer_out";
+        /**
+         * BookOrigin
+         * @enum {string}
+         */
+        BookOrigin: "manual" | "document" | "statement";
+        /** BookSource */
+        BookSource: {
+            /** Amount Minor */
+            amount_minor: number;
+            category: components["schemas"]["ExpenseCategory"] | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Document Id */
+            document_id: string;
+            /** Due Date */
+            due_date: string | null;
+            /** Entry Id */
+            entry_id: string | null;
+            kind: components["schemas"]["AccountingKind"];
+            /** Overdue */
+            overdue: boolean;
+            /** Vendor */
+            vendor: string | null;
+        };
+        /** BookTotal */
+        BookTotal: {
+            /** Closing Minor */
+            closing_minor: number | null;
+            /** Currency */
+            currency: string;
+            /** Difference Minor */
+            difference_minor: number | null;
+            /** Expense Minor */
+            expense_minor: number;
+            /** Income Minor */
+            income_minor: number;
+            /** Movement Minor */
+            movement_minor: number;
+            /** Net Minor */
+            net_minor: number;
+            /** Opening Minor */
+            opening_minor: number | null;
+            /** Unpaid Minor */
+            unpaid_minor: number;
+        };
+        /** BookView */
+        BookView: {
+            /** Closed */
+            closed: boolean;
+            /** Documents */
+            documents: components["schemas"]["BookSource"][];
+            /** Entries */
+            entries: components["schemas"]["BookEntry"][];
+            /** History */
+            history: components["schemas"]["BookEvent"][];
+            /** Month */
+            month: string;
+            /** Purge After */
+            purge_after?: number | null;
+            /** Revision */
+            revision: number;
+            /** Skipped Duplicates */
+            skipped_duplicates: number;
+            /** Stale */
+            stale: boolean;
+            /** Totals */
+            totals: components["schemas"]["BookTotal"][];
         };
         /**
          * BookableOfferView
@@ -42627,6 +42795,316 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountingAvailability"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_monthly_book: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_change_monthly_book: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * BookAction
+                     * @enum {string}
+                     */
+                    action: "add" | "import" | "void" | "restore" | "match" | "unmatch" | "close" | "reopen" | "balance" | "erase_link";
+                    /** Closing Minor */
+                    closing_minor?: number | null;
+                    /** Currency */
+                    currency?: string | null;
+                    /** Document Id */
+                    document_id?: string | null;
+                    /** Entry Id */
+                    entry_id?: string | null;
+                    /** Expected Revision */
+                    expected_revision: number;
+                    /** Opening Minor */
+                    opening_minor?: number | null;
+                    /** Rows */
+                    rows?: {
+                        /** Amount Minor */
+                        amount_minor: number;
+                        category?: ("supplies" | "rent" | "utilities" | "transport" | "services" | "fees" | "other") | null;
+                        /** Currency */
+                        currency: string;
+                        /**
+                         * Date
+                         * Format: date
+                         */
+                        date: string;
+                        /** Description */
+                        description: string;
+                        /** Document Id */
+                        document_id?: string | null;
+                        /**
+                         * BookKind
+                         * @enum {string}
+                         */
+                        kind: "income" | "expense" | "refund" | "reimbursement" | "transfer_in" | "transfer_out";
+                        /** Reference */
+                        reference?: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_export_monthly_book: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
                 };
             };
             /** @description Sign-in required: the bearer token is missing, invalid or expired. */

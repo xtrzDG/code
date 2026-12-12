@@ -11,6 +11,22 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-13 — Monthly cash books
+
+Spec: `94e6f40b38c6e590`
+
+- **Added** owner-only `GET` and `POST /v1/businesses/{business_id}/documents/books/{month}`
+  behind the existing Documents flag. Reads return the month's journal, financial
+  totals per currency, source-document references and change history. Both return
+  `purge_after` in UTC microseconds, based on the first save and the business's
+  retention period. Before the first save, this is the projected deadline.
+  Once the deadline passes, writes return 409 even before the maintenance job runs. Commands
+  require `expected_revision` and return 409 if the revision changed. A month
+  exceeding 1,000 source documents returns 409 before any change or download.
+- **Added** `GET /v1/businesses/{business_id}/documents/books/{month}/export`
+  for a private accountant ZIP. The whole-business privacy export also includes
+  retained journals, even after the pilot is turned off.
+
 ## 2026-12-12 — Owner documents and accountant exports
 
 Spec: `8d064643680eefa1`

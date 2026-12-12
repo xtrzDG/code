@@ -4,6 +4,8 @@ from app.schemas.domain.accounting_documents import AccountingDocument
 from app.schemas.dto.accounting import AccountingItemRequest
 from app.schemas.typings.users.prefixed_id import UserId
 from app.use_cases.accounting.document_access import DocumentAccess
+from app.use_cases.accounting.erase_book_links import erase_book_links
+from app.use_cases.shared.storage_transaction import in_unit_of_work
 
 
 class DeleteAccountingDocumentUseCase:
@@ -26,10 +28,12 @@ def erase(
     # The worker resumes a partial deletion even if the rollout is later disabled.
     access.repo.save(row.model_copy(update={"state": DocumentReviewState.DELETING}))
     access.vault.delete(row.business_id, row.id)
-    access.record(
-        row.business_id,
-        AuditAction.DELETE if actor is not None else AuditAction.RETENTION_PURGE,
-        actor,
-        row.id,
-    )
-    access.repo.delete(row.business_id, row.id)
+    with in_unit_of_work(access.unit):
+        erase_book_links(access, row, actor)
+        access.record(
+            row.business_id,
+            AuditAction.DELETE if actor is not None else AuditAction.RETENTION_PURGE,
+            actor,
+            row.id,
+        )
+        access.repo.delete(row.business_id, row.id)

@@ -9,6 +9,7 @@ from app.contracts.accounting import (
     AccountingRepoContract,
     AccountingVaultContract,
 )
+from app.contracts.accounting_books import AccountingBookRepoContract
 from app.contracts.feature_flags import FeatureFlagGateContract
 from app.contracts.locks import AdvisoryLockAdapterContract
 from app.contracts.monitoring import SignalCounterAdapterContract
@@ -31,6 +32,7 @@ from app.schemas.dto.access import BusinessAccessRequest
 from app.schemas.dto.accounting import AccountingDocumentView, AccountingRequest
 from app.schemas.dto.spend_guard import OwnerActionAdmission
 from app.schemas.exceptions.application_errors import ConflictError, NotFoundError
+from app.schemas.typings.accounting.constrained_strings import AccountingMonth
 from app.schemas.typings.accounting.prefixed_id import AccountingDocumentId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.compliance.strings import AuditEntityName, AuditEntityReference
@@ -46,6 +48,7 @@ class DocumentAccess:
     authorize: UseCaseContract[BusinessAccessRequest, BusinessDocument]
     flags: FeatureFlagGateContract
     repo: AccountingRepoContract
+    books: AccountingBookRepoContract
     vault: AccountingVaultContract
     admit: UseCaseContract[OwnerActionAdmission, None]
     extractor: AccountingExtractionContract
@@ -109,16 +112,45 @@ class DocumentAccess:
         actor: UserId | None,
         document_id: AccountingDocumentId | None = None,
     ) -> None:
+        self._record_entity(
+            business_id,
+            action,
+            actor,
+            AuditEntityName("accounting_document"),
+            AuditEntityReference(str(document_id)) if document_id is not None else None,
+        )
+
+    def record_book(
+        self,
+        business_id: BusinessId,
+        action: AuditAction,
+        actor: UserId | None,
+        month: AccountingMonth | None = None,
+    ) -> None:
+        self._record_entity(
+            business_id,
+            action,
+            actor,
+            AuditEntityName("accounting_book"),
+            AuditEntityReference(str(month)) if month is not None else None,
+        )
+
+    def _record_entity(
+        self,
+        business_id: BusinessId,
+        action: AuditAction,
+        actor: UserId | None,
+        entity: AuditEntityName,
+        reference: AuditEntityReference | None,
+    ) -> None:
         now = self.clock.now_unix()
         self.audit.append(
             AuditLogEntryDocument(
                 business_id=business_id,
                 actor_id=actor,
                 action=action,
-                entity=AuditEntityName("accounting_document"),
-                entity_id=AuditEntityReference(str(document_id))
-                if document_id is not None
-                else None,
+                entity=entity,
+                entity_id=reference,
                 created_at=now,
                 updated_at=now,
             )

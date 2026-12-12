@@ -1,5 +1,7 @@
 # Owner documents
 
+For payments, statement import and month-end exports see the [cash book](accounting-cash-book.md).
+
 An owner opens **Settings → Documents** when the platform includes their business in the `accounting_documents` flag. Its default rollout is zero. A pilot can enable individual business IDs through the existing admin controls. Disabling the flag stops new uploads, reading, downloads and reminders. Existing retention and business erasure continue.
 
 ## Upload and forwarding

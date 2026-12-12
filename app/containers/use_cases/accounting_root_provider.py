@@ -56,6 +56,7 @@ def accounting_root_provider(
             authorize=accounts.authorize_business_access_use_case,
             flags=repositories.feature_flag_gate,
             repo=repositories.accounting_document_repo,
+            books=repositories.accounting_book_repo,
             vault=adapters.accounting_vault,
             admit=admit_owner_action_factory(registries, facilitators, time_provider),
             extractor=extractor,

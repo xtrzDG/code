@@ -1,4 +1,7 @@
+import { booksFr } from "./books.fr";
+
 export const documentsFr = {
+  books: booksFr,
   documents: {
     add: "Ajouter un document",
     processing: "Lecture du document…",

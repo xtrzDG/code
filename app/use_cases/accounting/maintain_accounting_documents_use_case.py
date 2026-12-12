@@ -5,6 +5,7 @@ from typed_time_provider import Microseconds, Seconds
 
 from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.schemas.constants.accounting import DecisionAction, DocumentReviewState
+from app.schemas.constants.compliance import AuditAction
 from app.schemas.constants.monitoring import PlatformSignal
 from app.schemas.domain.accounting_documents import AccountingDocument
 from app.schemas.domain.businesses import BusinessDocument
@@ -54,12 +55,20 @@ class MaintainAccountingDocumentsUseCase:
     def _for_business(self, business: BusinessDocument) -> tuple[int, bool]:
         size = KeysetReadLimit(100)
         repo = self._access.repo
+        with self._access.lock(business.id), in_unit_of_work(self._access.unit):
+            if self._access.deletions.find_by_business(business.id) is not None:
+                return 0, False
+            cutoff = self._access.clock.now_unix_with_delta(
+                Seconds(-int(business.recording_retention_days) * 86400)
+            )
+            changed = int(self._access.books.purge_before(business.id, cutoff))
+            if changed:
+                self._access.record_book(business.id, AuditAction.RETENTION_PURGE, None)
         page = repo.page_in_write_order(business.id, KeysetSlice(limit=size))
         if not page:
-            return 0, False
+            return changed, False
         enabled = self._access.enabled(business.id)
         needs_retry = False
-        changed = 0
         while page:
             # Capture the following page before retention deletes the cursor row.
             after = KeysetPosition(
@@ -79,7 +88,9 @@ class MaintainAccountingDocumentsUseCase:
                     row = repo.get(business.id, snapshot.id)
                     if row is not None:
                         try:
-                            changed += int(self._maintain(business, row, enabled))
+                            changed += int(
+                                self._maintain(business, row, enabled, cutoff)
+                            )
                         except ExternalServiceError, OSError:
                             needs_retry = True
             page = following
@@ -121,12 +132,13 @@ class MaintainAccountingDocumentsUseCase:
         return True
 
     def _maintain(
-        self, business: BusinessDocument, row: AccountingDocument, enabled: bool
+        self,
+        business: BusinessDocument,
+        row: AccountingDocument,
+        enabled: bool,
+        cutoff: Microseconds,
     ) -> bool:
         clock = self._access.clock
-        cutoff = clock.now_unix_with_delta(
-            Seconds(-int(business.recording_retention_days) * 86400)
-        )
         if row.created_at < cutoff or row.state is DocumentReviewState.DELETING:
             erase(self._access, row, None)
             return True

@@ -1,0 +1,303 @@
+{
+  "collection": "accounting_books",
+  "document_type": "AccountingBookDocument",
+  "schema_version": 1,
+  "shape": {
+    "additionalProperties": false,
+    "properties": {
+      "balances": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "closing_minor": {
+              "maximum": 999999999999999,
+              "minimum": -999999999999999,
+              "type": "integer"
+            },
+            "currency": {
+              "maxLength": 3,
+              "minLength": 3,
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "opening_minor": {
+              "maximum": 999999999999999,
+              "minimum": -999999999999999,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "currency",
+            "opening_minor",
+            "closing_minor"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "business_id": {
+        "pattern": "^business_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "closed": {
+        "default": false,
+        "type": "boolean"
+      },
+      "created_at": {
+        "type": "integer"
+      },
+      "entries": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "amount_minor": {
+              "maximum": 999999999999,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "category": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "supplies",
+                    "rent",
+                    "utilities",
+                    "transport",
+                    "services",
+                    "fees",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "currency": {
+              "maxLength": 3,
+              "minLength": 3,
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "date": {
+              "format": "date",
+              "type": "string"
+            },
+            "description": {
+              "maxLength": 180,
+              "minLength": 1,
+              "type": "string"
+            },
+            "document_id": {
+              "anyOf": [
+                {
+                  "pattern": "^accdoc_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "id": {
+              "pattern": "^ledger_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "income",
+                "expense",
+                "refund",
+                "reimbursement",
+                "transfer_in",
+                "transfer_out"
+              ],
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "manual",
+                "document",
+                "statement"
+              ],
+              "type": "string"
+            },
+            "voided": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "date",
+            "description",
+            "kind",
+            "amount_minor",
+            "currency",
+            "source"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "history": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "add",
+                "import",
+                "void",
+                "restore",
+                "match",
+                "unmatch",
+                "close",
+                "reopen",
+                "balance",
+                "erase_link"
+              ],
+              "type": "string"
+            },
+            "actor_id": {
+              "anyOf": [
+                {
+                  "pattern": "^user_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "at": {
+              "type": "integer"
+            },
+            "balance": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "closing_minor": {
+                      "maximum": 999999999999999,
+                      "minimum": -999999999999999,
+                      "type": "integer"
+                    },
+                    "currency": {
+                      "maxLength": 3,
+                      "minLength": 3,
+                      "pattern": "^[A-Z]{3}$",
+                      "type": "string"
+                    },
+                    "opening_minor": {
+                      "maximum": 999999999999999,
+                      "minimum": -999999999999999,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "currency",
+                    "opening_minor",
+                    "closing_minor"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "count": {
+              "type": "integer"
+            },
+            "entry_ids": {
+              "items": {
+                "pattern": "^ledger_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "revision",
+            "action",
+            "at",
+            "count"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "imported": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "entry_id": {
+              "pattern": "^ledger_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "fingerprint": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fingerprint",
+            "entry_id"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "month": {
+        "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])$",
+        "type": "string"
+      },
+      "schema_version": {
+        "default": "1",
+        "type": "string"
+      },
+      "skipped_duplicates": {
+        "default": 0,
+        "type": "integer"
+      },
+      "snapshot": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "updated_at": {
+        "type": "integer"
+      },
+      "version": {
+        "default": 0,
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "business_id",
+      "month"
+    ],
+    "type": "object"
+  }
+}
