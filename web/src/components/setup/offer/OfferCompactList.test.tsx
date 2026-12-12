@@ -115,6 +115,24 @@ describe("the offer on a phone, once it is long", () => {
     expect(names()).toHaveLength(0);
   });
 
+  it("keeps focus on a price selected immediately after opening the editor and restores it to the row on Done", async () => {
+    const { t } = textsIn("en");
+    onPhone(true);
+    renderOffer(fakeTable(SALON));
+    fireEvent.click(screen.getByRole("button", { name: "Services: 5 lines" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Beard trim/ }));
+
+    const name = screen.getByRole("textbox", { name: `${t("tunnelOffer.offer.name")} 2` });
+    const price = screen.getByRole("textbox", { name: `${t("tunnelOffer.offer.price", { currency: "GEL" })} 2` });
+    expect(document.activeElement).toBe(name);
+    price.focus();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    expect(document.activeElement).toBe(price);
+
+    fireEvent.click(screen.getByRole("button", { name: t("common.done") }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Beard trim/ }));
+  });
+
   it("finds lines by name across groups, case and accents aside", async () => {
     const user = userEvent.setup();
     const { t } = textsIn("it");

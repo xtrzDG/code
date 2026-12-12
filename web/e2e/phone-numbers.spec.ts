@@ -89,6 +89,16 @@ test.describe("on a phone", () => {
     await dialog.getByRole("button", { name: phone.confirm.take }).click();
 
     await expect(dialog).toBeHidden();
+    // The owner can switch sections as soon as the number is theirs.
+    const tabs = page.getByRole("navigation", { name: en.navigation.tabBar });
+    const receipt = page.locator("[data-toast-viewport] > *").filter({ hasText: "512-555-0142" });
+    await expect(receipt).toBeVisible();
+    await expect(tabs).toBeInViewport();
+    await expect.poll(async () => {
+      const notice = await receipt.boundingBox();
+      const bar = await tabs.boundingBox();
+      return !!notice && !!bar && notice.y + notice.height <= bar.y;
+    }).toBe(true);
     expect(sent).toEqual({
       phone_number: "+15125550142",
       number_type: "local",

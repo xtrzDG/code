@@ -53,6 +53,7 @@ export function NotificationsTab() {
         actions={
           isOwner ? (
             <Button
+              variant="secondary"
               size="sm"
               leadingIcon={<IconPlus className="size-4" aria-hidden />}
               disabled={isFull}

@@ -149,9 +149,6 @@ export function BillingScreen({ isCheckoutReturn, isCardReturn }: { isCheckoutRe
           <BillingNotices
             notices={withoutTrialNotice(billingNotices(data, nowUs), card.method.data)}
             overview={data}
-            canPay={isOwner && canPaySubscription(data)}
-            isPaying={isPaying}
-            onPay={onPay}
           />
 
           <div className="grid gap-4 lg:grid-cols-2">

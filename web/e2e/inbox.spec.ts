@@ -74,6 +74,14 @@ test("staff open a notification's link on a phone, reply without scrolling and r
     await send.click();
     await expect(page.getByRole("region", { name: en.conversations.transcript }).getByText(reply)).toBeVisible();
     await expect(box).toHaveValue("");
+    // Delivery feedback must leave the next reply accessible immediately.
+    const feedback = page.locator("[data-toast-viewport] > *").last();
+    await expect(feedback).toBeVisible();
+    const notice = await feedback.boundingBox();
+    const input = await box.boundingBox();
+    expect(notice).not.toBeNull();
+    expect(input).not.toBeNull();
+    expect(notice!.y + notice!.height).toBeLessThanOrEqual(input!.y);
     await expect.poll(() => visitorTranscript(request, owner.businessId, visitor)).toContain(reply);
 
     // Resolving gives the conversation back to the assistant.

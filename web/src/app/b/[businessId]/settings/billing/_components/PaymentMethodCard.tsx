@@ -54,7 +54,7 @@ export function PaymentMethodCard({
         view && canSave ? (
           <Button
             size="sm"
-            variant={view.card && cardExpiryState(view.card, new Date()) !== "expired" ? "secondary" : "primary"}
+            variant="secondary"
             onClick={openCardPage}
             isLoading={isOpening}
             loadingText={t("billingCard.opening")}

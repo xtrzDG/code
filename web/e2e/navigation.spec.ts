@@ -11,7 +11,7 @@ import { SECTION_PAGES, visibleSections, type BusinessSection } from "../src/lib
 
 import { WEB_URL } from "./support/env";
 import { expect, test } from "./support/fixtures";
-import { en, it } from "./support/messages";
+import { en, es, fr, it, ru } from "./support/messages";
 import { waitForNetworkQuiet } from "./support/network";
 
 type MessagePath = string;
@@ -28,6 +28,57 @@ async function expectPageOpened(page: Page, businessId: string, path: string): P
   // No page failed to load its data.
   await expect(page.getByRole("button", { name: en.common.retry })).toHaveCount(0);
 }
+
+for (const width of [390, 1440]) {
+  test(`the owner opens today's bookings in one step at ${width}px`, async ({ page, owner }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`/b/${owner.businessId}/overview`);
+    const today = page.locator("[data-today-block]");
+    const bookings = today.getByRole("link", { name: new RegExp(en.value.queue.bookings) });
+    await expect(bookings).toBeInViewport();
+    await bookings.click();
+    await expect(page).toHaveURL(new RegExp(`/b/${owner.businessId}/bookings\\?range=today$`));
+    const ranges = page.getByRole("group", { name: en.bookings.filters.range, exact: true });
+    await expect(ranges.getByRole("radio", { name: en.bookings.ranges.today, exact: true })).toBeChecked();
+  });
+}
+
+test("with reduced motion, the current tab stays underlined when the assistant header moves", async ({ page, owner }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/b/${owner.businessId}/assistant/knowledge`);
+  const tabs = page.getByRole("navigation", {
+    name: en.navigation.sectionPages.replace("{section}", en.navigation.sections.assistant),
+  });
+  const current = tabs.locator('a[aria-current="page"]');
+  await expect(current).toBeVisible();
+  await waitForNetworkQuiet(page);
+  const marker = current.locator(':scope > [aria-hidden="true"]');
+  await expect(marker).toBeVisible();
+  await expect(marker).toHaveCSS("transform", "none");
+  const distance = await marker.evaluate((element) =>
+    Math.abs(element.getBoundingClientRect().bottom - element.closest("a")!.getBoundingClientRect().bottom),
+  );
+  expect(distance).toBeLessThanOrEqual(1);
+});
+
+test("signed-in language and theme controls have 44px targets", async ({ page, owner }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/b/${owner.businessId}/overview`);
+  await page.goto("/account/security");
+  // Wait for the security screen, including the end of the streamed loading state.
+  await expect(page.getByRole("heading", { level: 1, name: en.security.title, exact: true })).toBeVisible();
+  const header = page.locator("[data-owner-header]");
+  await expect(header).toHaveCount(1);
+  await expect(header).toBeVisible();
+  const choices = header.locator('select, label:has(> input[type="radio"])');
+  await expect(choices).toHaveCount(4);
+  for (const choice of await choices.all()) {
+    const box = await choice.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
 
 test.describe("every section of a business", () => {
   test("opens from the sidebar, with the open section's pages under it", async ({ page, owner }) => {
@@ -94,7 +145,7 @@ test.describe("on a phone", () => {
   test("the tab bar opens four sections and More the rest", async ({ page, owner }) => {
     await page.goto(`/b/${owner.businessId}/overview`);
     const tabBar = page.getByRole("navigation", { name: en.navigation.tabBar });
-    const inTabBar: BusinessSection[] = ["overview", "inbox", "bookings", "assistant"];
+    const inTabBar: BusinessSection[] = ["inbox", "bookings"];
 
     for (const section of inTabBar) {
       await test.step(section, async () => {
@@ -108,12 +159,34 @@ test.describe("on a phone", () => {
       });
     }
 
-    for (const entry of [...SECTION_PAGES.customers, ...SECTION_PAGES.settings]) {
+    for (const section of ["offer", "hours"] as const) {
+      const title = en.profileEdit.sections[section].title;
+      const tab = tabBar.getByRole("link", { name: title, exact: true });
+      await tab.click();
+      await expect(page).toHaveURL(new RegExp(`/assistant/profile/${section}$`));
+      await expect(page.getByRole("heading", { level: 2, name: title, exact: true })).toBeVisible();
+      await expect(tab).toHaveAttribute("aria-current", "page");
+      expect((await tab.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      await fits(page, section);
+    }
+
+    for (const entry of [...SECTION_PAGES.overview, ...SECTION_PAGES.assistant, ...SECTION_PAGES.customers, ...SECTION_PAGES.settings]) {
       await test.step(entry.page, async () => {
         await tabBar.getByRole("button", { name: en.navigation.more }).click();
         const sheet = page.getByRole("dialog", { name: en.navigation.more });
         await expect(sheet).toBeVisible();
-        await sheet.getByRole("link", { name: text(entry.label), exact: true }).click();
+        const link = sheet.getByRole("link", { name: text(entry.label), exact: true });
+        if (entry.isAdvanced) {
+          const group = sheet.locator("details").filter({ has: page.getByText(text(entry.label), { exact: true }) });
+          await expect(group).toHaveCount(1);
+          // Reopening the sheet on an advanced page expands its own group.
+          if (!(await group.evaluate((node) => node.hasAttribute("open")))) {
+            await expect(link).toBeHidden();
+            await group.getByText(en.navigation.advanced, { exact: true }).click();
+          }
+          await expect(link).toBeVisible();
+        }
+        await link.click();
         await expect(sheet).toBeHidden();
         await expectPageOpened(page, owner.businessId, entry.page);
         await fits(page, entry.page);
@@ -122,7 +195,7 @@ test.describe("on a phone", () => {
   });
 
   test("the tab bar's names keep their words whole in every language", async ({ page, context, owner }) => {
-    const languages = { en, it };
+    const languages = { en, es, fr, it, ru };
     for (const [locale, messages] of Object.entries(languages)) {
       await test.step(locale, async () => {
         await context.addCookies([{ name: "aw_locale", value: locale, url: WEB_URL, sameSite: "Lax" }]);
@@ -162,6 +235,10 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: en.navigation.more }).click();
     const sheet = page.getByRole("dialog", { name: en.navigation.more });
     await expect(sheet.getByRole("button", { name: new RegExp(en.shell.switchBusiness) })).toBeVisible();
+    const audit = sheet.getByRole("link", { name: en.navigation.pages.settingsAudit });
+    await expect(audit).toBeHidden();
+    await sheet.getByRole("region", { name: en.navigation.sections.settings }).getByText(en.navigation.advanced).click();
+    await expect(audit).toBeVisible();
     await expect(sheet.getByRole("combobox", { name: en.language.label })).toBeVisible();
     await expect(sheet.getByRole("group", { name: en.theme.label })).toBeVisible();
     await expect(sheet.getByRole("button", { name: en.shell.signOut })).toBeVisible();

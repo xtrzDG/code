@@ -27,11 +27,11 @@ export const profileEditFr: Translation<typeof profileEditEn> = {
       text: "Où vos clients vous trouvent et comment ils vous appellent, les langues dans lesquelles ils écrivent et votre fuseau horaire.",
     },
     offer: {
-      title: "Offre",
+      title: "Prestations",
       text: "Ce que vous vendez, avec les prix. Saisissez-le, collez-le depuis un tableur ou importez-le de votre site ou d’une carte.",
     },
     hours: {
-      title: "Horaires et réservations",
+      title: "Horaires",
       text: "Vos heures d’ouverture et le fonctionnement des réservations.",
     },
     people: {

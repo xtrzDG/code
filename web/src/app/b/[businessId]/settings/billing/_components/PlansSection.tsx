@@ -216,7 +216,7 @@ export function PlansSection({
                         actions.map((action, index) => (
                           <Button
                             key={action}
-                            variant={index === 0 ? "primary" : "ghost"}
+                            variant={index === 0 ? "secondary" : "ghost"}
                             fullWidth
                             onClick={() => onChoose({ quote, period, action })}
                           >

@@ -101,8 +101,8 @@ export function SectionEditor({ section }: { section: ProfileSection }) {
     <SaveTrackerProvider onSaved={onSaved}>
       {(state) => (
         <div className="space-y-8">
-          <EditorBar businessId={business.id} state={state} />
           <Screen ctx={ctx} />
+          <EditorBar businessId={business.id} state={state} />
         </div>
       )}
     </SaveTrackerProvider>

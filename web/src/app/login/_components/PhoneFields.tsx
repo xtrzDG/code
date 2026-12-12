@@ -57,7 +57,7 @@ export function PhoneFields({ destination, onUseEmail }: { destination: Destinat
           <div className="flex gap-2">
             {country ? (
               <span
-                className="flex h-9 shrink-0 items-center rounded-lg border border-line bg-surface-muted px-3 text-sm text-ink-muted tabular-nums"
+                className="flex h-11 shrink-0 items-center rounded-lg border border-line bg-surface-muted px-3 text-sm text-ink-muted tabular-nums"
                 aria-hidden
               >
                 {formatCallingCode(country.calling_code)}

@@ -6,7 +6,7 @@ import type { navigationEn } from "./navigation.en";
 export const navigationFr: Translation<typeof navigationEn> = {
   sections: {
     overview: "Vue d’ensemble",
-    inbox: "Boîte de réception",
+    inbox: "Messagerie",
     bookings: "Réservations",
     customers: "Clients",
     assistant: "Assistant",
@@ -15,7 +15,7 @@ export const navigationFr: Translation<typeof navigationEn> = {
   /** Shorter names for the phone tab bar, where a long word would not fit a fifth of the screen. */
   tabLabels: {
     overview: "Aperçu",
-    inbox: "Messages",
+    inbox: "Discussions",
     bookings: "Agenda",
   },
   descriptions: {

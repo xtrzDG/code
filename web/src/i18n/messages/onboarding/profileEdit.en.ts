@@ -29,11 +29,11 @@ export const profileEditEn = {
       text: "Where customers find you and how they call you, the languages they write in and your time zone.",
     },
     offer: {
-      title: "Offer",
+      title: "Services",
       text: "What you sell, with prices. Type it in, paste it from a spreadsheet, or bring it from your website or a menu.",
     },
     hours: {
-      title: "Hours and bookings",
+      title: "Schedule",
       text: "When you're open and how bookings work.",
     },
     people: {

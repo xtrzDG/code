@@ -73,11 +73,9 @@ export const dashboardRu: Translation<typeof dashboardEn> = {
     },
   },
   attention: {
-    title: "Ждёт вас",
     openHandoffs: "Нужен человек",
     openHandoffsHint: "Клиенты, которые ждут человека",
     questions: "Вопросы без ответа",
-    questionsHint: "Добавьте ответы, чтобы в следующий раз помощник их знал",
     open: "Открыть",
   },
   kpi: {

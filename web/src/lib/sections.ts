@@ -91,13 +91,13 @@ export const SECTION_PAGES: Record<BusinessSection, readonly PageEntry[]> = {
     // Everyone turns notifications on for their own devices; owners also manage the staff contacts.
     { page: "settings/notifications", label: "navigation.pages.settingsNotifications", roles: EVERYONE },
     { page: "settings/quick-replies", label: "navigation.pages.settingsQuickReplies", roles: OWNERS },
-    { page: "settings/calls", label: "navigation.pages.settingsCalls", roles: OWNERS },
-    { page: "settings/reviews", label: "navigation.pages.settingsReviews", roles: OWNERS },
-    { page: "settings/deposits", label: "navigation.pages.settingsDeposits", roles: OWNERS },
-    { page: "settings/integrations", label: "navigation.pages.settingsIntegrations", roles: OWNERS },
+    { page: "settings/calls", label: "navigation.pages.settingsCalls", roles: OWNERS, isAdvanced: true },
+    { page: "settings/reviews", label: "navigation.pages.settingsReviews", roles: OWNERS, isAdvanced: true },
+    { page: "settings/deposits", label: "navigation.pages.settingsDeposits", roles: OWNERS, isAdvanced: true },
+    { page: "settings/integrations", label: "navigation.pages.settingsIntegrations", roles: OWNERS, isAdvanced: true },
     { page: "settings/billing", label: "navigation.pages.settingsBilling", roles: OWNERS },
     { page: "settings/privacy", label: "navigation.pages.settingsPrivacy", roles: OWNERS },
-    { page: "settings/audit", label: "navigation.pages.settingsAudit", roles: OWNERS },
+    { page: "settings/audit", label: "navigation.pages.settingsAudit", roles: OWNERS, isAdvanced: true },
   ],
 };
 

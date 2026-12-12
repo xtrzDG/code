@@ -37,7 +37,7 @@ export function TunnelFrame({ place, direction, states, canOpen, onOpen, saveSta
       : t("tunnel.announce", { number: stepNumber(place), total: TUNNEL_STEPS.length, title: t(`tunnel.steps.${place}`) });
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas">
+    <div data-owner-page="" className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas">
       <TunnelBackdrop depth={placeIndex(place)} burst={place === FINALE} />
       <TunnelHeader
         rail={place === FINALE ? <div className="flex-1" /> : <TunnelRail place={place} states={states} canOpen={canOpen} onOpen={onOpen} />}

@@ -19,6 +19,7 @@ import { startTransition, useMemo, useState, type ReactNode } from "react";
 import type { CurrentUserView } from "@/api/types";
 import { CommandPaletteProvider } from "@/components/CommandPaletteProvider";
 import type { PaletteSearchScope } from "@/components/CommandPaletteSearch";
+import { PageDetails } from "./PhonePageInfo";
 import { AnnouncementBanner } from "@/components/help/AnnouncementBanner";
 import { HelpLink } from "@/components/help/HelpLink";
 import { HelpProvider } from "@/components/help/HelpProvider";
@@ -118,10 +119,10 @@ export function ShellFrame({
   };
 
   return (
-    <HelpProvider>
     <CommandPaletteProvider links={items.filter((item) => !item.secondary)} searchScope={searchScope}>
     <PageHelpProvider help={pageHelp}>
     <PhoneChromeProvider hasTopBar={showPhoneTopBar} hasFabSlot={showTabBar}>
+    <HelpProvider pageSlug={helpSlug} details={<PageDetails />}>
     <div
       data-shell-frame=""
       data-collapsed={collapsed || undefined}
@@ -199,9 +200,9 @@ export function ShellFrame({
         me={me}
       />
     </div>
+    </HelpProvider>
     </PhoneChromeProvider>
     </PageHelpProvider>
     </CommandPaletteProvider>
-    </HelpProvider>
   );
 }

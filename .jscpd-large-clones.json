@@ -174,13 +174,6 @@
         "web/src/components/shell/LiveStatus.tsx"
       ],
       "count": 1
-    },
-    {
-      "files": [
-        "web/src/components/ui/Drawer.tsx",
-        "web/src/components/ui/Modal.tsx"
-      ],
-      "count": 1
     }
   ]
 }

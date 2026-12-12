@@ -100,7 +100,7 @@ test.describe("on a phone", () => {
   });
 
   for (const theme of ["dark", "light"] as const) {
-    test(`the front desk pages, the page's (i) and the filters pass the audit in the ${theme} theme`, async ({
+    test(`the front desk pages, the combined page information and help drawer and the filters pass the audit in the ${theme} theme`, async ({
       page,
       owner,
     }) => {
@@ -119,9 +119,10 @@ test.describe("on a phone", () => {
           audit(page, `/b/${owner.businessId}/${path}`),
         );
       }
-      await page.getByRole("button", { name: en.chrome.pageInfo }).click();
+      await page.getByRole("banner").getByRole("button", { name: en.helpCenter.pageHelp }).click();
+      await expect(page.getByRole("dialog").getByRole("region", { name: en.chrome.pageInfo })).toBeVisible();
       await expect(page.getByRole("dialog")).toBeVisible();
-      expect(await seriousViolations(page), "the page's (i)").toEqual([]);
+      expect(await seriousViolations(page), "the combined page information and help drawer").toEqual([]);
 
       await page.goto(`/b/${owner.businessId}/bookings?view=all`);
       await page

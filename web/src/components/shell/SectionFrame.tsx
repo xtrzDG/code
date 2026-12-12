@@ -9,13 +9,13 @@
  * screen, so the frame steps aside there.
  */
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { useBusiness } from "@/components/business/BusinessContext";
 import { SectionTabs, type SectionTab } from "@/components/content/SectionTabs";
 import { IconWrench } from "@/components/icons";
-import { PageHeader, SubPages, type PagePrimaryAction } from "@/components/ui";
+import { OverflowMenu, PageHeader, SubPages, type PagePrimaryAction } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { pageBadge } from "@/lib/inboxBadges";
@@ -45,32 +45,26 @@ export function SectionFrame({
   const { business } = useBusiness();
   const role = useMemberRole();
   const counts = useAttentionCounts();
+  const router = useRouter();
   const pathname = usePathname();
   const location = businessLocation(pathname);
   const label = t(SECTION_LABELS[section]);
+  const inEditor = pathname.includes("/assistant/profile/");
   const isConversationOpen = isConversationPath(pathname);
 
   const pages = visiblePages(section, role);
-  // The advanced pages stand apart at the end: one is "Advanced", several go by their names.
-  const advanced = pages.filter((entry) => entry.isAdvanced);
-  const tabs: SectionTab[] = pages.map((entry) => ({
+  // On busy pages keep the current destination in sight, even for deep links.
+  const common = new Set(["settings", "settings/billing", "settings/team", "settings/notifications"]);
+  const more = pages.filter((entry) =>
+    entry.page !== location?.page && (entry.isAdvanced || (section === "settings" && !common.has(entry.page))),
+  );
+  const visible = pages.filter((entry) => !more.includes(entry));
+  const tabs: SectionTab[] = visible.map((entry) => ({
     href: businessPath(business.id, entry.page),
-    isApart: entry === advanced[0],
-    title: entry.isAdvanced && advanced.length === 1 ? t(entry.label) : undefined,
-    label: entry.isAdvanced ? (
+    isApart: entry.isAdvanced,
+    label: (
       <>
-        {entry === advanced[0] ? <IconWrench className="size-4" aria-hidden /> : null}
-        {advanced.length > 1 ? (
-          <span>{t(entry.label)}</span>
-        ) : (
-          <>
-            <span>{t("navigation.advanced")}</span>
-            <span className="sr-only">: {t(entry.label)}</span>
-          </>
-        )}
-      </>
-    ) : (
-      <>
+        {entry.isAdvanced ? <IconWrench className="size-4" aria-hidden /> : null}
         <span>{t(entry.label)}</span>
         <NavBadge count={pageBadge(entry.page, counts)} size="sm" />
       </>
@@ -88,12 +82,26 @@ export function SectionFrame({
           tight
         />
         {aside}
-        {tabs.length > 1 ? (
-          <SectionTabs
-            label={t("navigation.sectionPages", { section: label })}
-            tabs={tabs}
-            activeHref={location?.page ? businessPath(business.id, location.page) : undefined}
-          />
+        {!inEditor && tabs.length > 1 ? (
+          <div className="mb-5 flex min-w-0 items-center gap-2">
+            <SectionTabs
+              label={t("navigation.sectionPages", { section: label })}
+              className="mb-0 min-w-0 flex-1"
+              tabs={tabs}
+              activeHref={location?.page ? businessPath(business.id, location.page) : undefined}
+            />
+            {more.length ? (
+              <OverflowMenu
+                placement="bottom"
+                label={t("navigation.advanced")}
+                actions={more.map(({ page, label }) => ({
+                  key: page,
+                  label: t(label),
+                  onSelect: () => router.push(businessPath(business.id, page)),
+                }))}
+              />
+            ) : null}
+          </div>
         ) : null}
       </div>
       {isConversationOpen ? <h1 className="sr-only lg:hidden">{label}</h1> : null}

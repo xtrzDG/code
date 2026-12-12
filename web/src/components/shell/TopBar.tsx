@@ -20,7 +20,7 @@ const TOP_BAR_END = "top-bar-end";
  */
 export function TopBar({ signedIn = false, actions }: { signedIn?: boolean; actions?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur-md">
+    <header data-owner-header={signedIn ? "" : undefined} className="sticky top-0 z-20 border-b border-line bg-canvas/85 backdrop-blur-md">
       {/* The browser paints a page while it still reads it: without this a phone painted the bar
           before its last switches, and the bar then grew under the reader (a layout shift). React
           moves the link into the head; Chromium holds the first paint until the bar's end is read. */}

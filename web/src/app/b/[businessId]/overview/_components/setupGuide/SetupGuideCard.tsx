@@ -85,6 +85,7 @@ export function SetupGuideCard({ setup, isFinished }: { setup: SetupView; isFini
           <SetupGuideRow
             key={row.step.code}
             row={row}
+            isPrimary={setup.is_live && row.step.status === "next"}
             isOpen={row.kind === "phone" && isPhoneOpen}
             onToggle={() => setPhoneOpen((open) => !open)}
             onSkip={(isSkipped) => void actions.skip.run(row.step.code, isSkipped)}

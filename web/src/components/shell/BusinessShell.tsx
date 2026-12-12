@@ -4,8 +4,8 @@
  * The frame of /b/[businessId]/*. Once the assistant exists: six sections
  * (Overview, Inbox, Bookings, Customers, Assistant, Settings), the ones the
  * viewer's role opens, with badges where something waits; the open
- * section's pages under it in the sidebar; on phones Overview, Inbox,
- * Bookings and Assistant in the tab bar and the rest under "More". The
+ * section's pages under it in the sidebar; on owner phones Bookings, Messages,
+ * Services, Schedule and More. The
  * inbox (a list beside a conversation) uses the full width; an open
  * conversation takes the whole phone screen, its own bar on top. Before
  * that: one big "Create an AI assistant" entry, and every page shows the
@@ -28,6 +28,7 @@ import { useI18n } from "@/i18n/client";
 import { helpSlugForPage } from "@/lib/help/helpTopics";
 import { sectionBadge, pageBadge } from "@/lib/inboxBadges";
 import { ADMIN_PATH, businessLocation, businessPath, isConversationPath, type BusinessPage } from "@/lib/navigation";
+import { profileSectionPath } from "@/lib/profile/sections";
 import { SECTION_LABELS, SECTION_TAB_LABELS, canOpenPage, pageLabel, sectionOf, visiblePages, visibleSections, type BusinessSection } from "@/lib/sections";
 
 import { ApplyChangesProvider } from "../assistant/ApplyChangesContext";
@@ -38,7 +39,7 @@ import { PendingChangesBanner } from "../assistant/PendingChangesBanner";
 import { BusinessSwitcher } from "../BusinessSwitcher";
 import { UserContent } from "../ui";
 import { useBusiness } from "../business/BusinessContext";
-import { IconCalendar, IconGauge, IconInbox, IconSettings, IconShield, IconSparkles, IconUsers, type IconProps } from "../icons";
+import { IconCalendar, IconClock, IconTag, IconGauge, IconInbox, IconSettings, IconShield, IconSparkles, IconUsers, type IconProps } from "../icons";
 import { LiveEventsProvider, useAttentionCounts } from "./LiveEvents";
 import { OwnersOnlyPage } from "./OwnersOnlyPage";
 import { SetupEntry } from "./setup/SetupEntry";
@@ -70,7 +71,19 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
   const { business, isPlatformAdmin } = useBusiness();
   const role = useMemberRole();
   const counts = useAttentionCounts();
-  const current = businessLocation(usePathname())?.page ?? null;
+  const pathname = usePathname();
+  const current = businessLocation(pathname)?.page ?? null;
+  const shortcuts: ShellNavItem[] = role === "owner" ? (["offer", "hours"] as const).map((section) => {
+    const href = profileSectionPath(business.id, section);
+    return {
+      key: section, href,
+      icon: section === "offer" ? IconTag : IconClock,
+      label: t(`profileEdit.sections.${section}.title`),
+      isActive: pathname === href,
+      inTabBar: true,
+    };
+  }) : [];
+  const onShortcut = shortcuts.some((item) => item.isActive);
 
   const items: ShellNavItem[] = visibleSections(role).map((section) => {
     const pages = visiblePages(section, role);
@@ -80,13 +93,13 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
       href: businessPath(business.id, home),
       label: t(SECTION_LABELS[section]),
       icon: SECTION_ICONS[section],
-      isActive: current !== null && sectionOf(current) === section,
+      isActive: !onShortcut && current !== null && sectionOf(current) === section,
       badge: sectionBadge(
         pages.map((entry) => entry.page),
         counts,
       ),
       onPrefetch: prefetch[home],
-      inTabBar: !MORE_SECTIONS.has(section),
+      inTabBar: role === "owner" ? section === "inbox" || section === "bookings" : !MORE_SECTIONS.has(section),
       tabLabel: t(SECTION_TAB_LABELS[section] ?? SECTION_LABELS[section]),
       pages: pages.map((entry) => ({
         href: businessPath(business.id, entry.page),
@@ -98,6 +111,7 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
       })),
     };
   });
+  items.splice(items.findIndex((item) => item.key === "assistant"), 0, ...shortcuts);
   if (isPlatformAdmin) {
     items.push({ key: "admin", href: ADMIN_PATH, label: t("nav.admin"), icon: IconShield, isActive: false, secondary: true });
   }
@@ -118,7 +132,7 @@ function CabinetFrame({ children, prefetch, initialCollapsed }: { children: Reac
       me={me}
       initialCollapsed={initialCollapsed}
       context={<UserContent>{business.name}</UserContent>}
-      title={page ? t(pageLabel(page)) : undefined}
+      title={items.find((item) => item.isActive && !item.pages)?.label ?? (page ? t(pageLabel(page)) : undefined)}
       showTabBar={!isConversationPath(pathname)}
       showPhoneTopBar={!isConversationPath(pathname)}
       isWide={page === "inbox"}

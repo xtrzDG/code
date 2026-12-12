@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { useMotionPreference } from "@/components/motion/MotionPreference";
 import { ScrollRow, usePageLevel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { springTransition } from "@/lib/motion";
@@ -81,17 +82,7 @@ export function SectionTabs({
                       !active && isNested && "hover:bg-surface-muted",
                     )}
                   >
-                    {active ? (
-                      <m.span
-                        layoutId="section-tab"
-                        transition={springTransition("snappy")}
-                        aria-hidden
-                        className={cn(
-                          "absolute",
-                          isNested ? "inset-0 rounded-full bg-accent-soft" : "inset-x-0 -bottom-px h-0.5 rounded-full bg-accent-solid",
-                        )}
-                      />
-                    ) : null}
+                    {active ? <TabMarker nested={isNested} /> : null}
                     <span className="relative inline-flex items-center gap-2">{tab.label}</span>
                   </Link>
                 </li>
@@ -101,5 +92,20 @@ export function SectionTabs({
         </ScrollRow>
       </nav>
     </LayoutGroup>
+  );
+}
+
+// A status line can arrive after the tabs. In calm mode the marker must
+// stay on its link even on the first frame after the row moves.
+function TabMarker({ nested }: { nested: boolean }) {
+  const { isCalm } = useMotionPreference();
+  const className = cn(
+    "absolute",
+    nested ? "inset-0 rounded-full bg-accent-soft" : "inset-x-0 -bottom-px h-0.5 rounded-full bg-accent-solid",
+  );
+  return isCalm ? (
+    <span aria-hidden className={className} />
+  ) : (
+    <m.span layoutId="section-tab" transition={springTransition("snappy")} aria-hidden className={className} />
   );
 }

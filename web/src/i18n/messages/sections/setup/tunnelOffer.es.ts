@@ -7,6 +7,7 @@ export const tunnelOfferEs: Translation<typeof tunnelOfferEn> = {
   offer: {
     title: "¿Qué ofreces?",
     text: "Agrega lo que vendes, con precios. El asistente solo da los precios que estén aquí.",
+    importFrom: "Importar desde una web o un menú",
     sourcesLabel: "Cómo agregarlos",
     sources: {
       type: "Escribirlos a mano",

@@ -58,11 +58,9 @@ export const dashboardEs: Translation<typeof dashboardEn> = {
     },
   },
   attention: {
-    title: "Te espera",
     openHandoffs: "Esperan a una persona",
     openHandoffsHint: "Clientes que esperan a una persona",
     questions: "Preguntas sin respuesta",
-    questionsHint: "Agrega respuestas para que el asistente las sepa la próxima vez",
     open: "Abrir",
   },
   kpi: {

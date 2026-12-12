@@ -16,6 +16,22 @@ async function chooseEmail(page: Page): Promise<void> {
   await expect(page.getByRole("radio", { name: en.auth.methodEmail })).toBeChecked();
 }
 
+test("phone sign-in has full-size targets from the first tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/login");
+  await expect(page.getByLabel(en.auth.phone)).toBeVisible();
+  const targets = page.locator("select:visible, input[type=tel]:visible, input[type=email]:visible, label:visible:has(> input[type=radio]), button:visible");
+  for (const method of ["phone", "email"]) {
+    if (method === "email") await chooseEmail(page);
+    const small = await targets.evaluateAll((items) => items.filter((item) => {
+      const { height, width } = item.getBoundingClientRect();
+      return height < 44 || width < 44;
+    }).map((item) => item.tagName + " " + item.textContent?.slice(0, 24)));
+    expect(small).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+});
+
 test.describe("sign-in", () => {
   test("by phone with a German number", async ({ page }) => {
     const digits = randomMobileDigits();

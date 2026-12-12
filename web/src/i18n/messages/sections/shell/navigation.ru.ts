@@ -6,7 +6,7 @@ import type { navigationEn } from "./navigation.en";
 export const navigationRu: Translation<typeof navigationEn> = {
   sections: {
     overview: "Обзор",
-    inbox: "Входящие",
+    inbox: "Сообщения",
     bookings: "Записи",
     customers: "Клиенты",
     assistant: "Помощник",
@@ -15,7 +15,7 @@ export const navigationRu: Translation<typeof navigationEn> = {
   /** Shorter names for the phone tab bar, where a long word would not fit a fifth of the screen. */
   tabLabels: {
     overview: "Обзор",
-    inbox: "Входящие",
+    inbox: "Чаты",
     bookings: "Записи",
   },
   descriptions: {

@@ -58,11 +58,9 @@ export const dashboardEn = {
     },
   },
   attention: {
-    title: "Waiting for you",
     openHandoffs: "Waiting for a person",
     openHandoffsHint: "Customers waiting for a person",
     questions: "Questions without an answer",
-    questionsHint: "Add answers so the assistant knows them next time",
     open: "Open",
   },
   kpi: {

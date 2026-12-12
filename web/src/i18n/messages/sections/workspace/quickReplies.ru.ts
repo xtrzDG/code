@@ -17,11 +17,7 @@ export const quickRepliesRu: Translation<typeof quickRepliesEn> = {
   editLabel: "Изменить быстрый ответ «{title}»",
   delete: "Удалить",
   deleteLabel: "Удалить быстрый ответ «{title}»",
-  confirmDelete: {
-    title: "Удалить этот быстрый ответ?",
-    description: "«{title}» исчезнет из списка у всей команды.",
-    confirm: "Удалить",
-  },
+  restoreFailed: "Не удалось восстановить ответ. Проверьте, не занят ли ярлык.",
   deleted: "Быстрый ответ удалён",
   saved: "Быстрый ответ сохранён",
   editor: {

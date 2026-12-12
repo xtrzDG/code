@@ -138,7 +138,7 @@ export function ChannelCard({
         {canManage ? (
           <div className="mt-auto flex flex-wrap gap-2 pt-5">
             <Button
-              variant={isOn ? "secondary" : "primary"}
+              variant="secondary"
               size="sm"
               onClick={() => onConnect(kind)}
               isLoading={isBusy && !isOn}

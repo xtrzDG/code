@@ -74,7 +74,8 @@ for (const [locale, messages] of Object.entries(LANGUAGES)) {
     await expect(toast).toBeVisible();
 
     // Nothing is pending any more: the Assistant's button opens the same sheet, done.
-    await page.getByRole("main").getByRole("button", { name: messages.applyChanges.sheet.apply }).click();
+    await expect(page.getByRole("main").getByRole("button", { name: messages.applyChanges.sheet.apply })).toHaveCount(0);
+    await page.getByRole("main").getByRole("button", { name: messages.applyChanges.published }).click();
     await expect(sheet.getByText(messages.applyChanges.done.title)).toBeVisible();
     await sheet.getByRole("button", { name: messages.applyChanges.sheet.close, exact: true }).first().click();
     await expect(sheet).toBeHidden();

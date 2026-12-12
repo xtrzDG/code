@@ -37,6 +37,7 @@ export function ComposerActions({
     <div role="group" aria-label={t("inboxCard.actions.label")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none]">
       {canResolve ? (
         <Button
+          variant="secondary"
           className={ACTION}
           leadingIcon={<IconCheck className="size-4" aria-hidden />}
           onClick={onResolve}

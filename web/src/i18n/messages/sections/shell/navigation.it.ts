@@ -6,7 +6,7 @@ import type { navigationEn } from "./navigation.en";
 export const navigationIt: Translation<typeof navigationEn> = {
   sections: {
     overview: "Panoramica",
-    inbox: "Conversazioni",
+    inbox: "Messaggi",
     bookings: "Prenotazioni",
     customers: "Clienti",
     assistant: "Assistente",

@@ -72,6 +72,7 @@ export function ApiKeysCard() {
       description={t("apiIntegrations.apiKeys.description")}
       actions={
         <Button
+          variant="secondary"
           size="sm"
           leadingIcon={<IconPlus className="size-4" aria-hidden />}
           disabled={!data || activeCount >= data.max_keys}

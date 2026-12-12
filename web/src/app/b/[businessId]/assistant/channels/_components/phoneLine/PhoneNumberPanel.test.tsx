@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,7 +10,8 @@ import { answerGet, failure, ok, pending } from "@/test/fakeApi";
 import { renderInLocale, textsIn } from "@/test/render";
 
 import { business } from "../../../../settings/_lib/settingsFixtures";
-import type { PhoneLineView, PhoneNumberOffers, RentedPhoneNumber } from "../../_lib/phoneLine";
+import type { PhoneLineView, PhoneNumberOffers } from "../../_lib/phoneLine";
+import { AUSTIN, RENTED } from "./phoneNumberFixtures";
 import { PhoneNumberPanel } from "./PhoneNumberPanel";
 
 vi.mock("@/api/client", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() } }));
@@ -23,26 +24,6 @@ const EMPTY_LINE: PhoneLineView = {
   are_numbers_self_serve: true,
   self_serve_countries: ["US"],
   default_country_code: "US",
-};
-const PRICE = { money: { amount_minor: 500, currency_code: "GEL" }, text: "5.00 ₾", is_estimated: false };
-const AUSTIN: PhoneNumberOffers = {
-  country_code: "US",
-  number_type: "local",
-  availability: "self_serve",
-  monthly_price: PRICE,
-  offers: [{ phone_number: "+15125550142", display_number: "+1 512-555-0142", offer_token: "1767225600.AAAAAAAAAAAAAAAAAAAAAA", locality: "Austin", region: "TX" }],
-};
-const RENTED: RentedPhoneNumber = {
-  phone_number: "+15125550142",
-  display_number: "+1 512-555-0142",
-  country_code: "US",
-  number_type: "local",
-  locality: "Austin",
-  monthly_price: PRICE,
-  status: "active",
-  is_attached: true,
-  has_answering_agent: true,
-  rented_at: 1,
 };
 const COUNTRIES = {
   display_language: "en",
@@ -61,9 +42,9 @@ function answer(line: PhoneLineView, offers: PhoneNumberOffers = AUSTIN) {
   });
 }
 
-function renderPanel(canManage = true, onChanged = vi.fn()) {
+function renderPanel(canManage = true, onChanged = vi.fn(), profile = business) {
   renderInLocale(
-    <BusinessProvider business={business} me={me}>
+    <BusinessProvider business={profile} me={me}>
       <PhoneNumberPanel canManage={canManage} onChanged={onChanged} />
     </BusinessProvider>,
   );
@@ -78,6 +59,44 @@ describe("the phone card's number from us", () => {
     vi.mocked(api.GET).mockReset();
     vi.mocked(api.POST).mockReset();
     vi.mocked(api.DELETE).mockReset();
+  });
+
+  it("looks up the business city only after opening and never chooses a number", async () => {
+    answer(EMPTY_LINE);
+    renderPanel(true, vi.fn(), { ...business, country_code: "US", city: " Austin " });
+    const user = userEvent.setup();
+    const open = await screen.findByText(t("phoneNumbers.panel.getNumber"));
+    const searches = () => (vi.mocked(api.GET).mock.calls as unknown[][]).filter(([path]) => path === OFFERS_PATH);
+    expect(searches()).toHaveLength(0);
+    await user.click(open);
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(await dialog.findByText("+1 512-555-0142")).toBeTruthy();
+    expect(searches()).toHaveLength(1);
+    expect(searches()[0]?.[1]).toMatchObject({ params: { query: { country: "US", city: "Austin" } } });
+    await user.selectOptions(dialog.getByLabelText(t("phoneNumbers.dialog.country")), "GE");
+    expect((dialog.getByLabelText(t("phoneNumbers.dialog.city"), { exact: false }) as HTMLInputElement).value).toBe("");
+    expect(dialog.queryByText("+1 512-555-0142")).toBeNull();
+    expect(api.POST).not.toHaveBeenCalled();
+  });
+
+  it("drops a late local suggestion when the owner has edited the city", async () => {
+    let resolve!: (value: unknown) => void;
+    const late = new Promise((done) => { resolve = done; });
+    answerGet((path) => {
+      if (path === LINE_PATH) return ok(EMPTY_LINE);
+      if (path === OFFERS_PATH) return late;
+      return pending();
+    });
+    renderPanel(true, vi.fn(), { ...business, country_code: "US", city: "Austin" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByText(t("phoneNumbers.panel.getNumber")));
+    const dialog = within(await screen.findByRole("dialog"));
+    const city = dialog.getByLabelText(t("phoneNumbers.dialog.city"), { exact: false });
+    expect((city as HTMLInputElement).value).toBe("Austin");
+    await user.clear(city);
+    await act(async () => resolve(await ok(AUSTIN)));
+    expect(dialog.queryByText("+1 512-555-0142")).toBeNull();
+    expect(api.POST).not.toHaveBeenCalled();
   });
 
   it("finds numbers near the city written and shows their monthly price", async () => {
