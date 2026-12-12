@@ -10,7 +10,7 @@ help article "Using the AI assistant responsibly"
 (`docs/help/en/ai-use-guidance.md`, Italian `docs/help/it/ai-use-guidance.md`);
 staff training is `docs/security/ai-literacy.md`.
 
-Reviewed: 2026-11-03. Review with every release that touches the AI
+Reviewed: 2026-12-12. Review with every release that touches the AI
 features (the pull request template's "AI features" item: prompts, tools,
 models, the voice agent, anything that analyses callers or customers) and
 at least once a year. `tests/legal/test_ai_act_assessment.py` fails when
@@ -112,6 +112,12 @@ Businesses receive the deployer guidance for their own staff
 (`docs/help/en/ai-use-guidance.md`): disclosure, limits, checking the
 assistant's answers, human oversight (pausing it, switching tools off,
 taking over a conversation) and what to tell staff and callers.
+
+The review of provider failures covers fallback responses, unavailable
+summaries, handoff and operator notifications. A failure is reported by
+service and cause. It changes neither the purpose of the interaction nor
+the attributes analysed about people. Staff must check the source record
+where an automated summary is unavailable.
 
 ## Sign-off
 

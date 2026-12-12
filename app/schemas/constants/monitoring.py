@@ -137,6 +137,9 @@ class PlatformSignal(StrEnum):
 
     LLM_CALL = "llm_call"
     LLM_ERROR = "llm_error"
+    OPENAI_ACCOUNT_BLOCKED = "openai_account_blocked"
+    ANTHROPIC_ACCOUNT_BLOCKED = "anthropic_account_blocked"
+    ELEVENLABS_ACCOUNT_BLOCKED = "elevenlabs_account_blocked"
     OTP_CAP_TRIP = "otp_cap_trip"
     VOICE_API_CALL = "voice_api_call"
     VOICE_API_ERROR = "voice_api_error"

@@ -71,6 +71,7 @@
     "notifications.call_report.missed_call_title": "Пропущенный звонок · {business}",
     "notifications.call_report.caller_line": "Звонил: {caller} · {when}",
     "notifications.call_report.hidden_number": "скрытый номер",
+    "notifications.call_report.summary_unavailable": "Резюме ИИ недоступно. Можно прочитать расшифровку звонка.",
     "notifications.call_report.result_line": "Итог: {outcome}",
     "notifications.call_report.booking_line": "Запись: {when}, гостей: {party}",
     "notifications.call_report.unverified_line": "Проверьте: помощник упомянул {values}, а этого нет в данных вашего заведения.",

@@ -71,6 +71,7 @@
     "notifications.call_report.missed_call_title": "Llamada perdida · {business}",
     "notifications.call_report.caller_line": "Llamó: {caller} · {when}",
     "notifications.call_report.hidden_number": "número oculto",
+    "notifications.call_report.summary_unavailable": "El resumen de IA no está disponible. Puedes leer la transcripción de la llamada.",
     "notifications.call_report.result_line": "Resultado: {outcome}",
     "notifications.call_report.booking_line": "Reserva: {when}, personas: {party}",
     "notifications.call_report.unverified_line": "Revisa esto: el asistente mencionó {values}, que no está en los datos de tu negocio.",

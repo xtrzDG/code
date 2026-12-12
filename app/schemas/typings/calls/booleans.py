@@ -4,6 +4,7 @@ Example:
     is_enabled: IsCallSummaryEnabled = True
 """
 
+HasSpokenCallTranscript = bool
 # The call's summary reached the caller's customer memory.
 IsCallRemembered = bool
 # The owner turned the recording of the business's calls on (off by

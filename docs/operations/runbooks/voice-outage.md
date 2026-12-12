@@ -39,6 +39,8 @@ The alert's detail line names both figures:
 
 ## Check
 
+One explicit ElevenLabs account or credit refusal triggers the next check even at low volume. Check the ElevenLabs API key and available credits. Transient throttles retain the existing threshold.
+
 1. status.elevenlabs.io and Zadarma's notices (my.zadarma.com, support).
 2. Sentry: 401 from ElevenLabs means `ELEVENLABS_API_KEY` was revoked;
    region errors mean `ELEVENLABS_API_BASE_URL` points outside the EU

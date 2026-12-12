@@ -105,3 +105,7 @@ answers, not lost ones.
   five-minute check, /status shows the chat channels down; a fast
   provider answers the next visitor, the circuit closes and the alert
   resolves).
+
+A single platform credential or credit refusal also triggers the next alert check, including when another model answers the customer. Its detail names the provider. Check the key, project, invoice status and remaining credits in that provider account. Menu import, speech-to-text, indexing and query embeddings contribute to the model-call error rate. An ordinary rate limit follows the error-rate threshold.
+
+OpenAI documents the separate 429 codes for organization, project and API-key hard spend limits, the usage tier and prepaid credits in its [spend limits guide](https://developers.openai.com/api/docs/guides/spend-limits). Compare the key and project used by the affected service with the configured limit.

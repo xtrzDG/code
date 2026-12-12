@@ -71,6 +71,7 @@
     "notifications.call_report.missed_call_title": "Appel manqué · {business}",
     "notifications.call_report.caller_line": "Appelant : {caller} · {when}",
     "notifications.call_report.hidden_number": "numéro masqué",
+    "notifications.call_report.summary_unavailable": "Le résumé IA est indisponible. Vous pouvez lire la transcription de l’appel.",
     "notifications.call_report.result_line": "Résultat : {outcome}",
     "notifications.call_report.booking_line": "Réservation : {when}, personnes : {party}",
     "notifications.call_report.unverified_line": "À vérifier : l’assistant a mentionné {values}, qui ne figure pas dans les informations de votre établissement.",

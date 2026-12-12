@@ -65,16 +65,18 @@ class CallAdaptersContainer(containers.DeclarativeContainer):
     # The process's CircuitBreakerContract (the provider resilience).
     circuit_breaker: Dependency[object] = Dependency()
 
+    signal_counter = Singleton(
+        BucketSignalCounterAdapter,
+        buckets=rate_limit_buckets,
+        wall_clock=time_provider.microsecond_wall_clock,
+    )
+
     # Every ElevenLabs API call through its circuit, counted with its
     # failures (voice_health).
     elevenlabs_client: Singleton[GuardedElevenLabsClient] = Singleton(
         GuardedElevenLabsClient,
         inner_client=clients.elevenlabs_client,
-        signal_counter=Singleton(
-            BucketSignalCounterAdapter,
-            buckets=rate_limit_buckets,
-            wall_clock=time_provider.microsecond_wall_clock,
-        ),
+        signal_counter=signal_counter,
         circuit_breaker=circuit_breaker,
         circuit=Callable(provider_circuit, OutboundProvider.ELEVENLABS),
     )

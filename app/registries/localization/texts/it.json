@@ -101,6 +101,7 @@
     "notifications.call_report.missed_call_title": "Chiamata persa · {business}",
     "notifications.call_report.caller_line": "Chiamante: {caller} · {when}",
     "notifications.call_report.hidden_number": "numero nascosto",
+    "notifications.call_report.summary_unavailable": "Il riepilogo IA non è disponibile. Puoi leggere la trascrizione della chiamata.",
     "notifications.call_report.result_line": "Esito: {outcome}",
     "notifications.call_report.booking_line": "Prenotazione: {when}, persone: {party}",
     "notifications.call_report.unverified_line": "Da verificare: l'assistente ha citato {values}, che non risulta nei dati della tua attività.",

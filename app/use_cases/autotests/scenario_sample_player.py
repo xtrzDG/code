@@ -55,6 +55,7 @@ from app.utilities.assembly.llm_costs import (
     DEFAULT_LLM_TOKEN_PRICES,
     estimate_llm_cost,
 )
+from app.utilities.assembly.owner_check_judging import missing_semantic_verdict
 from app.utilities.assembly.scenario_checks import check_scenario_run
 
 
@@ -167,14 +168,18 @@ class ScenarioSamplePlayer:
         )
         owner_check: OwnerCheckSpec | None = input_data.scenario.owner_check
         if owner_check is not None:
-            # The owner's own check is decided by its expectation, not scored.
             decision: OwnerCheckDecision = self._owner_check_judge.decide(
                 owner_check, replies, input_data.business.owner_language
             )
             check_failures.extend(decision.failures)
+            outcome = (
+                AutotestOutcome.FAILED if check_failures else AutotestOutcome.PASSED
+            )
+            if missing_semantic_verdict(f.code for f in decision.failures):
+                outcome = AutotestOutcome.ERRORED
             return build_scenario_result(
                 input_data,
-                AutotestOutcome.FAILED if check_failures else AutotestOutcome.PASSED,
+                outcome,
                 transcript=transcript,
                 check_failures=check_failures,
                 cost=CostMicroUsd(cost + int(decision.cost)),

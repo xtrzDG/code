@@ -17,7 +17,9 @@ from openai.types.responses import (
 )
 from openai.types.shared_params import Reasoning
 
+from app.clients.openai.openai_account_errors import check_openai_account
 from app.contracts.llm_clients import OpenAiResponsesClientContract
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
 from app.schemas.typings.platform.strings import PlatformIdentifier
@@ -99,7 +101,7 @@ class OpenAiResponsesClient(OpenAiResponsesClientContract):
                 ),
             )
         except openai.AuthenticationError as error:
-            raise ExternalServiceError(
+            raise AiProviderAccountError(
                 "OpenAI rejected the API key or project."
             ) from error
         except openai.PermissionDeniedError as error:
@@ -111,6 +113,7 @@ class OpenAiResponsesClient(OpenAiResponsesClientContract):
                 f"OpenAI does not serve model {model}."
             ) from error
         except openai.RateLimitError as error:
+            check_openai_account(error)
             raise ExternalServiceError("OpenAI rate limit or quota reached.") from error
         except (openai.BadRequestError, openai.UnprocessableEntityError) as error:
             raise ExternalServiceError(
@@ -121,6 +124,7 @@ class OpenAiResponsesClient(OpenAiResponsesClientContract):
                 f"OpenAI is unavailable (HTTP {error.status_code})."
             ) from error
         except openai.APIStatusError as error:
+            check_openai_account(error)
             raise ExternalServiceError(
                 f"OpenAI returned HTTP {error.status_code}."
             ) from error
@@ -143,7 +147,7 @@ class OpenAiResponsesClient(OpenAiResponsesClientContract):
                 try:
                     self._sdk_client = self._sdk_factory()
                 except openai.OpenAIError as error:
-                    raise ExternalServiceError(
+                    raise AiProviderAccountError(
                         "OpenAI is not configured: set OPENAI_API_KEY."
                     ) from error
 

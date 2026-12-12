@@ -215,7 +215,6 @@ class AdaptersContainer(containers.DeclarativeContainer):
     messenger_channel_adapter = channels.messenger_channel_adapter
     instagram_channel_adapter = channels.instagram_channel_adapter
 
-    # --- Language models.
     openai_llm_adapter: Singleton[OpenAiLlmAdapter] = Singleton(
         OpenAiLlmAdapter,
         client=clients.openai_responses_client,
@@ -235,7 +234,7 @@ class AdaptersContainer(containers.DeclarativeContainer):
         build_routing_llm_adapter,
         openai_adapter=openai_llm_adapter, anthropic_adapter=anthropic_llm_adapter,
         circuit_breaker=circuit_breaker, scripted_adapter=offline_llm_adapter,
-        settings=config.app_settings,
+        settings=config.app_settings, signal_counter=calls.signal_counter,
     )  # fmt: skip
     # The quality journal (Langfuse, or nothing without keys): here, not in
     # FacilitatorsContainer, as the LLM adapter below decorates every call.
@@ -246,7 +245,7 @@ class AdaptersContainer(containers.DeclarativeContainer):
     # Customer media: storage, downloads, speech-to-text, photos for models.
     media: MediaAdaptersContainer = Container(  # type: ignore[assignment]
         MediaAdaptersContainer, clients=clients, config=config,
-        llm_adapter=routing_llm_adapter,
+        llm_adapter=routing_llm_adapter, signal_counter=calls.signal_counter,
     )  # fmt: skip
     # Every model call traced (Langfuse) ...
     traced_llm_adapter: Singleton[TracingLlmAdapter] = Singleton(
@@ -288,6 +287,7 @@ class AdaptersContainer(containers.DeclarativeContainer):
         MenuExtractionAdapter,
         client=clients.openai_responses_client,
         page_fetcher=clients.safe_http_fetcher,
+        signal_counter=signal_counter,
         model_id=Callable(
             select_menu_extraction_model_id,
             settings=config.app_settings,

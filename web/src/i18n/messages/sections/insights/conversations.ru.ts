@@ -32,6 +32,7 @@ export const conversationsRu: Translation<typeof conversationsEn> = {
     playError: "Не удалось загрузить запись: голосовой сервис не отвечает. Попробуйте через минуту.",
     playRetry: "Повторить",
     summary: "Краткое содержание",
+    summaryUnavailable: "Резюме ИИ недоступно. Можно прочитать расшифровку звонка.",
     transcript: "Расшифровка звонка",
     noTranscript: "Для этого звонка нет расшифровки.",
     guard: {
