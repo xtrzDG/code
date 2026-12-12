@@ -41,7 +41,15 @@ class StaffLinkTarget(StrEnum):
     ACCOUNT_SECURITY = "account_security"
     PRIVACY = "privacy"
     INTEGRATIONS = "integrations"
+
+
+class DocumentLinkTarget(StrEnum):
+    """A private destination in the signed token, projected onto a v1 cabinet target."""
+
     DOCUMENTS = "documents"
+
+
+type SignedLinkTarget = StaffLinkTarget | DocumentLinkTarget
 
 
 class StaffTextStyle(StrEnum):

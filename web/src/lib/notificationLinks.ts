@@ -75,8 +75,11 @@ export function linkTargetPath(view: StaffLinkView): string {
       return view.value_report_id
         ? `${businessPath(business, "overview/reports")}?report=${encodeURIComponent(view.value_report_id)}`
         : businessPath(business, "overview/reports");
-    // A milestone's celebration and the activation reminders.
     case "overview":
+      // Document reminders use the public overview target so older clients can open them.
+      if (view.opens_documents === true && view.is_expired === false) {
+        return `${businessPath(business, "settings/documents")}#document-exceptions`;
+      }
       return businessPath(business, "overview");
     case "setup":
       return setupPath(business);
@@ -92,8 +95,6 @@ export function linkTargetPath(view: StaffLinkView): string {
     // A download of the business's full export: where exports are made.
     case "privacy":
       return businessPath(business, "settings/privacy");
-    case "documents":
-      return `${businessPath(business, "settings/documents")}#document-exceptions`;
     // A webhook switched off after failures: where it is switched on again.
     case "integrations":
       return businessPath(business, "settings/integrations");

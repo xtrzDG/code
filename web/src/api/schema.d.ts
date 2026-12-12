@@ -6806,6 +6806,15 @@ export interface components {
             occurred_at: number;
         };
         /**
+         * AdminAlertCodeV1
+         * @description Closed set of codes understood by existing /v1/admin/system clients.
+         *
+         *     A new monitor must have a separate response field. Never extend the
+         *     published list in place: older cabinets translate only these values.
+         * @enum {string}
+         */
+        AdminAlertCodeV1: "dead_jobs" | "inbound_backlog" | "outbound_failures" | "llm_errors" | "handoff_spike" | "tool_errors" | "stale_worker" | "otp_cap_trips" | "quality_drop" | "spend_spike" | "spend_budget" | "backfill_stalled" | "answer_budget_fast_burn" | "answer_budget_slow_burn" | "api_budget_fast_burn" | "api_budget_slow_burn" | "worker_down" | "bulk_personal_data" | "tenant_hopping" | "failed_sign_in_checks" | "audit_chain_broken" | "voice_health" | "spend_budget_stop" | "missed_job_runs" | "payment_mismatch" | "webhook_signature_failures" | "storage_errors" | "api_latency" | "backup_failed" | "tenant_sms_volume" | "otp_conversion" | "tenant_payment_declines" | "booking_spike" | "cancellation_spike" | "whatsapp_quality" | "campaign_opt_outs";
+        /**
          * AdminClientPage
          * @description One page of clients; `next_cursor` is None on the last page.
          *
@@ -7001,6 +7010,7 @@ export interface components {
             database_bytes?: number | null;
             /** Dead Jobs */
             dead_jobs: components["schemas"]["DeadJobTally"][];
+            document_extraction_alert?: components["schemas"]["AlertStateDetails"] | null;
             /** Expiring Credentials */
             expiring_credentials: components["schemas"]["ChannelIssueView"][];
             /** Is Backup Overdue */
@@ -7015,11 +7025,38 @@ export interface components {
             workers: components["schemas"]["WorkerPulseView"][];
         };
         /**
-         * AlertStateView
+         * AlertStateDetails
          * @description A platform alert that fires now, or whose last episode ended within a day.
          */
+        AlertStateDetails: {
+            /** Detail */
+            detail: string;
+            /** Figure */
+            figure: number;
+            /** Fired At */
+            fired_at: number;
+            /** Notification Count */
+            notification_count: number;
+            /** Notified At */
+            notified_at?: number | null;
+            /** Resolved At */
+            resolved_at?: number | null;
+            /** Runbook */
+            runbook: string;
+            severity: components["schemas"]["IncidentSeverity"];
+            status: components["schemas"]["PlatformAlertStatus"];
+            /** Summary */
+            summary: string;
+            /** Threshold */
+            threshold: number;
+            unit: components["schemas"]["AlertUnit"];
+        };
+        /**
+         * AlertStateView
+         * @description An alert from the original, closed vocabulary of the v1 dashboard.
+         */
         AlertStateView: {
-            code: components["schemas"]["PlatformAlertCode"];
+            code: components["schemas"]["AdminAlertCodeV1"];
             /** Detail */
             detail: string;
             /** Figure */
@@ -17363,69 +17400,6 @@ export interface components {
             user_id?: string | null;
         };
         /**
-         * PlatformAlertCode
-         * @description What the platform alerts job watches (ops/alerts/*.yaml has each rule's
-         *     threshold, window and runbook).
-         *
-         *     DEAD_JOBS: queued jobs ran out of attempts. INBOUND_BACKLOG: a customer
-         *     message waits for a worker. OUTBOUND_FAILURES: replies and staff
-         *     notifications fail for good. LLM_ERRORS: model calls fail. HANDOFF_SPIKE:
-         *     far more conversations go to people than usual. TOOL_ERRORS: assistant
-         *     tools fail. STALE_WORKER: a worker of the current release stopped
-         *     beating. OTP_CAP_TRIPS: a platform cap refused login codes.
-         *     QUALITY_DROP: the judge's scores of real conversations fell against the
-         *     week before (production quality). SPEND_SPIKE: today's provider spend
-         *     is far above the daily mean of the week before. SPEND_BUDGET: today's
-         *     provider spend passed 80 % of the platform's daily budget.
-         *     BACKFILL_STALLED: a post-deploy data task has not finished within a
-         *     day of becoming due (docs/operations/deploys.md).
-         *     ANSWER_BUDGET_FAST_BURN, ANSWER_BUDGET_SLOW_BURN: the error budget of
-         *     "answered within 60 s" burns 14.4 times too fast over 1 h and 5 min, or
-         *     6 times over 6 h and 30 min; API_BUDGET_FAST_BURN, API_BUDGET_SLOW_BURN
-         *     the same for API availability (docs/operations/slo.md).
-         *     WORKER_DOWN: no background worker wrote its pulse for five minutes,
-         *     seen from outside the workers too (the API's pipeline watchdog and
-         *     GET /healthz/pipeline): customers' messages are not answered.
-         *     BULK_PERSONAL_DATA: one business exported or erased personal data more
-         *     than 20 times in an hour. TENANT_HOPPING: one platform admin entered or
-         *     changed more than 10 businesses in an hour. FAILED_SIGN_IN_CHECKS: more
-         *     than 50 wrong sign-in codes in an hour for one destination (a phone, an
-         *     e-mail address, a person's second factor). AUDIT_CHAIN_BROKEN: the
-         *     daily check found an audit hash chain broken (an entry changed,
-         *     removed or put in). VOICE_HEALTH: calls of the voice platform's API
-         *     fail, or its finished-call reports stopped while the 7 days before
-         *     expect calls at this time of day. SPEND_BUDGET_STOP: today's provider
-         *     spend reached the share of the daily budget where every assistant
-         *     stops calling the model (PLATFORM_DAILY_SPEND_STOP_PERCENT).
-         *     MISSED_JOB_RUNS: a periodic job has not succeeded within its interval
-         *     and grace (its heartbeat in `periodic_job_heartbeats`, not Sentry).
-         *     PAYMENT_MISMATCH: the daily reconciliation found payments whose status
-         *     at Flitt or Stripe differs from the platform's record.
-         *     WEBHOOK_SIGNATURE_FAILURES: a burst of webhook deliveries refused as
-         *     unsigned, badly signed or stale (a secret out of step, or probing).
-         *     STORAGE_ERRORS: the database or the object storage failed requests and
-         *     jobs. API_LATENCY: too many API requests took longer than 2 s.
-         *     BACKUP_FAILED: the last off-site backup failed, or none succeeded for
-         *     26 hours. TENANT_SMS_VOLUME: a business passed its hourly SMS volume
-         *     (an alert at 60, refused from 200: SMS pumping through a tenant).
-         *     OTP_CONVERSION: most login codes of the last hour were never used
-         *     (SMS pumping through sign-in). TENANT_PAYMENT_DECLINES: the payments
-         *     of one business were declined 5 times within two hours (card testing
-         *     through the platform's payment pages; from 10 its new payment pages
-         *     are refused).
-         *     BOOKING_SPIKE, CANCELLATION_SPIKE: one business got more new bookings,
-         *     or more cancellations, in an hour than its hourly cap of either (fake
-         *     bookings holding every slot, or a mass cancellation). WHATSAPP_QUALITY:
-         *     Meta flagged or downgraded a business's WhatsApp number, lowered a
-         *     template's quality, paused or disabled a template, or moved one into
-         *     the marketing category (the number risks a restriction).
-         *     CAMPAIGN_OPT_OUTS: a business's campaign was held for review because
-         *     too many of the customers it wrote to asked for no more messages
-         *     (ABUSE-05).
-         * @enum {string}
-         */
-        PlatformAlertCode: "dead_jobs" | "inbound_backlog" | "outbound_failures" | "llm_errors" | "document_extraction_unavailable" | "handoff_spike" | "tool_errors" | "stale_worker" | "otp_cap_trips" | "quality_drop" | "spend_spike" | "spend_budget" | "backfill_stalled" | "answer_budget_fast_burn" | "answer_budget_slow_burn" | "api_budget_fast_burn" | "api_budget_slow_burn" | "worker_down" | "bulk_personal_data" | "tenant_hopping" | "failed_sign_in_checks" | "audit_chain_broken" | "voice_health" | "spend_budget_stop" | "missed_job_runs" | "payment_mismatch" | "webhook_signature_failures" | "storage_errors" | "api_latency" | "backup_failed" | "tenant_sms_volume" | "otp_conversion" | "tenant_payment_declines" | "booking_spike" | "cancellation_spike" | "whatsapp_quality" | "campaign_opt_outs";
-        /**
          * PlatformAlertStatus
          * @description Whether a platform alert fires right now or its last episode is over.
          * @enum {string}
@@ -19265,7 +19239,7 @@ export interface components {
          *     Link targets live only in signed links, never in stored documents.
          * @enum {string}
          */
-        StaffLinkTarget: "conversation" | "lead" | "booking" | "notifications" | "report" | "overview" | "setup" | "channels" | "share" | "billing" | "account_security" | "privacy" | "integrations" | "documents";
+        StaffLinkTarget: "conversation" | "lead" | "booking" | "notifications" | "report" | "overview" | "setup" | "channels" | "share" | "billing" | "account_security" | "privacy" | "integrations";
         /**
          * StaffLinkView
          * @description Where a link leads, for the cabinet to open (it maps the target to its
@@ -19290,6 +19264,11 @@ export interface components {
             is_expired: boolean;
             /** Lead Id */
             lead_id?: string | null;
+            /**
+             * Opens Documents
+             * @default false
+             */
+            opens_documents: boolean;
             target: components["schemas"]["StaffLinkTarget"];
             /** Value Report Id */
             value_report_id?: string | null;

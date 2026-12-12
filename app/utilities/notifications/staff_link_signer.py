@@ -27,7 +27,11 @@ from uuid import UUID
 from typed_time_provider import Microseconds
 
 from app.contracts.notification_utilities import StaffLinkSignerContract
-from app.schemas.constants.notifications import StaffLinkTarget
+from app.schemas.constants.notifications import (
+    DocumentLinkTarget,
+    SignedLinkTarget,
+    StaffLinkTarget,
+)
 from app.schemas.dto.notifications.staff_links import StaffLinkClaims
 from app.schemas.typings.bookings.prefixed_id import BookingId, LeadId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
@@ -48,7 +52,7 @@ MICROSECONDS_PER_SECOND: int = 1_000_000
 PAYLOAD_FORMAT: str = "!B16sB16sI"
 PAYLOAD_LENGTH: int = struct.calcsize(PAYLOAD_FORMAT)
 NO_TARGET_ID: bytes = bytes(16)
-TARGET_CODES: dict[StaffLinkTarget, int] = {
+TARGET_CODES: dict[SignedLinkTarget, int] = {
     StaffLinkTarget.CONVERSATION: 1,
     StaffLinkTarget.LEAD: 2,
     StaffLinkTarget.BOOKING: 3,
@@ -62,9 +66,9 @@ TARGET_CODES: dict[StaffLinkTarget, int] = {
     StaffLinkTarget.ACCOUNT_SECURITY: 11,
     StaffLinkTarget.PRIVACY: 12,
     StaffLinkTarget.INTEGRATIONS: 13,
-    StaffLinkTarget.DOCUMENTS: 14,
+    DocumentLinkTarget.DOCUMENTS: 14,
 }
-TARGETS_BY_CODE: dict[int, StaffLinkTarget] = {
+TARGETS_BY_CODE: dict[int, SignedLinkTarget] = {
     code: target for target, code in TARGET_CODES.items()
 }
 
@@ -148,7 +152,7 @@ class StaffLinkSigner(StaffLinkSignerContract):
         _version, business, code, target_id, expires = struct.unpack(
             PAYLOAD_FORMAT, payload
         )
-        target: StaffLinkTarget | None = TARGETS_BY_CODE.get(code)
+        target: SignedLinkTarget | None = TARGETS_BY_CODE.get(code)
         if target is None:
             return None
 
@@ -184,7 +188,7 @@ def target_id_bytes(claims: StaffLinkClaims) -> bytes:
 
 def build_claims(
     business_id: BusinessId,
-    target: StaffLinkTarget,
+    target: SignedLinkTarget,
     target_id: bytes,
     expires_at: Microseconds,
 ) -> StaffLinkClaims:

@@ -6,7 +6,7 @@ from app.contracts.notifications import (
     StaffAlertTextsContract,
 )
 from app.contracts.owner_emails import OwnerAccountEmailFacilitatorContract
-from app.schemas.constants.notifications import StaffLinkTarget
+from app.schemas.constants.notifications import DocumentLinkTarget
 from app.schemas.constants.users import BusinessMemberRole
 from app.schemas.domain.accounting_documents import AccountingDocument
 from app.schemas.domain.businesses import BusinessDocument
@@ -103,7 +103,7 @@ class DocumentReminders:
         ]
         alert = StaffAlert(
             business_id=business.id,
-            target=StaffLinkTarget.DOCUMENTS,
+            target=DocumentLinkTarget.DOCUMENTS,
             tag=PushNotificationTag(marker),
             subject=StaffAlertSubject(marker),
             recipient_user_ids=owners,
