@@ -10,6 +10,7 @@ export const tunnelTeamRu: Translation<typeof tunnelTeamEn> = {
     current: "Уже получают уведомления",
     remove: "Удалить: {name}",
     add: "Добавить человека",
+    emailAndContinue: "Указать мою почту и продолжить",
     me: "Я",
     by: {
       whatsapp: "в WhatsApp",

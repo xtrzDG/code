@@ -23,7 +23,7 @@ const LABELS: Record<BookingActionKey | "edit", MessageKey> = {
 /**
  * The buttons under a booking's details: one main action (confirm a
  * request; once the booking has started, mark it completed; otherwise
- * edit) and the rest under "More", cancelling last. "Completed" and
+ * move a future visit) and the rest under "More", cancelling last. "Completed" and
  * "No-show" wait for the start time. While the booking is ahead, "More"
  * also ends the guest's booking links sent so far (a forwarded link).
  */

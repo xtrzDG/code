@@ -11,6 +11,7 @@ export const tunnelTeamEn = {
     current: "Already notified",
     remove: "Remove {name}",
     add: "Add someone",
+    emailAndContinue: "Use my email and continue",
     me: "Me",
     by: {
       whatsapp: "on WhatsApp",
