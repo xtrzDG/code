@@ -24,7 +24,7 @@ import { unwrap } from "@/api/result";
 import { useQuery } from "@/api/useQuery";
 import type { KnowledgeItemDetails, KnowledgeItemKind, Schema } from "@/api/types";
 import { useI18n } from "@/i18n/client";
-import { blankOfferRow, editOfferRow, initialOfferRows, offerSave, pastedOfferRows, savedOfferRow, type TunnelOfferRow } from "@/lib/tunnel/offer";
+import { blankOfferRow, editOfferRow, initialOfferRows, offerSave, pendingPriceOf, pastedOfferRows, savedOfferRow, type TunnelOfferRow } from "@/lib/tunnel/offer";
 import { browserStorage, exampleKeyOf, readDoneExamples, rememberDoneExample } from "@/lib/tunnel/offerMemory";
 import type { PastedOffer } from "@/lib/tunnel/offerPaste";
 
@@ -35,7 +35,7 @@ import { useLineSaves } from "../useLineSaves";
 
 export type RowStatus = LineSaveStatus;
 
-export type OfferRowPatch = Partial<Pick<TunnelOfferRow, "title" | "price" | "duration" | "kind">>;
+export type OfferRowPatch = Partial<Pick<TunnelOfferRow, "title" | "price" | "duration" | "kind" | "replacementRates">>;
 
 export function useOfferRows(
   businessId: string,
@@ -69,6 +69,19 @@ export function useOfferRows(
   const items = knowledge.data?.items;
   if (rows === null && items && knowledge.updatedAt > loadedAfter) {
     setRows(initialOfferRows(items, examples, currency, { done: readDoneExamples(browserStorage(), businessId), isStepCompleted }));
+  }
+  // After publication refresh the quoted prices without replacing a line
+  // the owner is still typing. A save acknowledges its own price immediately.
+  const [lastItems, setLastItems] = useState(items);
+  if (items && items !== lastItems) {
+    setLastItems(items);
+    if (rows) {
+      const fresh = new Map(items.map((item) => [item.id, item]));
+      setRows(rows.map((row) => {
+        const item = row.id ? fresh.get(row.id) : undefined;
+        return item ? { ...row, pendingPrice: pendingPriceOf(item, currency) } : row;
+      }));
+    }
   }
   const shown = rows ?? [];
 

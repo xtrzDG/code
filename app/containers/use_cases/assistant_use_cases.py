@@ -152,6 +152,9 @@ class AssistantUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[AssistantVersionActivation, AssistantVersionDocument]
     ] = Factory(
         ActivateAssistantVersionUseCase,
+        offer_price_locks=registries.offer_price_locks,
+        knowledge_item_repo=repositories.knowledge_item_repo,
+        unit_of_work=adapters.storage_unit_of_work,
         check_go_live_readiness=check_go_live_readiness_use_case,
         remove_voice_agent=voice_use_cases.remove_voice_agent_use_case,
         business_repo=repositories.business_repo,

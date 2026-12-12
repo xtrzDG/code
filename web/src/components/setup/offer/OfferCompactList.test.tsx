@@ -159,3 +159,21 @@ describe("the offer on a phone, once it is long", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 });
+
+it("labels existing foreign prices in their stored currency in both folded and editable views", async () => {
+  const user = userEvent.setup();
+  const rows = SALON.map((entry, i) => i === 0 ? { ...entry, price: "15000", sourcePrice: { currency_code: "JPY", price_minor: 15000 } } : entry);
+  try {
+    onPhone(true);
+    const { unmount } = renderOffer(fakeTable(rows));
+    await user.click(screen.getByRole("button", { name: /^Services: 5/ }));
+    expect(screen.getByRole("button", { name: /15000 JPY/ })).toBeTruthy();
+    unmount();
+    onPhone(false);
+    renderOffer(fakeTable(rows));
+    const price = screen.getByRole("textbox", { name: /JPY.*1$/ }) as HTMLInputElement;
+    expect(price.value).toBe("15000");
+    expect(price.readOnly).toBe(true);
+    expect(screen.getByRole("button", { name: "Set a price in GEL" })).toBeTruthy();
+  } finally { vi.restoreAllMocks(); }
+});

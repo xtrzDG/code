@@ -15,6 +15,7 @@ from app.schemas.constants.billing import (
 from app.schemas.constants.businesses import ServiceMode
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.catalog.plan_quotes import QuotedMoney
+from app.schemas.dto.rental_charge_estimate import RentalChargeEstimate
 from app.schemas.dto.subscription_lifecycle import CancelSubscriptionRequest
 from app.schemas.typings.billing.booleans import (
     IsAutoDebitActive,
@@ -276,6 +277,7 @@ class BillingOverview(ImmutableDTO):
     does_trial_start_at_go_live: IsTrialStartingAtGoLive = False
     subscription: SubscriptionView | None = None
     usage: PackageUsageView | None = None
+    next_number_rental: RentalChargeEstimate | None = None
     invoices: list[InvoiceView] = Field(default_factory=list[InvoiceView])
 
 

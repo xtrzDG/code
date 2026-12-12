@@ -10,6 +10,7 @@
 
 import Link from "next/link";
 
+import { useToday } from "@/components/insights/useToday";
 import { IconArrowRight } from "@/components/icons";
 import { Alert, Button, ButtonLink, Field, Input } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
@@ -30,6 +31,7 @@ export function HoursEdit({ ctx }: { ctx: StepContext }) {
   const { t, locale } = useI18n();
   const zoneLabel = useTimeZoneLabel(locale);
   const step = useHoursEdit(ctx);
+  const today = useToday(ctx.wizard.timezone);
   const currency = ctx.wizard.currency_code;
 
   return (
@@ -42,11 +44,10 @@ export function HoursEdit({ ctx }: { ctx: StepContext }) {
             </h2>
             <p className="text-sm text-ink-subtle">{t("profileEdit.hours.timezone", { timezone: zoneLabel(ctx.wizard.timezone) })}</p>
           </div>
-          {step.takesBookings ? (
-            <ButtonLink href={`${businessPath(ctx.businessId, "assistant/knowledge")}/resources?add=day-off`} variant="secondary" size="sm">
-              {t("profileEdit.hours.addDayOff")}
-            </ButtonLink>
-          ) : null}
+          {step.takesBookings ? <p className="text-sm text-ink-muted">{t("profileEdit.hours.appliesNote")}</p> : null}
+          <ButtonLink href={`${businessPath(ctx.businessId, "assistant/knowledge")}/resources?add=day-off`} variant="secondary" size="sm" className="min-h-11">
+            {t("profileEdit.hours.addDayOff")}
+          </ButtonLink>
           {step.isHoursSuggested ? (
             <Alert
               title={t("profileEdit.hours.suggestedTitle")}
@@ -60,7 +61,7 @@ export function HoursEdit({ ctx }: { ctx: StepContext }) {
             </Alert>
           ) : null}
           <div className="rounded-2xl bg-surface/85 backdrop-blur-sm">
-            <HoursEditor days={step.days} onChange={step.setDays} errors={step.hourErrors} />
+            <HoursEditor today={today} days={step.days} onChange={step.setDays} errors={step.hourErrors} />
           </div>
           {step.noHours ? (
             <p className="text-sm text-danger" role="alert">

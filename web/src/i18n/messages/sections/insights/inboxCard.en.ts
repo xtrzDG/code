@@ -103,5 +103,6 @@ export const inboxCardEn = {
     confirm: "Resolve",
   },
   resolved: "Marked as resolved. The assistant answers this customer again.",
+  undoSuperseded: "Someone has resolved this conversation again. Refresh it to see its current status.",
   reopened: "The handoff is open again. The assistant stays silent until it is resolved.",
 } as const;

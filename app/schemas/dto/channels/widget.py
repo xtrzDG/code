@@ -70,6 +70,7 @@ class WidgetGreetingView(ImmutableDTO):
     language: LanguageTag
     text: WidgetGreetingText
     direction: TextDirection
+    disclosure: WidgetGreetingText | None = None
 
 
 class WidgetStarterQuestionView(ImmutableDTO):

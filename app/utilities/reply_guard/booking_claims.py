@@ -22,8 +22,10 @@ from app.schemas.domain.conversations import ToolCallRecord
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.utilities.localization.language_tags import base_language_code
 from app.utilities.reply_guard.booking_claim_markers import (
+    BOOKED_OPENINGS,
     BOOKING_CLAIM_PHRASES,
     CONDITION_WORDS,
+    MEMBERSHIP_AUDIENCE,
     NEGATION_WORDS,
 )
 from app.utilities.reply_guard.number_word_lexicon import fold_word
@@ -124,7 +126,7 @@ def find_unbacked_booking_claims(
             continue
 
         words: list[str] = [fold_word(word) for word in WORD_PATTERN.findall(sentence)]
-        kinds: set[str] = claimed_kinds(words, phrases, conditions)
+        kinds: set[str] = claimed_kinds(words, phrases, conditions, codes)
         if any(not EARLIER_BACKING[kind] & earlier_tools for kind in kinds):
             claims.append(sentence[:MAX_CLAIM_LENGTH])
 
@@ -135,6 +137,7 @@ def claimed_kinds(
     words: list[str],
     phrases: tuple[tuple[str, ...], ...],
     conditions: tuple[tuple[str, ...], ...],
+    language_codes: tuple[str, ...],
 ) -> set[str]:
     """
     What the sentence says is done (booked, moved, cancelled): its phrases
@@ -145,6 +148,11 @@ def claimed_kinds(
         return set()
 
     kinds: set[str] = set()
+    opening = tuple(words[:2])
+    if any(
+        opening in BOOKED_OPENINGS.get(code, ()) for code in language_codes
+    ) and not MEMBERSHIP_AUDIENCE.match(" ".join(words[2:4])):
+        kinds.add(BOOKED)
     for phrase in phrases:
         start: int = contains(words, phrase)
         if start >= 0 and (start == 0 or words[start - 1] not in NEGATION_WORDS):

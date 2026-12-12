@@ -7,6 +7,8 @@ clamped to the month's length, counted from the rental day each time, so
 a number taken on the 31st never drifts to the 28th for good).
 """
 
+from collections.abc import Iterator
+
 from typed_time_provider import Microseconds
 
 from app.schemas.constants.billing import SubscriptionStatus
@@ -34,12 +36,20 @@ def month_bounds(
 ) -> tuple[Microseconds, Microseconds]:
     """Start and end of the rental month that begins at `billed_until`."""
 
+    bounds = next(rental_months(number, timezone), None)
+    if bounds is None:
+        raise ValueError(f"Rented number {number.id} has no rental month left.")
+    return bounds
+
+
+def rental_months(
+    number: PhoneNumberDocument, timezone: TimezoneName
+) -> Iterator[tuple[Microseconds, Microseconds]]:
+    """Unsettled periods anchored to the original local rental day."""
     for months in range(MONTHS_BOUND):
         start: Microseconds = add_calendar_months(number.rented_at, months, timezone)
         if start >= number.billed_until:
-            return start, add_calendar_months(number.rented_at, months + 1, timezone)
-
-    raise ValueError(f"Rented number {number.id} has no rental month left.")
+            yield start, add_calendar_months(number.rented_at, months + 1, timezone)
 
 
 def decide_rental_month(

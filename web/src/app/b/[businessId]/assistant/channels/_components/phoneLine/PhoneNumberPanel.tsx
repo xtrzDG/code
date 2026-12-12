@@ -13,19 +13,23 @@ import { useState } from "react";
 
 import { useBusiness, useBusinessFormat } from "@/components/business/BusinessContext";
 import { IconPhone } from "@/components/icons";
-import { Badge, Button, ErrorState, LoadingRegion, Skeleton, useToast } from "@/components/ui";
+import { Button, ErrorState, LoadingRegion, Skeleton, useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { countryName } from "@/lib/countries";
 
 import { numberInText, rentedNumberState, type PhoneNumberRequest, type RentedPhoneNumber } from "../../_lib/phoneLine";
 import { usePhoneLine, usePhoneLineActions } from "../../_lib/usePhoneLine";
+import type { Schema } from "@/api/types";
+import { PhoneAnswerAction } from "./PhoneAnswerAction";
 import { GetNumberDialog } from "./GetNumberDialog";
 
 export function PhoneNumberPanel({
   canManage,
   showGetNumber = true,
   onChanged,
+  onReconnect,
 }: {
+  onReconnect?: () => void;
   canManage: boolean;
   /** False while the phone channel is connected with the business's own number. */
   showGetNumber?: boolean;
@@ -51,7 +55,7 @@ export function PhoneNumberPanel({
   }
 
   if (data.rented_number) {
-    return <RentedNumber number={data.rented_number} />;
+    return <RentedNumber number={data.rented_number} action={data.answer_action ?? null} canManage={canManage} businessId={business.id} onReconnect={onReconnect} />;
   }
   if (data.open_request) {
     return (
@@ -103,24 +107,31 @@ export function PhoneNumberPanel({
   );
 }
 
-function RentedNumber({ number }: { number: RentedPhoneNumber }) {
+function RentedNumber({ number, action, canManage, businessId, onReconnect }: {
+  number: RentedPhoneNumber; action: Schema<"PhoneAnswerAction"> | null; canManage: boolean; businessId: string; onReconnect?: () => void;
+}) {
   const { t, locale } = useI18n();
   const { money } = useBusinessFormat();
   const price = money(number.monthly_price.money.amount_minor, number.monthly_price.money.currency_code);
   const place = [number.locality, countryName(number.country_code, locale)].filter(Boolean).join(", ");
-  const state = rentedNumberState(number);
+  const state = action === "billing" ? "phoneNumbers.panel.billingNeeded"
+    : action === "reconnect" ? "phoneNumbers.panel.channelNeeded"
+    : action === "publish" ? "phoneNumbers.panel.waitsForPublish"
+    : action === "enable" ? "phoneNumbers.panel.off"
+    : rentedNumberState(number);
   return (
-    <section aria-label={t("phoneNumbers.panel.rentedTitle")} className="mt-4 space-y-2 rounded-xl border border-line bg-surface-muted/60 px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-ink-subtle">{t("phoneNumbers.panel.rentedTitle")}</p>
-        <Badge tone={state === "phoneNumbers.panel.answering" ? "success" : "neutral"}>{t(state)}</Badge>
-      </div>
+    <section aria-label={t("phoneNumbers.panel.rentedTitle")} className="mt-4 min-w-0 max-w-full space-y-2 rounded-xl border border-line bg-surface-muted/60 px-4 py-3 [overflow-wrap:anywhere]">
+      <p className="text-xs text-ink-subtle">{t("phoneNumbers.panel.rentedTitle")}</p>
+      <p className={state === "phoneNumbers.panel.answering" ? "text-sm font-medium text-success" : "text-sm font-medium text-ink"}>
+        {t(state)}
+      </p>
       <p className="text-lg font-semibold tracking-wide text-ink" dir="ltr">
         {number.display_number}
       </p>
       <p className="text-sm text-ink-muted">
         {place} · {t("phoneNumbers.panel.monthly", { price })}
       </p>
+      {action && canManage ? <PhoneAnswerAction businessId={businessId} action={action} onReconnect={onReconnect} /> : null}
       <p className="text-xs text-ink-subtle">{t("phoneNumbers.panel.callsOnly")}</p>
       {number.status === "active" ? <p className="text-xs text-ink-subtle">{t("phoneNumbers.panel.giveBackHint")}</p> : null}
     </section>

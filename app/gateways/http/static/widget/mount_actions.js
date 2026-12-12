@@ -230,6 +230,7 @@
       stopPolling();
       state.sessionKey = replaceSessionKey();
       forgetConversation();
+      canIdentifyOpening = true;
       setConfirmingRestart(false);
       saveHistory();
       renderLog();
@@ -249,6 +250,8 @@
     }
 
     function forgetConversation() {
+      openingReply = null;
+      canIdentifyOpening = false;
       // The stream and its ticket belonged to the previous visitor key.
       closeStream();
       state.streamTicket = null;

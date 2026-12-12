@@ -47,6 +47,7 @@ read_request_body = build_json_body_dependency(PhoneNumberRequestBody)
 
 def build_phone_number_router(
     current_user: CurrentUserDependency,
+    enable_phone_answering_operator: OperatorContract[PhoneLineQuery, PhoneLineView],
     get_phone_line_operator: OperatorContract[PhoneLineQuery, PhoneLineView],
     search_phone_numbers_operator: OperatorContract[
         PhoneNumberOfferQuery, PhoneNumberOfferList
@@ -92,6 +93,20 @@ def build_phone_number_router(
         language: str | None = None,
     ) -> PhoneLineView:
         return get_phone_line_operator.operate(
+            PhoneLineQuery(
+                user_id=user_id,
+                business_id=parse_business_id(business_id),
+                display_language=parse_language_parameter(language),
+            )
+        )
+
+    @router.post(f"{PHONE_LINE_PATH}/answer", dependencies=[Depends(idempotent)])
+    def enable_phone_answering(
+        business_id: str,
+        user_id: Annotated[UserId, Depends(current_user)],
+        language: str | None = None,
+    ) -> PhoneLineView:
+        return enable_phone_answering_operator.operate(
             PhoneLineQuery(
                 user_id=user_id,
                 business_id=parse_business_id(business_id),

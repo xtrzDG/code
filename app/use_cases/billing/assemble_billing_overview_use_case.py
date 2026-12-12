@@ -4,6 +4,7 @@ from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.catalog_registries import ExchangeRateRegistryContract
 from app.contracts.localization_utilities import LocalizedTextResolverContract
+from app.contracts.phone_numbers import PhoneNumberRepoContract
 from app.contracts.registries import PlanRegistryContract
 from app.contracts.repositories.billing_repositories import (
     InvoiceRepoContract,
@@ -13,7 +14,6 @@ from app.contracts.repositories.billing_repositories import (
 )
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.billing import (
-    InvoiceStatus,
     SetupOption,
     SubscriptionStatus,
 )
@@ -27,20 +27,17 @@ from app.schemas.dto.billing import Money, PlanDefinition
 from app.schemas.dto.billing_cabinet import (
     BillingOverview,
     BillingOverviewSource,
-    InvoiceView,
     PackageUsageView,
     SubscriptionView,
 )
 from app.schemas.dto.billing_ledger import PackageUsageTotals
-from app.schemas.dto.catalog.plan_quotes import QuotedMoney
 from app.schemas.typings.billing.booleans import IsPriceEstimated
-from app.schemas.typings.billing.constrained_integers import (
-    MoneyAmountMinor,
-)
 from app.schemas.typings.localization.constrained_strings import (
     CurrencyCode,
     LanguageTag,
 )
+from app.use_cases.billing.billing_overview_invoices import overview_invoices
+from app.use_cases.billing.number_rentals.next_rental_charge import next_rental_charge
 from app.use_cases.shared.billing_records import (
     find_current_subscription,
     is_trial_available,
@@ -59,15 +56,12 @@ from app.use_cases.shared.trial_subscriptions import (
     is_trial_due_at_go_live,
 )
 from app.utilities.billing.billing_periods import find_usage_window
-from app.utilities.billing.invoice_lines import word_invoice_line
 from app.utilities.billing.voice_packages import (
     voice_overage_in_window,
     voice_package_history,
 )
 from app.utilities.localization.babel_locales import require_babel_locale
 from app.utilities.money.money_math import multiply_money
-
-MAX_LISTED_INVOICES: int = 50
 
 
 class AssembleBillingOverviewUseCase(
@@ -89,6 +83,7 @@ class AssembleBillingOverviewUseCase(
         self,
         subscription_repo: SubscriptionRepoContract,
         invoice_repo: InvoiceRepoContract,
+        phone_number_repo: PhoneNumberRepoContract,
         usage_event_repo: UsageEventRepoContract,
         onboarding_request_repo: OnboardingRequestRepoContract,
         plan_registry: PlanRegistryContract,
@@ -97,6 +92,7 @@ class AssembleBillingOverviewUseCase(
         wall_clock: WallClock[Microseconds],
     ) -> None:
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
+        self._phone_number_repo = phone_number_repo
         self._invoice_repo: InvoiceRepoContract = invoice_repo
         self._usage_event_repo: UsageEventRepoContract = usage_event_repo
         self._onboarding_request_repo: OnboardingRequestRepoContract = (
@@ -124,7 +120,7 @@ class AssembleBillingOverviewUseCase(
         )
         invoices: list[InvoiceDocument] = self._invoice_repo.list_by_business(
             business.id
-        )[:MAX_LISTED_INVOICES]
+        )
         currency_code: CurrencyCode = (
             subscription.currency_code
             if subscription is not None
@@ -133,6 +129,14 @@ class AssembleBillingOverviewUseCase(
                 business.plan_key,
                 business.currency_code,
             )
+        )
+        next_number_rental = next_rental_charge(
+            business,
+            self._phone_number_repo.find_held(business.id),
+            subscription,
+            invoices,
+            self._exchange_rate_registry,
+            language,
         )
         return BillingOverview(
             business_id=business.id,
@@ -160,7 +164,8 @@ class AssembleBillingOverviewUseCase(
                 or subscription.status is SubscriptionStatus.INCOMPLETE
                 else self._view_usage(business, subscription, language)
             ),
-            invoices=[self._view_invoice(invoice, language) for invoice in invoices],
+            next_number_rental=next_number_rental,
+            invoices=overview_invoices(invoices, language),
         )
 
     def _view_subscription(
@@ -258,32 +263,4 @@ class AssembleBillingOverviewUseCase(
                 is_estimated,
                 language,
             ),
-        )
-
-    def _view_invoice(
-        self,
-        invoice: InvoiceDocument,
-        language: LanguageTag,
-    ) -> InvoiceView:
-        def money(amount_minor: MoneyAmountMinor) -> QuotedMoney:
-            return quote_money(
-                Money(amount_minor=amount_minor, currency_code=invoice.currency_code),
-                False,
-                language,
-            )
-
-        return InvoiceView(
-            id=invoice.id,
-            kind=invoice.kind,
-            description=word_invoice_line(invoice, language),
-            amount=money(invoice.amount_minor),
-            status=invoice.status,
-            period_start=invoice.period_start,
-            period_end=invoice.period_end,
-            issued_at=invoice.created_at,
-            number=invoice.number,
-            tax=money(invoice.tax_minor) if invoice.tax_minor else None,
-            tax_rate_basis_points=invoice.tax_rate_basis_points,
-            paid_at=invoice.paid_at,
-            is_receipt_available=invoice.status is InvoiceStatus.PAID,
         )

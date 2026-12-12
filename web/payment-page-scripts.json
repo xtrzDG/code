@@ -2,6 +2,10 @@
   "pages": {
     "/b/[businessId]/settings/billing": [
       {
+        "path": "static/chunks/05t-ibda71xi2.js",
+        "integrity": "sha384-fFXCaJABCVj8ffGiCtQ2/qRQv1LyPcb90g4DSg+kFwSRAVsvsxXluW+rs8cBW9Ru"
+      },
+      {
         "path": "static/chunks/06r7mo_ahsxag.js",
         "integrity": "sha384-OG/uCRr9YAZJJB3r4A0Mssz22zoyaJnqvytWjDx2Ooo+Cf1t/MlzyYwgSAWU8E+Q"
       },
@@ -10,8 +14,12 @@
         "integrity": "sha384-w1OChgUsMz6Qk5chKcfnqibG8VNLM2FcpIoMlpX/PTNfc9SE68eLEzTKv7bV3aY7"
       },
       {
-        "path": "static/chunks/11uylkj0f4g8a.js",
-        "integrity": "sha384-myXgJFkJC3v/F2MBHsVVhxG5MpiocC2MlcIk7xl6vHO1GtD1VaLT9sKMs7y9M9p0"
+        "path": "static/chunks/0lrrwqhw_4vgv.js",
+        "integrity": "sha384-pGfOwOpLVkWTCSC+maj3eBrim1ta9nIGBuKxGdmSuxBtjBYl8TnNieNyYREno1cA"
+      },
+      {
+        "path": "static/chunks/0r57cogivlb6k.js",
+        "integrity": "sha384-cZmRqLeRpQWGs0zM9Z0GRpf1AAwTX7TYh5xMN0Xc94KpZLKp9P+IkiQIeXtOqbnV"
       },
       {
         "path": "static/chunks/15yb9m1g21ba4.js",
@@ -46,10 +54,6 @@
         "integrity": "sha384-zCN26p04j6+eUkyU9fqfGV5s3LZS3FjUmW+66yWuHJ87xDD+dAGbWm7pgbr3AcZC"
       },
       {
-        "path": "static/chunks/21nl5xszhi54_.js",
-        "integrity": "sha384-DBCp8he92OdCbbUk/16OGVuKSHWhrrFckYRW2MWRt/PDX404+Pm7f8zKgbcuu6GB"
-      },
-      {
         "path": "static/chunks/2_s2il5fumhjn.js",
         "integrity": "sha384-eI7bQmPH4yv6gIW72tT2LGp49znxpyvXicot4TFpKSvSHfZLxTn+f3XL1FtkM1Mu"
       },
@@ -70,6 +74,10 @@
         "integrity": "sha384-eC3puOQm2rZjDWMV1KURCz39/LelYbXN3Q9bRNr1/3h5OsdnrxAAf7xym/Q/SIbx"
       },
       {
+        "path": "static/chunks/2n6e1-damdobb.js",
+        "integrity": "sha384-DsELebQ/NEIBNJtSg5Mpj4IGBpjwo/egxQ7HQX0sc37qRj7rtaiGaczg4VG+PhmD"
+      },
+      {
         "path": "static/chunks/2rmtxf62xs5in.js",
         "integrity": "sha384-k/e11Hyfnj1Q4upR67BaFhMxVQkCwUWqRJwTCGlpnihxWI+M4Z4o4FOwCGPzT6Fb"
       },
@@ -80,10 +88,6 @@
       {
         "path": "static/chunks/3azgk88jl4oor.js",
         "integrity": "sha384-tCJZbjqiYjW5w/IhufHk6EOVF5pee3Jy6BGxwfk04Kt8GjtHj4gA8VaGQVylCxFc"
-      },
-      {
-        "path": "static/chunks/3cjojy8uxduy3.js",
-        "integrity": "sha384-a3MNE4SrAVy980hTJZAoqbVDXy49yWWkvQm5PQjGrj9MSIW523ecGWsQ/RkXLHJd"
       },
       {
         "path": "static/chunks/3dmbveky39m6q.js",

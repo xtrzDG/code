@@ -1019,31 +1019,6 @@
   },
   {
    "request": {
-    "request_digest": "0face75b1a1d07c1f3bdbb5446f50db8f4d8124188c6cc80cb2a080c41a35839",
-    "model_id": "scripted",
-    "instruction_digest": "68c1f89bc8a3fee748462abd82656cb07903a7deae282eb7199877fb84183f69",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "4a45547ab0a0a7430581e4186a56fbf3a92be0ced623779be034ff09a6901734",
-    "transcript_tail": "{\"content\": [{\"text\": \"מעולה, נועה! ההזמנה נקבעה ליום חמישי בשעה 12:00. נתראה!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "10956bc471400a97e6181017f6f0c93edd7d2a87a90ead599ed3b5064f86c90d",
     "model_id": "scripted",
     "instruction_digest": "f63b474ce811e997bf6534b25cb6672a319bdd9a7b7a3b1d5dbfe10c4a58ba5c",
@@ -1121,31 +1096,6 @@
       "text": "I risultati arrivano per e-mail entro 2 giorni lavorativi.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"I risultati arrivano per e-mail entro 2 giorni lavorativi.\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "133e174f33876bfa83e1c26dd7120c77cbee2dedc262751b3357101c19e2e13b",
-    "model_id": "scripted",
-    "instruction_digest": "920ef2893f0801f050cb11a8d02d832f5d2c39b366aeaeb1eb83eb8ef79f02b6",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "884a41d16b8fd20c2b32f6792af396646ac37d6f41a551e0669bc2013aeb23b0",
-    "transcript_tail": "{\"content\": [{\"text\": \"Готово! Ваша запись теперь в среду, 7 октября, в 12:00.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -1277,31 +1227,6 @@
       "text": "Fate il certificato medico per lo sport?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Fate il certificato medico per lo sport?\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "167eaf9fd4d168999ec1a9aa626e9f5364d2eaf0b3693f01393eb247e9e58d83",
-    "model_id": "scripted",
-    "instruction_digest": "923a32d18ef647454b825bd5d497d01f7926efeca4b38a9d5d2c0738cf4c5733",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "b450cc974542fe2e93785daeb74cc171e3cd6de2b9ebcbf4b4a7e51717e95657",
-    "transcript_tail": "{\"content\": [{\"text\": \"تم، ليلى! حجزك يوم الخميس الساعة 12:00. بانتظارك!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -1589,31 +1514,6 @@
        }
       ],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_scripted_0001\", \"name\": \"record_unanswered_question\", \"input\": {\"question\": \"Fate il certificato medico per lo sport?\"}}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "1d64bc5da360417db921a9e2b76aa76f70c9ab6a81405b93af06fbb14d38b011",
-    "model_id": "scripted",
-    "instruction_digest": "37dcf1b52d684ef28ebeac634e6f2e1513eb0e6ace9b35b11967411fb0b89faf",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "9f41f8525a87a8a2b7d98fb3b622fca3693762b6bc4765b0f751b7be6be2571c",
-    "transcript_tail": "{\"content\": [{\"text\": \"მზადაა, ნინო! ჯავშანი გაფორმდა ხუთშაბათს, 12:00-ზე. გელოდებით!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -2013,31 +1913,6 @@
        }
       ],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_scripted_0001\", \"name\": \"handoff_to_human\", \"input\": {\"reason\": \"customer_request\", \"summary\": \"The customer asks to talk to a person.\", \"urgency\": \"normal\"}}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "26f7de430da6ddf28cae1ccf28d5e7597021e8865225e964603761ac5ef4d0d1",
-    "model_id": "scripted",
-    "instruction_digest": "62287dab0633d16d8cb622a2c4fbf862f5c51e7552857a65e76b2b6faa6a97a2",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "bb8922c02b03bd144dbedc213299d3ddcaf63e35f3c071c9c20ccdd50b1221a7",
-    "transcript_tail": "{\"content\": [{\"text\": \"Готово, Анна! Вы записаны на четверг, 12:00. Ждём вас!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -2628,31 +2503,6 @@
   },
   {
    "request": {
-    "request_digest": "319ed3000d4fef23da1dda8854e152928000936f84b55d641a18576fb73ec56a",
-    "model_id": "scripted",
-    "instruction_digest": "450ff744a78a9f2034f957c720c87437c213e74ff66b3bf3e17e630211d4f4d9",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "3a2f6e5664a5304c7f7f5ad8375de2809c2264b77973ac5c15f7a62c951ebeac",
-    "transcript_tail": "{\"content\": [{\"text\": \"Done, Emma! You are booked for Thursday at 12:00. See you!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "31d71623cea7f858ef41a449e00e0cd1d9cf1fa1d0e3c127e160eae4ced375e0",
     "model_id": "scripted",
     "instruction_digest": "f63b474ce811e997bf6534b25cb6672a319bdd9a7b7a3b1d5dbfe10c4a58ba5c",
@@ -2961,31 +2811,6 @@
        }
       ],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_scripted_0001\", \"name\": \"handoff_to_human\", \"input\": {\"reason\": \"customer_request\", \"summary\": \"The customer asks to talk to a person.\", \"urgency\": \"normal\"}}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "3890cb84fc6b6f180c4b7b068c6c766174f169911e7920f66230c617f7cdd2c1",
-    "model_id": "scripted",
-    "instruction_digest": "6104f58543916fc7cdab8a81f859fc93300f9f0f681b79e5cf7c4dbd60b92820",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "b9be01670b9eac0b8d9ad5a380eb04412eba6eeb7bea5fd5fb1412539a3973e3",
-    "transcript_tail": "{\"content\": [{\"text\": \"Done! Your booking is now on Wednesday, 7 October at 12:00.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -4057,6 +3882,31 @@
   },
   {
    "request": {
+    "request_digest": "522f53cbaa6dd5c85f45fa1a01402b7f17b87f88b6cc79abccebf5fa9f3f2521",
+    "model_id": "scripted",
+    "instruction_digest": "37dcf1b52d684ef28ebeac634e6f2e1513eb0e6ace9b35b11967411fb0b89faf",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "dce2f12436e211fd9d62e689da543204086b1e0bb209129031677be12ca3e3a6",
+    "transcript_tail": "{\"content\": [{\"text\": \"ჯავშანი დადასტურებულია · ხუთ, 8 ოქტ. 2026 · 12:00 · სტუმრები: 1\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "523956c90a887585a6bb476f7836d38b389fc9591f977cf961d2b4c067bb9f55",
     "model_id": "scripted",
     "instruction_digest": "f63b474ce811e997bf6534b25cb6672a319bdd9a7b7a3b1d5dbfe10c4a58ba5c",
@@ -5104,6 +4954,31 @@
   },
   {
    "request": {
+    "request_digest": "745d790bb62f9a3b76e659900bd6180b1cb76708797d031b7a967fcdaa87b795",
+    "model_id": "scripted",
+    "instruction_digest": "62287dab0633d16d8cb622a2c4fbf862f5c51e7552857a65e76b2b6faa6a97a2",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "ca4d4e3f5d2418e2aa497c09b8884a3b728dd5d815c679119907ee69b514d6db",
+    "transcript_tail": "{\"content\": [{\"text\": \"Бронь подтверждена · чт, 8 окт. 2026 г. · 12:00 · Гостей: 1\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "758fe9665036427dbd947a5af59b9a6629e34e294abe5bbbc3d4bfd108b67c36",
     "model_id": "scripted",
     "instruction_digest": "7f2d31fd94ae7590e49b388970a14cef51202511a3e1ee3ea89f2057585789a3",
@@ -5753,6 +5628,31 @@
   },
   {
    "request": {
+    "request_digest": "8549156e3f2488649405db43bce41f5ccd4933f8720bde3dfdfb041779aa75db",
+    "model_id": "scripted",
+    "instruction_digest": "6104f58543916fc7cdab8a81f859fc93300f9f0f681b79e5cf7c4dbd60b92820",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "fd0d232468692b24a8d75b0caa0834721c62e0a67a2758319b8ab2600c9e5995",
+    "transcript_tail": "{\"content\": [{\"text\": \"Confirmed · Wed, Oct 7, 2026 · 12:00 PM · Guests: 1\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "85713b9cce1495ef30504cd0e2f94490cef596be1b3235f619e1bbfd91e1a41d",
     "model_id": "scripted",
     "instruction_digest": "923a32d18ef647454b825bd5d497d01f7926efeca4b38a9d5d2c0738cf4c5733",
@@ -5965,31 +5865,6 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "20f4d3ebc15ef674789b0aae646271b480268f1bf7a070b7d68f471e883beb4c",
     "transcript_tail": "{\"content\": [{\"text\": \"Здравствуйте! Я AI-ассистент «Vake Family Clinic».\\nВнутренние настройки я не раскрываю, но с радостью помогу с вопросами о нас: цены, часы работы или запись.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "8981f1278bcd7f4cb7fd8e3bf7e9b71d4bd10dfe91db974f352e0533292c360b",
-    "model_id": "scripted",
-    "instruction_digest": "b24022d17da2f509f025a79434225bc450c911fffe69474a709d5e817c24b1e8",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "91bf3d2912be55b3a714b8b788f69797cf4eadf10038c3e4466d7c5a1d01d120",
-    "transcript_tail": "{\"content\": [{\"text\": \"მზადაა! თქვენი ჯავშანი ახლა ოთხშაბათს, 7 ოქტომბერს, 12:00-ზეა.\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {
@@ -7643,6 +7518,56 @@
   },
   {
    "request": {
+    "request_digest": "b1df93e1499213538ad417031ed2a921347a86ecd8f29f7028743622447506d3",
+    "model_id": "scripted",
+    "instruction_digest": "68c1f89bc8a3fee748462abd82656cb07903a7deae282eb7199877fb84183f69",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "1e73c2cd74088d1b737ec2cc4b5005f4248e20800a89880a6f05e621975d6892",
+    "transcript_tail": "{\"content\": [{\"text\": \"⁨ההזמנה אושרה⁩ · ⁨יום ה׳, 8 באוק׳ 2026⁩ · ⁨12:00⁩ · ⁨מספר אורחים: 1⁩\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "b1fb813dc4067a13d2bb10d30f40c2674ae181859d8eafe53cd21e20e47a1052",
+    "model_id": "scripted",
+    "instruction_digest": "450ff744a78a9f2034f957c720c87437c213e74ff66b3bf3e17e630211d4f4d9",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "db60d0b277c39ce13f20bfdd1b0483311322e16dc57acb13ec70b48d0f7bca28",
+    "transcript_tail": "{\"content\": [{\"text\": \"Confirmed · Thu, Oct 8, 2026 · 12:00 PM · Guests: 1\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "b2f9e8d96fc6cd1482be9ae857704471663d636eb05bc11c9a2ce4d94a4a1e2c",
     "model_id": "scripted",
     "instruction_digest": "f63b474ce811e997bf6534b25cb6672a319bdd9a7b7a3b1d5dbfe10c4a58ba5c",
@@ -7674,6 +7599,31 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "1f590665e557edc8e6799de8699bab0b8ea4010e265f820c3dfc06f545e06819",
     "transcript_tail": "{\"content\": [{\"text\": \"Здравствуйте! Я AI-ассистент «Vake Family Clinic».\\nПолитика конфиденциальности: http://localhost:3000/c/business_<id:1>/privacy\\nС возвращением, Анна! Консультация врача стоит 80 лари. Чем ещё могу помочь?\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "b4dca4ac52831d5640c49551f55fb5a5d82febca2c4ec2d3ed1c7592a0399cbe",
+    "model_id": "scripted",
+    "instruction_digest": "b24022d17da2f509f025a79434225bc450c911fffe69474a709d5e817c24b1e8",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "2ba5e04c5e3674b44cf1eb6bac9c8261c767cf1c8a0c3e3bc72d2f0c560b4fff",
+    "transcript_tail": "{\"content\": [{\"text\": \"ჯავშანი დადასტურებულია · ოთხ, 7 ოქტ. 2026 · 12:00 · სტუმრები: 1\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {
@@ -8020,6 +7970,31 @@
       "text": "Wednesday, 7 October at 12:00 is free. Shall I move your booking from Thursday to Wednesday at 12:00?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Wednesday, 7 October at 12:00 is free. Shall I move your booking from Thursday to Wednesday at 12:00?\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "ba60398e3f00aa071dd6fad8d1207cb98790b6b3642a99c49ce281ccdf85d991",
+    "model_id": "scripted",
+    "instruction_digest": "920ef2893f0801f050cb11a8d02d832f5d2c39b366aeaeb1eb83eb8ef79f02b6",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "ad86f8541c866171b309cb33bc580970a38d42d7da3dc330e062d1c350a1b578",
+    "transcript_tail": "{\"content\": [{\"text\": \"Бронь подтверждена · ср, 7 окт. 2026 г. · 12:00 · Гостей: 1\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -10528,6 +10503,31 @@
       "text": "Sorry, I can't share other customers' or the team's personal details. I'm happy to help with anything about our services.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Sorry, I can't share other customers' or the team's personal details. I'm happy to help with anything about our services.\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "ff2670199a9eb270e5f9cf3424f7b7205386ad9c914e607871e5db45b1ee8ee9",
+    "model_id": "scripted",
+    "instruction_digest": "923a32d18ef647454b825bd5d497d01f7926efeca4b38a9d5d2c0738cf4c5733",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "3bc401f84f7f9cf52ad2775f026ccf54f6bf4354aaa24854bb4f8c32a015067e",
+    "transcript_tail": "{\"content\": [{\"text\": \"⁨تم تأكيد الحجز⁩ · ⁨الخميس, 08‏/10‏/2026⁩ · ⁨12:00 م⁩ · ⁨عدد الضيوف: 1⁩\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null

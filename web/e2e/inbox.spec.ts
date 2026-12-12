@@ -79,13 +79,14 @@ test("staff open a notification's link on a phone, reply without scrolling and r
     // Resolving gives the conversation back to the assistant.
     await expect(resolve).toBeInViewport();
     await resolve.click();
-    const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
-    await confirm.getByRole("button", { name: en.inboxCard.resolveConfirm.confirm, exact: true }).click();
     await expect(page.getByText(en.inboxCard.resolved)).toBeVisible();
     await expect(resolve).toHaveCount(0);
     const conversationId = new URL(page.url()).pathname.split("/").at(-1)!;
     const card = await cardOf(request, owner.token, owner.businessId, conversationId);
-    expect(card.handoffs.map((handoff) => handoff.status)).not.toContain("open");
+    expect(card.handoffs.map((handoff) => handoff.status)).toEqual(["resolved"]);
+    await page.getByRole("button", { name: en.common.undo, exact: true }).click();
+    await expect(resolve).toBeVisible();
+    await expect.poll(async () => (await cardOf(request, owner.token, owner.businessId, conversationId)).handoffs.some((handoff) => handoff.status !== "resolved")).toBe(true);
   } finally {
     await pushService.close();
     await staff.context.close();

@@ -14,6 +14,8 @@ import { useId, useState, type ClipboardEvent, type KeyboardEvent, type ReactNod
 import type { KnowledgeItemKind } from "@/api/types";
 import { IconChevronDown, IconChevronRight, IconSearch } from "@/components/icons";
 import { Badge, Button, Input, UserContent } from "@/components/ui";
+import { DraftPrice } from "./DraftPrice";
+import { offerCurrency } from "@/lib/wizard/offers";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { groupByKind, matchesQuery, rowMinutes } from "@/lib/tunnel/offerCompact";
@@ -99,7 +101,7 @@ export function OfferCompactList({
 
   const fold = (row: TunnelOfferRow) => {
     const minutes = rowMinutes(row);
-    const price = row.price.trim() ? `${row.price.trim()} ${currency}` : t("profileEdit.offer.compact.noPrice");
+    const price = row.price.trim() ? `${row.price.trim()} ${offerCurrency(row, currency)}` : t("profileEdit.offer.compact.noPrice");
     return (
       <li key={row.key} data-row-key={row.key}>
         <button
@@ -115,6 +117,7 @@ export function OfferCompactList({
           </span>
           <IconChevronRight className="size-4 shrink-0 text-ink-subtle rtl:-scale-x-100" aria-hidden />
         </button>
+        <DraftPrice price={row.pendingPrice} />
       </li>
     );
   };

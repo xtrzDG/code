@@ -16,6 +16,7 @@ The limits of one reply's model rounds.
 
 from collections.abc import Sequence
 
+from app.contracts.repositories.conversation_repositories import MessageRepoContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.spend import SpendLevel
 from app.schemas.dto.assistant_tools import (
@@ -27,6 +28,9 @@ from app.schemas.dto.conversations import LlmToolCall, LlmToolResult
 from app.schemas.dto.spend_guard import SpendCheckRequest, SpendVerdict
 from app.schemas.typings.assistants.constrained_integers import LlmToolCallLimit
 from app.schemas.typings.conversations.strings import MessageText
+from app.use_cases.conversations.replies.booking_request_check import (
+    check_requested_slot,
+)
 from app.use_cases.conversations.replies.tool_call_guards import (
     held_back_call_outcome,
 )
@@ -65,7 +69,8 @@ def run_tool_calls(
     progress: TurnProgress,
     calls: Sequence[LlmToolCall],
     limit: LlmToolCallLimit,
-    response_text: MessageText | None = None,
+    response_text: MessageText | None,
+    messages: MessageRepoContract,
 ) -> list[LlmToolResult]:
     """
     Every call's result, recorded in the turn's progress: those past the
@@ -86,10 +91,17 @@ def run_tool_calls(
             outcome = held_back_call_outcome(
                 progress, call, calls[:position], response_text
             )
+        context = turn.tool_context
+        if outcome is None:
+            outcome, guest_end = check_requested_slot(turn, progress, call, messages)
+            if guest_end is not None:
+                context = context.model_copy(update={"guest_end_time": guest_end})
         if outcome is None:
             outcome = run_assistant_tool.run(
-                AssistantToolInvocation(context=turn.tool_context, call=call)
+                AssistantToolInvocation(context=context, call=call)
             )
+            if context.guest_end_time is not None and outcome.result.is_error:
+                progress.requires_clarification = True
         record_tool_outcome(progress, call, outcome)
         results.append(outcome.result)
 

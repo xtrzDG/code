@@ -11,7 +11,7 @@ What a website visitor's live stream sends (Server-Sent Events):
 
     event: answer_ready              something for the visitor is stored
     data: {"message_id": "message_…", "author": "assistant",
-           "text": "…", "direction": "ltr"}
+           "text": "…", "language": "en", "direction": "ltr"}
 
     event: stream.resync             events may be lost: poll once
     data: {}
@@ -114,6 +114,8 @@ def answer_data(view: WidgetStreamMessageView) -> dict[str, str]:
     }
     if view.text is not None:
         data["text"] = str(view.text)
+        if view.language is not None:
+            data["language"] = str(view.language)
 
     return data
 

@@ -24,7 +24,6 @@ from app.repositories.phone_number_purchase_intent_repository import (
     PhoneNumberPurchaseIntentRepository,
 )
 from app.repositories.phone_number_repositories import (
-    PhoneNumberRepository,
     PhoneNumberRequestRepository,
 )
 from app.schemas.constants.phone_numbers import PhoneNumberType
@@ -92,7 +91,7 @@ from tests.billing.exchange_rate_fixtures import rate_registry
 from tests.foundation.access_support import AllowStepUp
 from tests.phone_numbers.phone_settings import phone_settings
 from tests.phone_numbers.phone_world_parts import (
-    live_voice_version,
+    publish_phone_version,
     save_card,
     start_trial_with_card,
 )
@@ -110,8 +109,6 @@ FIVE_LARI: Money = Money(
 
 
 class PhoneWorld(BillingTestbed):
-    """Every billing use case plus the phone line's, over one storage."""
-
     def __init__(
         self,
         provisioner: FakePhoneNumberProvisioner | None = None,
@@ -125,9 +122,6 @@ class PhoneWorld(BillingTestbed):
         self.provisioner = provisioner or FakePhoneNumberProvisioner()
         self.purchase_intent_repo = PhoneNumberPurchaseIntentRepository(
             InMemoryDocumentCollectionAdapter(PhoneNumberPurchaseIntentDocument)
-        )
-        self.phone_number_repo = PhoneNumberRepository(
-            InMemoryDocumentCollectionAdapter(PhoneNumberDocument)
         )
         self.request_repo = PhoneNumberRequestRepository(
             InMemoryDocumentCollectionAdapter(PhoneNumberRequestDocument)
@@ -153,6 +147,8 @@ class PhoneWorld(BillingTestbed):
             self.country_registry,
             self.parser,
             self.assistant_version_repo,
+            self.plan_registry,
+            self.channel_repo,
         )
         self.search = search.SearchPhoneNumbersUseCase(
             self.authorize,
@@ -294,6 +290,4 @@ class PhoneWorld(BillingTestbed):
     def publish_voice_agent(
         self, business: BusinessDocument, agent_id: str = "agent_0000"
     ) -> AssistantVersionDocument:
-        version = live_voice_version(business, self.clock.now(), agent_id)
-        self.assistant_version_repo.save(version)
-        return version
+        return publish_phone_version(self, business, agent_id)

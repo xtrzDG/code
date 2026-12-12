@@ -32,7 +32,10 @@ from app.registries.localization.voice_profile_registry import VoiceProfileRegis
 from app.registries.locks.billing_credit_lock_registry import (
     BillingCreditLockRegistry,
 )
-from app.registries.locks.business_lock_registry import BusinessLockRegistry
+from app.registries.locks.business_lock_registry import (
+    OFFER_PRICE_LOCK_PURPOSE,
+    BusinessLockRegistry,
+)
 from app.registries.locks.customer_message_lock_registry import (
     CustomerMessageLockRegistry,
 )
@@ -184,6 +187,11 @@ class RegistriesContainer(containers.DeclarativeContainer):
     # writes, one per customer around a turn, one for login code sends.
     business_lock_registry: Singleton[BusinessLockRegistry] = Singleton(
         BusinessLockRegistry, advisory_locks=adapters.advisory_locks
+    )
+    offer_price_locks: Singleton[BusinessLockRegistry] = Singleton(
+        BusinessLockRegistry,
+        advisory_locks=adapters.advisory_locks,
+        purpose=OFFER_PRICE_LOCK_PURPOSE,
     )
     # One per business around the use of its credit (R13).
     billing_credit_lock_registry: Singleton[BillingCreditLockRegistry] = Singleton(

@@ -180,6 +180,26 @@ def test_a_request_for_a_person_is_passed_on() -> None:
     assert str(reply.text) == "A colleague will answer you soon."
 
 
+def test_demo_checks_the_requested_evening_not_the_first_ten_slots() -> None:
+    transcript = [customer_turn("Can I book a table for 4 tomorrow at 8pm?")]
+    lookup = ask(str(ASSISTANT_PROMPT), transcript, ALL_TOOLS)
+    assert called(lookup) == (
+        "check_availability",
+        {"date": "2026-10-04", "party_size": 4, "time": "20:00"},
+    )
+    transcript = answered(
+        transcript, lookup, {"slots": [{"date": "2026-10-04", "time": "19:30"}]}
+    )
+    clarification = ask(str(ASSISTANT_PROMPT), transcript, ALL_TOOLS)
+    assert clarification.text and "?" in clarification.text
+
+
+def test_demo_never_looks_up_tomorrow_for_the_day_after_tomorrow() -> None:
+    transcript = [customer_turn("Can I book a table for 4 the day after tomorrow?")]
+    lookup = ask(str(ASSISTANT_PROMPT), transcript, ALL_TOOLS)
+    assert called(lookup)[1]["date"] == "2026-10-05"
+
+
 def test_a_booking_takes_the_first_free_time_of_the_next_days() -> None:
     words = f"{CUSTOMER_PHRASES['ru'][RehearsalIntent.BOOKING]} +995555123456"
     transcript = [customer_turn(words)]

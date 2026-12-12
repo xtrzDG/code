@@ -61,6 +61,7 @@ from app.utilities.assembly.fact_descriptions import RESOURCE_KIND_NOUNS
 from app.utilities.assembly.fact_formatting import read_english_text
 from app.utilities.assembly.language_scenarios import LANGUAGE_SCENARIO_KINDS
 from app.utilities.assembly.smoke_selection import plan_smoke_scenarios
+from app.utilities.knowledge.offer_prices import checked_item
 
 DEFAULT_PRICE_QUESTION_LIMIT: PriceQuestionScenarioLimit = PriceQuestionScenarioLimit(
     10
@@ -158,6 +159,8 @@ class PlanAutotestScenariosUseCase(
         items: list[KnowledgeItemDocument] = load_active_knowledge(
             self._knowledge_item_repo, self._brand_knowledge_item_repo, business
         )
+        prices = version.offer_prices
+        items = [checked_item(item, prices) for item in items]
         item_prices: dict[str, Money] = collect_item_prices(business, items)
         if input_data.smoke_check is not None:
             return AutotestScenarioPlanning(

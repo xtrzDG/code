@@ -14,6 +14,7 @@ from app.schemas.dto.phone_numbers.phone_line import (
 )
 from app.schemas.dto.phone_numbers.provisioning import AvailablePhoneNumber
 from app.schemas.exceptions.application_errors import InvalidPhoneNumberError
+from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.billing.constrained_integers import MoneyAmountMinor
 from app.schemas.typings.localization.constrained_strings import (
     E164PhoneNumber,
@@ -23,7 +24,6 @@ from app.schemas.typings.localization.strings import (
     FormattedPhoneNumber,
     RawPhoneNumberInput,
 )
-from app.schemas.typings.telephony.booleans import HasAnsweringVoiceAgent
 from app.schemas.typings.telephony.constrained_strings import (
     PhoneNumberOfferToken,
     RentedLineNumber,
@@ -58,8 +58,9 @@ def build_rented_number_view(
     number: PhoneNumberDocument,
     phone_number_parser: PhoneNumberParserContract,
     language: LanguageTag,
-    has_answering_agent: HasAnsweringVoiceAgent,
+    answering_agent: VoiceAgentId | None,
 ) -> RentedPhoneNumberView:
+    has_answering_agent = answering_agent is not None
     return RentedPhoneNumberView(
         phone_number=number.phone_number,
         display_number=display_number(phone_number_parser, number.phone_number),
@@ -68,7 +69,8 @@ def build_rented_number_view(
         locality=number.locality,
         monthly_price=quote_money(rental_price(number), False, language),
         status=number.status,
-        is_attached=number.attached_agent_id is not None
+        is_attached=has_answering_agent
+        and number.attached_agent_id == answering_agent
         and number.voice_platform_number_id is not None,
         has_answering_agent=has_answering_agent,
         rented_at=number.rented_at,

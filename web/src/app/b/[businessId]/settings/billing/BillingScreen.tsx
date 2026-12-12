@@ -8,7 +8,7 @@ import { useQuery } from "@/api/useQuery";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { useAutoReload } from "@/components/insights/useAutoReload";
 import { LiveStatus } from "@/components/shell/LiveStatus";
-import { Alert, Button, Card, ErrorState, LoadingRegion, PageHeader } from "@/components/ui";
+import { Card, ErrorState, LoadingRegion, PageHeader } from "@/components/ui";
 import { OwnerOnlyState } from "@/components/workspace/OwnerOnly";
 import { useI18n } from "@/i18n/client";
 import { businessPath } from "@/lib/navigation";
@@ -18,7 +18,9 @@ import { BillingDialogs } from "./_components/BillingDialogs";
 import { BillingNotices } from "./_components/BillingNotices";
 import { BillingSkeleton } from "./_components/BillingSkeleton";
 import { CardReturnNotice, TrialCardPrompt } from "./_components/CardNotices";
+import { CheckoutReturnNotice } from "./_components/CheckoutReturnNotice";
 import { InvoicesCard } from "./_components/InvoicesCard";
+import { NextBill } from "./_components/NextBill";
 import { PauseCard } from "./_components/PauseCard";
 import { PaymentMethodCard } from "./_components/PaymentMethodCard";
 import { PlansSection } from "./_components/PlansSection";
@@ -49,7 +51,7 @@ function skipReload(): void {}
 export function BillingScreen({ isCheckoutReturn, isCardReturn }: { isCheckoutReturn: boolean; isCardReturn: boolean }) {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const { business, isOwner } = useBusiness();
+  const { business, isOwner, me } = useBusiness();
   const [chosenPeriod, setChosenPeriod] = useState<BillingPeriod | null>(null);
   const [showReturnNotice, setShowReturnNotice] = useState(isCheckoutReturn);
   const [showCardNotice, setShowCardNotice] = useState(isCardReturn);
@@ -64,12 +66,6 @@ export function BillingScreen({ isCheckoutReturn, isCardReturn }: { isCheckoutRe
   const pricing = plans.data
     ? { isAdditionalLocation: plans.data.is_additional_location ?? false, isSetupFeeCovered: plans.data.is_setup_fee_covered ?? false }
     : undefined;
-
-  // Back from the payment page: the payment provider confirms in the
-  // background, so the page asks again every few seconds until it shows.
-  useAutoReload(showReturnNotice ? overview.reload : skipReload, {
-    intervalMs: showReturnNotice ? CHECKOUT_RETURN_POLL_MS : null,
-  });
 
   // The card on file (owners of a business with a subscription); back from
   // the provider's page, asked again until the new card shows.
@@ -110,21 +106,17 @@ export function BillingScreen({ isCheckoutReturn, isCardReturn }: { isCheckoutRe
       ) : (
         <div className="space-y-8">
           {showReturnNotice ? (
-            <Alert tone="success" title={t("billing.notices.checkoutReturnTitle")}>
-              <p>{t("billing.notices.checkoutReturn")}</p>
-              <div className="mt-3">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setShowReturnNotice(false);
-                    router.replace(businessPath(business.id, "settings/billing"));
-                  }}
-                >
-                  {t("common.close")}
-                </Button>
-              </div>
-            </Alert>
+            <CheckoutReturnNotice
+              key={`${business.id}:${me.user.id}`}
+              businessId={business.id}
+              ownerId={me.user.id}
+              invoices={data.invoices ?? []}
+              reload={overview.reload}
+              onClose={() => {
+                setShowReturnNotice(false);
+                router.replace(businessPath(business.id, "settings/billing"));
+              }}
+            />
           ) : null}
 
           {showCardNotice ? (
@@ -137,6 +129,8 @@ export function BillingScreen({ isCheckoutReturn, isCardReturn }: { isCheckoutRe
               }}
             />
           ) : null}
+
+          <NextBill overview={data} />
 
           <TrialCardPrompt
             view={showCardNotice ? undefined : card.method.data}

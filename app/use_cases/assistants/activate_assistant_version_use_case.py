@@ -2,6 +2,7 @@ import logging
 
 from typed_time_provider import Microseconds, WallClock
 
+from app.contracts.operations import BusinessLockRegistryContract
 from app.contracts.repositories.assistant_repositories import (
     AssistantVersionRepoContract,
 )
@@ -11,6 +12,8 @@ from app.contracts.repositories.business_closure_repositories import (
 from app.contracts.repositories.business_repositories import (
     BusinessRepoContract,
 )
+from app.contracts.repositories.knowledge_repositories import KnowledgeItemRepoContract
+from app.contracts.storage import StorageUnitOfWorkContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.contracts.voice_platform import (
     VoiceAgentLockRegistryContract,
@@ -38,7 +41,9 @@ from app.schemas.typings.assistants.prefixed_id import AssistantVersionId
 from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.storage.constrained_integers import LockWaitSeconds
+from app.use_cases.assistants.publish_offer_prices import publish_offer_prices
 from app.use_cases.shared.closure_guard import refuse_while_closing
+from app.use_cases.shared.storage_transaction import in_unit_of_work
 from app.use_cases.shared.voice_agent_setup import VoiceAgentSetup
 from app.use_cases.shared.voice_agent_specs import VoiceAgentSources
 from app.utilities.assembly.go_live_refusals import (
@@ -99,6 +104,7 @@ class ActivateAssistantVersionUseCase(
 
     def __init__(
         self,
+        offer_price_locks: BusinessLockRegistryContract,
         check_go_live_readiness: UseCaseContract[
             GoLiveReadinessRequest, GoLiveReadiness
         ],
@@ -112,8 +118,13 @@ class ActivateAssistantVersionUseCase(
         app_settings: AppSettings,
         wall_clock: WallClock[Microseconds],
         voice_agent_locks: VoiceAgentLockRegistryContract,
+        knowledge_item_repo: KnowledgeItemRepoContract,
+        unit_of_work: StorageUnitOfWorkContract | None = None,
         closure_repo: BusinessClosureRepoContract | None = None,
     ) -> None:
+        self._offer_price_locks = offer_price_locks
+        self._knowledge_item_repo: KnowledgeItemRepoContract = knowledge_item_repo
+        self._unit_of_work: StorageUnitOfWorkContract | None = unit_of_work
         self._closure_repo: BusinessClosureRepoContract | None = closure_repo
         self._check_go_live_readiness: UseCaseContract[
             GoLiveReadinessRequest, GoLiveReadiness
@@ -191,16 +202,21 @@ class ActivateAssistantVersionUseCase(
         now: Microseconds = self._wall_clock.now_unix()
         # The business first: when that write is refused, the versions stay
         # as they were and the business keeps pointing at its live one.
-        self._store_business(input_data, trial, now)
-        for other_version in retire_other_versions(versions, version, now):
-            self._assistant_version_repo.save(other_version)
+        with (
+            self._offer_price_locks.lock_for(business.id),
+            in_unit_of_work(self._unit_of_work),
+        ):
+            self._store_business(input_data, trial, now)
+            publish_offer_prices(self._knowledge_item_repo, version, versions)
+            for other_version in retire_other_versions(versions, version, now):
+                self._assistant_version_repo.save(other_version)
 
-        version.status = AssistantVersionStatus.PUBLISHED
-        version.published_at = now
-        version.voice_agent_id = voice_agent_id
-        version.voice_agent_revision = revision
-        version.updated_at = now
-        self._assistant_version_repo.save(version)
+            version.status = AssistantVersionStatus.PUBLISHED
+            version.published_at = now
+            version.voice_agent_id = voice_agent_id
+            version.voice_agent_revision = revision
+            version.updated_at = now
+            self._assistant_version_repo.save(version)
         self._record_activation_event.run(
             ActivationEventRecord(
                 business_id=business.id,

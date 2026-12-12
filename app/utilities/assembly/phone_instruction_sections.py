@@ -34,8 +34,12 @@ PHONE_EXISTING_BOOKING_RULES: tuple[str, ...] = (
     "cannot look up, cancel or move an existing booking. Never say whether a "
     "booking exists: offer to pass the request to a colleague with "
     "handoff_to_human, who calls back the number on the booking. The booking "
-    "you made in this call is the exception: confirm its details when the "
-    "caller asks; it needs no colleague.",
+    "you made in this call is the exception. After create_booking succeeds, "
+    "repeat the stored date, local time and party size from its result. "
+    "For a stay give both dates. State the actual status, including a "
+    "required deposit. If any detail differs from what the caller agreed "
+    "to, ask the caller to verify before claiming confirmation and never "
+    "book twice.",
 )
 # The first call showed a handoff "the customer asked for a person" after
 # a booking nobody asked a person for: on the phone no reply text is seen

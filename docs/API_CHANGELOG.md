@@ -11,6 +11,33 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-12 — Owner journeys for prices, phone answering and handoffs
+
+Spec: `dc825107a0d2c4b6`
+
+- **Added** optional `WidgetGreetingView.disclosure` to the public widget
+  configuration. It identifies the exact AI introduction already present in
+  the greeting. The widget can display it once when the first stored answer
+  starts with the same line in that language. On the existing widget event
+  stream, `answer_ready` includes optional `language` alongside guard-cleared
+  `text` when the stored reply has a language. Older clients can ignore it.
+  Replies without a known language retain the previous event shape.
+- **Added** `BillingOverview.next_number_rental`. The estimate uses the actual rental month, trial coverage and subscription currency. Its amount is absent while an exchange rate is unavailable. The overview retains payable invoices older than its 50 most recent entries.
+- **Added** `KnowledgeItemDetails.pending_price`. While present, the existing
+  price fields are the owner's draft. Its `customer_price` is the formatted
+  price still quoted to customers, or null for an offer without a published price.
+  For a seasonal tariff change, `customer_seasonal_rates` lists the previous
+  intervals and rates in `customer_currency_code`. The draft is in the existing
+  `seasonal_rates` and `currency_code` fields. Publishing promotes the complete
+  tariff that passed the version's checks.
+- **Added** `PhoneLineView.answer_action` and the owner-only
+  `POST /v1/businesses/{business_id}/phone-line/answer`. It enables the
+  published voice assistant on an existing rental. A retry reuses the
+  same number and agent.
+- **Added** optional `expected_resolved_at` to reopening a handoff.
+  With this parameter a newer resolution or another person's resolution
+  produces a conflict.
+
 ## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
 
 Spec: `cdb9113854d96083`

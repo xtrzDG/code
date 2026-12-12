@@ -50,6 +50,7 @@ from app.repositories.payment_repositories import (
     PaymentOrderRepository,
 )
 from app.repositories.payment_retry_repository import PaymentRetryRepository
+from app.repositories.phone_number_repositories import PhoneNumberRepository
 from app.repositories.subscription_event_repositories import (
     SubscriptionEventRepository,
 )
@@ -71,6 +72,7 @@ from app.schemas.domain.handoffs import HandoffDocument, UnansweredQuestionDocum
 from app.schemas.domain.package_usage import PackageUsageWarningDocument
 from app.schemas.domain.payment_retries import PaymentRetryAttemptDocument
 from app.schemas.domain.payments import PaymentOrderDocument
+from app.schemas.domain.phone_numbers import PhoneNumberDocument
 from app.schemas.domain.subscription_events import SubscriptionEventDocument
 from app.schemas.domain.users import UserDocument
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
@@ -113,6 +115,9 @@ class BillingInfrastructure:
         settings: AppSettings | None = None,
     ) -> None:
         self.clock = AdjustableClock()
+        self.phone_number_repo = PhoneNumberRepository(
+            InMemoryDocumentCollectionAdapter(PhoneNumberDocument)
+        )
         self.notifier = RecordingNotifier()
         self.flitt = FlittSandbox()
         self.settings: AppSettings = settings or build_settings()

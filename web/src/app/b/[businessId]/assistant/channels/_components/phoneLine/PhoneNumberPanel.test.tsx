@@ -193,6 +193,21 @@ describe("the phone card's number from us", () => {
     expect(screen.queryByRole("button", { name: t("phoneNumbers.panel.getNumber") })).toBeNull();
   });
 
+  it("enables answering on the existing number without starting a new rental", async () => {
+    const off: PhoneLineView = { ...EMPTY_LINE, answer_action: "enable", rented_number: { ...RENTED, is_attached: false } };
+    let line = off;
+    answerGet((path) => path === LINE_PATH ? ok(line) : pending());
+    vi.mocked(api.POST).mockImplementation((() => {
+      line = { ...EMPTY_LINE, answer_action: null, rented_number: RENTED };
+      return ok(line);
+    }) as never);
+    renderPanel();
+    await userEvent.setup().click(await screen.findByRole("button", { name: t("phoneNumbers.panel.enableAnswering") }));
+    expect(await screen.findByText(t("phoneNumbers.panel.answering"))).toBeTruthy();
+    expect(api.POST).toHaveBeenCalledTimes(1);
+    expect(api.POST).toHaveBeenCalledWith("/v1/businesses/{business_id}/phone-line/answer", expect.anything());
+  });
+
   it("shows an open request and cancels it", async () => {
     answer({
       ...EMPTY_LINE,

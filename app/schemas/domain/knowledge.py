@@ -84,6 +84,14 @@ class SeasonalNightlyRate(PersistentDocument):
     name: SeasonName | None = None
 
 
+class OfferPrice(PersistentDocument):
+    """Checked base and seasonal prices. Older snapshots stored only the base."""
+
+    amount_minor: MoneyAmountMinor | None = None
+    currency_code: CurrencyCode | None = None
+    seasonal_rates: list[SeasonalNightlyRate] | None = None
+
+
 class KnowledgeItemDocument(BaseDocument):
     """
     One fact the assistant may use (concept table `knowledge_items`).
@@ -124,12 +132,15 @@ class KnowledgeItemDocument(BaseDocument):
     # item names (by name or number) flagged it for the owner's review
     # (PRIV-08; optional, None for every older item); an owner's save of
     # the item clears it. The erasure never changes the owner's text.
-    schema_version: SchemaVersion = SchemaVersion("7")
+    # 8: an owner may save a draft price while customers still get the published one.
+    # 9: room price drafts include their complete seasonal schedule.
+    schema_version: SchemaVersion = SchemaVersion("9")
     id: KnowledgeItemId = Field(default_factory=KnowledgeItemId)
     business_id: BusinessId
     kind: KnowledgeItemKind
     title: KnowledgeTitle
     body: KnowledgeBody | None = None
+    draft_price: OfferPrice | None = None
     price_minor: MoneyAmountMinor | None = None
     currency_code: CurrencyCode | None = None
     duration_minutes: ServiceDurationMinutes | None = None

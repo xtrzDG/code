@@ -121,6 +121,18 @@ export function useFacebookSignIn(options: {
       }),
     { errorToast: false },
   );
+  // Prepare the one-time signup while the dialog is open. The next tap
+  // calls FB.login synchronously even when the API needs several seconds.
+  const prepared = useRef(false);
+  const { run: prepare } = startSignIn;
+  useEffect(() => {
+    if (kind !== "whatsapp" || !isOffered || !sdk || prepared.current) return;
+    prepared.current = true;
+    void prepare().then((result) => {
+      if (result.ok) setStep({ name: "ready", start: result.data });
+      else setError(result.error);
+    });
+  }, [kind, isOffered, sdk, prepare]);
   const completeSignup = useMutation(
     (start: MetaSignInStart, code: string) =>
       api.POST("/v1/businesses/{business_id}/channels/whatsapp/embedded-signup", {

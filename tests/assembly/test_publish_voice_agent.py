@@ -63,6 +63,9 @@ def test_voice_agent_is_built_from_the_same_version() -> None:
     assert spec.business_name == "Café Rustaveli"
     # The agent speaks from the phone instruction of the same version.
     assert spec.prompt_text == version.phone_prompt_text
+    assert "repeat the stored date, local time and party size" in str(spec.prompt_text)
+    assert "ask the caller to verify" in str(spec.prompt_text)
+    assert "never book twice" in str(spec.prompt_text)
     assert "https://" not in str(spec.prompt_text)
     assert spec.languages == [LanguageTag("ka"), LanguageTag("ru"), LanguageTag("en")]
     assert spec.default_language == LanguageTag("ka")

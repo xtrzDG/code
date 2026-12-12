@@ -289,6 +289,7 @@
     {"method": "GET", "path": "/v1/businesses/{business_id}/notification-preferences", "access": "staff", "scope": "business", "changes_state": false, "protected_by": "cabinet session token of a member of the business"},
     {"method": "PUT", "path": "/v1/businesses/{business_id}/notification-preferences", "access": "staff", "scope": "business", "changes_state": true, "protected_by": "cabinet session token of a member of the business"},
     {"method": "GET", "path": "/v1/businesses/{business_id}/phone-line", "access": "staff", "scope": "business", "changes_state": false, "protected_by": "cabinet session token of a member of the business"},
+    {"method": "POST", "path": "/v1/businesses/{business_id}/phone-line/answer", "access": "owner", "scope": "business", "changes_state": true, "protected_by": "cabinet session token of a member of the business"},
     {"method": "POST", "path": "/v1/businesses/{business_id}/phone-line/number", "access": "owner", "scope": "business", "changes_state": true, "protected_by": "cabinet session token of a member of the business"},
     {"method": "GET", "path": "/v1/businesses/{business_id}/phone-line/offers", "access": "owner", "scope": "business", "changes_state": false, "protected_by": "cabinet session token of a member of the business"},
     {"method": "POST", "path": "/v1/businesses/{business_id}/phone-line/request", "access": "owner", "scope": "business", "changes_state": true, "protected_by": "cabinet session token of a member of the business"},

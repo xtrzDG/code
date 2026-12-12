@@ -37,12 +37,12 @@ at each request, so a change takes effect at the next one.
 | `customer` | 17 | 8 | 0 |
 | `account` | 38 | 26 | 2 |
 | `staff` | 115 | 40 | 0 |
-| `owner` | 155 | 115 | 1 |
+| `owner` | 156 | 116 | 1 |
 | `platform_admin` | 63 | 35 | 0 |
 | `api_key` | 14 | 5 | 0 |
 | `operator_token` | 1 | 0 | 0 |
 | `as_api` | 0 | 0 | 5 |
-| **All** | 462 | 251 | 22 |
+| **All** | 463 | 252 | 22 |
 
 ## A business's operations by area
 
@@ -102,7 +102,7 @@ owner's consent.
 | `/notification-contacts` | 2 | 1 | 1 | 0 |
 | `/notification-links` | 1 | 0 | 1 | 0 |
 | `/notification-preferences` | 2 | 0 | 1 | 1 |
-| `/phone-line` | 5 | 4 | 1 | 0 |
+| `/phone-line` | 6 | 5 | 1 | 0 |
 | `/privacy-settings` | 2 | 2 | 0 | 0 |
 | `/profile` | 6 | 3 | 3 | 0 |
 | `/public-slug` | 1 | 1 | 0 | 0 |

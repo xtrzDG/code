@@ -6,12 +6,16 @@ from app.schemas.typings.conversations.strings import MessageText
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.transformers.notifications.message_rendering import (
     CANCELLATION_POLICY,
+    MISSING_VALUE,
     describe_date,
     localized,
     render,
     text_or_missing,
 )
-from app.utilities.scheduling.localized_formatting import choose_template_language
+from app.utilities.scheduling.localized_formatting import (
+    choose_template_language,
+    format_booking_time,
+)
 
 RESCHEDULE_CONFIRMATION: LocalizedText = localized(
     en=(
@@ -89,7 +93,15 @@ class RescheduleConfirmationTransformer(
                 {
                     "business": str(input_data.business_name),
                     "date": describe_date(booking.date, language),
-                    "time": text_or_missing(booking.time),
+                    "time": (
+                        MISSING_VALUE
+                        if booking.time is None
+                        else format_booking_time(
+                            booking.time,
+                            input_data.language,
+                            input_data.business_country,
+                        )
+                    ),
                     "name": text_or_missing(booking.contact_name),
                     "party": str(int(booking.party_size)),
                 },

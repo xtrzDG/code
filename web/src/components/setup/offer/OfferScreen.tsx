@@ -13,6 +13,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { useSaveBeforePublishing } from "@/components/assistant/ApplyChangesContext";
 import { useBusiness, useBusinessFormat } from "@/components/business/BusinessContext";
 import { Tabs } from "@/components/content/Tabs";
 import { IconFile, IconGlobe, IconPencil } from "@/components/icons";
@@ -43,6 +44,7 @@ export function OfferScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?:
   const kinds = offerKinds(ctx.wizard.knowledge_kinds);
   const isStepCompleted = stepStates(ctx.setup).offer !== "todo";
   const table = useOfferRows(business.id, ctx.starters.offer_examples ?? [], currency, kinds[0] ?? "service", mode, isStepCompleted);
+  useSaveBeforePublishing(table.saveAll, isEdit);
   const priced = pricedCount(table.rows, currency);
 
   const leave = async (skip: boolean) => {

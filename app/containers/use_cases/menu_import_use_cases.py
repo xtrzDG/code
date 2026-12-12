@@ -82,6 +82,8 @@ class MenuImportUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[ConfirmImportedItemsCommand, ConfirmImportedItemsResult]
     ] = Factory(
         ConfirmImportedItemsUseCase,
+        business_repo=repositories.business_repo,
+        offer_price_locks=registries.offer_price_locks,
         authorize_business_access=account_use_cases.authorize_business_access_use_case,
         knowledge_item_repo=repositories.knowledge_item_repo,
         job_queue=facilitators.job_queue_facilitator,

@@ -27,10 +27,12 @@ from app.schemas.constants.handoffs import HandoffReason, HandoffUrgency
 from app.schemas.dto.conversations import LlmRequest
 from app.schemas.dto.llm_scripts import ScriptedLlmTurn, ScriptedToolCall
 from app.schemas.typings.conversations.strings import LlmToolInputJson, MessageText
+from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.utilities.assembly.autotest_prompts import (
     CUSTOMER_PERSONA_OPENING,
     JUDGE_PROMPT_OPENING,
 )
+from app.utilities.bookings.guest_receipt import ask_again
 from app.utilities.llm_rehearsal.assistant_phrases import (
     ASSISTANT_PHRASES,
     CUSTOMER_NAMES,
@@ -48,6 +50,8 @@ from app.utilities.llm_rehearsal.rehearsal_customer import play_customer
 from app.utilities.llm_rehearsal.rehearsal_facts import find_fact_answer, find_price
 from app.utilities.llm_rehearsal.rehearsal_reading import (
     JsonObject,
+    availability_input,
+    calendar_request,
     detect_language,
     find_phone,
     last_customer_text,
@@ -134,7 +138,14 @@ def play_assistant(request: LlmRequest) -> ScriptedLlmTurn:
         and AssistantToolName.CHECK_AVAILABILITY in tool_names
         and days
     ):
-        return check_availability(days[0])
+        guest = calendar_request(customer_text, language, days)
+        for day in days:
+            if guest.matches_day(day) and len(guest.parties) <= 1:
+                return call(
+                    AssistantToolName.CHECK_AVAILABILITY,
+                    availability_input(day, guest, REHEARSAL_PARTY_SIZE),
+                )
+        return say(str(ask_again(LanguageTag(language))))
 
     return say(reply_text(language, RehearsalReply.ANSWER))
 
@@ -192,8 +203,15 @@ def book_or_look_further(
     """Book the first free slot, or ask about the next day."""
 
     slots: object = result.get("slots", [])
-    if isinstance(slots, list) and slots and isinstance(slots[0], dict):
-        slot: JsonObject = cast(JsonObject, slots[0])
+    days = next_days(transcript)
+    request = calendar_request(last_customer_text(transcript), language, days)
+    for value in cast(list[object], slots) if isinstance(slots, list) else []:
+        if not isinstance(value, dict):
+            continue
+        slot = cast(JsonObject, value)
+        clock = slot.get("time")
+        if not request.matches_clock(str(clock) if clock else None):
+            continue
         return call(
             AssistantToolName.CREATE_BOOKING,
             {
@@ -203,15 +221,19 @@ def book_or_look_further(
                 "time": slot.get("time"),
                 "nights": slot.get("nights"),
                 "duration_minutes": slot.get("duration_minutes"),
-                "party_size": REHEARSAL_PARTY_SIZE,
+                "party_size": arguments.get("party_size", REHEARSAL_PARTY_SIZE),
             },
         )
 
-    days: list[str] = next_days(transcript)
     tried: str = str(arguments.get("date", ""))
     later: list[str] = days[days.index(tried) + 1 :] if tried in days else []
+    if request.times or request.dates or request.weekdays:
+        return say(str(ask_again(LanguageTag(language))))
     if later:
-        return check_availability(later[0])
+        return call(
+            AssistantToolName.CHECK_AVAILABILITY,
+            availability_input(later[0], request, REHEARSAL_PARTY_SIZE),
+        )
 
     return say(reply_text(language, RehearsalReply.NO_TIME))
 
@@ -247,13 +269,6 @@ def last_tool_exchange(
         return calls[-1], {"error": result}
 
     return calls[-1], result
-
-
-def check_availability(date: str) -> ScriptedLlmTurn:
-    return call(
-        AssistantToolName.CHECK_AVAILABILITY,
-        {"date": date, "party_size": REHEARSAL_PARTY_SIZE},
-    )
 
 
 def reply_text(language: str, reply: RehearsalReply) -> str:

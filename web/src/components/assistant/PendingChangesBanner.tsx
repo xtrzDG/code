@@ -8,8 +8,10 @@
  * pending, and for staff.
  */
 
+import { usePathname } from "next/navigation";
+
 import { IconAlert, IconSparkles } from "@/components/icons";
-import { Spinner } from "@/components/ui";
+import { Button, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
@@ -17,7 +19,8 @@ import { useApplyChanges } from "./ApplyChangesContext";
 
 export function PendingChangesBanner() {
   const { t, tp } = useI18n();
-  const { canApply, pending, apply, open } = useApplyChanges();
+  const { canApply, pending, apply, open, start } = useApplyChanges();
+  const inEditor = usePathname().includes("/assistant/profile/");
   const count = pending.data?.is_live ? pending.data.count : 0;
   const view = apply.view;
 
@@ -60,11 +63,22 @@ export function PendingChangesBanner() {
       <span className="hidden text-ink-subtle sm:inline" aria-hidden>
         ·
       </span>
+      {!isRunning && !isStopped ? (
+        <Button
+          size="sm"
+          variant={inEditor ? "primary" : "secondary"}
+          isLoading={apply.isStarting}
+          onClick={() => void start()}
+          className="min-h-11"
+        >
+          {t("profileEdit.offer.publish")}
+        </Button>
+      ) : null}
       <button
         type="button"
         onClick={open}
         aria-haspopup="dialog"
-        className="inline-flex min-h-9 cursor-pointer items-center rounded-lg px-2 font-medium text-accent underline-offset-4 transition-colors hover:bg-surface/70 hover:underline focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+        className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 font-medium text-accent underline-offset-4 transition-colors hover:bg-surface/70 hover:underline focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-11"
       >
         {action}
       </button>

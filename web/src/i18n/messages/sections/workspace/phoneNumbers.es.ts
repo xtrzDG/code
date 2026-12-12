@@ -5,7 +5,16 @@ import type { phoneNumbersEn } from "./phoneNumbers.en";
 
 export const phoneNumbersEs: Translation<typeof phoneNumbersEn> = {
   panel: {
-    noNumber: "¿Todavía no tienes un número de teléfono para llamadas? Obtén uno con nosotros: responde con tu asistente desde el primer momento.",
+    off: "Este número aún no contesta llamadas.",
+    enableAnswering: "Activar la atención de llamadas",
+    publishToAnswer: "Publicar los cambios y activar las llamadas",
+    activating: "Activando la atención de llamadas…",
+    billingNeeded: "Las llamadas están desactivadas. Revisa tu plan y la suscripción.",
+    billingAction: "Revisar la suscripción",
+    channelNeeded: "Vuelve a conectar el canal telefónico.",
+    enableFailed: "El proveedor no pudo conectar el número. Inténtalo de nuevo.",
+    changed: "La línea ha cambiado. Actualiza su estado e inténtalo de nuevo.",
+    noNumber: "Alquila un número para llamadas. En un plan de pago, la cuota mensual comienza al alquilarlo.",
     getNumber: "Obtener un número",
     rentedTitle: "Tu número con nosotros",
     monthly: "{price} al mes",
@@ -26,7 +35,7 @@ export const phoneNumbersEs: Translation<typeof phoneNumbersEn> = {
   },
   tunnel: {
     title: "Llamadas",
-    text: "Obtén un número con nosotros y el asistente responderá las llamadas en él, en el idioma de tus clientes. También puedes hacerlo más tarde en la página Canales.",
+    text: "Puedes alquilar un número ahora o más tarde en Canales. Cuando actives la atención de llamadas, tu asistente responderá en el idioma de tus clientes.",
   },
   dialog: {
     title: "Obtener un número de teléfono",
@@ -60,8 +69,8 @@ export const phoneNumbersEs: Translation<typeof phoneNumbersEn> = {
   },
   confirm: {
     title: "¿Elegir {number}?",
-    price: "Cuesta {price} al mes, que se cobran con tu plan a partir de hoy.",
-    channel: "Se convierte en tu canal de teléfono y responde con tu asistente.",
+    price: "El alquiler cuesta {price} al mes.",
+    channel: "En un plan de pago, la cuota empieza al alquilar el número. Un mes de alquiler iniciado durante la prueba está incluido. Si la atención de llamadas está desactivada, actívala después en la tarjeta del teléfono.",
     giveBack: "Puedes devolverlo cuando quieras desconectando el canal de teléfono.",
     callsOnly: "Solo recibe llamadas: los mensajes de texto que se le envíen no se leen.",
     take: "Elegir el número",

@@ -5,7 +5,16 @@ import type { phoneNumbersEn } from "./phoneNumbers.en";
 
 export const phoneNumbersFr: Translation<typeof phoneNumbersEn> = {
   panel: {
-    noNumber: "Pas encore de numéro de téléphone pour les appels ? Prenez-en un chez nous : il répond immédiatement avec votre assistant.",
+    off: "Ce numéro ne répond pas encore aux appels.",
+    enableAnswering: "Activer la réponse aux appels",
+    publishToAnswer: "Publier les modifications et activer les appels",
+    activating: "Activation de la réponse aux appels…",
+    billingNeeded: "Les appels sont désactivés. Vérifiez votre formule et votre abonnement.",
+    billingAction: "Vérifier l’abonnement",
+    channelNeeded: "Reconnectez le canal téléphonique.",
+    enableFailed: "Le service téléphonique n’a pas pu connecter le numéro. Réessayez.",
+    changed: "La ligne a changé. Actualisez son état et réessayez.",
+    noNumber: "Louez un numéro pour les appels. Avec une formule payante, la facturation commence dès la location.",
     getNumber: "Obtenir un numéro",
     rentedTitle: "Le numéro que nous vous fournissons",
     monthly: "{price} par mois",
@@ -27,7 +36,7 @@ export const phoneNumbersFr: Translation<typeof phoneNumbersEn> = {
   },
   tunnel: {
     title: "Appels téléphoniques",
-    text: "Prenez un numéro chez nous et l’assistant y répondra aux appels, dans la langue de vos clients. Vous pouvez aussi le faire plus tard sur la page Canaux.",
+    text: "Vous pouvez louer un numéro maintenant ou plus tard dans Canaux. Une fois la réponse aux appels activée, votre assistant répond dans la langue de vos clients.",
   },
   dialog: {
     title: "Obtenir un numéro de téléphone",
@@ -61,8 +70,8 @@ export const phoneNumbersFr: Translation<typeof phoneNumbersEn> = {
   },
   confirm: {
     title: "Prendre le {number} ?",
-    price: "Il coûte {price} par mois, facturé avec votre formule à partir d’aujourd’hui.",
-    channel: "Il devient votre canal téléphone et répond avec votre assistant.",
+    price: "Le loyer mensuel est de {price}.",
+    channel: "Avec une formule payante, la location est facturée dès le départ. Tout mois de location commencé pendant l’essai est inclus. Si la réponse aux appels est désactivée, activez-la ensuite depuis la fiche du téléphone.",
     giveBack: "Vous pouvez le restituer à tout moment en déconnectant le canal téléphone.",
     callsOnly: "Il ne reçoit que des appels : les SMS qui lui sont envoyés ne sont pas lus.",
     take: "Prendre le numéro",
