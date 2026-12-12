@@ -84,6 +84,40 @@ describe("proxy on the public site", () => {
     expect(response.cookies.get("aw_locale")).toBeUndefined();
     expect(response.headers.get("x-middleware-request-x-aw-path-locale")).toBeNull();
   });
+
+  it.each([
+    ["es", "/es"],
+    ["ru", "/ru/for/restaurant"],
+    ["fr", "/fr/privacy"],
+    ["es", "/es/dpa"],
+    ["ru", "/ru/terms"],
+    ["fr", "/fr/for/hotel"],
+  ])("serves the public pages in %s like the English ones (%s)", async (locale, path) => {
+    const response = await proxy(new NextRequest(`https://app.example.com${path}`, { headers: { "accept-language": "en" } }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-request-x-aw-path-locale")).toBe(locale);
+    expect(response.cookies.get("aw_locale")?.value).toBe(locale);
+  });
+
+  it.each([
+    ["es-MX,es;q=0.9,en;q=0.5", "/es/privacy"],
+    ["ru-RU,ru;q=0.9", "/ru/privacy"],
+    ["fr-CA,fr;q=0.9", "/fr/privacy"],
+    ["de-DE,de;q=0.9", "/en/privacy"],
+  ])("picks the browser's language among the five for a legal page without one (%s)", async (acceptLanguage, location) => {
+    const response = await proxy(new NextRequest("https://app.example.com/privacy", { headers: { "accept-language": acceptLanguage } }));
+
+    expect(response.headers.get("location")).toBe(`https://app.example.com${location}`);
+  });
+
+  it("lets the language chosen in the switcher win over the browser's", async () => {
+    const response = await proxy(
+      new NextRequest("https://app.example.com/cookies", { headers: { cookie: "aw_locale=fr", "accept-language": "ru,en;q=0.5" } }),
+    );
+
+    expect(response.headers.get("location")).toBe("https://app.example.com/fr/cookies");
+  });
 });
 
 describe("proxy on the hosted chat page", () => {

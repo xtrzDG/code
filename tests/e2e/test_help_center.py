@@ -37,7 +37,7 @@ def test_the_help_center_is_public_and_grouped_by_topic(workshop: Workshop) -> N
     assert response.headers["cache-control"] == "public, max-age=300"
     view: JsonObject = response.json()
     assert view["language"] == "it"
-    assert view["available_languages"] == ["en", "it"]
+    assert view["available_languages"] == ["en", "es", "fr", "it", "ru"]
     assert [topic["topic"] for topic in view["topics"]] == [
         "getting_started",
         "channels",
@@ -52,16 +52,16 @@ def test_an_article_opens_in_the_language_asked_or_english(
 ) -> None:
     italian = workshop.client.get("/v1/help/it/call-forwarding")
     swiss = workshop.client.get("/v1/help/it-CH/call-forwarding")
-    french = workshop.client.get("/v1/help/fr-FR/call-forwarding")
+    german = workshop.client.get("/v1/help/de-DE/call-forwarding")
 
     assert italian.status_code == 200, italian.text
     assert italian.json()["title"] == "Inoltro di chiamata"
     assert "**61*" in italian.json()["markdown"]
     assert swiss.json()["language"] == "it"
     assert "**61*" in swiss.json()["markdown"]
-    assert french.json()["language"] == "en"
-    assert french.json()["title"] == "Call forwarding"
-    assert [card["slug"] for card in french.json()["related"]] == ["channels", "inbox"]
+    assert german.json()["language"] == "en"
+    assert german.json()["title"] == "Call forwarding"
+    assert [card["slug"] for card in german.json()["related"]] == ["channels", "inbox"]
 
 
 @pytest.mark.parametrize(

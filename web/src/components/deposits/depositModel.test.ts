@@ -61,6 +61,7 @@ function booking(overrides: Partial<BookingView> = {}): BookingView {
     id: "booking_1",
     is_health_note_withheld: false,
     is_sandbox: false,
+    is_added_by_staff: false,
     party_size: 6,
     resource_id: "res_1",
     resource_name: "Terrace",

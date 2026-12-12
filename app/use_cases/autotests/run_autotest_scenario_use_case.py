@@ -2,6 +2,8 @@
 
 from collections.abc import Sequence
 
+from typed_time_provider import Microseconds, WallClock
+
 from app.contracts.conversation_flow import ConversationTurnOrchestratorContract
 from app.contracts.llm import LlmAdapterContract
 from app.contracts.repositories.conversation_repositories import MessageRepoContract
@@ -34,6 +36,7 @@ class RunAutotestScenarioUseCase(
         judge_llm_adapter: LlmAdapterContract,
         message_repo: MessageRepoContract,
         app_settings: AppSettings,
+        wall_clock: WallClock[Microseconds],
         llm_token_prices: Sequence[LlmTokenPrice] = DEFAULT_LLM_TOKEN_PRICES,
     ) -> None:
         self._player: ScenarioSamplePlayer = ScenarioSamplePlayer(
@@ -42,6 +45,7 @@ class RunAutotestScenarioUseCase(
             judge_llm_adapter,
             message_repo,
             app_settings,
+            wall_clock,
             llm_token_prices,
         )
 

@@ -1,5 +1,6 @@
 """Booking-aware building blocks shared by availability and booking writes."""
 
+import sys
 from collections.abc import Sequence
 from datetime import date
 
@@ -75,7 +76,10 @@ def busy_ranges(
         and is_blocking(booking, include_sandbox, sandbox_conversation_id)
     ]
     blocked: list[BusyRange] = [
-        BusyRange(blocked_time.starts_at, blocked_time.ends_at)
+        BusyRange(
+            blocked_time.starts_at,
+            sys.maxsize if blocked_time.ends_at is None else blocked_time.ends_at,
+        )
         for blocked_time in blocked_times
         if blocked_time.resource_id == resource.id
         for _ in range(int(resource.unit_count))

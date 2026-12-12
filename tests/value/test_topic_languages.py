@@ -73,9 +73,10 @@ def labels_of(view: ConversationTopicsView) -> list[tuple[str, TopicKind]]:
 
 
 def test_the_owner_language_comes_first_then_the_cabinet_languages() -> None:
-    assert label_languages(LanguageTag("ru")) == ["ru", "en", "it"]
-    assert label_languages(LanguageTag("it-CH")) == ["it", "en"]
-    assert label_languages(LanguageTag("en")) == ["en", "it"]
+    assert label_languages(LanguageTag("ka")) == ["ka", "en", "es", "ru", "fr", "it"]
+    assert label_languages(LanguageTag("ru")) == ["ru", "en", "es", "fr", "it"]
+    assert label_languages(LanguageTag("it-CH")) == ["it", "en", "es", "ru", "fr"]
+    assert label_languages(LanguageTag("en")) == ["en", "es", "ru", "fr", "it"]
 
 
 def test_every_cabinet_reads_the_topics_in_its_own_language() -> None:
@@ -84,7 +85,7 @@ def test_every_cabinet_reads_the_topics_in_its_own_language() -> None:
 
     assert tick(bench, llm) == 1
 
-    assert "Label languages: ru, en, it" in read_texts(
+    assert "Label languages: ru, en, es, fr, it" in read_texts(
         str(llm.requests[0].transcript[-1])
     )
     english, italian, russian = read(bench, "en"), read(bench, "it"), read(bench, None)
@@ -111,7 +112,13 @@ def test_the_catch_all_is_stored_as_a_kind_and_listed_last() -> None:
     assert georgian[-1].kind is TopicKind.OTHER
     # The release before reads `label`: the catch-all's owner-language text.
     assert str(georgian[-1].label) == "Другие вопросы" and georgian[-1].labels == []
-    assert {item.language for item in georgian[0].labels} == {"ru", "en", "it"}
+    assert {item.language for item in georgian[0].labels} == {
+        "ru",
+        "en",
+        "es",
+        "fr",
+        "it",
+    }
 
 
 def test_a_missing_label_falls_back_to_english_then_the_owner_language() -> None:

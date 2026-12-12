@@ -1,5 +1,7 @@
 """The first payment of a checkout: its bills and its charge schedule."""
 
+import logging
+
 from typed_time_provider import Microseconds
 
 from app.contracts.billing import (
@@ -7,23 +9,27 @@ from app.contracts.billing import (
     PaymentOrderRepoContract,
 )
 from app.contracts.repositories.billing_repositories import InvoiceRepoContract
-from app.schemas.constants.billing import InvoiceStatus
+from app.schemas.constants.billing import InvoiceStatus, SubscriptionStatus
 from app.schemas.constants.payments import PaymentWebhookOutcome
 from app.schemas.domain.billing import SubscriptionDocument
 from app.schemas.domain.billing_profiles import PaymentCardSnapshot
 from app.schemas.domain.payments import PaymentOrderDocument
 from app.schemas.dto.billing import Money
+from app.schemas.typings.billing.booleans import IsCheckoutScheduleCurrent
 from app.schemas.typings.billing.strings import PaymentProviderReference
 from app.use_cases.billing.payment_webhook.payment_invoice_settlement import (
     settle_order_invoices,
 )
 from app.use_cases.billing.payment_webhook.payment_order_rules import (
     build_order_reference,
+    stop_stray_schedule,
 )
 from app.use_cases.shared.recurring_charges import stop_recurring_charges
 from app.use_cases.shared.subscription_payment_transitions import (
     resume_cancelled_subscription,
 )
+
+logger: logging.Logger = logging.getLogger(__name__)
 
 
 def settle_checkout_payment(
@@ -35,28 +41,46 @@ def settle_checkout_payment(
     payment_reference: PaymentProviderReference | None,
     now: Microseconds,
     *,
+    is_schedule_current: IsCheckoutScheduleCurrent,
     card: PaymentCardSnapshot | None = None,
 ) -> PaymentWebhookOutcome:
     """
-    The checkout's invoices become PAID and its automatic charges replace
-    those of an earlier checkout, so only one schedule ever runs; a
-    cancelled subscription is resumed. Money that settles no bill is
-    REFUND_DUE.
+    The checkout's invoices become PAID, even one voided since (the money
+    was received), a cancelled subscription is resumed, and its automatic
+    charges replace those of an earlier checkout, so only one schedule ever
+    runs. A page that no longer fits (`is_schedule_current` false, see
+    `is_checkout_schedule_current`) starts nothing: its charges stop at
+    once and its card is not kept; it pays only its bills still open, and
+    none once the subscription is cancelled, which stays so. Money that
+    settles no bill is REFUND_DUE.
     """
 
-    replace_charge_schedule(
-        payment_gateway, payment_order_repo, payment_order, subscription
-    )
+    if is_schedule_current:
+        replace_charge_schedule(
+            payment_gateway, payment_order_repo, payment_order, subscription
+        )
+    else:
+        # The page's charges were set up for terms that changed meanwhile.
+        stop_stray_schedule(payment_gateway, payment_order)
+        logger.warning(
+            "Checkout order %s was paid after its subscription changed; "
+            "its automatic charges were stopped.",
+            payment_order.id,
+        )
+
     outcome: PaymentWebhookOutcome = PaymentWebhookOutcome.APPLIED
-    settled_count: int = settle_order_invoices(
-        invoice_repo,
-        payment_order,
-        subscription,
-        InvoiceStatus.PAID,
-        payment_reference,
-        now,
-        card=card,
-    )
+    settled_count: int = 0
+    if is_schedule_current or subscription.status is not SubscriptionStatus.CANCELLED:
+        settled_count = settle_order_invoices(
+            invoice_repo,
+            payment_order,
+            subscription,
+            InvoiceStatus.PAID,
+            payment_reference,
+            now,
+            card=card,
+            is_void_paid=is_schedule_current,
+        )
     # Money that books nothing (a bill paid twice, a second setup
     # fee, a month overlapping a paid one) is owed back.
     if settled_count < len(payment_order.invoice_ids):
@@ -64,7 +88,9 @@ def settle_checkout_payment(
         outcome = PaymentWebhookOutcome.REFUND_DUE
 
     payment_order.is_initial_payment_settled = True
-    resume_cancelled_subscription(subscription, now)
+    if is_schedule_current:
+        resume_cancelled_subscription(subscription, now)
+
     return outcome
 
 

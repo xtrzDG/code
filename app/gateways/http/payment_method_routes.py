@@ -64,7 +64,8 @@ def build_payment_method_router(
     The card on file shows the card's brand, last four digits and expiry,
     who charges it, the trial's "Save card" prompt (from day 10) and where
     the retries of a declined charge stand. Saving a card charges nothing
-    now; 409 when no card can be saved (an unpaid bill is paid instead).
+    now except the setup fee a done-for-you trial owes; 409 when no card
+    can be saved now (`can_save_card`; an unpaid bill is paid instead).
     The webhook needs no token: its `Stripe-Signature` is verified (403
     when wrong, stale or Stripe is not configured), and it answers at once
     (API-03): 200 `queued` for an event a worker will apply (in order,

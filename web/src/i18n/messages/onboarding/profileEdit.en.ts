@@ -118,6 +118,7 @@ export const profileEditEn = {
     useSuggestedBooking: "Use these rules",
     deposit: "Deposit, {currency}",
     depositHint: "Leave empty when there is none.",
+    addDayOff: "Add a day off",
     resourcesTitle: "What customers book",
     resourcesText: "Tables, rooms or specialists, and how many of each, are kept on their own page.",
     openResources: "Open what customers book",
@@ -126,7 +127,7 @@ export const profileEditEn = {
   },
   people: {
     handoffPhone: "Phone for calls that need a person",
-    handoffPhoneHint: "When a caller asks for a person, the call goes here. Any country and format.",
+    handoffPhoneHint: "Where calls are put through in rare cases, once transfers are on in Settings → Calls. Any country and format.",
     rulesLink: "When the assistant calls a person is set in Rules.",
     openRules: "Open Rules",
   },

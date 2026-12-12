@@ -20,6 +20,7 @@ from app.schemas.typings.compliance.strings import (
 from app.schemas.typings.legal.constrained_strings import LegalDocumentVersion
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.utilities.legal.subprocessor_dates import utc_day
+from app.utilities.localization.cldr_language_names import ENGLISH_LOCALE_IDENTIFIER
 from app.utilities.localization.language_tags import parse_language_tag
 
 LEGAL_TEXT_FILE_PATTERN: re.Pattern[str] = re.compile(
@@ -28,6 +29,8 @@ LEGAL_TEXT_FILE_PATTERN: re.Pattern[str] = re.compile(
     + r")-(?P<version>[0-9]{4}-[0-9]{2}-[0-9]{2})\."
     r"(?P<language>[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*)\.md$"
 )
+# The language of the legally binding text of every version.
+BINDING_LANGUAGE: LanguageTag = LanguageTag(ENGLISH_LOCALE_IDENTIFIER)
 # "[Legal name of the operator]": a field to fill; "[text](url)" is a link.
 PLACEHOLDER_PATTERN: re.Pattern[str] = re.compile(r"\[[^\]\n]+\](?!\()")
 
@@ -52,6 +55,11 @@ class LegalTextRegistry(LegalTextRegistryContract):
     is the newest one whose day has come (UTC); a file with a later day is
     published ahead and served as `upcoming_version`. Files are read on
     first use and kept for the process.
+
+    The English file of a version is the binding text; a file in another
+    language with the same date is a courtesy translation of it, served to
+    a reader of that language. A version exists only with its English file:
+    a translation alone never puts a version in force.
     """
 
     def __init__(
@@ -74,7 +82,7 @@ class LegalTextRegistry(LegalTextRegistryContract):
     def has_version(
         self, kind: LegalDocumentKind, version: LegalDocumentVersion
     ) -> bool:
-        return version in self._load().get(kind, {})
+        return version in self._versions(kind)
 
     def find(
         self,
@@ -123,7 +131,16 @@ class LegalTextRegistry(LegalTextRegistryContract):
         )
 
     def _versions(self, kind: LegalDocumentKind) -> list[LegalDocumentVersion]:
-        return sorted(self._load().get(kind, {}), key=str)
+        """The versions that have their binding English text, oldest first."""
+
+        return sorted(
+            (
+                version
+                for version, translations in self._load().get(kind, {}).items()
+                if BINDING_LANGUAGE in translations
+            ),
+            key=str,
+        )
 
     def _load(self) -> LegalTexts:
         with self._lock:

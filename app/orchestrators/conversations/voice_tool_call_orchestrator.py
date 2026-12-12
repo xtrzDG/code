@@ -29,7 +29,9 @@ class VoiceToolCallOrchestrator(VoiceToolCallOrchestratorContract):
     """
     Run one voice-agent tool call with the same tools and the same
     server-side checks as the chat (concept section 7): find or start the
-    call's conversation, execute the tool, keep the call in the feed. No
+    call's conversation, execute the tool (a calm handoff the caller may
+    not have asked for is held back once a call,
+    `HoldBackPhoneHandoffUseCase`), keep the call in the feed. No
     language model is involved, so the answer comes back well within the
     one-second target. The voice platform's model heard the caller, so a
     card, security code, IBAN or ID number it put into the arguments (a
@@ -45,6 +47,9 @@ class VoiceToolCallOrchestrator(VoiceToolCallOrchestratorContract):
         run_assistant_tool: UseCaseContract[
             AssistantToolInvocation, AssistantToolOutcome
         ],
+        hold_back_phone_handoff: UseCaseContract[
+            AssistantToolInvocation, AssistantToolOutcome | None
+        ],
         record_voice_tool_call: UseCaseContract[
             VoiceToolCallRecord, VoiceToolCallResult
         ],
@@ -56,6 +61,9 @@ class VoiceToolCallOrchestrator(VoiceToolCallOrchestratorContract):
         self._run_assistant_tool: UseCaseContract[
             AssistantToolInvocation, AssistantToolOutcome
         ] = run_assistant_tool
+        self._hold_back_phone_handoff: UseCaseContract[
+            AssistantToolInvocation, AssistantToolOutcome | None
+        ] = hold_back_phone_handoff
         self._record_voice_tool_call: UseCaseContract[
             VoiceToolCallRecord, VoiceToolCallResult
         ] = record_voice_tool_call
@@ -89,9 +97,10 @@ class VoiceToolCallOrchestrator(VoiceToolCallOrchestratorContract):
                 mask_sensitive_numbers(str(input_data.input_json))
             ),
         )
-        outcome: AssistantToolOutcome = self._run_assistant_tool.run(
-            AssistantToolInvocation(context=context, call=call)
-        )
+        invocation = AssistantToolInvocation(context=context, call=call)
+        outcome: AssistantToolOutcome = self._hold_back_phone_handoff.run(
+            invocation
+        ) or self._run_assistant_tool.run(invocation)
         return self._record_voice_tool_call.run(
             VoiceToolCallRecord(context=context, call=call, outcome=outcome)
         )

@@ -37,6 +37,7 @@ from app.use_cases.shared.subscription_pricing import (
     select_subscription_currency,
 )
 from app.utilities.billing.return_urls import require_allowed_return_url
+from app.utilities.billing.voice_packages import voice_package_at
 
 
 class OpenSubscriptionUseCase(UseCaseContract[SubscribeCommand, SubscriptionOpening]):
@@ -138,6 +139,9 @@ class OpenSubscriptionUseCase(UseCaseContract[SubscribeCommand, SubscriptionOpen
             is_additional_location(self._business_repo, business),
         )
         subscription = SubscriptionDocument(
+            voice_package_history=[
+                voice_package_at(self._plan_registry.get(request.plan_key), now)
+            ],
             business_id=business.id,
             plan_key=request.plan_key,
             billing_period=request.billing_period,

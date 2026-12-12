@@ -99,3 +99,9 @@ export const workspaceEn = {
 } as const;
 
 export { workspaceIt } from "./workspace/section.it";
+
+export { workspaceEs } from "./workspace/section.es";
+
+export { workspaceRu } from "./workspace/section.ru";
+
+export { workspaceFr } from "./workspace/section.fr";

@@ -68,6 +68,9 @@ class AppSettingsSections(ImmutableDTO):
     privacy: PrivacySettings = Field(default_factory=PrivacySettings)
     # The seller on invoices and its VAT (SELLER_*, PLATFORM_VAT_REGISTERED).
     seller: SellerSettings = Field(default_factory=SellerSettings)
+    # The seller of the businesses that pay through Stripe, when the Stripe
+    # account is not the SELLER_* seller's (STRIPE_SELLER_*); None: SELLER_*.
+    stripe_seller: SellerSettings | None = None
     # Landing-page sandbox demos, legal pages (PUBLIC_DEMO_*, LEGAL_TEXTS_FINAL).
     public_site: PublicSiteSettings = Field(default_factory=PublicSiteSettings)
     # Spend limits, call caps, API limits (SPEND_*, CALL_*, API_*, PLATFORM_*).

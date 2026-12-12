@@ -1,4 +1,10 @@
-"""The booking a customer's create_booking makes, before it is saved."""
+"""
+The booking a customer's create_booking asks for and makes, before it is
+saved.
+"""
+
+from collections.abc import Sequence
+from datetime import date
 
 from typed_time_provider import Microseconds
 
@@ -11,8 +17,12 @@ from app.schemas.typings.bookings.constrained_integers import (
 )
 from app.schemas.typings.contacts.prefixed_id import ContactId
 from app.schemas.typings.knowledge.constrained_integers import BufferMinutes
-from app.use_cases.bookings.offer_selection import BookedOffer
+from app.use_cases.bookings.booking_support import SchedulingInputs
+from app.use_cases.bookings.offer_selection import BookedOffer, OfferChoice
 from app.utilities.scheduling.placement import Placement
+from app.utilities.scheduling.placement_request import PlacementRequest
+from app.utilities.scheduling.resource_selection import min_notice_seconds
+from app.utilities.scheduling.zoned_time import parse_time_of_day
 
 
 def build_new_booking(
@@ -47,4 +57,39 @@ def build_new_booking(
         currency_code=booked.currency_code,
         created_at=now,
         updated_at=now,
+    )
+
+
+def new_booking_request(
+    command: CreateBookingCommand,
+    inputs: SchedulingInputs,
+    choice: OfferChoice,
+    local_date: date,
+    now_seconds: int,
+    bookings: Sequence[BookingDocument],
+) -> PlacementRequest:
+    """
+    The place the customer asks for (the date, and the time of a slot or
+    the nights of a stay) with all that may refuse it: the hours, the
+    online notice, the bookings in play and the busy times.
+    """
+
+    return PlacementRequest(
+        local_date=local_date,
+        minute_of_day=(
+            None if command.time is None else parse_time_of_day(command.time)
+        ),
+        duration_minutes=choice.duration_minutes,
+        nights=None if command.nights is None else int(command.nights),
+        zone=inputs.zone,
+        business_hours=inputs.business_hours,
+        exceptions=inputs.exceptions,
+        bookings=bookings,
+        rules=inputs.rules,
+        stay_times=inputs.stay_times,
+        earliest_start=now_seconds + min_notice_seconds(inputs.rules),
+        include_sandbox=command.is_sandbox,
+        sandbox_conversation_id=command.conversation_id,
+        buffer_minutes=choice.buffer_minutes,
+        blocked_times=inputs.blocked_times,
     )

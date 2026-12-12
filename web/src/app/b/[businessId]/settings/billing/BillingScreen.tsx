@@ -168,7 +168,12 @@ export function BillingScreen({ isCheckoutReturn, isCardReturn }: { isCheckoutRe
           </div>
 
           {isOwner && data.subscription ? (
-            <PaymentMethodCard state={card} canManage={isOwner} isTrial={data.subscription.status === "trialing"} />
+            <PaymentMethodCard
+              state={card}
+              canManage={isOwner}
+              isTrial={data.subscription.status === "trialing"}
+              isPastDue={data.subscription.status === "past_due"}
+            />
           ) : null}
 
           <PauseCard overview={data} actions={lifecycle} canManage={isOwner} />

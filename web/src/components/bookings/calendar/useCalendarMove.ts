@@ -66,9 +66,18 @@ export function useCalendarMove() {
     },
   );
 
-  const movedTitle = (moved: BookingView, asStay: boolean): ToastTitle =>
+  const movedTitle = (moved: BookingView, asStay: boolean, from: BookingView): ToastTitle =>
     moved.time && !asStay
-      ? { text: t("bookingCalendar.move.moved", { time: formatLocalTime(moved.time, locale) }), values: { place: moved.resource_name } }
+      ? {
+          text:
+            moved.date === from.date
+              ? t("bookingCalendar.move.moved", { time: formatLocalTime(moved.time, locale) })
+              : t("bookingCalendar.move.movedDay", {
+                  date: formatLocalDate(moved.date, locale, { weekday: "short", day: "numeric", month: "short" }),
+                  time: formatLocalTime(moved.time, locale),
+                }),
+          values: { place: moved.resource_name },
+        }
       : {
           text: t("bookingCalendar.move.movedStay", { date: formatLocalDate(moved.date, locale, { day: "numeric", month: "short" }) }),
           values: { place: moved.resource_name },
@@ -96,7 +105,7 @@ export function useCalendarMove() {
     const moved = result.data.booking;
     replaceInLists(businessId, moved);
     setMessage({ booking: moved, text: result.data.confirmation_text });
-    toast.undoable(movedTitle(moved, target.time === null), () => void moveBack(moved, booking, target.time === null));
+    toast.undoable(movedTitle(moved, target.time === null, booking), () => void moveBack(moved, booking, target.time === null));
     return true;
   };
 

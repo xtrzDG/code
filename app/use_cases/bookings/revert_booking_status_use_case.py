@@ -47,13 +47,13 @@ class RevertBookingStatusUseCase(
         self._transition: BookingStatusTransition = transition
 
     def run(self, input_data: RevertBookingStatusCommand) -> BookingView:
-        inputs: SchedulingInputs = self._transition.scheduling_inputs(
-            input_data.business_id
-        )
         now: Microseconds = self._transition.now()
         with self._transition.locked_booking(
             input_data.business_id, input_data.booking_id
         ) as booking:
+            inputs: SchedulingInputs = self._transition.scheduling_inputs(
+                input_data.business_id
+            )
             change: BookingStatusChange = require_undoable(
                 booking, input_data.status, now
             )

@@ -89,10 +89,15 @@ def test_every_manager_is_notified_in_their_language() -> None:
         "Canale: WhatsApp\n"
         "Note: Window seat"
     )
-    # Russian is not in the catalog: that contact reads the English details.
-    assert texts["ru"].startswith("New booking · Salobie Bia")
-    assert "Phone: +995 555 12 34 56" in texts["ru"]
-    assert "Notes: Window seat" in texts["ru"]
+    assert texts["ru"] == (
+        "Новая запись · Salobie Bia\n"
+        "вторник, 6 октября 2026\u202fг., 19:00–21:00 · Table 4\n"
+        "Имя: Giorgi Beridze\n"
+        "Телефон: +995 555 12 34 56\n"
+        "Гостей: 4\n"
+        "Канал: WhatsApp\n"
+        "Заметки: Window seat"
+    )
     # E-mail gets the brief: when and how many, nothing about the customer.
     assert texts["en"] == (
         "New booking · Salobie Bia\nTuesday, October 6, 2026, 19:00–21:00 · guests: 4"

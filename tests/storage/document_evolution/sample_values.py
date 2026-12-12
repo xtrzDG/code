@@ -17,6 +17,7 @@ CONSTRAINED_TEXT_SAMPLES: dict[str, str] = {
     "DepositReference": "DK7Q3M9X",
     "PaymentLinkAddress": "https://pay.example.com/deposit?sum={amount}&ref={reference}",
     "CampaignMonthKey": "2026-10",
+    "TwilioAccountSid": "AC" + "0" * 32,
     "PhoneNumberCityQuery": "Austin",
     "RentedLineNumber": "+15125550142",
     "VoiceFallbackUrl": "https://api.example.com/v1/telephony/twilio/voice-fallback",

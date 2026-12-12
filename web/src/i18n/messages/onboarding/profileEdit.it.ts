@@ -116,6 +116,7 @@ export const profileEditIt: Translation<typeof profileEditEn> = {
     useSuggestedBooking: "Usa queste regole",
     deposit: "Caparra, {currency}",
     depositHint: "Lascia vuoto se non è prevista.",
+    addDayOff: "Aggiungi un giorno di chiusura",
     resourcesTitle: "Cosa prenotano i clienti",
     resourcesText: "Tavoli, camere o professionisti, e quanti ne hai di ciascuno, si gestiscono in una pagina a parte.",
     openResources: "Apri Cosa prenotano i clienti",
@@ -124,7 +125,7 @@ export const profileEditIt: Translation<typeof profileEditEn> = {
   },
   people: {
     handoffPhone: "Telefono per le chiamate che richiedono una persona",
-    handoffPhoneHint: "Quando chi chiama chiede di parlare con una persona, la chiamata arriva qui. Qualsiasi paese e formato.",
+    handoffPhoneHint: "Dove vengono trasferite le chiamate nei casi rari, una volta attivati i trasferimenti in Impostazioni → Chiamate. Qualsiasi paese e formato.",
     rulesLink: "Quando l’assistente chiama una persona si imposta in Regole.",
     openRules: "Apri Regole",
   },

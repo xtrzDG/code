@@ -29,30 +29,33 @@ class RemoveCalendarSourceUseCase(UseCaseContract[RemoveCalendarSourceCommand, N
             input_data.business_id, input_data.resource_id
         )
         now: Microseconds = reader.wall_clock.now_unix()
-        if input_data.source is BusyTimeSource.GOOGLE:
-            resource.external_calendar_id = None
-            resource.updated_at = now
-            reader.resource_repo.save(resource)
-
-        def remove(link: ResourceCalendarLinkDocument) -> ResourceCalendarLinkDocument:
+        with self._changes.lock_registry.lock_for(resource.business_id):
             if input_data.source is BusyTimeSource.GOOGLE:
-                link.google_status = None
-            elif input_data.source is BusyTimeSource.BOOKING_SYSTEM:
-                link.booking_system = None
-            else:
-                kept = [
-                    feed
-                    for feed in link.ical_imports
-                    if feed.feed_id != input_data.feed_id
-                ]
-                if len(kept) == len(link.ical_imports):
-                    raise NotFoundError("This calendar is not imported here.")
-                link.ical_imports = kept
-            if not (link.google_status or link.ical_imports or link.booking_system):
-                link.next_sync_at = None
-            link.updated_at = now
-            return link
+                resource.external_calendar_id = None
+                resource.updated_at = now
+                reader.resource_repo.save(resource)
 
-        self._changes.change(resource, remove, now)
-        self._changes.forget(resource, input_data.source, input_data.feed_id)
+            def remove(
+                link: ResourceCalendarLinkDocument,
+            ) -> ResourceCalendarLinkDocument:
+                if input_data.source is BusyTimeSource.GOOGLE:
+                    link.google_status = None
+                elif input_data.source is BusyTimeSource.BOOKING_SYSTEM:
+                    link.booking_system = None
+                else:
+                    kept = [
+                        feed
+                        for feed in link.ical_imports
+                        if feed.feed_id != input_data.feed_id
+                    ]
+                    if len(kept) == len(link.ical_imports):
+                        raise NotFoundError("This calendar is not imported here.")
+                    link.ical_imports = kept
+                if not (link.google_status or link.ical_imports or link.booking_system):
+                    link.next_sync_at = None
+                link.updated_at = now
+                return link
+
+            self._changes.change(resource, remove, now)
+            self._changes.forget(resource, input_data.source, input_data.feed_id)
         self._changes.audit(resource, input_data.actor_id, AuditAction.DELETE, now)

@@ -32,15 +32,13 @@
     },
     "tools": {
      "items": {
-      "$ref": "#/$defs/Tool"
+      "$ref": "#/$defs/ReplayTool"
      },
      "type": "array"
     },
     "type": {
+     "const": "additional_tools",
      "default": "additional_tools",
-     "enum": [
-      "additional_tools"
-     ],
      "type": "string"
     }
    },
@@ -65,23 +63,19 @@
      ]
     },
     "role": {
+     "const": "developer",
      "default": "developer",
-     "enum": [
-      "developer"
-     ],
      "type": "string"
     },
     "tools": {
      "items": {
-      "$ref": "#/$defs/Tool"
+      "$ref": "#/$defs/ReplayTool"
      },
      "type": "array"
     },
     "type": {
+     "const": "additional_tools",
      "default": "additional_tools",
-     "enum": [
-      "additional_tools"
-     ],
      "type": "string"
     }
    },
@@ -145,10 +139,8 @@
      "type": "string"
     },
     "type": {
+     "const": "create_file",
      "default": "create_file",
-     "enum": [
-      "create_file"
-     ],
      "type": "string"
     }
    },
@@ -170,10 +162,8 @@
      "type": "string"
     },
     "type": {
+     "const": "create_file",
      "default": "create_file",
-     "enum": [
-      "create_file"
-     ],
      "type": "string"
     }
    },
@@ -190,10 +180,8 @@
      "type": "string"
     },
     "type": {
+     "const": "delete_file",
      "default": "delete_file",
-     "enum": [
-      "delete_file"
-     ],
      "type": "string"
     }
    },
@@ -210,10 +198,8 @@
      "type": "string"
     },
     "type": {
+     "const": "delete_file",
      "default": "delete_file",
-     "enum": [
-      "delete_file"
-     ],
      "type": "string"
     }
    },
@@ -274,10 +260,8 @@
      "$ref": "#/$defs/ApplyPatchCallStatus"
     },
     "type": {
+     "const": "apply_patch_call",
      "default": "apply_patch_call",
-     "enum": [
-      "apply_patch_call"
-     ],
      "type": "string"
     }
    },
@@ -324,10 +308,8 @@
      "$ref": "#/$defs/ApplyPatchCallStatusParam"
     },
     "type": {
+     "const": "apply_patch_call",
      "default": "apply_patch_call",
-     "enum": [
-      "apply_patch_call"
-     ],
      "type": "string"
     }
    },
@@ -374,10 +356,8 @@
      "$ref": "#/$defs/ApplyPatchCallOutputStatus"
     },
     "type": {
+     "const": "apply_patch_call_output",
      "default": "apply_patch_call_output",
-     "enum": [
-      "apply_patch_call_output"
-     ],
      "type": "string"
     }
    },
@@ -431,10 +411,8 @@
      "$ref": "#/$defs/ApplyPatchCallOutputStatusParam"
     },
     "type": {
+     "const": "apply_patch_call_output",
      "default": "apply_patch_call_output",
-     "enum": [
-      "apply_patch_call_output"
-     ],
      "type": "string"
     }
    },
@@ -462,10 +440,8 @@
      ]
     },
     "type": {
+     "const": "apply_patch",
      "default": "apply_patch",
-     "enum": [
-      "apply_patch"
-     ],
      "type": "string"
     }
    },
@@ -483,10 +459,8 @@
      "type": "string"
     },
     "type": {
+     "const": "update_file",
      "default": "update_file",
-     "enum": [
-      "update_file"
-     ],
      "type": "string"
     }
    },
@@ -508,10 +482,8 @@
      "type": "string"
     },
     "type": {
+     "const": "update_file",
      "default": "update_file",
-     "enum": [
-      "update_file"
-     ],
      "type": "string"
     }
    },
@@ -565,10 +537,8 @@
      ]
     },
     "type": {
+     "const": "approximate",
      "default": "approximate",
-     "enum": [
-      "approximate"
-     ],
      "type": "string"
     }
    },
@@ -607,10 +577,8 @@
      ]
     },
     "type": {
+     "const": "auto",
      "default": "auto",
-     "enum": [
-      "auto"
-     ],
      "type": "string"
     }
    },
@@ -719,10 +687,8 @@
      ]
     },
     "type": {
+     "const": "click",
      "default": "click",
-     "enum": [
-      "click"
-     ],
      "type": "string"
     },
     "x": {
@@ -740,13 +706,154 @@
    ],
    "type": "object"
   },
+  "ClientVideoReferenceParam": {
+   "additionalProperties": false,
+   "properties": {
+    "execution": {
+     "const": "client",
+     "default": "client",
+     "type": "string"
+    },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "type": {
+     "const": "input_video_reference",
+     "default": "input_video_reference",
+     "type": "string"
+    },
+    "video_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "execution",
+    "video_id"
+   ],
+   "type": "object"
+  },
+  "ClockCall": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "clock_call",
+     "default": "clock_call",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "ClockCallItemParam": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "clock_call",
+     "default": "clock_call",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id"
+   ],
+   "type": "object"
+  },
+  "ClockCallOutput": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "output": {
+     "pattern": "Z$",
+     "type": "string"
+    },
+    "type": {
+     "const": "clock_call_output",
+     "default": "clock_call_output",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id",
+    "output"
+   ],
+   "type": "object"
+  },
+  "ClockCallOutputItemParam": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "output": {
+     "pattern": "(Z|[+]00:00)$",
+     "type": "string"
+    },
+    "type": {
+     "const": "clock_call_output",
+     "default": "clock_call_output",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id",
+    "output"
+   ],
+   "type": "object"
+  },
+  "ClockToolParam": {
+   "properties": {
+    "type": {
+     "const": "clock",
+     "default": "clock",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
   "CodeInterpreterOutputImage": {
    "properties": {
     "type": {
+     "const": "image",
      "default": "image",
-     "enum": [
-      "image"
-     ],
      "type": "string"
     },
     "url": {
@@ -766,10 +873,8 @@
      "type": "string"
     },
     "type": {
+     "const": "logs",
      "default": "logs",
-     "enum": [
-      "logs"
-     ],
      "type": "string"
     }
    },
@@ -806,9 +911,7 @@
      ]
     },
     "type": {
-     "enum": [
-      "code_interpreter"
-     ],
+     "const": "code_interpreter",
      "type": "string"
     }
    },
@@ -867,10 +970,8 @@
      "type": "string"
     },
     "type": {
+     "const": "code_interpreter_call",
      "default": "code_interpreter_call",
-     "enum": [
-      "code_interpreter_call"
-     ],
      "type": "string"
     }
    },
@@ -896,10 +997,8 @@
      "type": "string"
     },
     "type": {
+     "const": "compaction",
      "default": "compaction",
-     "enum": [
-      "compaction"
-     ],
      "type": "string"
     }
    },
@@ -927,10 +1026,8 @@
      ]
     },
     "type": {
+     "const": "compaction",
      "default": "compaction",
-     "enum": [
-      "compaction"
-     ],
      "type": "string"
     }
    },
@@ -953,10 +1050,8 @@
      ]
     },
     "type": {
+     "const": "compaction_trigger",
      "default": "compaction_trigger",
-     "enum": [
-      "compaction_trigger"
-     ],
      "type": "string"
     }
    },
@@ -1130,10 +1225,8 @@
      ]
     },
     "type": {
+     "const": "computer_call_output",
      "default": "computer_call_output",
-     "enum": [
-      "computer_call_output"
-     ],
      "type": "string"
     }
    },
@@ -1216,10 +1309,8 @@
   "ComputerTool": {
    "properties": {
     "type": {
+     "const": "computer",
      "default": "computer",
-     "enum": [
-      "computer"
-     ],
      "type": "string"
     }
    },
@@ -1345,10 +1436,8 @@
      "$ref": "#/$defs/ComputerEnvironment"
     },
     "type": {
+     "const": "computer_use_preview",
      "default": "computer_use_preview",
-     "enum": [
-      "computer_use_preview"
-     ],
      "type": "string"
     }
    },
@@ -1404,10 +1493,8 @@
      "type": "array"
     },
     "type": {
+     "const": "container_auto",
      "default": "container_auto",
-     "enum": [
-      "container_auto"
-     ],
      "type": "string"
     }
    },
@@ -1434,10 +1521,8 @@
      "type": "integer"
     },
     "type": {
+     "const": "container_file_citation",
      "default": "container_file_citation",
-     "enum": [
-      "container_file_citation"
-     ],
      "type": "string"
     }
    },
@@ -1477,10 +1562,8 @@
      "type": "array"
     },
     "type": {
+     "const": "allowlist",
      "default": "allowlist",
-     "enum": [
-      "allowlist"
-     ],
      "type": "string"
     }
    },
@@ -1493,10 +1576,8 @@
   "ContainerNetworkPolicyDisabledParam": {
    "properties": {
     "type": {
+     "const": "disabled",
      "default": "disabled",
-     "enum": [
-      "disabled"
-     ],
      "type": "string"
     }
    },
@@ -1534,10 +1615,8 @@
      "type": "string"
     },
     "type": {
+     "const": "container_reference",
      "default": "container_reference",
-     "enum": [
-      "container_reference"
-     ],
      "type": "string"
     }
    },
@@ -1553,10 +1632,8 @@
      "type": "string"
     },
     "type": {
+     "const": "container_reference",
      "default": "container_reference",
-     "enum": [
-      "container_reference"
-     ],
      "type": "string"
     }
    },
@@ -1645,6 +1722,21 @@
   "CreateResponse": {
    "allOf": [
     {
+     "$ref": "#/$defs/CreateResponseProperties"
+    },
+    {
+     "properties": {
+      "input": {
+       "$ref": "#/$defs/InputParam"
+      }
+     },
+     "type": "object"
+    }
+   ]
+  },
+  "CreateResponseProperties": {
+   "allOf": [
+    {
      "$ref": "#/$defs/CreateModelResponseProperties"
     },
     {
@@ -1697,9 +1789,6 @@
          "type": "null"
         }
        ]
-      },
-      "input": {
-       "$ref": "#/$defs/InputParam"
       },
       "instructions": {
        "anyOf": [
@@ -1759,6 +1848,9 @@
       "service_tier": {
        "$ref": "#/$defs/ServiceTierResponses"
       },
+      "storage_routing": {
+       "$ref": "#/$defs/storage_routing"
+      },
       "store": {
        "anyOf": [
         {
@@ -1804,6 +1896,50 @@
     }
    ]
   },
+  "CurrentTimeReminder": {
+   "properties": {
+    "current_time": {
+     "pattern": "Z$",
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "current_time_reminder",
+     "default": "current_time_reminder",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "current_time"
+   ],
+   "type": "object"
+  },
+  "CurrentTimeReminderItemParam": {
+   "properties": {
+    "current_time": {
+     "pattern": "(Z|[+]00:00)$",
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "current_time_reminder",
+     "default": "current_time_reminder",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "current_time"
+   ],
+   "type": "object"
+  },
   "CustomGrammarFormatParam": {
    "properties": {
     "definition": {
@@ -1813,10 +1949,8 @@
      "$ref": "#/$defs/GrammarSyntax1"
     },
     "type": {
+     "const": "grammar",
      "default": "grammar",
-     "enum": [
-      "grammar"
-     ],
      "type": "string"
     }
    },
@@ -1830,10 +1964,8 @@
   "CustomTextFormatParam": {
    "properties": {
     "type": {
+     "const": "text",
      "default": "text",
-     "enum": [
-      "text"
-     ],
      "type": "string"
     }
    },
@@ -1873,9 +2005,7 @@
      "type": "string"
     },
     "type": {
-     "enum": [
-      "custom_tool_call"
-     ],
+     "const": "custom_tool_call",
      "type": "string"
     }
    },
@@ -1919,9 +2049,7 @@
      ]
     },
     "type": {
-     "enum": [
-      "custom_tool_call_output"
-     ],
+     "const": "custom_tool_call_output",
      "type": "string"
     }
    },
@@ -1996,10 +2124,8 @@
      "type": "string"
     },
     "type": {
+     "const": "custom",
      "default": "custom",
-     "enum": [
-      "custom"
-     ],
      "type": "string"
     }
    },
@@ -2029,10 +2155,8 @@
   "DirectToolCallCaller": {
    "properties": {
     "type": {
+     "const": "direct",
      "default": "direct",
-     "enum": [
-      "direct"
-     ],
      "type": "string"
     }
    },
@@ -2044,10 +2168,8 @@
   "DirectToolCallCallerParam": {
    "properties": {
     "type": {
+     "const": "direct",
      "default": "direct",
-     "enum": [
-      "direct"
-     ],
      "type": "string"
     }
    },
@@ -2072,10 +2194,8 @@
      ]
     },
     "type": {
+     "const": "double_click",
      "default": "double_click",
-     "enum": [
-      "double_click"
-     ],
      "type": "string"
     },
     "x": {
@@ -2115,10 +2235,8 @@
      "type": "array"
     },
     "type": {
+     "const": "drag",
      "default": "drag",
-     "enum": [
-      "drag"
-     ],
      "type": "string"
     }
    },
@@ -2129,6 +2247,30 @@
    "type": "object"
   },
   "EasyInputMessage": {
+   "not": {
+    "properties": {
+     "content": {
+      "contains": {
+       "properties": {
+        "type": {
+         "enum": [
+          "input_audio",
+          "input_video_reference"
+         ]
+        }
+       },
+       "required": [
+        "type"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "content"
+    ]
+   },
    "properties": {
     "content": {
      "anyOf": [
@@ -2160,9 +2302,7 @@
      "type": "string"
     },
     "type": {
-     "enum": [
-      "message"
-     ],
+     "const": "message",
      "type": "string"
     }
    },
@@ -2174,6 +2314,26 @@
   },
   "EmptyModelParam": {
    "properties": {},
+   "required": [],
+   "type": "object"
+  },
+  "ExperimentalReasoning": {
+   "properties": {
+    "persistent": {
+     "$ref": "#/$defs/PersistentReasoning"
+    }
+   },
+   "required": [
+    "persistent"
+   ],
+   "type": "object"
+  },
+  "ExperimentalReasoningParam": {
+   "properties": {
+    "persistent": {
+     "$ref": "#/$defs/PersistentReasoningParam"
+    }
+   },
    "required": [],
    "type": "object"
   },
@@ -2189,10 +2349,8 @@
      "type": "integer"
     },
     "type": {
+     "const": "file_citation",
      "default": "file_citation",
-     "enum": [
-      "file_citation"
-     ],
      "type": "string"
     }
    },
@@ -2229,9 +2387,7 @@
      "type": "integer"
     },
     "type": {
-     "enum": [
-      "file_path"
-     ],
+     "const": "file_path",
      "type": "string"
     }
    },
@@ -2261,10 +2417,8 @@
      "$ref": "#/$defs/RankingOptions"
     },
     "type": {
+     "const": "file_search",
      "default": "file_search",
-     "enum": [
-      "file_search"
-     ],
      "type": "string"
     },
     "vector_store_ids": {
@@ -2333,9 +2487,7 @@
      "type": "string"
     },
     "type": {
-     "enum": [
-      "file_search_call"
-     ],
+     "const": "file_search_call",
      "type": "string"
     }
    },
@@ -2472,10 +2624,8 @@
      ]
     },
     "type": {
+     "const": "function_call_output",
      "default": "function_call_output",
-     "enum": [
-      "function_call_output"
-     ],
      "type": "string"
     }
    },
@@ -2616,10 +2766,8 @@
      "$ref": "#/$defs/FunctionShellCallStatus"
     },
     "type": {
+     "const": "shell_call",
      "default": "shell_call",
-     "enum": [
-      "shell_call"
-     ],
      "type": "string"
     }
    },
@@ -2691,10 +2839,8 @@
      ]
     },
     "type": {
+     "const": "shell_call",
      "default": "shell_call",
-     "enum": [
-      "shell_call"
-     ],
      "type": "string"
     }
    },
@@ -2754,10 +2900,8 @@
      "$ref": "#/$defs/FunctionShellCallOutputStatusEnum"
     },
     "type": {
+     "const": "shell_call_output",
      "default": "shell_call_output",
-     "enum": [
-      "shell_call_output"
-     ],
      "type": "string"
     }
    },
@@ -2827,10 +2971,8 @@
      "type": "integer"
     },
     "type": {
+     "const": "exit",
      "default": "exit",
-     "enum": [
-      "exit"
-     ],
      "type": "string"
     }
    },
@@ -2846,10 +2988,8 @@
      "type": "integer"
     },
     "type": {
+     "const": "exit",
      "default": "exit",
-     "enum": [
-      "exit"
-     ],
      "type": "string"
     }
    },
@@ -2913,10 +3053,8 @@
      ]
     },
     "type": {
+     "const": "shell_call_output",
      "default": "shell_call_output",
-     "enum": [
-      "shell_call_output"
-     ],
      "type": "string"
     }
    },
@@ -2948,10 +3086,8 @@
   "FunctionShellCallOutputTimeoutOutcome": {
    "properties": {
     "type": {
+     "const": "timeout",
      "default": "timeout",
-     "enum": [
-      "timeout"
-     ],
      "type": "string"
     }
    },
@@ -2963,10 +3099,8 @@
   "FunctionShellCallOutputTimeoutOutcomeParam": {
    "properties": {
     "type": {
+     "const": "timeout",
      "default": "timeout",
-     "enum": [
-      "timeout"
-     ],
      "type": "string"
     }
    },
@@ -3020,10 +3154,8 @@
      ]
     },
     "type": {
+     "const": "shell",
      "default": "shell",
-     "enum": [
-      "shell"
-     ],
      "type": "string"
     }
    },
@@ -3099,10 +3231,8 @@
      ]
     },
     "type": {
+     "const": "function",
      "default": "function",
-     "enum": [
-      "function"
-     ],
      "type": "string"
     }
    },
@@ -3316,10 +3446,8 @@
      ]
     },
     "type": {
+     "const": "function",
      "default": "function",
-     "enum": [
-      "function"
-     ],
      "type": "string"
     }
    },
@@ -3345,10 +3473,8 @@
      "type": "string"
     },
     "type": {
+     "const": "http_error",
      "default": "http_error",
-     "enum": [
-      "http_error"
-     ],
      "type": "string"
     }
    },
@@ -3356,6 +3482,43 @@
     "type",
     "code",
     "message"
+   ],
+   "type": "object"
+  },
+  "HostedVideoReferenceParam": {
+   "additionalProperties": false,
+   "properties": {
+    "execution": {
+     "const": "server",
+     "default": "server",
+     "type": "string"
+    },
+    "file_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "pattern": "^file[a-zA-Z0-9_-]*$",
+     "type": "string"
+    },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "type": {
+     "const": "input_video_reference",
+     "default": "input_video_reference",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "execution",
+    "file_id"
    ],
    "type": "object"
   },
@@ -3583,9 +3746,7 @@
      "$ref": "#/$defs/SvgParam"
     },
     "type": {
-     "enum": [
-      "image_generation"
-     ],
+     "const": "image_generation",
      "type": "string"
     }
    },
@@ -3705,9 +3866,7 @@
      "$ref": "#/$defs/SvgUsage"
     },
     "type": {
-     "enum": [
-      "image_generation_call"
-     ],
+     "const": "image_generation_call",
      "type": "string"
     }
    },
@@ -3859,10 +4018,8 @@
      "$ref": "#/$defs/InlineSkillSourceParam"
     },
     "type": {
+     "const": "inline",
      "default": "inline",
-     "enum": [
-      "inline"
-     ],
      "type": "string"
     }
    },
@@ -3882,17 +4039,13 @@
      "type": "string"
     },
     "media_type": {
+     "const": "application/zip",
      "default": "application/zip",
-     "enum": [
-      "application/zip"
-     ],
      "type": "string"
     },
     "type": {
+     "const": "base64",
      "default": "base64",
-     "enum": [
-      "base64"
-     ],
      "type": "string"
     }
    },
@@ -3901,6 +4054,191 @@
     "media_type",
     "data"
    ],
+   "type": "object"
+  },
+  "InputAudioFileParam": {
+   "properties": {
+    "file_id": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "format": {
+     "$ref": "#/$defs/InputAudioFormat"
+    },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "type": {
+     "const": "input_audio",
+     "default": "input_audio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "file_id"
+   ],
+   "type": "object"
+  },
+  "InputAudioFormat": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/_EncodedAudioFormatParam"
+    },
+    {
+     "$ref": "#/$defs/_RawAudioFormatParam"
+    }
+   ]
+  },
+  "InputAudioParam": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/InputAudioUrlParam"
+    },
+    {
+     "$ref": "#/$defs/InputAudioFileParam"
+    }
+   ],
+   "not": {
+    "required": [
+     "audio_url",
+     "file_id"
+    ]
+   }
+  },
+  "InputAudioUrlParam": {
+   "else": {
+    "anyOf": [
+     {
+      "properties": {
+       "audio_url": {
+        "pattern": "^data:(?:audio/wav|audio/wave|audio/x-wav);"
+       },
+       "format": {
+        "properties": {
+         "type": {
+          "const": "audio/wav"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "audio_url": {
+        "pattern": "^data:(?:audio/mpeg|audio/mp3);"
+       },
+       "format": {
+        "properties": {
+         "type": {
+          "const": "audio/mpeg"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "audio_url": {
+        "pattern": "^data:(?:audio/m4a|audio/x-m4a|audio/mp4);"
+       },
+       "format": {
+        "properties": {
+         "type": {
+          "const": "audio/mp4"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "audio_url": {
+        "pattern": "^data:(?:audio/webm);"
+       },
+       "format": {
+        "properties": {
+         "type": {
+          "const": "audio/webm"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "audio_url": {
+        "pattern": "^data:(?:audio/ogg);"
+       },
+       "format": {
+        "properties": {
+         "type": {
+          "const": "audio/ogg"
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "if": {
+    "properties": {
+     "audio_url": {
+      "pattern": "^data:audio/pcm;"
+     }
+    }
+   },
+   "properties": {
+    "audio_url": {
+     "format": "uri",
+     "maxLength": 52428800,
+     "pattern": "^data:",
+     "type": "string"
+    },
+    "format": {
+     "$ref": "#/$defs/InputAudioFormat"
+    },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "type": {
+     "const": "input_audio",
+     "default": "input_audio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "audio_url"
+   ],
+   "then": {
+    "properties": {
+     "format": {
+      "properties": {
+       "type": {
+        "const": "audio/pcm"
+       }
+      }
+     }
+    },
+    "required": [
+     "format"
+    ]
+   },
    "type": "object"
   },
   "InputContent": {
@@ -3952,10 +4290,8 @@
      "$ref": "#/$defs/PromptCacheBreakpointConfig"
     },
     "type": {
+     "const": "input_file",
      "default": "input_file",
-     "enum": [
-      "input_file"
-     ],
      "type": "string"
     }
    },
@@ -4022,10 +4358,8 @@
      ]
     },
     "type": {
+     "const": "input_file",
      "default": "input_file",
-     "enum": [
-      "input_file"
-     ],
      "type": "string"
     }
    },
@@ -4064,10 +4398,8 @@
      "$ref": "#/$defs/PromptCacheBreakpointConfig"
     },
     "type": {
+     "const": "input_image",
      "default": "input_image",
-     "enum": [
-      "input_image"
-     ],
      "type": "string"
     }
    },
@@ -4122,10 +4454,8 @@
      ]
     },
     "type": {
+     "const": "input_image",
      "default": "input_image",
-     "enum": [
-      "input_image"
-     ],
      "type": "string"
     }
    },
@@ -4158,6 +4488,30 @@
    ]
   },
   "InputMessage": {
+   "not": {
+    "properties": {
+     "content": {
+      "contains": {
+       "properties": {
+        "type": {
+         "enum": [
+          "input_audio",
+          "input_video_reference"
+         ]
+        }
+       },
+       "required": [
+        "type"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "content"
+    ]
+   },
    "properties": {
     "content": {
      "$ref": "#/$defs/InputMessageContentList"
@@ -4205,6 +4559,12 @@
       "$ref": "#/$defs/InputItem"
      },
      "type": "array"
+    },
+    {
+     "items": {
+      "$ref": "#/$defs/ResponsesAudioInputItem"
+     },
+     "type": "array"
     }
    ]
   },
@@ -4227,10 +4587,8 @@
      "type": "string"
     },
     "type": {
+     "const": "input_text",
      "default": "input_text",
-     "enum": [
-      "input_text"
-     ],
      "type": "string"
     }
    },
@@ -4257,10 +4615,8 @@
      "type": "string"
     },
     "type": {
+     "const": "input_text",
      "default": "input_text",
-     "enum": [
-      "input_text"
-     ],
      "type": "string"
     }
    },
@@ -4312,6 +4668,18 @@
      "$ref": "#/$defs/ReasoningItem"
     },
     {
+     "$ref": "#/$defs/ReasoningDeadlineItemParam"
+    },
+    {
+     "$ref": "#/$defs/CurrentTimeReminderItemParam"
+    },
+    {
+     "$ref": "#/$defs/ClockCallItemParam"
+    },
+    {
+     "$ref": "#/$defs/ClockCallOutputItemParam"
+    },
+    {
      "$ref": "#/$defs/CompactionSummaryItemParam"
     },
     {
@@ -4319,12 +4687,6 @@
     },
     {
      "$ref": "#/$defs/CodeInterpreterToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCallOutput"
     },
     {
      "$ref": "#/$defs/FunctionShellCallItemParam"
@@ -4367,10 +4729,8 @@
     "type": {
      "anyOf": [
       {
+       "const": "item_reference",
        "default": "item_reference",
-       "enum": [
-        "item_reference"
-       ],
        "type": "string"
       },
       {
@@ -4393,10 +4753,8 @@
      "type": "array"
     },
     "type": {
+     "const": "keypress",
      "default": "keypress",
-     "enum": [
-      "keypress"
-     ],
      "type": "string"
     }
    },
@@ -4416,10 +4774,8 @@
      "type": "array"
     },
     "type": {
+     "const": "local",
      "default": "local",
-     "enum": [
-      "local"
-     ],
      "type": "string"
     }
    },
@@ -4431,157 +4787,8 @@
   "LocalEnvironmentResource": {
    "properties": {
     "type": {
+     "const": "local",
      "default": "local",
-     "enum": [
-      "local"
-     ],
-     "type": "string"
-    }
-   },
-   "required": [
-    "type"
-   ],
-   "type": "object"
-  },
-  "LocalShellExecAction": {
-   "properties": {
-    "command": {
-     "items": {
-      "type": "string"
-     },
-     "type": "array"
-    },
-    "env": {
-     "additionalProperties": {
-      "type": "string"
-     },
-     "type": "object"
-    },
-    "timeout_ms": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "type": {
-     "default": "exec",
-     "enum": [
-      "exec"
-     ],
-     "type": "string"
-    },
-    "user": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "working_directory": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    }
-   },
-   "required": [
-    "type",
-    "command",
-    "env"
-   ],
-   "type": "object"
-  },
-  "LocalShellToolCall": {
-   "properties": {
-    "action": {
-     "$ref": "#/$defs/LocalShellExecAction"
-    },
-    "call_id": {
-     "type": "string"
-    },
-    "id": {
-     "type": "string"
-    },
-    "status": {
-     "enum": [
-      "in_progress",
-      "completed",
-      "incomplete"
-     ],
-     "type": "string"
-    },
-    "type": {
-     "enum": [
-      "local_shell_call"
-     ],
-     "type": "string"
-    }
-   },
-   "required": [
-    "type",
-    "id",
-    "call_id",
-    "action",
-    "status"
-   ],
-   "type": "object"
-  },
-  "LocalShellToolCallOutput": {
-   "properties": {
-    "id": {
-     "type": "string"
-    },
-    "output": {
-     "type": "string"
-    },
-    "status": {
-     "anyOf": [
-      {
-       "enum": [
-        "in_progress",
-        "completed",
-        "incomplete"
-       ],
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "type": {
-     "enum": [
-      "local_shell_call_output"
-     ],
-     "type": "string"
-    }
-   },
-   "required": [
-    "id",
-    "type",
-    "call_id",
-    "output"
-   ],
-   "type": "object"
-  },
-  "LocalShellToolParam": {
-   "properties": {
-    "type": {
-     "default": "local_shell",
-     "enum": [
-      "local_shell"
-     ],
      "type": "string"
     }
    },
@@ -4823,10 +5030,8 @@
      "type": "string"
     },
     "type": {
+     "const": "mcp_protocol_error",
      "default": "mcp_protocol_error",
-     "enum": [
-      "mcp_protocol_error"
-     ],
      "type": "string"
     }
    },
@@ -5049,10 +5254,8 @@
    "properties": {
     "content": {},
     "type": {
+     "const": "mcp_tool_execution_error",
      "default": "mcp_tool_execution_error",
-     "enum": [
-      "mcp_tool_execution_error"
-     ],
      "type": "string"
     }
    },
@@ -5171,7 +5374,14 @@
       "gpt-6-cyber",
       "gpt-rosalind-research",
       "gpt-6-rosalind",
-      "gpt-6.2-astra-law"
+      "gpt-6.2-astra-law",
+      "gpt-6-astra-healthcare",
+      "gpt-6.1-sol-healthcare",
+      "gpt-6.2-astra-healthcare",
+      "gpt-6.2-sol-healthcare",
+      "gpt-6.3-astra-healthcare",
+      "gpt-6.1-terra-healthcare",
+      "gpt-6-luna-healthcare"
      ],
      "type": "string"
     }
@@ -5186,6 +5396,7 @@
      "enum": [
       "gpt-6-astra",
       "gpt-6.2-astra",
+      "gpt-6.3-astra",
       "gpt-6.1-sol",
       "gpt-6.2-sol",
       "gpt-6.1-terra",
@@ -5417,10 +5628,8 @@
      "type": "string"
     },
     "type": {
+     "const": "error",
      "default": "error",
-     "enum": [
-      "error"
-     ],
      "type": "string"
     }
    },
@@ -5522,10 +5731,8 @@
      "type": "string"
     },
     "type": {
+     "const": "moderation_result",
      "default": "moderation_result",
-     "enum": [
-      "moderation_result"
-     ],
      "type": "string"
     }
    },
@@ -5555,10 +5762,8 @@
      ]
     },
     "type": {
+     "const": "move",
      "default": "move",
-     "enum": [
-      "move"
-     ],
      "type": "string"
     },
     "x": {
@@ -5599,10 +5804,8 @@
      "type": "array"
     },
     "type": {
+     "const": "namespace",
      "default": "namespace",
-     "enum": [
-      "namespace"
-     ],
      "type": "string"
     }
    },
@@ -5641,6 +5844,18 @@
      "$ref": "#/$defs/ReasoningItem"
     },
     {
+     "$ref": "#/$defs/ReasoningDeadline"
+    },
+    {
+     "$ref": "#/$defs/CurrentTimeReminder"
+    },
+    {
+     "$ref": "#/$defs/ClockCall"
+    },
+    {
+     "$ref": "#/$defs/ClockCallOutput"
+    },
+    {
      "$ref": "#/$defs/Program"
     },
     {
@@ -5663,12 +5878,6 @@
     },
     {
      "$ref": "#/$defs/CodeInterpreterToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCall"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolCallOutput"
     },
     {
      "$ref": "#/$defs/FunctionShellCall"
@@ -5699,6 +5908,18 @@
     },
     {
      "$ref": "#/$defs/CustomToolCallOutputResource"
+    },
+    {
+     "$ref": "#/$defs/VideoMetadataCall"
+    },
+    {
+     "$ref": "#/$defs/VideoMetadataCallOutput"
+    },
+    {
+     "$ref": "#/$defs/VideoReadCall"
+    },
+    {
+     "$ref": "#/$defs/VideoReadCallOutput"
     }
    ]
   },
@@ -5777,10 +5998,8 @@
      "type": "string"
     },
     "type": {
+     "const": "output_text",
      "default": "output_text",
-     "enum": [
-      "output_text"
-     ],
      "type": "string"
     }
    },
@@ -5789,6 +6008,34 @@
     "text",
     "annotations",
     "logprobs"
+   ],
+   "type": "object"
+  },
+  "PersistentReasoning": {
+   "properties": {
+    "deadline": {
+     "enum": [
+      "24h"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "deadline"
+   ],
+   "type": "object"
+  },
+  "PersistentReasoningParam": {
+   "properties": {
+    "deadline": {
+     "enum": [
+      "24h"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "deadline"
    ],
    "type": "object"
   },
@@ -5807,10 +6054,8 @@
      "type": "string"
     },
     "type": {
+     "const": "program",
      "default": "program",
-     "enum": [
-      "program"
-     ],
      "type": "string"
     }
    },
@@ -5842,10 +6087,8 @@
      "type": "string"
     },
     "type": {
+     "const": "program",
      "default": "program",
-     "enum": [
-      "program"
-     ],
      "type": "string"
     }
    },
@@ -5873,10 +6116,8 @@
      "$ref": "#/$defs/ProgramOutputStatus"
     },
     "type": {
+     "const": "program_output",
      "default": "program_output",
-     "enum": [
-      "program_output"
-     ],
      "type": "string"
     }
    },
@@ -5907,10 +6148,8 @@
      "$ref": "#/$defs/ProgramOutputItemStatus"
     },
     "type": {
+     "const": "program_output",
      "default": "program_output",
-     "enum": [
-      "program_output"
-     ],
      "type": "string"
     }
    },
@@ -5943,10 +6182,8 @@
      "type": "string"
     },
     "type": {
+     "const": "program",
      "default": "program",
-     "enum": [
-      "program"
-     ],
      "type": "string"
     }
    },
@@ -5964,10 +6201,8 @@
      "type": "string"
     },
     "type": {
+     "const": "program",
      "default": "program",
-     "enum": [
-      "program"
-     ],
      "type": "string"
     }
    },
@@ -5980,10 +6215,8 @@
   "ProgrammaticToolCallingParam": {
    "properties": {
     "type": {
+     "const": "programmatic_tool_calling",
      "default": "programmatic_tool_calling",
-     "enum": [
-      "programmatic_tool_calling"
-     ],
      "type": "string"
     }
    },
@@ -6026,10 +6259,8 @@
   "PromptCacheBreakpointConfig": {
    "properties": {
     "mode": {
+     "const": "explicit",
      "default": "explicit",
-     "enum": [
-      "explicit"
-     ],
      "type": "string"
     },
     "ttl": {
@@ -6048,10 +6279,8 @@
   "PromptCacheBreakpointParam": {
    "properties": {
     "mode": {
+     "const": "explicit",
      "default": "explicit",
-     "enum": [
-      "explicit"
-     ],
      "type": "string"
     },
     "ttl": {
@@ -6070,10 +6299,8 @@
   "PromptCacheComparisonResponseNotFoundDiagnosticsBody": {
    "properties": {
     "type": {
+     "const": "comparison_response_not_found",
      "default": "comparison_response_not_found",
-     "enum": [
-      "comparison_response_not_found"
-     ],
      "type": "string"
     }
    },
@@ -6101,10 +6328,8 @@
   "PromptCacheHitDiagnosticsBody": {
    "properties": {
     "type": {
+     "const": "cache_hit",
      "default": "cache_hit",
-     "enum": [
-      "cache_hit"
-     ],
      "type": "string"
     }
    },
@@ -6125,10 +6350,8 @@
      "$ref": "#/$defs/CacheMissReasonTypeEnum"
     },
     "type": {
+     "const": "cache_miss",
      "default": "cache_miss",
-     "enum": [
-      "cache_miss"
-     ],
      "type": "string"
     }
    },
@@ -6178,10 +6401,8 @@
   "PromptCacheUnavailableDiagnosticsBody": {
    "properties": {
     "type": {
+     "const": "unavailable",
      "default": "unavailable",
-     "enum": [
-      "unavailable"
-     ],
      "type": "string"
     }
    },
@@ -6232,6 +6453,9 @@
     "effort": {
      "$ref": "#/$defs/ReasoningEffort"
     },
+    "experimental": {
+     "$ref": "#/$defs/ExperimentalReasoningParam"
+    },
     "generate_summary": {
      "anyOf": [
       {
@@ -6268,6 +6492,73 @@
    },
    "type": "object"
   },
+  "ReasoningContextEffectiveEnum": {
+   "enum": [
+    "current_turn",
+    "all_turns"
+   ],
+   "type": "string"
+  },
+  "ReasoningDeadline": {
+   "properties": {
+    "deadline": {
+     "pattern": "Z$",
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "reason": {
+     "$ref": "#/$defs/ReasoningDeadlineReason"
+    },
+    "type": {
+     "const": "reasoning_deadline",
+     "default": "reasoning_deadline",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "deadline",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "ReasoningDeadlineItemParam": {
+   "properties": {
+    "deadline": {
+     "pattern": "(Z|[+]00:00)$",
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "reason": {
+     "$ref": "#/$defs/ReasoningDeadlineReason"
+    },
+    "type": {
+     "const": "reasoning_deadline",
+     "default": "reasoning_deadline",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "deadline",
+    "reason"
+   ],
+   "type": "object"
+  },
+  "ReasoningDeadlineReason": {
+   "enum": [
+    "activated",
+    "turn_start",
+    "updated"
+   ],
+   "type": "string"
+  },
   "ReasoningEffort": {
    "anyOf": [
     {
@@ -6303,10 +6594,8 @@
   "ReasoningInputTransformation": {
    "properties": {
     "action": {
+     "const": "removed",
      "default": "removed",
-     "enum": [
-      "removed"
-     ],
      "type": "string"
     },
     "id": {
@@ -6316,10 +6605,8 @@
      "$ref": "#/$defs/InputRemovalReason"
     },
     "type": {
+     "const": "reasoning",
      "default": "reasoning",
-     "enum": [
-      "reasoning"
-     ],
      "type": "string"
     }
    },
@@ -6367,9 +6654,7 @@
      "type": "array"
     },
     "type": {
-     "enum": [
-      "reasoning"
-     ],
+     "const": "reasoning",
      "type": "string"
     }
    },
@@ -6394,16 +6679,22 @@
     }
    ]
   },
+  "ReasoningSummaryEnum": {
+   "enum": [
+    "concise",
+    "detailed",
+    "auto"
+   ],
+   "type": "string"
+  },
   "ReasoningTextContent": {
    "properties": {
     "text": {
      "type": "string"
     },
     "type": {
+     "const": "reasoning_text",
      "default": "reasoning_text",
-     "enum": [
-      "reasoning_text"
-     ],
      "type": "string"
     }
    },
@@ -6419,10 +6710,8 @@
      "type": "string"
     },
     "type": {
+     "const": "refusal",
      "default": "refusal",
-     "enum": [
-      "refusal"
-     ],
      "type": "string"
     }
    },
@@ -6431,6 +6720,55 @@
     "refusal"
    ],
    "type": "object"
+  },
+  "ReplayTool": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/FunctionTool"
+    },
+    {
+     "$ref": "#/$defs/FileSearchTool"
+    },
+    {
+     "$ref": "#/$defs/ComputerTool"
+    },
+    {
+     "$ref": "#/$defs/ComputerUsePreviewTool"
+    },
+    {
+     "$ref": "#/$defs/WebSearchTool"
+    },
+    {
+     "$ref": "#/$defs/MCPTool"
+    },
+    {
+     "$ref": "#/$defs/CodeInterpreterTool"
+    },
+    {
+     "$ref": "#/$defs/ProgrammaticToolCallingParam"
+    },
+    {
+     "$ref": "#/$defs/ImageGenTool"
+    },
+    {
+     "$ref": "#/$defs/FunctionShellToolParam"
+    },
+    {
+     "$ref": "#/$defs/CustomToolParam"
+    },
+    {
+     "$ref": "#/$defs/NamespaceToolParam"
+    },
+    {
+     "$ref": "#/$defs/ToolSearchToolParam"
+    },
+    {
+     "$ref": "#/$defs/WebSearchPreviewTool"
+    },
+    {
+     "$ref": "#/$defs/ApplyPatchToolParam"
+    }
+   ]
   },
   "ResolvedImageContextCompressionEnum": {
    "enum": [
@@ -6448,6 +6786,29 @@
    "required": [
     "context_compression"
    ],
+   "type": "object"
+  },
+  "ResolvedReasoning": {
+   "properties": {
+    "context": {
+     "$ref": "#/$defs/context"
+    },
+    "effort": {
+     "$ref": "#/$defs/effort"
+    },
+    "experimental": {
+     "$ref": "#/$defs/ExperimentalReasoning"
+    },
+    "generate_summary": {
+     "$ref": "#/$defs/generate_summary"
+    },
+    "mode": {
+     "$ref": "#/$defs/ReasoningModeEnum"
+    },
+    "summary": {
+     "$ref": "#/$defs/summary"
+    }
+   },
    "type": "object"
   },
   "Response": {
@@ -6514,7 +6875,8 @@
             "max_output_tokens",
             "max_messages",
             "content_filter",
-            "steered"
+            "steered",
+            "reasoning_deadline_exceeded"
            ],
            "type": "string"
           }
@@ -6605,7 +6967,7 @@
       "reasoning": {
        "anyOf": [
         {
-         "$ref": "#/$defs/Reasoning"
+         "$ref": "#/$defs/ResolvedReasoning"
         },
         {
          "type": "null"
@@ -6692,6 +7054,9 @@
      "properties": {
       "effort": {
        "$ref": "#/$defs/ReasoningEffort"
+      },
+      "experimental": {
+       "$ref": "#/$defs/ExperimentalReasoningParam"
       }
      },
      "type": "object"
@@ -7032,13 +7397,94 @@
    ],
    "type": "object"
   },
+  "ResponseVideoReadTool": {
+   "properties": {
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "type": {
+     "const": "video_read",
+     "default": "video_read",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "execution"
+   ],
+   "type": "object"
+  },
+  "ResponsesAudioInputItem": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ResponsesAudioUserMessage"
+    },
+    {
+     "allOf": [
+      {
+       "$ref": "#/$defs/InputItem"
+      }
+     ]
+    },
+    {
+     "$ref": "#/$defs/VideoInputItemParam"
+    },
+    {
+     "$ref": "#/$defs/EasyInputMessage"
+    }
+   ]
+  },
+  "ResponsesAudioUserMessage": {
+   "properties": {
+    "content": {
+     "items": {
+      "$ref": "#/$defs/ResponsesUserInputContent"
+     },
+     "type": "array"
+    },
+    "role": {
+     "enum": [
+      "user"
+     ],
+     "type": "string"
+    },
+    "type": {
+     "enum": [
+      "message"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "role",
+    "content"
+   ],
+   "type": "object"
+  },
+  "ResponsesUserInputContent": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/InputTextContentParam"
+    },
+    {
+     "$ref": "#/$defs/InputImageContentParamAutoParam"
+    },
+    {
+     "$ref": "#/$defs/InputFileContentParam"
+    },
+    {
+     "$ref": "#/$defs/InputAudioParam"
+    },
+    {
+     "$ref": "#/$defs/VideoReferenceParam"
+    }
+   ]
+  },
   "ScreenshotParam": {
    "properties": {
     "type": {
+     "const": "screenshot",
      "default": "screenshot",
-     "enum": [
-      "screenshot"
-     ],
      "type": "string"
     }
    },
@@ -7069,10 +7515,8 @@
      "type": "integer"
     },
     "type": {
+     "const": "scroll",
      "default": "scroll",
-     "enum": [
-      "scroll"
-     ],
      "type": "string"
     },
     "x": {
@@ -7134,10 +7578,8 @@
      "type": "string"
     },
     "type": {
+     "const": "skill_reference",
      "default": "skill_reference",
-     "enum": [
-      "skill_reference"
-     ],
      "type": "string"
     },
     "version": {
@@ -7153,10 +7595,8 @@
   "SpecificApplyPatchParam": {
    "properties": {
     "type": {
+     "const": "apply_patch",
      "default": "apply_patch",
-     "enum": [
-      "apply_patch"
-     ],
      "type": "string"
     }
    },
@@ -7168,10 +7608,8 @@
   "SpecificFunctionShellParam": {
    "properties": {
     "type": {
+     "const": "shell",
      "default": "shell",
-     "enum": [
-      "shell"
-     ],
      "type": "string"
     }
    },
@@ -7183,10 +7621,8 @@
   "SpecificProgrammaticToolCallingParam": {
    "properties": {
     "type": {
+     "const": "programmatic_tool_calling",
      "default": "programmatic_tool_calling",
-     "enum": [
-      "programmatic_tool_calling"
-     ],
      "type": "string"
     }
    },
@@ -7195,16 +7631,33 @@
    ],
    "type": "object"
   },
+  "StorageRoutingParam": {
+   "additionalProperties": false,
+   "properties": {
+    "routing_key": {
+     "anyOf": [
+      {
+       "maxLength": 128,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
   "SummaryTextContent": {
    "properties": {
     "text": {
      "type": "string"
     },
     "type": {
+     "const": "summary_text",
      "default": "summary_text",
-     "enum": [
-      "summary_text"
-     ],
      "type": "string"
     }
    },
@@ -7310,9 +7763,7 @@
      ]
     },
     "type": {
-     "enum": [
-      "json_schema"
-     ],
+     "const": "json_schema",
      "type": "string"
     }
    },
@@ -7347,13 +7798,13 @@
      "$ref": "#/$defs/CodeInterpreterTool"
     },
     {
+     "$ref": "#/$defs/ClockToolParam"
+    },
+    {
      "$ref": "#/$defs/ProgrammaticToolCallingParam"
     },
     {
      "$ref": "#/$defs/ImageGenTool"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolParam"
     },
     {
      "$ref": "#/$defs/FunctionShellToolParam"
@@ -7372,6 +7823,9 @@
     },
     {
      "$ref": "#/$defs/ApplyPatchToolParam"
+    },
+    {
+     "$ref": "#/$defs/ResponseVideoReadTool"
     }
    ]
   },
@@ -7412,9 +7866,7 @@
      "type": "array"
     },
     "type": {
-     "enum": [
-      "allowed_tools"
-     ],
+     "const": "allowed_tools",
      "type": "string"
     }
    },
@@ -7431,9 +7883,7 @@
      "type": "string"
     },
     "type": {
-     "enum": [
-      "custom"
-     ],
+     "const": "custom",
      "type": "string"
     }
    },
@@ -7449,9 +7899,7 @@
      "type": "string"
     },
     "type": {
-     "enum": [
-      "function"
-     ],
+     "const": "function",
      "type": "string"
     }
    },
@@ -7477,9 +7925,7 @@
      "type": "string"
     },
     "type": {
-     "enum": [
-      "mcp"
-     ],
+     "const": "mcp",
      "type": "string"
     }
    },
@@ -7575,10 +8021,8 @@
      "$ref": "#/$defs/FunctionCallStatus"
     },
     "type": {
+     "const": "tool_search_call",
      "default": "tool_search_call",
-     "enum": [
-      "tool_search_call"
-     ],
      "type": "string"
     }
    },
@@ -7633,10 +8077,8 @@
      ]
     },
     "type": {
+     "const": "tool_search_call",
      "default": "tool_search_call",
-     "enum": [
-      "tool_search_call"
-     ],
      "type": "string"
     }
    },
@@ -7679,15 +8121,13 @@
     },
     "tools": {
      "items": {
-      "$ref": "#/$defs/Tool"
+      "$ref": "#/$defs/ReplayTool"
      },
      "type": "array"
     },
     "type": {
+     "const": "tool_search_output",
      "default": "tool_search_output",
-     "enum": [
-      "tool_search_output"
-     ],
      "type": "string"
     }
    },
@@ -7771,10 +8211,8 @@
      ]
     },
     "type": {
+     "const": "function",
      "default": "function",
-     "enum": [
-      "function"
-     ],
      "type": "string"
     }
    },
@@ -7828,10 +8266,8 @@
      "type": "array"
     },
     "type": {
+     "const": "tool_search_output",
      "default": "tool_search_output",
-     "enum": [
-      "tool_search_output"
-     ],
      "type": "string"
     }
    },
@@ -7865,10 +8301,8 @@
      "type": "array"
     },
     "type": {
+     "const": "namespace",
      "default": "namespace",
-     "enum": [
-      "namespace"
-     ],
      "type": "string"
     }
    },
@@ -7908,9 +8342,6 @@
     },
     {
      "$ref": "#/$defs/ImageGenTool"
-    },
-    {
-     "$ref": "#/$defs/LocalShellToolParam"
     },
     {
      "$ref": "#/$defs/FunctionShellToolParam"
@@ -7958,10 +8389,8 @@
      ]
     },
     "type": {
+     "const": "tool_search",
      "default": "tool_search",
-     "enum": [
-      "tool_search"
-     ],
      "type": "string"
     }
    },
@@ -8004,10 +8433,8 @@
      "type": "string"
     },
     "type": {
+     "const": "type",
      "default": "type",
-     "enum": [
-      "type"
-     ],
      "type": "string"
     }
    },
@@ -8029,10 +8456,8 @@
      "type": "string"
     },
     "type": {
+     "const": "url_citation",
      "default": "url_citation",
-     "enum": [
-      "url_citation"
-     ],
      "type": "string"
     },
     "url": {
@@ -8094,13 +8519,908 @@
     }
    ]
   },
+  "VideoAudio": {
+   "properties": {
+    "audio_url": {
+     "type": "string"
+    },
+    "start_seconds": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "start_seconds"
+   ],
+   "type": "object"
+  },
+  "VideoCrop": {
+   "properties": {
+    "height": {
+     "type": "integer"
+    },
+    "width": {
+     "type": "integer"
+    },
+    "x": {
+     "type": "integer"
+    },
+    "y": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "width",
+    "height",
+    "x",
+    "y"
+   ],
+   "type": "object"
+  },
+  "VideoDimensions": {
+   "properties": {
+    "height": {
+     "type": "integer"
+    },
+    "width": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "width",
+    "height"
+   ],
+   "type": "object"
+  },
+  "VideoDimensionsParam": {
+   "properties": {
+    "height": {
+     "maximum": 4294967295,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "width": {
+     "maximum": 4294967295,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "width",
+    "height"
+   ],
+   "type": "object"
+  },
+  "VideoExecution": {
+   "enum": [
+    "client",
+    "server"
+   ],
+   "type": "string"
+  },
+  "VideoFrame": {
+   "properties": {
+    "image_url": {
+     "type": "string"
+    },
+    "timestamp_seconds": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "timestamp_seconds"
+   ],
+   "type": "object"
+  },
+  "VideoFrameOptions": {
+   "properties": {
+    "crop": {
+     "$ref": "#/$defs/VideoCrop"
+    },
+    "fps": {
+     "type": "number"
+    },
+    "size": {
+     "$ref": "#/$defs/VideoDimensions"
+    }
+   },
+   "required": [
+    "fps"
+   ],
+   "type": "object"
+  },
+  "VideoFrameOptionsParam": {
+   "properties": {
+    "crop": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/_VideoCropParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "fps": {
+     "exclusiveMinimum": 0,
+     "type": "number"
+    },
+    "size": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/VideoDimensionsParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "fps"
+   ],
+   "type": "object"
+  },
+  "VideoInputItemParam": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/VideoMetadataCallItemParam"
+    },
+    {
+     "$ref": "#/$defs/VideoReadCallItemParam"
+    },
+    {
+     "$ref": "#/$defs/VideoMetadataCallOutputItemParam"
+    },
+    {
+     "$ref": "#/$defs/VideoReadCallOutputItemParam"
+    }
+   ]
+  },
+  "VideoMedia": {
+   "properties": {
+    "audio": {
+     "$ref": "#/$defs/VideoAudio"
+    },
+    "frames": {
+     "items": {
+      "$ref": "#/$defs/VideoFrame"
+     },
+     "type": "array"
+    },
+    "prompt_cache_breakpoint": {
+     "$ref": "#/$defs/PromptCacheBreakpointConfig"
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "VideoMediaParam": {
+   "properties": {
+    "audio": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/_VideoAudioParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "frames": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/_VideoFrameParam"
+       },
+       "maxItems": 16384,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "prompt_cache_breakpoint": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PromptCacheBreakpointParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
+  "VideoMetadata": {
+   "properties": {
+    "duration_seconds": {
+     "type": "number"
+    },
+    "has_audio": {
+     "type": "boolean"
+    },
+    "height": {
+     "type": "integer"
+    },
+    "source_fps": {
+     "type": "number"
+    },
+    "width": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "width",
+    "height",
+    "duration_seconds",
+    "has_audio"
+   ],
+   "type": "object"
+  },
+  "VideoMetadataCall": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "file_id": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "video_metadata_call",
+     "default": "video_metadata_call",
+     "type": "string"
+    },
+    "video_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id",
+    "execution"
+   ],
+   "type": "object"
+  },
+  "VideoMetadataCallItemParam": {
+   "else": {
+    "properties": {
+     "file_id": {
+      "type": "null"
+     },
+     "video_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "video_id"
+    ]
+   },
+   "if": {
+    "properties": {
+     "execution": {
+      "const": "server"
+     }
+    },
+    "required": [
+     "execution"
+    ]
+   },
+   "properties": {
+    "call_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "file_id": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "video_metadata_call",
+     "default": "video_metadata_call",
+     "type": "string"
+    },
+    "video_id": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "call_id",
+    "type",
+    "id",
+    "execution"
+   ],
+   "then": {
+    "properties": {
+     "file_id": {
+      "type": "string"
+     },
+     "video_id": {
+      "type": "null"
+     }
+    },
+    "required": [
+     "file_id"
+    ]
+   },
+   "type": "object"
+  },
+  "VideoMetadataCallOutput": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "id": {
+     "type": "string"
+    },
+    "output": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/VideoMetadata"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    },
+    "type": {
+     "const": "video_metadata_call_output",
+     "default": "video_metadata_call_output",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id",
+    "execution",
+    "output"
+   ],
+   "type": "object"
+  },
+  "VideoMetadataCallOutputItemParam": {
+   "else": {
+    "properties": {
+     "output": {
+      "properties": {
+       "source_fps": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "source_fps"
+      ],
+      "type": "object"
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "execution": {
+      "const": "server"
+     }
+    },
+    "required": [
+     "execution"
+    ]
+   },
+   "properties": {
+    "call_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "output": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/VideoMetadataParam"
+      },
+      {
+       "maxLength": 2000,
+       "minLength": 1,
+       "type": "string"
+      }
+     ]
+    },
+    "type": {
+     "const": "video_metadata_call_output",
+     "default": "video_metadata_call_output",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id",
+    "type",
+    "output"
+   ],
+   "type": "object"
+  },
+  "VideoMetadataParam": {
+   "properties": {
+    "duration_seconds": {
+     "exclusiveMinimum": 0,
+     "type": "number"
+    },
+    "has_audio": {
+     "type": "boolean"
+    },
+    "height": {
+     "maximum": 4294967295,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "source_fps": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "width": {
+     "maximum": 4294967295,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "width",
+    "height",
+    "duration_seconds",
+    "has_audio"
+   ],
+   "type": "object"
+  },
+  "VideoModality": {
+   "enum": [
+    "frames",
+    "audio"
+   ],
+   "type": "string"
+  },
+  "VideoReadCall": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "compression": {
+     "type": "number"
+    },
+    "end_seconds": {
+     "type": "number"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "file_id": {
+     "type": "string"
+    },
+    "frames": {
+     "$ref": "#/$defs/VideoFrameOptions"
+    },
+    "id": {
+     "type": "string"
+    },
+    "modalities": {
+     "items": {
+      "$ref": "#/$defs/VideoModality"
+     },
+     "type": "array"
+    },
+    "start_seconds": {
+     "type": "number"
+    },
+    "status": {
+     "$ref": "#/$defs/FunctionCallStatus"
+    },
+    "type": {
+     "const": "video_read_call",
+     "default": "video_read_call",
+     "type": "string"
+    },
+    "video_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id",
+    "status"
+   ],
+   "type": "object"
+  },
+  "VideoReadCallItemParam": {
+   "dependentSchemas": {
+    "modalities": {
+     "if": {
+      "properties": {
+       "modalities": {
+        "contains": {
+         "const": "frames"
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "frames": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "frames"
+      ]
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "file_id": {
+      "type": "null"
+     },
+     "video_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "video_id"
+    ]
+   },
+   "if": {
+    "properties": {
+     "execution": {
+      "const": "server"
+     }
+    },
+    "required": [
+     "execution"
+    ]
+   },
+   "properties": {
+    "call_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "compression": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "end_seconds": {
+     "exclusiveMinimum": 0,
+     "type": "number"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "file_id": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "frames": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/VideoFrameOptionsParam"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "modalities": {
+     "items": {
+      "$ref": "#/$defs/VideoModality"
+     },
+     "maxItems": 2,
+     "minItems": 1,
+     "type": "array",
+     "uniqueItems": true
+    },
+    "start_seconds": {
+     "minimum": 0,
+     "type": "number"
+    },
+    "status": {
+     "const": "completed",
+     "default": "completed",
+     "type": "string"
+    },
+    "type": {
+     "const": "video_read_call",
+     "default": "video_read_call",
+     "type": "string"
+    },
+    "video_id": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "call_id",
+    "type",
+    "id",
+    "status",
+    "execution",
+    "start_seconds",
+    "end_seconds",
+    "modalities"
+   ],
+   "then": {
+    "properties": {
+     "file_id": {
+      "type": "string"
+     },
+     "video_id": {
+      "type": "null"
+     }
+    },
+    "required": [
+     "file_id"
+    ]
+   },
+   "type": "object"
+  },
+  "VideoReadCallOutput": {
+   "properties": {
+    "call_id": {
+     "type": "string"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "id": {
+     "type": "string"
+    },
+    "output": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/VideoMedia"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    },
+    "status": {
+     "$ref": "#/$defs/FunctionCallStatus"
+    },
+    "type": {
+     "const": "video_read_call_output",
+     "default": "video_read_call_output",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "id",
+    "call_id",
+    "execution",
+    "status"
+   ],
+   "type": "object"
+  },
+  "VideoReadCallOutputItemParam": {
+   "else": {
+    "properties": {
+     "output": {
+      "if": {
+       "type": "object"
+      },
+      "then": {
+       "properties": {
+        "audio": {
+         "properties": {
+          "audio_url": {
+           "not": {
+            "pattern": "^\\s*data:audio/pcm;"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "execution": {
+      "const": "server"
+     }
+    },
+    "required": [
+     "execution"
+    ]
+   },
+   "properties": {
+    "call_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "type": "string"
+    },
+    "execution": {
+     "$ref": "#/$defs/VideoExecution"
+    },
+    "id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "output": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/VideoMediaParam"
+      },
+      {
+       "maxLength": 2000,
+       "minLength": 1,
+       "type": "string"
+      }
+     ]
+    },
+    "status": {
+     "const": "completed",
+     "default": "completed",
+     "type": "string"
+    },
+    "type": {
+     "const": "video_read_call_output",
+     "default": "video_read_call_output",
+     "type": "string"
+    }
+   },
+   "required": [
+    "call_id",
+    "type",
+    "execution",
+    "status",
+    "output"
+   ],
+   "then": {
+    "properties": {
+     "output": {
+      "if": {
+       "type": "object"
+      },
+      "then": {
+       "anyOf": [
+        {
+         "properties": {
+          "frames": {
+           "minItems": 1,
+           "type": "array"
+          }
+         },
+         "required": [
+          "frames"
+         ]
+        },
+        {
+         "properties": {
+          "audio": {
+           "type": "object"
+          }
+         },
+         "required": [
+          "audio"
+         ]
+        }
+       ],
+       "properties": {
+        "audio": {
+         "properties": {
+          "audio_url": {
+           "pattern": "^\\s*data:audio/pcm;"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "type": "object"
+  },
+  "VideoReferenceParam": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ClientVideoReferenceParam"
+    },
+    {
+     "$ref": "#/$defs/HostedVideoReferenceParam"
+    }
+   ]
+  },
   "WaitParam": {
    "properties": {
     "type": {
+     "const": "wait",
      "default": "wait",
-     "enum": [
-      "wait"
-     ],
      "type": "string"
     }
    },
@@ -8267,6 +9587,91 @@
    ],
    "type": "string"
   },
+  "WebSearchImageResult": {
+   "properties": {
+    "caption": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "image_height": {
+     "type": "integer"
+    },
+    "image_url": {
+     "format": "uri",
+     "type": "string"
+    },
+    "image_width": {
+     "type": "integer"
+    },
+    "source_website_url": {
+     "format": "uri",
+     "type": "string"
+    },
+    "thumbnail_height": {
+     "type": "integer"
+    },
+    "thumbnail_url": {
+     "anyOf": [
+      {
+       "format": "uri",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "thumbnail_width": {
+     "type": "integer"
+    },
+    "type": {
+     "const": "image_result",
+     "default": "image_result",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "image_url",
+    "thumbnail_url",
+    "source_website_url",
+    "caption"
+   ],
+   "type": "object"
+  },
+  "WebSearchImageSettingsParam": {
+   "properties": {
+    "caption": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "max_results": {
+     "anyOf": [
+      {
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [],
+   "type": "object"
+  },
   "WebSearchPreviewTool": {
    "properties": {
     "search_content_types": {
@@ -8302,6 +9707,36 @@
    ],
    "type": "object"
   },
+  "WebSearchResult": {
+   "anyOf": [
+    {
+     "properties": {
+      "snippet": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "type": {
+       "const": "text_result",
+       "default": "text_result",
+       "type": "string"
+      },
+      "url": {
+       "format": "uri",
+       "type": "string"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    {
+     "$ref": "#/$defs/WebSearchImageResult"
+    }
+   ]
+  },
   "WebSearchTool": {
    "properties": {
     "external_web_access": {
@@ -8333,6 +9768,12 @@
        "type": "null"
       }
      ]
+    },
+    "image_settings": {
+     "$ref": "#/$defs/WebSearchImageSettingsParam"
+    },
+    "search_content_types": {
+     "$ref": "#/$defs/search_content_types"
     },
     "search_context_size": {
      "default": "medium",
@@ -8379,6 +9820,9 @@
     "id": {
      "type": "string"
     },
+    "results": {
+     "$ref": "#/$defs/results"
+    },
     "status": {
      "$ref": "#/$defs/WebSearchCallStatus"
     },
@@ -8404,6 +9848,28 @@
     "num_requests"
    ],
    "type": "object"
+  },
+  "_EncodedAudioFormatParam": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "$ref": "#/$defs/_EncodedAudioFormatType"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "_EncodedAudioFormatType": {
+   "enum": [
+    "audio/wav",
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/webm",
+    "audio/ogg"
+   ],
+   "type": "string"
   },
   "_MisalignmentErrorType": {
    "anyOf": [
@@ -8432,8 +9898,173 @@
    ],
    "type": "object"
   },
+  "_RawAudioFormatParam": {
+   "additionalProperties": false,
+   "properties": {
+    "sample_rate": {
+     "maximum": 48000,
+     "minimum": 8000,
+     "type": "integer"
+    },
+    "type": {
+     "$ref": "#/$defs/_RawAudioFormatType"
+    }
+   },
+   "required": [
+    "type",
+    "sample_rate"
+   ],
+   "type": "object"
+  },
+  "_RawAudioFormatType": {
+   "enum": [
+    "audio/pcm"
+   ],
+   "type": "string"
+  },
+  "_VideoAudioParam": {
+   "properties": {
+    "audio_url": {
+     "maxLength": 52428800,
+     "pattern": "^\\s*data:audio/(?:pcm|wav|wave|x-wav|mp4|m4a|x-m4a)(?:;[^;,=]+=[^;,]*)*;[Bb][Aa][Ss][Ee]64(?:;[^;,=]+=[^;,]*)*,\\s*[A-Za-z0-9+/]",
+     "type": "string"
+    },
+    "start_seconds": {
+     "minimum": 0,
+     "type": "number"
+    }
+   },
+   "required": [
+    "start_seconds",
+    "audio_url"
+   ],
+   "type": "object"
+  },
+  "_VideoCropParam": {
+   "properties": {
+    "height": {
+     "maximum": 4294967295,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "width": {
+     "maximum": 4294967295,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "x": {
+     "maximum": 4294967295,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "y": {
+     "maximum": 4294967295,
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "width",
+    "height",
+    "x",
+    "y"
+   ],
+   "type": "object"
+  },
+  "_VideoFrameParam": {
+   "properties": {
+    "image_url": {
+     "maxLength": 1073741824,
+     "pattern": "^\\s*data:image/(?:png|jpeg)(?:;[^;,=]+=[^;,]*)*;[Bb][Aa][Ss][Ee]64(?:;[^;,=]+=[^;,]*)*,\\s*[A-Za-z0-9+/]",
+     "type": "string"
+    },
+    "timestamp_seconds": {
+     "minimum": 0,
+     "type": "number"
+    }
+   },
+   "required": [
+    "timestamp_seconds",
+    "image_url"
+   ],
+   "type": "object"
+  },
+  "context": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ReasoningContextEffectiveEnum"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "effort": {
+   "anyOf": [
+    {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ReasoningEffortEnum"
+      }
+     ]
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "generate_summary": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ReasoningSummaryEnum"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
   "request:responses.create": {
    "$ref": "#/$defs/CreateResponse"
+  },
+  "results": {
+   "anyOf": [
+    {
+     "items": {
+      "$ref": "#/$defs/WebSearchResult"
+     },
+     "type": "array"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "search_content_types": {
+   "items": {
+    "$ref": "#/$defs/SearchContentType"
+   },
+   "minItems": 1,
+   "type": "array"
+  },
+  "storage_routing": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/StorageRoutingParam"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "summary": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ReasoningSummaryEnum"
+    },
+    {
+     "type": "null"
+    }
+   ]
   }
  },
  "$schema": "https://json-schema.org/draft/2020-12/schema",

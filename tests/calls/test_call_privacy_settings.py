@@ -1,6 +1,7 @@
 """
 Settings → Calls: the recording (off unless the owner turns it on) and
-the owner's confirmation of the staff notice that transfers to staff need.
+the transfers to staff (off unless the owner turns them on, which confirms
+the staff notice), with the profile's staff number they go to.
 """
 
 from typing import Any
@@ -123,6 +124,8 @@ def test_the_staff_number_shown_is_one_calls_may_go_to(
     body: dict[str, Any] = client.get(path(setup), headers=bearer("owner")).json()
 
     assert body["transfer_phone_number"] == shown
+    # The profile's own number, as the owner typed it, to edit next to the switch.
+    assert body["handoff_phone_number"] == number
 
 
 def live_version_id(setup: VoiceSetup) -> AssistantVersionId:
@@ -140,8 +143,11 @@ def live_agent_revision(setup: VoiceSetup) -> int | None:
     return None if revision is None else int(revision)
 
 
-def test_switching_recording_sets_the_live_agent_up_again(
-    setup: VoiceSetup, client: TestClient
+@pytest.mark.parametrize(
+    "switch", ["is_recording_enabled", "is_staff_transfer_confirmed"]
+)
+def test_switching_recording_or_transfers_sets_the_live_agent_up_again(
+    setup: VoiceSetup, client: TestClient, switch: str
 ) -> None:
     def built_now(stored: AssistantVersionDocument) -> AssistantVersionDocument:
         stored.voice_agent_revision = VOICE_AGENT_REVISION
@@ -151,9 +157,9 @@ def test_switching_recording_sets_the_live_agent_up_again(
         setup.business.id, live_version_id(setup), built_now
     )
 
-    put(client, setup)  # Recording stays off: the agent stays as it is.
+    put(client, setup)  # Both stay off: the agent stays as it is.
     unchanged = live_agent_revision(setup)
-    put(client, setup, is_recording_enabled=True)
+    put(client, setup, **{switch: True})
     switched_on = live_agent_revision(setup)
 
     assert unchanged == int(VOICE_AGENT_REVISION)

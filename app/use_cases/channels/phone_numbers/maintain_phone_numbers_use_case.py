@@ -5,6 +5,9 @@ from collections.abc import Iterator
 
 from typed_time_provider import Microseconds, WallClock
 
+from app.contracts.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentRepoContract,
+)
 from app.contracts.phone_numbers import (
     PhoneLineLockRegistryContract,
     PhoneNumberProvisionerAdapterContract,
@@ -37,6 +40,9 @@ from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
 from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.use_cases.channels.phone_numbers.phone_line_lookups import (
     find_answering_agent,
+)
+from app.use_cases.channels.phone_numbers.reconcile_number_purchases import (
+    ReconcileNumberPurchases,
 )
 from app.use_cases.channels.phone_numbers.rental_checks import label_of
 from app.use_cases.channels.phone_numbers.rented_line_channel import (
@@ -78,6 +84,7 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
     def __init__(
         self,
         phone_number_repo: PhoneNumberRepoContract,
+        purchase_intent_repo: PhoneNumberPurchaseIntentRepoContract,
         phone_number_request_repo: PhoneNumberRequestRepoContract,
         business_repo: BusinessRepoContract,
         channel_repo: ChannelRepoContract,
@@ -86,6 +93,14 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
         phone_line_lock: PhoneLineLockRegistryContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._purchases = ReconcileNumberPurchases(
+            purchase_intent_repo,
+            phone_number_repo,
+            channel_repo,
+            phone_number_provisioner,
+            phone_line_lock,
+            wall_clock,
+        )
         self._phone_number_repo: PhoneNumberRepoContract = phone_number_repo
         self._request_repo: PhoneNumberRequestRepoContract = phone_number_request_repo
         self._business_repo: BusinessRepoContract = business_repo
@@ -101,7 +116,8 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
 
     def run(self, input_data: JobTick) -> JobReport:
         del input_data
-        processed: int = sum(
+        processed: int = self._purchases.run(BATCH)
+        processed += sum(
             1
             for number in self._walk(PhoneNumberStatus.RELEASING)
             if self._give_back(number)

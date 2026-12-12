@@ -56,6 +56,58 @@ class TestText:
         assert close_with_prompt("", YES_NO) == "Shall I book it?"
         assert close_with_prompt("No options.", None) == "No options."
 
+    @pytest.mark.parametrize(
+        ("text", "prompt"),
+        [
+            (
+                "I can book that. Which service would you like?",
+                "Which service would you like?",
+            ),
+            ("Есть время в 17:00. Какую услугу хотите?", "Какую услугу хотите?"),
+            ("თავისუფალია 17:00-ზე. რომელი სერვისი გსურთ?", "რომელი სერვისი გსურთ?"),
+            ("Sure, which service would you like?", "Which service would you like?"),
+            ("Got it — which service would you like?", "Which service would you like?"),
+            (
+                "Great! 8 PM works – which service would you like?",
+                "Which service would you like?",
+            ),
+            (
+                "I can book that 🙂 Which service would you like?",
+                "Which service would you like?",
+            ),
+            ("Хорошо, какую услугу хотите?", "Какую услугу хотите?"),
+        ],
+    )
+    def test_a_last_sentence_that_asks_the_prompt_is_not_repeated(
+        self, text: str, prompt: str
+    ) -> None:
+        asked = ReplyChoices(
+            prompt=ChoicePromptText(prompt),
+            options=[ChoiceLabel("1"), ChoiceLabel("2")],
+        )
+
+        assert close_with_prompt(text, asked) == text
+
+    @pytest.mark.parametrize(
+        ("text", "prompt"),
+        [
+            ("I wonder, shall I book it", "Shall I book it?"),
+            ("Не знаю, какую услугу хотите", "Какую услугу хотите?"),
+            ("ვიცი რომელი სერვისი გსურთ", "რომელი სერვისი გსურთ?"),
+            ("Sure, which service would you like", "Which service would you like?"),
+            ("Is it overtime?", "Time?"),
+        ],
+    )
+    def test_the_prompt_inside_a_sentence_is_still_added(
+        self, text: str, prompt: str
+    ) -> None:
+        asked = ReplyChoices(
+            prompt=ChoicePromptText(prompt),
+            options=[ChoiceLabel("1"), ChoiceLabel("2")],
+        )
+
+        assert close_with_prompt(text, asked) == f"{text}\n\n{prompt}"
+
     def test_the_fallback_numbers_the_options(self) -> None:
         assert number_the_options("Shall I book it?", YES_NO) == (
             "Shall I book it?\n\n1. Yes\n2. No"

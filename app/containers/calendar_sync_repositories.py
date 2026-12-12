@@ -29,6 +29,7 @@ class CalendarSyncRepositoriesContainer(containers.DeclarativeContainer):
     calendar_busy_times_repo: Singleton[CalendarBusyTimesRepository] = Singleton(
         CalendarBusyTimesRepository,
         collection=calendar_sync_collections.calendar_busy_times_collection,
+        link_repo=resource_calendar_link_repo,
     )
     ical_export_feed_repo: Singleton[IcalExportFeedRepository] = Singleton(
         IcalExportFeedRepository,

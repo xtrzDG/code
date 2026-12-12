@@ -69,7 +69,7 @@ def test_the_editor_shows_the_codes_wording_and_the_questions() -> None:
     assert str(label.code_text) == CODE_LABEL
     assert str(label.english_text) == "What cuisine do you serve?"
     assert (label.published_text, label.draft_text) == (None, None)
-    assert [str(tag) for tag in editor.languages] == ["it", "en"]
+    assert [str(tag) for tag in editor.languages] == ["en", "es", "ru", "fr", "it"]
     assert editor.questions[0].label_field == CUISINE_LABEL
     kids_menu = next(q for q in editor.questions if str(q.key) == "kids_menu")
     assert [str(choice.fixed_label) for choice in kids_menu.choices] == ["Sì", "No"]
@@ -245,6 +245,6 @@ def test_only_admins_who_manage_niche_templates_use_the_editor() -> None:
 
 
 def test_the_editor_speaks_only_the_cabinets_languages() -> None:
-    # Russian was a cabinet language once; the catalog no longer carries it.
+    # Georgian was a cabinet language once; the catalog no longer carries it.
     with pytest.raises(ValidationFailedError, match="cabinet's languages"):
-        NicheTextWorld().editor(language=LanguageTag("ru"))
+        NicheTextWorld().editor(language=LanguageTag("ka"))

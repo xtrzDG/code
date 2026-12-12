@@ -22,7 +22,8 @@ class BlockedTime(NamedTuple):
 
     resource_id: ResourceId
     starts_at: int
-    ends_at: int
+    # An open end marks the unverified time after a calendar's last read.
+    ends_at: int | None
 
 
 def max_concurrent_overlap(

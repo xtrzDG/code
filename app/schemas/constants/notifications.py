@@ -63,8 +63,12 @@ class WebPushUrgency(StrEnum):
 
 
 class StaffBookingChange(StrEnum):
-    """What happened to a booking staff are told about."""
+    """
+    What happened to a booking staff are told about; CALENDAR_CONFLICT: a
+    calendar outside the platform made its time busy after it was booked.
+    """
 
     CREATED = "created"
     MOVED = "moved"
     CANCELLED = "cancelled"
+    CALENDAR_CONFLICT = "calendar_conflict"

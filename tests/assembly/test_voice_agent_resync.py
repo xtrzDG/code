@@ -72,7 +72,7 @@ def test_an_agent_of_the_previous_revision_is_set_up_again() -> None:
 
     report: JobReport = resync_use_case(testbed, lines).run(TICK)
 
-    assert VoiceAgentRevision(6) == VOICE_AGENT_REVISION
+    assert VoiceAgentRevision(8) == VOICE_AGENT_REVISION
     assert int(report.processed_count) == 1
     [spec] = testbed.voice_provisioner.specs
     assert spec.existing_agent_id == old.voice_agent_id

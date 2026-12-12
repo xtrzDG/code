@@ -41,24 +41,25 @@ class LinkGoogleCalendarUseCase(
             input_data.business_id, input_data.resource_id
         )
         now: Microseconds = reader.wall_clock.now_unix()
-        replaced: bool = (
-            resource.external_calendar_id is not None
-            and str(resource.external_calendar_id) != calendar_id
-        )
-        resource.external_calendar_id = ExternalCalendarId(calendar_id)
-        resource.updated_at = now
-        reader.resource_repo.save(resource)
+        with self._changes.lock_registry.lock_for(resource.business_id):
+            replaced: bool = (
+                resource.external_calendar_id is not None
+                and str(resource.external_calendar_id) != calendar_id
+            )
+            resource.external_calendar_id = ExternalCalendarId(calendar_id)
+            resource.updated_at = now
+            reader.resource_repo.save(resource)
 
-        def link_google(
-            link: ResourceCalendarLinkDocument,
-        ) -> ResourceCalendarLinkDocument:
-            if replaced or link.google_status is None:
-                link.google_status = BusySourceStatus()
-            due_now(link, now)
-            return link
+            def link_google(
+                link: ResourceCalendarLinkDocument,
+            ) -> ResourceCalendarLinkDocument:
+                if replaced or link.google_status is None:
+                    link.google_status = BusySourceStatus()
+                due_now(link, now)
+                return link
 
-        self._changes.change(resource, link_google, now)
-        if replaced:
-            self._changes.forget(resource, BusyTimeSource.GOOGLE)
+            self._changes.change(resource, link_google, now)
+            if replaced:
+                self._changes.forget(resource, BusyTimeSource.GOOGLE)
         self._changes.audit(resource, input_data.actor_id, AuditAction.UPDATE, now)
         return self._changes.synced_view(resource)

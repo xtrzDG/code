@@ -116,6 +116,9 @@ from app.utilities.config_helpers.app_settings.session_settings_section import (
 from app.utilities.config_helpers.app_settings.spend_guard_settings_section import (
     read_spend_guard_settings,
 )
+from app.utilities.config_helpers.app_settings.stripe_seller_settings_section import (
+    read_stripe_seller_settings,
+)
 from app.utilities.config_helpers.app_settings.support_settings_section import (
     read_support_settings,
 )
@@ -161,6 +164,7 @@ def assemble_app_settings(environment_variables: Mapping[str, str]) -> AppSettin
         environment=environment,
         has_database=database_url is not None,
     )
+    seller_section = read_seller_settings(environment_variables)
 
     return AppSettings(
         environment=environment,
@@ -206,7 +210,10 @@ def assemble_app_settings(environment_variables: Mapping[str, str]) -> AppSettin
         **read_support_settings(environment_variables),
         **read_privacy_settings(environment_variables),
         **read_previous_secret_settings(environment_variables),
-        **read_seller_settings(environment_variables),
+        **seller_section,
+        **read_stripe_seller_settings(
+            environment_variables, seller_section["seller"].invoice_series
+        ),
         **read_quality_settings(environment_variables),
         **read_voice_agent_settings(environment_variables),
         **read_public_site_settings(environment_variables),

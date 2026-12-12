@@ -4,10 +4,26 @@
   "AdhocAgentConfigOverrideForTestRequestModel": {
    "properties": {
     "conversation_config": {
-     "$ref": "#/$defs/ConversationalConfig"
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConversationalConfig"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "platform_settings": {
-     "$ref": "#/$defs/AgentPlatformSettingsRequestModel"
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AgentPlatformSettingsRequestModel"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "workflow": {
      "anyOf": [
@@ -21,10 +37,6 @@
      "default": null
     }
    },
-   "required": [
-    "conversation_config",
-    "platform_settings"
-   ],
    "type": "object"
   },
   "AgentAnalysisItemsInput": {
@@ -376,6 +388,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/PromptAgentApiModelOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "subagent_config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SubagentConfigOutput"
       },
       {
        "type": "null"
@@ -795,6 +818,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -815,6 +840,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -831,7 +858,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -1446,6 +1472,9 @@
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Start"
          },
          {
+          "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_StartProcedure"
+         },
+         {
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Tool"
          },
          {
@@ -1563,6 +1592,17 @@
         "type": "string"
        },
        "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "allow_interruptions_on_entry": {
+     "anyOf": [
+      {
+       "type": "boolean"
       },
       {
        "type": "null"
@@ -1692,6 +1732,30 @@
       },
       {
        "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "provider_configs": {
+     "anyOf": [
+      {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Exotel"
+         },
+         {
+          "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputProviderConfigsItem_SipTrunk"
+         },
+         {
+          "$ref": "#/$defs/WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Twilio"
+         }
+        ]
+       },
+       "type": "array"
       },
       {
        "type": "null"
@@ -2047,6 +2111,47 @@
    },
    "type": "object"
   },
+  "AgentWorkflowRequestModelNodesValue_StartProcedure": {
+   "properties": {
+    "edge_order": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "position": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PositionInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "procedure_id": {
+     "type": "string"
+    },
+    "type": {
+     "const": "start_procedure",
+     "default": "start_procedure",
+     "type": "string"
+    }
+   },
+   "required": [
+    "procedure_id"
+   ],
+   "type": "object"
+  },
   "AgentWorkflowRequestModelNodesValue_Tool": {
    "properties": {
     "edge_order": {
@@ -2270,6 +2375,20 @@
      "anyOf": [
       {
        "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "environments": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
       },
       {
        "type": "null"
@@ -2540,6 +2659,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -2560,6 +2681,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -2576,7 +2699,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -2789,6 +2911,64 @@
      "default": null
     }
    },
+   "type": "object"
+  },
+  "AnyOfJsonSchemaPropertyInput": {
+   "properties": {
+    "any_of": {
+     "items": {
+      "$ref": "#/$defs/ObjectJsonSchemaPropertyInput"
+     },
+     "type": "array"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "discriminator": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "any_of",
+    "discriminator"
+   ],
+   "type": "object"
+  },
+  "AnyOfJsonSchemaPropertyOutput": {
+   "properties": {
+    "any_of": {
+     "items": {
+      "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+     },
+     "type": "array"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "discriminator": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "any_of",
+    "discriminator"
+   ],
    "type": "object"
   },
   "ApiIntegrationWebhookOverrides": {
@@ -3025,6 +3205,9 @@
        "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
       },
       {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
+      },
+      {
        "type": "null"
       }
      ],
@@ -3120,6 +3303,9 @@
        "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
       },
       {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
+      },
+      {
        "type": "null"
       }
      ],
@@ -3162,7 +3348,9 @@
        "enum": [
         "elevenlabs",
         "scribe_realtime",
-        "scribe_v2_turbo"
+        "scribe_v2_turbo",
+        "scribe_v3_live",
+        "scribe_v3_live_medical"
        ],
        "type": "string"
       },
@@ -3266,7 +3454,9 @@
        "enum": [
         "elevenlabs",
         "scribe_realtime",
-        "scribe_v2_turbo"
+        "scribe_v2_turbo",
+        "scribe_v3_live",
+        "scribe_v3_live_medical"
        ],
        "type": "string"
       },
@@ -5184,6 +5374,17 @@
     "external_system": {
      "type": "string"
     },
+    "integration_trigger_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "last_processed_external_message_id": {
      "anyOf": [
       {
@@ -5199,6 +5400,20 @@
      "anyOf": [
       {
        "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "platform_metadata": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AsyncConversationMetadataPlatformMetadata_PlainIntegration"
+      },
+      {
+       "$ref": "#/$defs/AsyncConversationMetadataPlatformMetadata_ZendeskIntegration"
       },
       {
        "type": "null"
@@ -5223,6 +5438,42 @@
     "delivery_timestamp",
     "external_system",
     "external_id"
+   ],
+   "type": "object"
+  },
+  "AsyncConversationMetadataPlatformMetadata_PlainIntegration": {
+   "properties": {
+    "conversation_initiation_source": {
+     "const": "plain_integration",
+     "default": "plain_integration",
+     "type": "string"
+    },
+    "thread_id": {
+     "type": "string"
+    },
+    "workspace_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "thread_id",
+    "workspace_id"
+   ],
+   "type": "object"
+  },
+  "AsyncConversationMetadataPlatformMetadata_ZendeskIntegration": {
+   "properties": {
+    "conversation_initiation_source": {
+     "const": "zendesk_integration",
+     "default": "zendesk_integration",
+     "type": "string"
+    },
+    "ticket_id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "ticket_id"
    ],
    "type": "object"
   },
@@ -5499,6 +5750,8 @@
          "gpt-6-luna",
          "gpt-6.1-sol",
          "gpt-6.1-terra",
+         "gpt-6.2-astra",
+         "gpt-6.2-sol",
          "gpt-5-mini",
          "gpt-5-nano",
          "gpt-3.5-turbo",
@@ -5519,6 +5772,8 @@
          "gemini-3.7-flash",
          "gemini-3.8-flash",
          "gemini-4-argon",
+         "gemini-4-hydrogen",
+         "gemini-4-neon",
          "claude-sonnet-4-5",
          "claude-opus-4-6",
          "claude-opus-4-7",
@@ -5535,7 +5790,6 @@
          "claude-3-5-sonnet",
          "claude-3-5-sonnet-v1",
          "claude-3-haiku",
-         "grok-beta",
          "custom-llm",
          "qwen3-4b",
          "qwen3-30b-a3b",
@@ -7652,6 +7906,7 @@
         "api",
         "template",
         "architect",
+        "mcp",
         "unknown"
        ],
        "type": "string"
@@ -7672,6 +7927,7 @@
         "api",
         "template",
         "architect",
+        "mcp",
         "unknown"
        ],
        "type": "string"
@@ -7767,15 +8023,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -8339,6 +8598,7 @@
            "occupation",
            "physical_attribute",
            "language",
+           "criminal_record",
            "username",
            "password",
            "url",
@@ -8503,6 +8763,17 @@
     "tool_has_been_called": {
      "type": "boolean"
     },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "tool_latency_secs": {
      "anyOf": [
       {
@@ -8570,6 +8841,17 @@
     "tool_has_been_called": {
      "type": "boolean"
     },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "tool_latency_secs": {
      "type": "number"
     },
@@ -8616,6 +8898,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/ConversationTurnMetrics"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "created_at_unix_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
       },
       {
        "type": "null"
@@ -8923,6 +9216,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/ConversationTurnMetrics"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "created_at_unix_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
       },
       {
        "type": "null"
@@ -9297,6 +9601,17 @@
     "tool_has_been_called": {
      "type": "boolean"
     },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "tool_latency_secs": {
      "anyOf": [
       {
@@ -9367,6 +9682,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/ConversationTurnMetrics"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "created_at_unix_ms": {
+     "anyOf": [
+      {
+       "type": "integer"
       },
       {
        "type": "null"
@@ -9824,6 +10150,17 @@
     },
     "tool_has_been_called": {
      "type": "boolean"
+    },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "tool_latency_secs": {
      "anyOf": [
@@ -11031,6 +11368,17 @@
     "tool_has_been_called": {
      "type": "boolean"
     },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "tool_latency_secs": {
      "anyOf": [
       {
@@ -12193,6 +12541,17 @@
      ],
      "default": null
     },
+    "function_details": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConversationHistoryTranscriptToolCallIntegrationFunctionDetails"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "integration_connection_id": {
      "anyOf": [
       {
@@ -12473,6 +12832,17 @@
     "credential_id": {
      "type": "string"
     },
+    "function_details": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ConversationHistoryTranscriptToolCallIntegrationFunctionDetails"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "integration_connection_id": {
      "type": "string"
     },
@@ -12660,6 +13030,20 @@
    ],
    "type": "object"
   },
+  "ConversationHistoryTranscriptToolCallIntegrationFunctionDetails": {
+   "properties": {
+    "resolved_parameters": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "resolved_parameters"
+   ],
+   "type": "object"
+  },
   "ConversationHistoryTranscriptToolCallWebhookDetails": {
    "properties": {
     "body": {
@@ -12812,6 +13196,17 @@
     "tool_has_been_called": {
      "type": "boolean"
     },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "tool_latency_secs": {
      "anyOf": [
       {
@@ -12912,6 +13307,17 @@
     },
     "tool_has_been_called": {
      "type": "boolean"
+    },
+    "tool_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "tool_latency_secs": {
      "anyOf": [
@@ -13261,6 +13667,9 @@
        },
        {
         "$ref": "#/$defs/ConvAiSecretLocator"
+       },
+       {
+        "$ref": "#/$defs/ConvAiEnvVarLocator"
        }
       ]
      },
@@ -13300,15 +13709,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -13768,6 +14180,22 @@
     "prompt": {
      "type": "string"
     },
+    "service_tier": {
+     "anyOf": [
+      {
+       "enum": [
+        "standard",
+        "fast"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "trigger_action": {
      "anyOf": [
       {
@@ -13917,6 +14345,20 @@
      "anyOf": [
       {
        "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mtls_auth_connection": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AuthConnectionLocator"
+      },
+      {
+       "$ref": "#/$defs/EnvironmentAuthConnectionLocator"
       },
       {
        "type": "null"
@@ -14316,6 +14758,226 @@
      "default": null
     }
    },
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferInputConfig_ExotelColdBlindTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_cold_blind_transfer",
+     "default": "exotel_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferInputConfig_ExotelWarmTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_warm_transfer",
+     "default": "exotel_warm_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferOutputConfig_ExotelColdBlindTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_cold_blind_transfer",
+     "default": "exotel_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelTransferOutputConfig_ExotelWarmTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/ExotelWarmTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel_warm_transfer",
+     "default": "exotel_warm_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "ExotelWarmTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
    "type": "object"
   },
   "FeatureStatusCommonModel": {
@@ -15105,6 +15767,17 @@
       }
      ],
      "default": null
+    },
+    "output_total_reasoning_portion": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LlmTokensCategoryUsage"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     }
    },
    "type": "object"
@@ -15226,6 +15899,91 @@
    },
    "type": "object"
   },
+  "McpToolConfigOutputInputOverridesValue_Constant": {
+   "properties": {
+    "constant_value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "integer"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      },
+      {
+       "items": {},
+       "type": "array"
+      },
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "source": {
+     "const": "constant",
+     "default": "constant",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "McpToolConfigOutputInputOverridesValue_DynamicVariable": {
+   "properties": {
+    "dynamic_variable": {
+     "type": "string"
+    },
+    "source": {
+     "const": "dynamic_variable",
+     "default": "dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "dynamic_variable"
+   ],
+   "type": "object"
+  },
+  "McpToolConfigOutputInputOverridesValue_Llm": {
+   "properties": {
+    "prompt": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "source": {
+     "const": "llm",
+     "default": "llm",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "McpToolConfigOutputInputOverridesValue_Omit": {
+   "properties": {
+    "source": {
+     "const": "omit",
+     "default": "omit",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
   "MetricRecord": {
    "properties": {
     "elapsed_time": {
@@ -15297,6 +16055,9 @@
          },
          {
           "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
+         },
+         {
+          "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
          }
         ]
        },
@@ -15424,6 +16185,9 @@
          },
          {
           "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
+         },
+         {
+          "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
          }
         ]
        },
@@ -16051,6 +16815,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -16071,6 +16837,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -16087,7 +16855,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -16392,6 +17159,8 @@
          "gpt-6-luna",
          "gpt-6.1-sol",
          "gpt-6.1-terra",
+         "gpt-6.2-astra",
+         "gpt-6.2-sol",
          "gpt-5-mini",
          "gpt-5-nano",
          "gpt-3.5-turbo",
@@ -16412,6 +17181,8 @@
          "gemini-3.7-flash",
          "gemini-3.8-flash",
          "gemini-4-argon",
+         "gemini-4-hydrogen",
+         "gemini-4-neon",
          "claude-sonnet-4-5",
          "claude-opus-4-6",
          "claude-opus-4-7",
@@ -16428,7 +17199,6 @@
          "claude-3-5-sonnet",
          "claude-3-5-sonnet-v1",
          "claude-3-haiku",
-         "grok-beta",
          "custom-llm",
          "qwen3-4b",
          "qwen3-30b-a3b",
@@ -16861,15 +17631,271 @@
   },
   "PromptAgentApiModelOutputToolsItem_Mcp": {
    "properties": {
+    "approval_policy": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto_approve_all",
+        "require_approval_all",
+        "require_approval_per_tool"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "assignments": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/DynamicVariableAssignment"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "type": "string"
+    },
+    "disable_interruptions": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "post_tool_speech",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "force_pre_tool_speech": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "input_overrides": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Constant"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_DynamicVariable"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Llm"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Omit"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "integration_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "mcp_server",
+        "mcp_integration"
+       ],
+       "type": "string"
+      },
+      {}
+     ]
+    },
+    "interruption_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "allow",
+        "disable_during_tool",
+        "disable_during_tool_and_turn"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_input_schema": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_server_id": {
+     "type": "string"
+    },
+    "mcp_server_name": {
+     "type": "string"
+    },
+    "mcp_tool_description": {
+     "type": "string"
+    },
+    "mcp_tool_name": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pre_tool_speech": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "force",
+        "off"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "response_timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound": {
+     "anyOf": [
+      {
+       "enum": [
+        "typing",
+        "elevator1",
+        "elevator2",
+        "elevator3",
+        "elevator4"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound_behavior": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "always"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_error_handling_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "summarized",
+        "passthrough",
+        "hide"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "type": {
      "const": "mcp",
      "default": "mcp",
      "type": "string"
-    },
-    "value": {}
+    }
    },
    "required": [
-    "value"
+    "name",
+    "description",
+    "integration_type",
+    "mcp_tool_name",
+    "mcp_tool_description",
+    "mcp_server_id",
+    "mcp_server_name"
    ],
    "type": "object"
   },
@@ -17343,6 +18369,17 @@
      ],
      "default": null
     },
+    "reasoning_effort": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "tool_ids": {
      "anyOf": [
       {
@@ -17411,6 +18448,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -17431,6 +18470,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -17447,7 +18488,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -17529,6 +18569,27 @@
       {
        "type": "string"
       },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "reasoning_effort": {
+     "anyOf": [
+      {
+       "enum": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "type": "string"
+      },
+      {},
       {
        "type": "null"
       }
@@ -17606,6 +18667,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -17626,6 +18689,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -17642,7 +18707,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -17724,6 +18788,27 @@
       {
        "type": "string"
       },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "reasoning_effort": {
+     "anyOf": [
+      {
+       "enum": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "type": "string"
+      },
+      {},
       {
        "type": "null"
       }
@@ -17884,6 +18969,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -17904,6 +18991,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -17920,7 +19009,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -18149,9 +19237,6 @@
          },
          {
           "$ref": "#/$defs/PromptAgentApiModelWorkflowOverrideInputToolsItem_Client"
-         },
-         {
-          "$ref": "#/$defs/PromptAgentApiModelWorkflowOverrideInputToolsItem_Mcp"
          },
          {
           "$ref": "#/$defs/PromptAgentApiModelWorkflowOverrideInputToolsItem_Smb"
@@ -18588,20 +19673,6 @@
    "required": [
     "name",
     "description"
-   ],
-   "type": "object"
-  },
-  "PromptAgentApiModelWorkflowOverrideInputToolsItem_Mcp": {
-   "properties": {
-    "type": {
-     "const": "mcp",
-     "default": "mcp",
-     "type": "string"
-    },
-    "value": {}
-   },
-   "required": [
-    "value"
    ],
    "type": "object"
   },
@@ -19064,6 +20135,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -19084,6 +20157,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -19100,7 +20175,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -19289,11 +20363,184 @@
    ],
    "type": "object"
   },
+  "QueryArrayJsonSchemaPropertyInput": {
+   "properties": {
+    "constant_value": {
+     "anyOf": [
+      {
+       "items": {},
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "dynamic_variable": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "is_omitted": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      },
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyInput"
+      },
+      {
+       "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
+      },
+      {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "property_kind": {
+     "anyOf": [
+      {
+       "enum": [
+        "array",
+        "object"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "type": {
+     "const": "array",
+     "default": "array",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "QueryArrayJsonSchemaPropertyOutput": {
+   "properties": {
+    "constant_value": {
+     "anyOf": [
+      {
+       "items": {},
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "dynamic_variable": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "is_omitted": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "items": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      },
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
+      },
+      {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "type": {
+     "const": "array",
+     "default": "array",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
   "QueryParamsJsonSchemaInput": {
    "properties": {
     "properties": {
      "additionalProperties": {
-      "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      "anyOf": [
+       {
+        "$ref": "#/$defs/LiteralJsonSchemaProperty"
+       },
+       {
+        "$ref": "#/$defs/QueryArrayJsonSchemaPropertyInput"
+       }
+      ]
      },
      "type": "object"
     },
@@ -19321,7 +20568,14 @@
    "properties": {
     "properties": {
      "additionalProperties": {
-      "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      "anyOf": [
+       {
+        "$ref": "#/$defs/LiteralJsonSchemaProperty"
+       },
+       {
+        "$ref": "#/$defs/QueryArrayJsonSchemaPropertyOutput"
+       }
+      ]
      },
      "type": "object"
     },
@@ -19891,6 +21145,49 @@
    ],
    "type": "object"
   },
+  "SelfSubagent": {
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "type": "object"
+  },
   "SentimentAnalysisSettings": {
    "properties": {},
    "type": "object"
@@ -19988,6 +21285,454 @@
    },
    "required": [
     "test_id"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputCustomSipHeadersItem_Dynamic": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "key"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputCustomSipHeadersItem_Static": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_SipUri": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri",
+     "default": "sip_uri",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigInputTransferDestination_SipUriDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri_dynamic_variable",
+     "default": "sip_uri_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputCustomSipHeadersItem_Dynamic": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "key"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputCustomSipHeadersItem_Static": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_SipUri": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri",
+     "default": "sip_uri",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdReferTransferConfigOutputTransferDestination_SipUriDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "sip_uri_dynamic_variable",
+     "default": "sip_uri_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferInputConfig_SipColdConferenceTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_conference_transfer",
+     "default": "sip_cold_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferInputConfig_SipColdReferTransfer": {
+   "properties": {
+    "custom_sip_headers": {
+     "anyOf": [
+      {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/SipColdReferTransferConfigInputCustomSipHeadersItem_Dynamic"
+         },
+         {
+          "$ref": "#/$defs/SipColdReferTransferConfigInputCustomSipHeadersItem_Static"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "play_dialtone": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_SipUri"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigInputTransferDestination_SipUriDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_refer_transfer",
+     "default": "sip_cold_refer_transfer",
+     "type": "string"
+    },
+    "uui": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/UuiTransferConfig"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferOutputConfig_SipColdConferenceTransfer": {
+   "properties": {
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_conference_transfer",
+     "default": "sip_cold_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "SipTransferOutputConfig_SipColdReferTransfer": {
+   "properties": {
+    "custom_sip_headers": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/SipColdReferTransferConfigOutputCustomSipHeadersItem_Dynamic"
+       },
+       {
+        "$ref": "#/$defs/SipColdReferTransferConfigOutputCustomSipHeadersItem_Static"
+       }
+      ]
+     },
+     "type": "array"
+    },
+    "play_dialtone": {
+     "type": "boolean"
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_SipUri"
+      },
+      {
+       "$ref": "#/$defs/SipColdReferTransferConfigOutputTransferDestination_SipUriDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_cold_refer_transfer",
+     "default": "sip_cold_refer_transfer",
+     "type": "string"
+    },
+    "uui": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/UuiTransferConfig"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "custom_sip_headers",
+    "transfer_destination",
+    "play_dialtone"
    ],
    "type": "object"
   },
@@ -20090,6 +21835,17 @@
      "anyOf": [
       {
        "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pause_after_filler": {
+     "anyOf": [
+      {
+       "type": "boolean"
       },
       {
        "type": "null"
@@ -20250,6 +22006,17 @@
      ],
      "default": null
     },
+    "pause_after_filler": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "randomize_fillers": {
      "anyOf": [
       {
@@ -20286,6 +22053,100 @@
    },
    "type": "object"
   },
+  "SubAgentOutput": {
+   "properties": {
+    "agent_id": {
+     "type": "string"
+    },
+    "branch_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "type": "string"
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "agent_id",
+    "description"
+   ],
+   "type": "object"
+  },
+  "SubagentConfigOutput": {
+   "properties": {
+    "agents": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/SubAgentOutput"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "self_subagent": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SelfSubagent"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "type": "object"
+  },
   "SuggestedAudioTag": {
    "properties": {
     "description": {
@@ -20310,6 +22171,17 @@
   },
   "SupportedVoice": {
    "properties": {
+    "clone_strength": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "description": {
      "anyOf": [
       {
@@ -20843,6 +22715,20 @@
      "default": "transfer_to_number",
      "type": "string"
     },
+    "transfer_rules": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TransferRuleInput"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "transfers": {
      "items": {
       "$ref": "#/$defs/PhoneNumberTransfer"
@@ -21309,6 +23195,20 @@
      "const": "transfer_to_number",
      "default": "transfer_to_number",
      "type": "string"
+    },
+    "transfer_rules": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TransferRuleOutput"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "transfers": {
      "items": {
@@ -21799,15 +23699,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -21954,15 +23857,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -22023,6 +23929,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -22043,6 +23951,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -22059,7 +23969,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -22174,6 +24083,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -22194,6 +24105,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -22210,7 +24123,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -22419,15 +24331,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -22747,20 +24662,6 @@
    "required": [
     "name",
     "description"
-   ],
-   "type": "object"
-  },
-  "ToolRequestModelToolConfig_Mcp": {
-   "properties": {
-    "type": {
-     "const": "mcp",
-     "default": "mcp",
-     "type": "string"
-    },
-    "value": {}
-   },
-   "required": [
-    "value"
    ],
    "type": "object"
   },
@@ -23452,15 +25353,271 @@
   },
   "ToolResponseModelToolConfig_Mcp": {
    "properties": {
+    "approval_policy": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto_approve_all",
+        "require_approval_all",
+        "require_approval_per_tool"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "assignments": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/DynamicVariableAssignment"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "description": {
+     "type": "string"
+    },
+    "disable_interruptions": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "immediate",
+        "post_tool_speech",
+        "async"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "force_pre_tool_speech": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "input_overrides": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Constant"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_DynamicVariable"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Llm"
+         },
+         {
+          "$ref": "#/$defs/McpToolConfigOutputInputOverridesValue_Omit"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "integration_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "mcp_server",
+        "mcp_integration"
+       ],
+       "type": "string"
+      },
+      {}
+     ]
+    },
+    "interruption_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "allow",
+        "disable_during_tool",
+        "disable_during_tool_and_turn"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_input_schema": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mcp_server_id": {
+     "type": "string"
+    },
+    "mcp_server_name": {
+     "type": "string"
+    },
+    "mcp_tool_description": {
+     "type": "string"
+    },
+    "mcp_tool_name": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parameters": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pre_tool_speech": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "force",
+        "off"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "response_timeout_secs": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound": {
+     "anyOf": [
+      {
+       "enum": [
+        "typing",
+        "elevator1",
+        "elevator2",
+        "elevator3",
+        "elevator4"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_call_sound_behavior": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "always"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "tool_error_handling_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "auto",
+        "summarized",
+        "passthrough",
+        "hide"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "type": {
      "const": "mcp",
      "default": "mcp",
      "type": "string"
-    },
-    "value": {}
+    }
    },
    "required": [
-    "value"
+    "name",
+    "description",
+    "integration_type",
+    "mcp_tool_name",
+    "mcp_tool_description",
+    "mcp_server_id",
+    "mcp_server_name"
    ],
    "type": "object"
   },
@@ -23900,6 +26057,200 @@
    "properties": {},
    "type": "object"
   },
+  "TransferRuleInput": {
+   "properties": {
+    "condition": {
+     "type": "string"
+    },
+    "provider_configs": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TransferRuleInputProviderConfigsItem_Exotel"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleInputProviderConfigsItem_SipTrunk"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleInputProviderConfigsItem_Twilio"
+       }
+      ]
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "provider_configs",
+    "condition"
+   ],
+   "type": "object"
+  },
+  "TransferRuleInputProviderConfigsItem_Exotel": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelWarmTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel",
+     "default": "exotel",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleInputProviderConfigsItem_SipTrunk": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdConferenceTransfer"
+      },
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdReferTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_trunk",
+     "default": "sip_trunk",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleInputProviderConfigsItem_Twilio": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioWarmConferenceTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio",
+     "default": "twilio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutput": {
+   "properties": {
+    "condition": {
+     "type": "string"
+    },
+    "provider_configs": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/TransferRuleOutputProviderConfigsItem_Exotel"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleOutputProviderConfigsItem_SipTrunk"
+       },
+       {
+        "$ref": "#/$defs/TransferRuleOutputProviderConfigsItem_Twilio"
+       }
+      ]
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "provider_configs",
+    "condition"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutputProviderConfigsItem_Exotel": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelTransferOutputConfig_ExotelColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/ExotelTransferOutputConfig_ExotelWarmTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel",
+     "default": "exotel",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutputProviderConfigsItem_SipTrunk": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipTransferOutputConfig_SipColdConferenceTransfer"
+      },
+      {
+       "$ref": "#/$defs/SipTransferOutputConfig_SipColdReferTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_trunk",
+     "default": "sip_trunk",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "TransferRuleOutputProviderConfigsItem_Twilio": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioTransferOutputConfig_TwilioColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/TwilioTransferOutputConfig_TwilioWarmConferenceTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio",
+     "default": "twilio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
   "TransferToAgentToolResultSuccessModelInputBranchInfo_Configured": {
    "properties": {
     "branch_id": {
@@ -24017,6 +26368,39 @@
   },
   "TriggeredGuardrailCommonModel": {
    "properties": {
+    "execution_mode": {
+     "anyOf": [
+      {
+       "enum": [
+        "streaming",
+        "blocking"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "guardrail_details": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TriggeredGuardrailCommonModelGuardrailDetails_Llm"
+      },
+      {
+       "$ref": "#/$defs/TriggeredGuardrailCommonModelGuardrailDetails_Classifier"
+      },
+      {
+       "$ref": "#/$defs/TriggeredGuardrailCommonModelGuardrailDetails_Unknown"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "guardrail_name": {
      "anyOf": [
       {
@@ -24061,6 +26445,52 @@
    ],
    "type": "object"
   },
+  "TriggeredGuardrailCommonModelGuardrailDetails_Classifier": {
+   "properties": {
+    "score": {
+     "type": "number"
+    },
+    "threshold": {
+     "type": "number"
+    },
+    "type": {
+     "const": "classifier",
+     "default": "classifier",
+     "type": "string"
+    }
+   },
+   "required": [
+    "score",
+    "threshold"
+   ],
+   "type": "object"
+  },
+  "TriggeredGuardrailCommonModelGuardrailDetails_Llm": {
+   "properties": {
+    "rationale": {
+     "type": "string"
+    },
+    "type": {
+     "const": "llm",
+     "default": "llm",
+     "type": "string"
+    }
+   },
+   "required": [
+    "rationale"
+   ],
+   "type": "object"
+  },
+  "TriggeredGuardrailCommonModelGuardrailDetails_Unknown": {
+   "properties": {
+    "type": {
+     "const": "unknown",
+     "default": "unknown",
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
   "TtsConversationalConfigOutput": {
    "properties": {
     "agent_output_audio_format": {
@@ -24088,6 +26518,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/EffectsSpecOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "clone_strength": {
+     "anyOf": [
+      {
+       "type": "number"
       },
       {
        "type": "null"
@@ -24257,6 +26698,17 @@
   },
   "TtsConversationalConfigOverride": {
    "properties": {
+    "clone_strength": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "model_id": {
      "anyOf": [
       {
@@ -24356,6 +26808,17 @@
   },
   "TtsConversationalConfigOverrideConfig": {
    "properties": {
+    "clone_strength": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "model_id": {
      "anyOf": [
       {
@@ -24463,6 +26926,17 @@
      "anyOf": [
       {
        "$ref": "#/$defs/EffectsSpecInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "clone_strength": {
+     "anyOf": [
+      {
+       "type": "number"
       },
       {
        "type": "null"
@@ -25057,6 +27531,410 @@
    },
    "type": "object"
   },
+  "TwilioColdBlindTransferConfigInputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigInputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferInputConfig_TwilioColdBlindTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_cold_blind_transfer",
+     "default": "twilio_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferInputConfig_TwilioWarmConferenceTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_warm_conference_transfer",
+     "default": "twilio_warm_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferOutputConfig_TwilioColdBlindTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioColdBlindTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_cold_blind_transfer",
+     "default": "twilio_cold_blind_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioTransferOutputConfig_TwilioWarmConferenceTransfer": {
+   "properties": {
+    "post_dial_digits": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputPostDialDigits_Dynamic"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputPostDialDigits_Static"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "transfer_destination": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputTransferDestination_Phone"
+      },
+      {
+       "$ref": "#/$defs/TwilioWarmConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio_warm_conference_transfer",
+     "default": "twilio_warm_conference_transfer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "transfer_destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigInputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputPostDialDigits_Dynamic": {
+   "properties": {
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputPostDialDigits_Static": {
+   "properties": {
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputTransferDestination_Phone": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone",
+     "default": "phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
+  "TwilioWarmConferenceTransferConfigOutputTransferDestination_PhoneDynamicVariable": {
+   "properties": {
+    "destination": {
+     "type": "string"
+    },
+    "type": {
+     "const": "phone_dynamic_variable",
+     "default": "phone_dynamic_variable",
+     "type": "string"
+    }
+   },
+   "required": [
+    "destination"
+   ],
+   "type": "object"
+  },
   "UnitTestGuardrailTriggerEvaluationModel": {
    "properties": {
     "type": {
@@ -25254,6 +28132,20 @@
     "test_run_id": {
      "type": "string"
     },
+    "triggered_guardrails": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/TriggeredGuardrailCommonModel"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "version_id": {
      "anyOf": [
       {
@@ -25324,15 +28216,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -25462,15 +28357,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -25531,6 +28429,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -25551,6 +28451,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -25567,7 +28469,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -25668,6 +28569,8 @@
         "gpt-6-luna",
         "gpt-6.1-sol",
         "gpt-6.1-terra",
+        "gpt-6.2-astra",
+        "gpt-6.2-sol",
         "gpt-5-mini",
         "gpt-5-nano",
         "gpt-3.5-turbo",
@@ -25688,6 +28591,8 @@
         "gemini-3.7-flash",
         "gemini-3.8-flash",
         "gemini-4-argon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
         "claude-sonnet-4-5",
         "claude-opus-4-6",
         "claude-opus-4-7",
@@ -25704,7 +28609,6 @@
         "claude-3-5-sonnet",
         "claude-3-5-sonnet-v1",
         "claude-3-haiku",
-        "grok-beta",
         "custom-llm",
         "qwen3-4b",
         "qwen3-30b-a3b",
@@ -25910,15 +28814,18 @@
         "whatsapp",
         "twilio_sms",
         "flutter_sdk",
+        "unity_sdk",
         "zendesk_integration",
         "slack_integration",
         "telegram_integration",
         "intercom_integration",
         "freshdesk_integration",
+        "plain_integration",
         "salesforce_integration",
         "template_preview",
         "genesys_bot_connector",
-        "subagent_tool"
+        "subagent_tool",
+        "agent_messages_api"
        ],
        "type": "string"
       },
@@ -29118,6 +32025,75 @@
    ],
    "type": "object"
   },
+  "WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Exotel": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/ExotelTransferInputConfig_ExotelWarmTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "exotel",
+     "default": "exotel",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "WorkflowPhoneNumberNodeModelInputProviderConfigsItem_SipTrunk": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdConferenceTransfer"
+      },
+      {
+       "$ref": "#/$defs/SipTransferInputConfig_SipColdReferTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "sip_trunk",
+     "default": "sip_trunk",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
+  "WorkflowPhoneNumberNodeModelInputProviderConfigsItem_Twilio": {
+   "properties": {
+    "config": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioColdBlindTransfer"
+      },
+      {
+       "$ref": "#/$defs/TwilioTransferInputConfig_TwilioWarmConferenceTransfer"
+      }
+     ]
+    },
+    "type": {
+     "const": "twilio",
+     "default": "twilio",
+     "type": "string"
+    }
+   },
+   "required": [
+    "config"
+   ],
+   "type": "object"
+  },
   "WorkflowPhoneNumberNodeModelInputTransferDestination_Phone": {
    "properties": {
     "phone_number": {
@@ -30011,9 +32987,6 @@
        "$ref": "#/$defs/ToolRequestModelToolConfig_Client"
       },
       {
-       "$ref": "#/$defs/ToolRequestModelToolConfig_Mcp"
-      },
-      {
        "$ref": "#/$defs/ToolRequestModelToolConfig_System"
       },
       {
@@ -30124,6 +33097,6 @@
   "refresh": "uv run python -m scripts.refresh_vendor_specs --only elevenlabs",
   "source": "https://github.com/elevenlabs/elevenlabs-python",
   "title": "ElevenLabs Agents Platform (types of the Fern-generated Python SDK)",
-  "version": "elevenlabs 2.77.0"
+  "version": "elevenlabs 2.80.0"
  }
 }

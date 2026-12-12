@@ -61,7 +61,8 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        id: uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.14"
 
@@ -103,8 +104,10 @@ jobs:
           --rules .zap/rules.tsv --summary "$GITHUB_STEP_SUMMARY"
           "$RUNNER_TEMP/zap/api.json"
 
+      # After a failed scan too, but not when staging is not configured: the
+      # first step has already said what is missing.
       - name: The scan was signed in with the key
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.uv.outcome == 'success' }}
         run: >-
           uv run --no-project python -m scripts.zap_staging signed-in
           --summary "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/zap/api-statuses.json"

@@ -19,13 +19,17 @@ from app.gateways.startup_checks import check_processor_uses
 from app.registries.legal.processor_use_catalog import PROCESSOR_USES
 from app.registries.legal.processor_use_registry import ProcessorUseRegistry
 from app.registries.legal.subprocessor_entries_models import ANTHROPIC_QUALITY_FROM
+from app.registries.legal.subprocessor_registry import SubprocessorRegistry
 from app.schemas.constants.legal import ProcessorFlow
 from app.schemas.exceptions.application_errors import ValidationFailedError
+from app.schemas.typings.legal.constrained_strings import ClientModuleName
 from app.utilities.config_helpers.app_settings.app_settings_assembler import (
     assemble_app_settings,
 )
 from app.utilities.legal.processor_coverage import (
+    configure_uses,
     configured_client_module,
+    model_client_module,
     quality_judge_model_id,
 )
 from tests.e2e.workshop_container import replace_provider
@@ -128,3 +132,59 @@ def test_an_anthropic_deployment_is_covered() -> None:
     assert check_processor_uses(container) == []
     # Voice notes still go to OpenAI's speech-to-text, which the list covers.
     assert configured_client_module(ProcessorFlow.TRANSCRIPTION, settings) == "openai"
+
+
+@pytest.mark.parametrize(
+    "environment",
+    [
+        OPENAI_WITH_ANTHROPIC_KEY,
+        {"LLM_PROVIDER": "anthropic", "OPENAI_API_KEY": "test-0000"},
+    ],
+)
+def test_the_chat_model_may_stand_in_for_the_automatic_checks(
+    environment: dict[str, str],
+) -> None:
+    # A declining AI customer or judge is asked again as the chat model: the
+    # startup check sends the automatic checks to both providers, and the
+    # list names both for them.
+    container = container_on({**PRODUCTION, **environment})
+    settings = container.config.app_settings()
+    routes = [
+        item.client_module
+        for item in configure_uses(list(PROCESSOR_USES), settings)
+        if item.use.flow is ProcessorFlow.AUTOTEST_JUDGE
+    ]
+
+    assert routes == [
+        model_client_module(settings.llm_judge_model_id),
+        model_client_module(settings.llm_model_id),
+    ]
+    assert routes[0] != routes[1]
+    assert check_processor_uses(container) == []
+
+
+def test_production_refuses_a_stand_in_the_list_does_not_name_for_the_checks() -> None:
+    container = container_on({**PRODUCTION, **OPENAI_WITH_ANTHROPIC_KEY})
+    openai = ClientModuleName("openai")
+    entries = tuple(
+        entry.model_copy(
+            update={
+                "flows": [
+                    flow
+                    for flow in entry.flows
+                    if flow is not ProcessorFlow.AUTOTEST_JUDGE
+                ]
+            }
+        )
+        if openai in entry.client_modules
+        else entry
+        for entry in container.registries.subprocessor_registry().list_entries()
+    )
+    replace_provider(
+        container.registries.subprocessor_registry, SubprocessorRegistry(entries)
+    )
+
+    # The judge model's provider (Anthropic) is still listed; the chat
+    # model's, asked when the judge model declines, no longer is.
+    with pytest.raises(ValidationFailedError, match="autotest_judge -> openai"):
+        check_processor_uses(container)

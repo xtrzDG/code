@@ -1,5 +1,6 @@
 /**
- * `bookingCalendar.*`: the bookings calendar (Bookings → Day, Week, Nights),
+ * `bookingCalendar.*`: the bookings calendar (Bookings → Day, Week, Month,
+ * Occupancy, Nights),
  * in English: the reference the other languages are typed against.
  */
 
@@ -9,19 +10,27 @@ export const bookingCalendarEn = {
     list: "List",
     day: "Day",
     week: "Week",
+    month: "Month",
+    occupancy: "Occupancy",
     nights: "Nights",
   },
   toolbar: {
     label: "Calendar dates",
-    previous: { day: "Previous day", week: "Previous week", nights: "Earlier nights" },
-    next: { day: "Next day", week: "Next week", nights: "Later nights" },
+    previous: { day: "Previous day", week: "Previous week", month: "Previous month", occupancy: "Previous week", nights: "Earlier nights" },
+    next: { day: "Next day", week: "Next week", month: "Next month", occupancy: "Next week", nights: "Later nights" },
     today: "Today",
     date: "Date",
     includeTest: "Show test bookings",
+    colour: "Colour bookings by",
+    byStatus: "Status",
+    byService: "Service",
+    showCancelled: "Show cancelled",
   },
   loading: "Loading the calendar…",
   truncated: "This period has more bookings than the calendar can show at once. Open a shorter one, or the list.",
   legend: "Booking status",
+  legendServices: "Services",
+  noService: "No service",
   moveHint: "Drag a booking to another time or place. Or focus it and use the arrow keys: Enter moves it, Escape cancels.",
   day: {
     label: "Bookings of {date} by place",
@@ -35,15 +44,18 @@ export const bookingCalendarEn = {
     toPlaces: "Add places",
   },
   block: {
-    label: "{shown}, {place}, {status}",
+    label: "{shown}, {place}, {status}, {source}",
     until: "until {time}",
     test: "Test",
+    addedByStaff: "Added in the cabinet",
   },
   move: {
     pending: "Move to {place}, {time}? Enter moves it, Escape cancels.",
     pendingStay: "Move to {place} from {date}? Enter moves it, Escape cancels.",
+    pendingDay: "Move to {date}, {time}? Enter moves it, Escape cancels.",
     moved: "Moved to {place}, {time}",
     movedStay: "Moved to {place} from {date}",
+    movedDay: "Moved to {place}, {date} {time}",
     undone: "The booking is back where it was",
     changed: "Someone changed this booking a moment ago: the calendar now shows it as it is.",
     cancelled: "Move cancelled",
@@ -53,6 +65,23 @@ export const bookingCalendarEn = {
       hint: "The assistant does not message customers about moves made in the calendar. Copy the text and send it in the channel you talk in.",
       show: "Show the message",
     },
+  },
+  weekGrid: {
+    label: "Bookings of the week by hour, {range}",
+    openDay: "{date}: open the day by place",
+    moveHint: "Drag a booking to another day or time; its place stays. Or focus it and use the arrow keys (a quarter of an hour up or down, a day to either side): Enter moves it, Escape cancels.",
+  },
+  month: {
+    label: "Bookings of {month} by day",
+  },
+  quick: {
+    title: "New booking",
+    more: "More details",
+  },
+  panel: {
+    actions: "What to do with this booking",
+    call: "Call",
+    conversation: "Conversation",
   },
   week: {
     label: "How full each place is, {range}",

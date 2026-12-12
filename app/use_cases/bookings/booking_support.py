@@ -86,6 +86,8 @@ def load_scheduling_inputs(
     schedule_exception_repo: ScheduleExceptionRepoContract,
     business_id: BusinessId,
     busy_times_repo: CalendarBusyTimesRepoContract | None = None,
+    *,
+    preview: bool = False,
 ) -> SchedulingInputs:
     business: BusinessDocument = require_business(business_repo, business_id)
     profile: BusinessProfileDocument | None = business_profile_repo.get_by_business(
@@ -103,7 +105,11 @@ def load_scheduling_inputs(
         blocked_times=(
             ()
             if busy_times_repo is None
-            else blocked_times_of(busy_times_repo.list_by_business(business_id))
+            else blocked_times_of(
+                busy_times_repo.list_by_business(business_id),
+                busy_times_repo.list_links(business_id),
+                preview=preview,
+            )
         ),
     )
 

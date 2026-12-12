@@ -5,6 +5,9 @@ from typed_time_provider import Microseconds, WallClock
 from app.contracts.analytics import RecordProductEventFacilitatorContract
 from app.contracts.catalog_registries import ExchangeRateRegistryContract
 from app.contracts.localization_utilities import PhoneNumberParserContract
+from app.contracts.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentRepoContract,
+)
 from app.contracts.phone_numbers import (
     PhoneLineLockRegistryContract,
     PhoneNumberCountryRegistryContract,
@@ -22,7 +25,7 @@ from app.contracts.repositories.business_closure_repositories import (
 from app.contracts.repositories.business_repositories import ChannelRepoContract
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
 from app.contracts.session_assurance import StepUpGuardContract
-from app.contracts.storage import StorageScopeContract
+from app.contracts.storage import StorageScopeContract, StorageUnitOfWorkContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.channels import ChannelKind
@@ -37,10 +40,6 @@ from app.schemas.dto.localization import PhoneNumberDetails
 from app.schemas.dto.phone_numbers.phone_line import (
     RentedPhoneNumberView,
     RentPhoneNumberCommand,
-)
-from app.schemas.dto.phone_numbers.provisioning import (
-    PhoneNumberPurchase,
-    ProvisionedPhoneNumber,
 )
 from app.schemas.dto.spend_guard import OwnerActionAdmission
 from app.schemas.exceptions.application_errors import ConflictError
@@ -57,6 +56,7 @@ from app.use_cases.channels.phone_numbers.phone_line_records import PhoneLineRec
 from app.use_cases.channels.phone_numbers.phone_line_views import (
     build_rented_number_view,
 )
+from app.use_cases.channels.phone_numbers.purchase_receipt import purchase_with_receipt
 from app.use_cases.channels.phone_numbers.rental_checks import (
     label_of,
     require_free_line,
@@ -79,26 +79,13 @@ class RentPhoneNumberUseCase(
     UseCaseContract[RentPhoneNumberCommand, RentedPhoneNumberView]
 ):
     """
-    The owner (just signed in or confirmed: step-up) of a business that pays
-    or has a card on file (`require_payment_method`) takes the number they
-    picked from a search's offers (the offer's token vouches for the number
-    and its kind: `require_offered`), at the monthly price the cabinet
-    showed. Under the business's
-    phone line lock (two clicks never rent two numbers): the business rents
-    none yet and its phone channel carries no other number, nobody holds
-    this one, its country is self-serve, and the carrier's price with the
-    markup is still the price shown (else PhoneNumberPriceChangedError).
-    A business takes at most three numbers a day (`owner_action_limits`;
-    a purchase the carrier refuses is not counted).
-
-    The number is rented, put on record at once (whatever fails later, the
-    platform knows what it pays for), connected as the phone channel (calls
-    find the business by it) and imported into the voice platform for the
-    business's live voice agent, with the carrier's call fallback pointing
-    at the platform; an import or a fallback that fails is left to the
-    maintenance job. The first rental month begins now (`billed_until`).
-    Audited: the number and the channel. A closing business (a closure not
-    cancelled) rents nothing: ConflictError, before the carrier is asked.
+    A recently authenticated owner with a payment method rents a signed offer
+    at its displayed price. The business line lock serializes the availability
+    and spending checks with the purchase. A second lock protects its E.164.
+    A platform receipt commits before calling the carrier. The rental and its
+    phone channel then commit together on Postgres. Maintenance returns an
+    orphan after an interrupted purchase and retries voice attachment and
+    fallback routing for a committed rental.
     """
 
     def __init__(
@@ -108,6 +95,7 @@ class RentPhoneNumberUseCase(
         ],
         step_up: StepUpGuardContract,
         phone_number_repo: PhoneNumberRepoContract,
+        purchase_intent_repo: PhoneNumberPurchaseIntentRepoContract,
         channel_repo: ChannelRepoContract,
         assistant_version_repo: AssistantVersionRepoContract,
         audit_log_repo: AuditLogRepoContract,
@@ -125,7 +113,9 @@ class RentPhoneNumberUseCase(
         wall_clock: WallClock[Microseconds],
         subscription_repo: SubscriptionRepoContract,
         closure_repo: BusinessClosureRepoContract | None = None,
+        unit_of_work: StorageUnitOfWorkContract | None = None,
     ) -> None:
+        self._purchase_intents = purchase_intent_repo
         self._closure_repo: BusinessClosureRepoContract | None = closure_repo
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
         self._authorize_business_access: UseCaseContract[
@@ -139,6 +129,7 @@ class RentPhoneNumberUseCase(
             audit_log_repo,
             storage_scope,
             app_settings,
+            unit_of_work,
         )
         self._provisioner: PhoneNumberProvisionerAdapterContract = (
             phone_number_provisioner
@@ -202,7 +193,10 @@ class RentPhoneNumberUseCase(
                 "and the platform team arranges one."
             )
 
-        with self._phone_line_lock.lock_for(business.id):
+        with (
+            self._phone_line_lock.lock_for(business.id),
+            self._phone_line_lock.lock_number(details.e164),
+        ):
             number: PhoneNumberDocument = self._rent(business, details, input_data)
 
         language = input_data.display_language or business.owner_language
@@ -254,12 +248,17 @@ class RentPhoneNumberUseCase(
         # Only numbers bought count (the carrier refusing one does not);
         # under the line lock nobody else counts for this business meanwhile.
         self._check_owner_action_room.run(admission)
-        provisioned: ProvisionedPhoneNumber = self._provisioner.buy_number(
-            PhoneNumberPurchase(phone_number=details.e164, label=label_of(business))
+        intent, provisioned = purchase_with_receipt(
+            self._purchase_intents,
+            self._provisioner,
+            business.id,
+            details.e164,
+            self._wall_clock.now_unix(),
         )
         self._admit_owner_action.run(admission)
         now: Microseconds = self._wall_clock.now_unix()
         number = PhoneNumberDocument(
+            id=intent.id,
             business_id=business.id,
             provider=provisioned.provider,
             provider_number_id=provisioned.provider_number_id,
@@ -282,7 +281,6 @@ class RentPhoneNumberUseCase(
             created_at=now,
             updated_at=now,
         )
-        records.phone_number_repo.save(number)
         records.record_rental(business.id, number, command, now)
         self._product_events.record(
             *channel_connected_events(command.user_id, business.id, ChannelKind.PHONE)
@@ -295,6 +293,8 @@ class RentPhoneNumberUseCase(
             label_of(business),
             now,
         )
-        return route_to_fallback(
+        routed = route_to_fallback(
             self._provisioner, records.phone_number_repo, attached, now
         )
+        self._purchase_intents.discard(intent.id)
+        return routed

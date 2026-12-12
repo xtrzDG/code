@@ -75,7 +75,8 @@ test.describe("every section of a business", () => {
     await page.goto(`/b/${owner.businessId}/overview`);
     await page.getByRole("button", { name: en.account.menu }).click();
     const menu = page.getByRole("dialog", { name: en.account.menu });
-    await menu.getByRole("radio", { name: en.theme.light }).check({ force: true });
+    await menu.getByTitle(en.theme.light, { exact: true }).click();
+    await expect(menu.getByRole("radio", { name: en.theme.light })).toBeChecked();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect(menu.getByRole("link", { name: en.account.businesses })).toBeVisible();
     await expect(menu.getByRole("button", { name: en.shell.signOut })).toBeVisible();

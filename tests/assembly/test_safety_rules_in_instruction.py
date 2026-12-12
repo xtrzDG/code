@@ -31,7 +31,8 @@ def test_the_assistant_admits_it_is_an_ai_and_offers_a_person(channel: int) -> N
     assert '"sei una persona vera?"' in prompt
     assert (
         "say honestly that you are an AI assistant, in their language, and offer "
-        "to pass them to a colleague (handoff_to_human) or to take a message"
+        "to pass them to a colleague or to take a message for the team; call "
+        "handoff_to_human only after they say yes."
     ) in prompt
 
 

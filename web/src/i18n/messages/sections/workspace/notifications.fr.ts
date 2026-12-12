@@ -1,0 +1,107 @@
+/** `notifications.*` texts of Settings → Notifications and of the notification link page, in French (a draft awaiting a native speaker's review). */
+
+import type { Translation } from "../../../translate";
+import type { notificationsEn } from "./notifications.en";
+
+export const notificationsFr: Translation<typeof notificationsEn> = {
+  device: {
+    title: "Sur cet appareil",
+    description: "Les conversations à reprendre, les demandes et les réservations arrivent en notifications sur ce téléphone ou cet ordinateur, même quand votre espace est fermé.",
+    on: "Activé",
+    off: "Désactivé",
+    enable: "Activer les notifications sur cet appareil",
+    disable: "Désactiver sur cet appareil",
+    test: "Envoyer un test",
+    enabled: "Les notifications sont activées pour cet appareil",
+    disabled: "Les notifications sont désactivées pour cet appareil",
+    unsupported: "Ce navigateur ne peut pas afficher de notifications. Sur iPhone ou iPad, ajoutez votre espace à l’écran d’accueil (Partager → Sur l’écran d’accueil) et ouvrez-le depuis là.",
+    denied: "Les notifications sont bloquées pour ce site. Autorisez-les dans les paramètres du site du navigateur et réessayez.",
+    notConfigured: "Les notifications sur les appareils ne sont pas disponibles pour le moment.",
+    dismissed: "Les notifications n’ont pas été autorisées. Appuyez de nouveau sur le bouton dès que vous le souhaitez.",
+    failed: "Les notifications n’ont pas pu être activées dans ce navigateur. Réessayez.",
+    lastDelivered: "Dernière notification {time}",
+    neverDelivered: "Aucune notification pour l’instant",
+    lastError: "La dernière n’est pas arrivée. Contactez le support si cela se reproduit.",
+    otherDevices: "Mes autres appareils",
+    otherDevice: "Appareil ajouté le {date}",
+    removeOther: "Désactiver",
+    removeOtherLabel: "Désactiver les notifications sur l’appareil ajouté le {date}",
+    removed: "Les notifications sont désactivées sur cet appareil",
+    testDelivered: "La notification de test est en route vers cet appareil",
+    testFailed: "Le test n’est pas parvenu à cet appareil. Contactez le support si cela se reproduit.",
+    testPending: "Le test vers cet appareil sera retenté.",
+  },
+  setupReminders: {
+    title: "Rappels de configuration",
+    label: "Rappels de configuration",
+    description:
+      "Quelques courts rappels les premiers jours, sur Telegram, par e-mail et sur vos appareils : quand l’assistant n’est pas encore en ligne, n’a qu’un seul canal ou n’a pas encore de clients. Ils s’arrêtent d’eux-mêmes une fois que tout est fait.",
+  },
+  mine: {
+    title: "Ce que je reçois",
+    description: "Votre choix pour vos propres appareils dans cet établissement. Les heures sont dans le fuseau horaire de l’établissement, {timeZone}.",
+    eventOff: "Vous ne recevez plus de notifications pour : {event}",
+  },
+  preferences: {
+    events: "Me prévenir pour",
+    noEvents: "Rien n’est sélectionné : aucune notification n’arrive.",
+    event: {
+      handoff: "Les clients qui ont besoin d’une personne",
+      lead: "Les nouvelles demandes",
+      booking: "Les réservations : nouvelles, déplacées et annulées",
+    },
+    quietHours: "Heures de silence",
+    quietHoursHint: "Les notifications attendent la fin des heures de silence. Les transferts urgents arrivent quand même.",
+    quietHoursToggle: "Retenir les notifications pendant ces heures",
+    quietFrom: "De",
+    quietUntil: "À",
+    errors: {
+      format: "Saisissez une heure comme 22:00",
+      same: "Le début et la fin doivent être différents",
+    },
+    summary: {
+      everything: "Tout, à toute heure",
+      events: "Seulement : {events}",
+      nothing: "Rien",
+      quiet: "silence {from}–{until}",
+    },
+    short: {
+      handoff: "transferts",
+      lead: "demandes",
+      booking: "réservations",
+    },
+  },
+  contacts: {
+    test: "Envoyer un test",
+    testLabel: "Envoyer un test de notification à {name}",
+    testDelivered: "Le test est parvenu à {name}",
+    testSimulated: "Aucun prestataire ici : le test pour {name} a été écrit dans le journal du serveur",
+    testFailed: "Le test pour {name} n’est pas arrivé. Contactez le support si cela se reproduit.",
+    testPending: "Le test pour {name} sera retenté.",
+    retrying: "La dernière tentative n’a pas abouti ; elle est retentée.",
+    providerMissing: "Non disponible pour le moment",
+    providerMissingHint: "Rien n’est envoyé par {channel} pour l’instant. Contactez le support si vous en avez besoin.",
+    smsNotYet: "En attente d’approbation par les opérateurs",
+    smsNoSenderHint:
+      "Rien n’est envoyé par SMS tant que le numéro SMS de la plateforme n’est pas approuvé par les opérateurs téléphoniques. Pour les notifications, ajoutez un contact e-mail, WhatsApp ou Telegram ou activez-les pour cet appareil ; ce numéro peut toujours recevoir les appels transférés.",
+    testUnavailable: "Impossible d’envoyer un test : {channel} n’est pas disponible pour le moment.",
+    status: {
+      delivered: "Remis",
+      pending: "En attente",
+      dead: "Non remis",
+    },
+    deliveredAt: "Remis {time}",
+    attemptedAt: "Tenté {time}",
+    never: "Rien d’envoyé pour l’instant",
+    telegramLinked: "Associé en tant que @{username}",
+    telegramChat: "Chat Telegram",
+  },
+  link: {
+    expiredTitle: "Ce lien a expiré",
+    expiredDescription: "Les liens de notification fonctionnent pendant 7 jours. Ouvrez l’établissement pour retrouver l’objet de la notification.",
+    invalidTitle: "Ce lien ne fonctionne pas",
+    invalidDescription: "Il est peut-être tronqué, ou destiné à un autre compte. Connectez-vous avec le compte auquel la notification a été envoyée.",
+    openBusiness: "Ouvrir l’établissement",
+    toBusinesses: "Mes établissements",
+  },
+};

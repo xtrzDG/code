@@ -145,6 +145,7 @@ class OrchestratorsContainer(CoreOrchestratorsContainer):
         apply_use_cases=CoreOrchestratorsContainer.use_cases.apply,
         pending_change_use_cases=CoreOrchestratorsContainer.use_cases.pending_changes,
         conversation_orchestrators=conversations,
+        wall_clock=CoreOrchestratorsContainer.time_provider.microsecond_wall_clock,
     )
     setup: SetupOrchestratorsContainer = Container(  # type: ignore[assignment]
         SetupOrchestratorsContainer,

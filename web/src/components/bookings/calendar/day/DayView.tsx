@@ -12,39 +12,45 @@ import { localeDirection } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { businessPath } from "@/lib/navigation";
 
-import type { CalendarGrid, MoveTarget } from "../_lib/calendarTypes";
-import { daySpan, layoutLanes, placeLoad, SLOT_MINUTES, timeAxis, timeOfMinute, type Span } from "../_lib/dayLayout";
-import { CalendarLegend } from "../CalendarLegend";
+import type { CalendarDraft, CalendarGrid, MoveTarget } from "../_lib/calendarTypes";
+import { placeLoad, SLOT_MINUTES, timeAxis, timeOfMinute, type Span } from "../_lib/dayLayout";
+import { columnEntries, stackColumn } from "../_lib/timeGrid";
+import { CalendarLegend, type CalendarDisplay } from "../CalendarLegend";
 import { useMoveAnnouncement } from "../useMoveAnnouncement";
 import { useMoveGestures } from "../useMoveGestures";
-import { DayColumn, TimeGutter } from "./DayColumn";
+import { useSwipe } from "../useSwipe";
+import { ghostOn, TimeColumn, TimeGutter } from "./DayColumn";
 import { DayColumnHeader } from "./DayColumnHeader";
 import { dayLocator, MINUTE_HEIGHT } from "./dayLocate";
 
-
 /**
  * One day by place (Bookings → Day): places booked by time are columns
- * and the rows are the hours they open (and any booking outside them).
- * Bookings are blocks coloured by status, side by side where they overlap;
- * drag one (or focus it and use the arrows, then Enter) to move it to
- * another time or place, with Undo. A click on free space starts a new
- * booking there. Today opens scrolled to now.
+ * (one column when the business has one place) and the rows are the hours
+ * they open (and any booking outside them). Bookings are blocks in their
+ * tone, side by side where they overlap; drag one (or focus it and use the
+ * arrows, then Enter) to move it to another time or place, with Undo. A
+ * click on free space starts a new booking there. Today opens scrolled to
+ * now; on a phone a sideways swipe turns the day.
  */
 export function DayView({
   grid,
   date,
   nowMinute,
+  display,
   onOpen,
   onCreate,
   onMove,
+  onShift,
 }: {
   grid: CalendarGrid;
   date: string;
   /** The business's minute of the day when `date` is today; null otherwise. */
   nowMinute: number | null;
+  display: CalendarDisplay;
   onOpen: (booking: BookingView) => void;
-  onCreate: (initial: { date: string; time: string; resourceId: string }) => void;
+  onCreate: (draft: CalendarDraft) => void;
   onMove: (booking: BookingView, target: MoveTarget) => Promise<boolean>;
+  onShift: (step: -1 | 1) => void;
 }) {
   const { t, locale } = useI18n();
   const { business } = useBusiness();
@@ -57,10 +63,7 @@ export function DayView({
   const places = grid.places.filter((place) => place.booking_unit === "time_slot");
   const placeDays = new Map((day?.places ?? []).map((placeDay) => [placeDay.resource_id, placeDay]));
   const placeIds = new Set(places.map((place) => place.id));
-  const entries = grid.bookings.flatMap((booking) => {
-    const span = booking.status === "cancelled" || !placeIds.has(booking.resource_id) ? null : daySpan(booking, date);
-    return span ? [{ item: booking, span }] : [];
-  });
+  const entries = columnEntries(grid.bookings, date, (booking) => placeIds.has(booking.resource_id));
   const ranges = [...(day?.business_ranges ?? []), ...places.flatMap((place) => placeDays.get(place.id)?.open_ranges ?? [])];
   const axis: Span = timeAxis(ranges, entries.map((entry) => entry.span));
   const gestures = useMoveGestures({
@@ -71,6 +74,7 @@ export function DayView({
     scroller: () => scrollRef.current,
   });
   const announcement = useMoveAnnouncement(gestures.preview, gestures.isCancelled);
+  const swipe = useSwipe({ onSwipe: onShift, isRtl: localeDirection(locale) === "rtl", isBusy: () => gestures.preview !== null });
 
   useEffect(() => {
     nowRef.current = nowMinute;
@@ -100,8 +104,9 @@ export function DayView({
   }
 
   // A place whose bookings overlap gets wider, so side-by-side blocks stay readable.
-  const lanedByPlace = new Map(places.map((place) => [place.id, layoutLanes(entries.filter((entry) => entry.item.resource_id === place.id))]));
-  const widths = places.map((place) => 9 + 4.5 * (Math.min(Math.max(1, ...(lanedByPlace.get(place.id) ?? []).map((entry) => entry.lanes)), 3) - 1));
+  const lanedByPlace = new Map(places.map((place) => [place.id, stackColumn(entries.filter((entry) => entry.item.resource_id === place.id), false)]));
+  const lanesOf = (placeId: string) => (lanedByPlace.get(placeId) ?? []).filter((entry) => !entry.isUnder).map((entry) => entry.lanes);
+  const widths = places.map((place) => 9 + 4.5 * (Math.min(Math.max(1, ...lanesOf(place.id)), 3) - 1));
   const firstOpen = (placeId: string) => placeDays.get(placeId)?.open_ranges?.[0]?.opens_at ?? axis.start;
   const container = () => scrollRef.current;
   return (
@@ -112,7 +117,8 @@ export function DayView({
         tabIndex={-1}
         aria-label={t("bookingCalendar.day.label", { date: formatLocalDate(date, locale, { weekday: "long", day: "numeric", month: "long" }) })}
         data-calendar-day={date}
-        className="relative max-h-[min(70vh,46rem)] overflow-auto overscroll-contain rounded-2xl border border-line bg-surface"
+        {...swipe}
+        className="relative max-h-[min(70vh,46rem)] overflow-auto overscroll-contain rounded-2xl border border-line bg-surface max-lg:max-h-[calc(100dvh-15rem)]"
       >
         <div
           className="grid w-full"
@@ -121,7 +127,7 @@ export function DayView({
           <div className="sticky start-0 top-0 z-40 border-e border-b border-line bg-surface" />
           {places.map((place) => {
             const placeDay = placeDays.get(place.id);
-            const spans = entries.filter((entry) => entry.item.resource_id === place.id).map((entry) => entry.span);
+            const spans = entries.filter((entry) => entry.item.resource_id === place.id && entry.item.status !== "cancelled").map((entry) => entry.span);
             return (
               <DayColumnHeader
                 key={place.id}
@@ -133,26 +139,28 @@ export function DayView({
           })}
           <TimeGutter axis={axis} />
           {places.map((place) => (
-            <DayColumn
+            <TimeColumn
               key={place.id}
-              place={place}
+              attributes={{ "data-calendar-column": place.id, "data-place-name": place.name }}
               date={date}
               axis={axis}
               openRanges={placeDays.get(place.id)?.open_ranges ?? []}
               laned={lanedByPlace.get(place.id) ?? []}
-              preview={gestures.preview}
+              ghost={ghostOn(gestures.preview, (target) => target.resourceId === place.id && target.date === date)}
+              movingId={gestures.preview?.booking.id ?? null}
               nowMinute={nowMinute}
               hintId={hintId}
               party={party}
+              toneOf={display.toneOf}
               onOpen={onOpen}
-              onCreate={onCreate}
+              onCreateAt={(time) => onCreate({ date, time, resourceId: place.id })}
               movable={gestures.movable}
               locator={(booking) => dayLocator(container, booking, date, axis)}
             />
           ))}
         </div>
       </div>
-      <CalendarLegend hintId={hintId} showHint={entries.length > 0} />
+      <CalendarLegend hintId={hintId} showHint={entries.length > 0} display={display} bookings={entries.map((entry) => entry.item)} />
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>

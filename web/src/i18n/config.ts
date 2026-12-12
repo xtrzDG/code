@@ -6,8 +6,11 @@
  * Accept-Language, then English.
  */
 
-/** Every language the cabinet has a dictionary for (messages/index.ts). */
-export const LOCALES = ["en", "it"] as const;
+/**
+ * Every language the cabinet has a dictionary for (messages/index.ts), in
+ * the order the language switcher lists them.
+ */
+export const LOCALES = ["en", "es", "ru", "fr", "it"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -20,20 +23,27 @@ export const DEFAULT_LOCALE: Locale = "en";
  * is there. The backend keeps the same list
  * (app/schemas/constants/localization.py, CABINET_LANGUAGES).
  */
-export const CABINET_LANGUAGES: readonly Locale[] = ["en", "it"];
+export const CABINET_LANGUAGES: readonly Locale[] = ["en", "es", "ru", "fr", "it"];
 
 /**
  * Languages whose cabinet texts are drafts awaiting a native speaker's
  * review (drafted by the team, not yet read by a native reviewer). They are
  * complete and offered; the list only says whose eyes they still need.
+ * Spanish, Russian and French are translated and reviewed by a
+ * translator; Spanish and French await a native speaker, the owner reads
+ * the Russian himself (placeholderTexts.test.ts fails on a text left
+ * byte-identical to English).
  */
-export const NEEDS_REVIEW_LOCALES: readonly Locale[] = ["it"];
+export const NEEDS_REVIEW_LOCALES: readonly Locale[] = ["es", "ru", "fr", "it"];
 
 export type LocaleDirection = "ltr" | "rtl";
 
 /** The writing direction of each language: the `<html dir>` of its pages. */
 export const LOCALE_DIRECTION: Record<Locale, LocaleDirection> = {
   en: "ltr",
+  es: "ltr",
+  ru: "ltr",
+  fr: "ltr",
   it: "ltr",
 };
 
@@ -45,6 +55,9 @@ export const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 /** Each language named in itself, for the language switcher. */
 export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
   en: "English",
+  es: "Español",
+  ru: "Русский",
+  fr: "Français",
   it: "Italiano",
 };
 
@@ -64,7 +77,7 @@ export function localeDirection(locale: Locale): LocaleDirection {
 
 /**
  * The interface language of a BCP 47 tag, among the languages owners can
- * choose: "it-IT" -> "it", "en" -> "en", "fr-FR" -> null.
+ * choose: "it-IT" -> "it", "es-419" -> "es", "en" -> "en", "de-DE" -> null.
  */
 export function matchLocale(tag: string | null | undefined): Locale | null {
   if (!tag) {
@@ -82,7 +95,7 @@ export function matchLocale(tag: string | null | undefined): Locale | null {
 
 /**
  * The best supported language of an Accept-Language header, honouring
- * q-values: "fr-FR,it;q=0.8,en;q=0.5" -> "it".
+ * q-values: "de-DE,it;q=0.8,en;q=0.5" -> "it".
  */
 export function negotiateLocale(acceptLanguage: string | null | undefined): Locale | null {
   if (!acceptLanguage) {

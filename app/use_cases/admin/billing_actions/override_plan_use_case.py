@@ -5,6 +5,7 @@ from app.contracts.billing import (
     PaymentGatewayAdapterContract,
     PaymentOrderRepoContract,
 )
+from app.contracts.plan_changes import PlanChangeLockRegistryContract
 from app.contracts.registries import PlanRegistryContract
 from app.contracts.repositories.billing_repositories import (
     InvoiceRepoContract,
@@ -15,12 +16,9 @@ from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.analytics import ProductEventName
 from app.schemas.constants.billing import (
     BillingPeriod,
-    InvoiceKind,
-    InvoiceStatus,
     PlanKey,
 )
 from app.schemas.constants.compliance import AuditAction
-from app.schemas.domain.billing import SubscriptionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.admin_actions import AdminActionReceipt, OverridePlanCommand
 from app.schemas.dto.billing import Money
@@ -33,12 +31,13 @@ from app.use_cases.admin.billing_actions.account_action_gate import (
     AdminActionRecord,
 )
 from app.use_cases.shared.billing_records import (
-    list_open_invoices,
-    list_subscription_invoices,
+    require_current_subscription,
+    void_superseded_invoices,
 )
 from app.use_cases.shared.recurring_charges import stop_recurring_charges
 from app.use_cases.shared.subscription_pricing import price_subscription
 from app.utilities.analytics.billing_event_drafts import billing_event
+from app.utilities.billing.voice_packages import record_voice_package_change
 
 
 class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceipt]):
@@ -71,7 +70,9 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
         remove_voice_agent: UseCaseContract[BusinessId, None],
         product_events: RecordProductEventFacilitatorContract,
         wall_clock: WallClock[Microseconds],
+        plan_change_lock: PlanChangeLockRegistryContract,
     ) -> None:
+        self._plan_change_lock = plan_change_lock
         self._gate: AccountActionGate = gate
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
         self._invoice_repo: InvoiceRepoContract = invoice_repo
@@ -87,7 +88,17 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
         target: AccountActionTarget = self._gate.admit(
             input_data.user_id, input_data.business_id
         )
-        subscription: SubscriptionDocument = target.subscription
+        with self._plan_change_lock.lock_for(target.business.id):
+            return self._change(target, input_data)
+
+    def _change(
+        self, target: AccountActionTarget, input_data: OverridePlanCommand
+    ) -> AdminActionReceipt:
+        subscription = require_current_subscription(
+            self._subscription_repo, target.business.id
+        )
+        if subscription != target.subscription:
+            raise ConflictError("The subscription changed. Retry this operation.")
         plan_key: PlanKey = input_data.body.plan_key
         period: BillingPeriod = (
             input_data.body.billing_period or subscription.billing_period
@@ -106,8 +117,16 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
         previous_plan_key: PlanKey = subscription.plan_key
         with self._gate.transaction():
             if is_charge_changed:
-                self._void_old_price_bills(subscription, now)
+                void_superseded_invoices(
+                    self._invoice_repo, subscription, now, price_changed=True
+                )
 
+            record_voice_package_change(
+                subscription,
+                self._plan_registry.get(plan_key),
+                self._plan_registry,
+                now,
+            )
             subscription.plan_key = plan_key
             subscription.billing_period = period
             subscription.price_minor = price.amount_minor
@@ -146,17 +165,6 @@ class OverridePlanUseCase(UseCaseContract[OverridePlanCommand, AdminActionReceip
             self._remove_voice_agent.run(target.business.id)
 
         return receipt
-
-    def _void_old_price_bills(
-        self, subscription: SubscriptionDocument, now: Microseconds
-    ) -> None:
-        for invoice in list_open_invoices(
-            list_subscription_invoices(self._invoice_repo, subscription)
-        ):
-            if invoice.kind is InvoiceKind.SERVICE_PERIOD:
-                invoice.status = InvoiceStatus.VOID
-                invoice.updated_at = now
-                self._invoice_repo.save(invoice)
 
 
 def set_plan(business: BusinessDocument, plan_key: PlanKey, now: Microseconds) -> None:

@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 
 import { DeltaChip } from "./DeltaChip";
-import { growthLines, type GrowthOrigin } from "./growthLines";
+import { growthLines, type GrowthOrigin } from "./growthLinesModel";
 import { formatWholeMoney, type ValueTotals } from "./valueModel";
 
 const ICONS: Record<GrowthOrigin, typeof IconClock> = { waitlist: IconClock, campaign: IconRefresh };

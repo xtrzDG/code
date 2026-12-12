@@ -14,6 +14,8 @@ from app.schemas.dto.bookable_offers import BookableOfferView, StayQuote
 from app.schemas.dto.brands.sister_locations import SisterLocationOption
 from app.schemas.dto.deposits.deposit_views import BookingDepositView
 from app.schemas.typings.bookings.booleans import (
+    IsAssistantToolBooking,
+    IsBookingAddedByStaff,
     IsFullDayAvailability,
     IsHealthNoteWithheld,
     IsOpenOnDate,
@@ -26,10 +28,7 @@ from app.schemas.typings.bookings.constrained_integers import (
     NightCount,
     PartySize,
 )
-from app.schemas.typings.bookings.constrained_strings import (
-    LocalDate,
-    LocalTimeOfDay,
-)
+from app.schemas.typings.bookings.constrained_strings import LocalDate, LocalTimeOfDay
 from app.schemas.typings.bookings.prefixed_id import BookingId, LeadId, ResourceId
 from app.schemas.typings.bookings.strings import (
     BookingNote,
@@ -45,6 +44,7 @@ from app.schemas.typings.contacts.strings import ContactName
 from app.schemas.typings.conversations.booleans import IsSandboxConversation
 from app.schemas.typings.conversations.prefixed_id import ConversationId
 from app.schemas.typings.conversations.strings import MessageText
+from app.schemas.typings.knowledge.constrained_integers import BufferMinutes
 from app.schemas.typings.knowledge.prefixed_id import KnowledgeItemId
 from app.schemas.typings.knowledge.strings import KnowledgeTitle, ServiceReference
 from app.schemas.typings.localization.constrained_strings import (
@@ -135,11 +135,10 @@ class AvailabilityResult(ImmutableDTO):
 
 class CreateBookingCommand(ImmutableDTO):
     """
-    Book a resource at a local date (and time) of the business.
-
-    The contact is resolved by the server; name and phone from the
-    conversation update the contact. A service and a resource may be named
-    by id or by a name in any script (as in `AvailabilityQuery`).
+    Book a resource at a local date (and time) of the business. The server
+    resolves the contact (the given name and phone update it); service and
+    resource as in `AvailabilityQuery`; anonymous bookings capped per network
+    (`client_ip_address`); only the assistant's tool is conversation-capped.
     """
 
     business_id: BusinessId
@@ -160,24 +159,22 @@ class CreateBookingCommand(ImmutableDTO):
     source_channel: ChannelKind
     language: LanguageTag
     is_sandbox: IsSandboxConversation = False
-    # A web chat visitor's address: anonymous bookings are capped per network.
     client_ip_address: ClientIpAddress | None = None
+    is_assistant_booking: IsAssistantToolBooking = False
 
 
 class RescheduleBookingCommand(ImmutableDTO):
     """
-    Move a booking found by id, or by contact phone and old date.
-
-    A customer request (contact or phone given) reaches only bookings of
+    Move a booking found by id, or by contact phone and old date. A
+    customer request (contact or phone given) reaches only bookings of
     the same sandbox mode: owner tests never touch real bookings and real
     customers never touch test bookings. `is_sandbox` None (cabinet) does
     not filter. `expected_starts_at` (a guest's manage link) moves the
     booking only while it still starts then (checked under the lock), as
     do `expected_date` and `expected_time`, the local start the cabinet
     showed. `resource_id` (the calendar's drag) moves it to that place
-    only, instead of its own place first and then another free one. Staff
-    (`actor_id`) or a customer (contact or phone, never from a phone call:
-    `source_channel`) is the requester (`booking_requesters`).
+    only, not its own place first, then another. Staff (`actor_id`) or a
+    customer (contact or phone, never from a phone call) asks for it.
     """
 
     business_id: BusinessId
@@ -223,8 +220,9 @@ class BookingView(ImmutableDTO):
     conversation it was made in; `language`: the customer's language for
     texts about it; `reminder_sent_at`: when their reminder went out. A
     booking of a service, package or room type names it with its value
-    (`value_minor` in `currency_code`); `deposit`: the deposit asked for.
-    `is_health_note_withheld`: health notes hidden from this viewer (PRIV-10).
+    (`value_minor` in `currency_code`) and its place's `buffer_minutes`
+    after it; `deposit`: the deposit asked for; `is_added_by_staff`: added
+    in the cabinet. `is_health_note_withheld`: health notes hidden (PRIV-10).
     """
 
     id: BookingId
@@ -250,9 +248,11 @@ class BookingView(ImmutableDTO):
     created_at: Microseconds
     service_item_id: KnowledgeItemId | None = None
     service_title: KnowledgeTitle | None = None
+    buffer_minutes: BufferMinutes | None = None
     value_minor: BookingValueMinor | None = None
     currency_code: CurrencyCode | None = None
     deposit: BookingDepositView | None = None
+    is_added_by_staff: IsBookingAddedByStaff = False
     is_health_note_withheld: IsHealthNoteWithheld = False
 
 

@@ -33,6 +33,9 @@ from app.contracts.phone_numbers import PhoneNumberProvisionerAdapterContract
 from app.schemas.constants.resilience import OutboundProvider
 from app.schemas.domain.call_settings import CallSettingsDocument
 from app.schemas.domain.missed_calls import MissedCallDocument
+from app.schemas.domain.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentDocument,
+)
 from app.schemas.domain.phone_numbers import (
     PhoneNumberDocument,
     PhoneNumberRequestDocument,
@@ -119,6 +122,14 @@ class CallAdaptersContainer(containers.DeclarativeContainer):
         elevenlabs_client=elevenlabs_client,
         app_settings=config.app_settings,
         monotonic_clock=time_provider.monotonic_clock,
+    )
+    phone_number_purchase_intent_collection = document_collection(
+        PhoneNumberPurchaseIntentDocument,
+        "phone_number_purchase_intents",
+        config,
+        clients,
+        utilities,
+        time_provider,
     )
     phone_number_collection = document_collection(
         PhoneNumberDocument,

@@ -120,6 +120,7 @@ def run_create_booking(
             language=context.language,
             is_sandbox=context.is_sandbox,
             client_ip_address=context.client_ip_address,
+            is_assistant_booking=True,
         )
     )
     return AssistantToolOutcome(

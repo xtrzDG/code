@@ -24,12 +24,30 @@ export const legalPagesIt: Translation<typeof legalPagesEn> = {
   document: {
     upcoming: "Una nuova versione entra in vigore il {date}; è già pubblicata.",
     otherLanguage: "Questo testo non è ancora disponibile nella tua lingua; viene mostrato in {language}.",
+    // A translated text: the English one binds (the DPA is accepted in English).
+    translation: {
+      title: "Traduzione di cortesia",
+      text: "Questa traduzione è fornita solo per comodità. Il testo giuridicamente vincolante è la versione inglese, che prevale in caso di qualsiasi differenza.",
+      englishLink: "Leggi la versione inglese",
+      showEnglish: "Mostra la versione inglese",
+      showTranslation: "Mostra la traduzione",
+    },
   },
   unavailable: "Al momento non è stato possibile caricare il testo. Riprova più tardi.",
   dpaLead: "Ogni attività sulla piattaforma accetta questo accordo nel proprio pannello prima di andare online; descrive come vengono trattati i dati dei clienti per conto dell'attività.",
   related: "Altri documenti",
   contactTitle: "Contatti",
   contactLead: "Chi fornisce il servizio e come parlare con una persona.",
+  // The operator line of every public page's footer and the top of the Terms and the Privacy Policy
+  // ({name}, {id}, {address}: the registry's wording, never translated; src/lib/publicSite/operator.ts).
+  operatorNotice: {
+    title: "Gestore del servizio",
+    operatedBy: "{app} è gestito dall’imprenditore individuale {name} (Georgia), ID {id}.",
+    address: "Sede legale: {address}.",
+    contact: "Contatto:",
+    stripePayers:
+      "I clienti che pagano tramite Stripe (Stati Uniti, Unione europea e Israele) stipulano il contratto con {name} come imprenditore individuale (sole proprietor) negli Stati Uniti, che riceve i loro pagamenti ed emette le loro fatture.",
+  },
   operatorTitle: "Gestore",
   legalName: "Ragione sociale",
   address: "Indirizzo",

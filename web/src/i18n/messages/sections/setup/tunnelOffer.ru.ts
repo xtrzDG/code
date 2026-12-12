@@ -1,0 +1,98 @@
+/** `tunnelOffer.*` texts of the offer, hours and bookings steps, in Russian (draft awaiting a native speaker's review). */
+
+import type { Translation } from "../../../translate";
+import type { tunnelOfferEn } from "./tunnelOffer.en";
+
+export const tunnelOfferRu: Translation<typeof tunnelOfferEn> = {
+  offer: {
+    title: "Что вы предлагаете?",
+    text: "Добавьте, что вы продаёте, с ценами. Помощник называет только те цены, что есть здесь.",
+    sourcesLabel: "Как добавить",
+    sources: {
+      type: "Ввести вручную",
+      website: "С вашего сайта",
+      menu: "Из фото или файла меню",
+    },
+    tableLabel: "Ваши услуги и цены",
+    name: "Название",
+    namePlaceholder: "Что клиенты могут заказать или забронировать",
+    price: "Цена, {currency}",
+    pricePlaceholder: "0",
+    suggestion: "Предложено",
+    suggestionsHint: "Предложенные строки сохраняются, только когда вы укажете цену. Удалите те, которых у вас нет.",
+    addRow: "Добавить строку",
+    removeRow: "Удалить {name}",
+    removeEmpty: "Удалить эту строку",
+    rowMenu: "Ещё: {name}",
+    rowSaving: "Сохраняем…",
+    rowSaved: "Сохранено",
+    rowFailed: "Не сохранено",
+    priced: {
+      one: "{count} позиция с ценой",
+      few: "{count} позиции с ценой",
+      many: "{count} позиций с ценой",
+      other: "{count} позиции с ценой",
+    },
+    importedTitle: {
+      one: "Из импорта добавлена {count} позиция",
+      few: "Из импорта добавлено {count} позиции",
+      many: "Из импорта добавлено {count} позиций",
+      other: "Из импорта добавлено {count} позиции",
+    },
+    importHint: "Мы прочитаем его и покажем, что нашли. Ничего не сохранится, пока вы не проверите.",
+  },
+  hours: {
+    title: "Когда вы работаете?",
+    text: "Мы предложили обычные часы для вашего вида бизнеса. Измените то, что у вас иначе.",
+    hoursLabel: "Часы работы",
+    bookingsTitle: "Как устроена запись?",
+    slot: "Визит длится",
+    partySize: "Максимум человек в одной записи",
+    notice: "Записываться не позже чем",
+    noticeNone: "Заранее не нужно",
+    cancellation: "Правило отмены",
+    cancellationHint: "Клиенты услышат его при записи или отмене.",
+    resourceTitle: "На что записываются клиенты",
+    resourceHint: "Позже можно добавить ещё в разделе «Помощник → Знания».",
+    resourceName: "Название",
+    resourceCount: "Сколько",
+    resourceCapacity: "Человек в каждом",
+    minutes: {
+      one: "{count} минута",
+      few: "{count} минуты",
+      many: "{count} минут",
+      other: "{count} минуты",
+    },
+    hoursCount: {
+      one: "{count} час",
+      few: "{count} часа",
+      many: "{count} часов",
+      other: "{count} часа",
+    },
+    noticeHours: {
+      one: "за {count} час",
+      few: "за {count} часа",
+      many: "за {count} часов",
+      other: "за {count} часа",
+    },
+    noticeDays: {
+      one: "за {count} день",
+      few: "за {count} дня",
+      many: "за {count} дней",
+      other: "за {count} дня",
+    },
+    noticeMinutes: {
+      one: "за {count} минуту",
+      few: "за {count} минуты",
+      many: "за {count} минут",
+      other: "за {count} минуты",
+    },
+    errors: {
+      noHours: "Откройте хотя бы один день.",
+      partySize: "Введите целое число от 1.",
+      resourceName: "Назовите то, на что записываются клиенты.",
+      capacity: "Введите целое число от 1.",
+      unitCount: "Введите целое число от 1.",
+    },
+  },
+};

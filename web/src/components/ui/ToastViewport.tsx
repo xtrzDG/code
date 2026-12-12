@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 
 import type { SentenceWithUserValues } from "@/i18n/userValues";
 
-import { useToastList } from "./toastList";
+import { useToastList } from "./useToastList";
 
 export type ToastTone = "success" | "error" | "info";
 

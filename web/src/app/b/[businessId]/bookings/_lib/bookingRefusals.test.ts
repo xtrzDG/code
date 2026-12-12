@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { describeError, parseApiError } from "@/api/errors";
+import { DEPOSIT_REFUSAL_MESSAGES } from "@/components/deposits/depositRefusals";
 import { en } from "@/i18n/messages/en";
 import { it as italian } from "@/i18n/messages/it";
 import { createTranslator } from "@/i18n/translate";
@@ -28,6 +29,7 @@ describe("booking refusals in the user's language", () => {
     for (const code of [
       "closed",
       "too_soon",
+      "calendar_unverified",
       "time_required",
       "taken",
       "party_too_large",
@@ -41,6 +43,12 @@ describe("booking refusals in the user's language", () => {
       // Its own text, not the English one through the fallback.
       expect(title).not.toBe(describeError(error, english, undefined, BOOKING_REFUSAL_MESSAGES).title);
     }
+  });
+
+  it.each(["taken", "calendar_unverified"])("explains %s when a paid deposit would confirm an unavailable hold", (code) => {
+    const error = parseApiError(409, { error: "conflict", message: "x", reasons: [{ code, message: "x", details: ["2026-12-31"] }] });
+    expect(describeError(error, translator, undefined, DEPOSIT_REFUSAL_MESSAGES))
+      .toEqual(describeError(error, translator, undefined, BOOKING_REFUSAL_MESSAGES));
   });
 
   it("falls back to the generic text without a known reason", () => {

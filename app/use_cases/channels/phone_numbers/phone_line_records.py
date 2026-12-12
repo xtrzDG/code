@@ -8,7 +8,7 @@ from app.contracts.repositories.assistant_repositories import (
 )
 from app.contracts.repositories.business_repositories import ChannelRepoContract
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
-from app.contracts.storage import StorageScopeContract
+from app.contracts.storage import StorageScopeContract, StorageUnitOfWorkContract
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.compliance import AuditAction
 from app.schemas.domain.channels import ChannelDocument
@@ -23,6 +23,7 @@ from app.schemas.typings.compliance.strings import (
 from app.use_cases.channels.phone_numbers.rented_line_channel import (
     connect_rented_line,
 )
+from app.use_cases.shared.storage_transaction import in_unit_of_work
 
 PHONE_NUMBER_ENTITY: AuditEntityName = AuditEntityName("phone_number")
 CHANNEL_ENTITY: AuditEntityName = AuditEntityName("channel")
@@ -43,7 +44,9 @@ class PhoneLineRecords:
         audit_log_repo: AuditLogRepoContract,
         storage_scope: StorageScopeContract,
         app_settings: AppSettings,
+        unit_of_work: StorageUnitOfWorkContract | None,
     ) -> None:
+        self._unit_of_work = unit_of_work
         self.phone_number_repo: PhoneNumberRepoContract = phone_number_repo
         self.channel_repo: ChannelRepoContract = channel_repo
         self.assistant_version_repo: AssistantVersionRepoContract = (
@@ -62,9 +65,14 @@ class PhoneLineRecords:
     ) -> ChannelDocument:
         """Connect the phone channel with the number; audit both."""
 
-        channel, is_new = connect_rented_line(
-            self.channel_repo, business_id, number.phone_number, now
-        )
+        # Both tenant rows commit together. Provider calls and the platform's
+        # receipt are outside this transaction.
+        with in_unit_of_work(self._unit_of_work):
+            self.phone_number_repo.save(number)
+            channel, is_new = connect_rented_line(
+                self.channel_repo, business_id, number.phone_number, now
+            )
+
         for entity, reference, action in (
             (PHONE_NUMBER_ENTITY, str(number.id), AuditAction.CREATE),
             (

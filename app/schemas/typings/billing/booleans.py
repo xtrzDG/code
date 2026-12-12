@@ -7,6 +7,8 @@ Example:
 HasLocalPriceBook = bool
 IsAutoDebitActive = bool
 IsCardSetupAvailable = bool
+# A checkout's automatic charges still fit its subscription when it is paid.
+IsCheckoutScheduleCurrent = bool
 IsClientDiscountActive = bool
 IsDerivedExchangeRate = bool
 IsExchangeRateStale = bool
