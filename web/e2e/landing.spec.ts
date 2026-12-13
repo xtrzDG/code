@@ -9,6 +9,10 @@ test.describe("the public landing page", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     const pricing = page.locator("#pricing");
+    // International by default: everyone first sees the US prices in dollars.
+    await expect(pricing.getByLabel(en.landing.pricing.country)).toHaveValue("US");
+    await expect(pricing.getByText(/\$159/).first()).toBeVisible();
+
     await pricing.getByLabel(en.landing.pricing.country).selectOption("GE");
     await expect(page).toHaveURL(/[?&]country=GE\b/);
     // Georgia pays in lari; the plan's own price in euros is beside it.
@@ -20,20 +24,19 @@ test.describe("the public landing page", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fcreate$/);
   });
 
-  test.describe("when the browser sends a language without a region", () => {
+  test.describe("when the browser speaks another language", () => {
     test.use({ locale: "it" });
 
-    test("asks for a country only when no supported region is known and preserves the owner's choice", async ({ page }) => {
+    test("still shows the US prices, never guesses a country, and keeps the visitor's choice", async ({ page }) => {
       await page.goto("/it");
       const pricing = page.locator("#pricing");
       const country = pricing.getByRole("combobox", { name: it.landing.pricing.country });
-      await expect(country).toHaveValue("");
-      await expect(pricing.getByText(it.landing.pricing.chooseCountry)).toBeVisible();
+      await expect(country).toHaveValue("US");
+      await expect(pricing.getByText(it.landing.pricing.chooseCountry)).toHaveCount(0);
 
       await country.selectOption("CH");
       await expect(page).toHaveURL(/[?&]country=CH\b/);
       await expect(country).toHaveValue("CH");
-      await expect(pricing.getByText(it.landing.pricing.chooseCountry)).toHaveCount(0);
       await page.getByRole("combobox", { name: it.language.label }).selectOption("en");
       await expect(page).toHaveURL(/\/en\?country=CH\b/);
       await expect(pricing.getByRole("combobox", { name: en.landing.pricing.country })).toHaveValue("CH");

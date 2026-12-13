@@ -5,7 +5,6 @@
 
 import type { Schema } from "@/api/types";
 
-import { guessCountryCode } from "./countries";
 
 export type PlanQuote = Schema<"PlanQuote">;
 
@@ -27,21 +26,22 @@ export function acceptLanguageTags(header: string | null | undefined): string[] 
     .map((entry) => entry.tag);
 }
 
-/** An explicit country, then a regional hint. Country restrictions apply to all three. */
-export function pickLandingCountry(options: {
-  requested?: string | null;
-  available: readonly string[];
-  geoCountry?: string | null;
-  acceptLanguage?: string | null;
-}): string | null {
+/**
+ * The country whose prices the public site shows: the one the visitor picked
+ * (`?country=`), otherwise the United States. The site is international and
+ * never guesses a country from the visitor's address or browser language, so
+ * every visitor sees the same launch prices in US dollars unless they choose
+ * another country.
+ */
+export const DEFAULT_LANDING_COUNTRY = "US";
+
+export function pickLandingCountry(options: { requested?: string | null; available: readonly string[] }): string | null {
   const available = new Set(options.available.map((code) => code.toUpperCase()));
   const requested = options.requested?.trim().toUpperCase();
   if (requested && available.has(requested)) {
     return requested;
   }
-  const geo = options.geoCountry?.trim().toUpperCase();
-  if (geo && available.has(geo)) return geo;
-  return guessCountryCode(acceptLanguageTags(options.acceptLanguage), options.available);
+  return available.has(DEFAULT_LANDING_COUNTRY) ? DEFAULT_LANDING_COUNTRY : null;
 }
 
 /** The free trial every plan shares ("14 days free on every plan"), or null when they differ or have none. */

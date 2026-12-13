@@ -1,6 +1,5 @@
 import "server-only";
 
-import { headers } from "next/headers";
 
 import type { CountryListItem, NicheSummaryView, Schema } from "@/api/types";
 import type { Locale } from "@/i18n/config";
@@ -20,18 +19,10 @@ export interface LandingData {
 }
 
 /** Prefer the visitor's selection to regional hints, irrespective of local price books. */
-async function pickPricedCountry(
-  countries: readonly CountryListItem[],
-  requestedCountry: string | undefined,
-): Promise<string | null> {
-  const headerList = await headers();
-  const available = countries.filter(isCountryAvailable);
+function pickPricedCountry(countries: readonly CountryListItem[], requestedCountry: string | undefined): string | null {
   return pickLandingCountry({
     requested: requestedCountry,
-    available: available.map((country) => country.country_code),
-    // Set by Vercel and Cloudflare when the site runs behind them.
-    geoCountry: headerList.get("x-vercel-ip-country") ?? headerList.get("cf-ipcountry"),
-    acceptLanguage: headerList.get("accept-language"),
+    available: countries.filter(isCountryAvailable).map((country) => country.country_code),
   });
 }
 
@@ -44,7 +35,7 @@ export async function loadLandingData(requestedCountry: string | undefined, loca
     settlePublic(api.GET("/v1/public-demos", { params: { query: { language: locale } } })),
   ]);
   const countries = countryList?.countries ?? [];
-  const countryCode = await pickPricedCountry(countries, requestedCountry);
+  const countryCode = pickPricedCountry(countries, requestedCountry);
   const plans = countryCode
     ? await settlePublic(api.GET("/v1/catalog/plans", { params: { query: { country_code: countryCode, language: locale } } }))
     : null;
