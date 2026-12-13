@@ -74,6 +74,7 @@ def test_a_new_card_is_saved_through_another_checkout() -> None:
     [_, form] = world.testbed.stripe.checkout_sessions
     assert form["mode"] == "subscription"
     assert form["payment_method_types[0]"] == "card"
+    assert form["managed_payments[enabled]"] == "false"
     # Nothing is charged now: the plan price alone, from the paid period's end.
     assert "line_items[1][price_data][unit_amount]" not in form
     assert int(form["subscription_data[trial_end]"]) == (

@@ -63,6 +63,9 @@ def test_the_checkout_is_a_stripe_subscription_session(country: CountryPreset) -
     assert form["mode"] == "subscription"
     assert form["payment_method_types[0]"] == "card"
     assert "payment_method_types[1]" not in form
+    # Managed Payments, on by default in newer accounts, rejects a session
+    # that names its payment methods; every session opts out.
+    assert form["managed_payments[enabled]"] == "false"
     assert form["client_reference_id"] == str(order.id)
     assert form["metadata[payment_order_id]"] == str(order.id)
     assert form["subscription_data[metadata][payment_order_id]"] == str(order.id)

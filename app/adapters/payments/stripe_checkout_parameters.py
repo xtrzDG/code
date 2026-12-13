@@ -41,6 +41,11 @@ AUTO_LANGUAGE: str = "auto"
 # and a debit that settles days later has no place in the charge schedule.
 # Valid for the pinned Stripe-Version; check it when that version changes.
 CHECKOUT_PAYMENT_METHOD_TYPES: tuple[str, ...] = ("card",)
+# Managed Payments (Stripe as merchant of record) picks the payment methods
+# itself and rejects a session that names them with a 400; newer accounts
+# have it on by default. The platform is the seller and keeps its card-only
+# list, so every session opts out explicitly.
+CHECKOUT_MANAGED_PAYMENTS: dict[str, FormValue] = {"enabled": False}
 
 
 def build_checkout_parameters(
@@ -92,6 +97,7 @@ def build_checkout_parameters(
         "locale": select_checkout_language(str(request.language)),
         "payment_method_types": list(CHECKOUT_PAYMENT_METHOD_TYPES),
         "payment_method_collection": "always",
+        "managed_payments": dict(CHECKOUT_MANAGED_PAYMENTS),
         "metadata": {"payment_order_id": order_id},
         "line_items": line_items,
         "subscription_data": {"metadata": {"payment_order_id": order_id}, **start},
