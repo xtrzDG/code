@@ -2,8 +2,8 @@
   "pages": {
     "/b/[businessId]/settings/billing": [
       {
-        "path": "static/chunks/04efxwgjog1l2.js",
-        "integrity": "sha384-eKcJb54zOHRN9//5TaIYO5/66vEIUXa+QNNuyj1opAEIirLtY7BoZQRcMUVMTsfb"
+        "path": "static/chunks/05n7uqaxz9oqt.js",
+        "integrity": "sha384-tPuhSTSE89Z6ryFgtzxHJ1pqnhV3XsKQHIHPcWuiM9n9nbQwvGR7l10GnTgO+tc1"
       },
       {
         "path": "static/chunks/0cz1d0mv5g_q7.js",
@@ -16,6 +16,10 @@
       {
         "path": "static/chunks/0swhtwc5jpkd6.js",
         "integrity": "sha384-15FeYGbin7pMY49gAAd65h0jTJDyoPxJbryok8R5le9aQPhWXz9pH5NQCcR/O6Ve"
+      },
+      {
+        "path": "static/chunks/0yua5absyup_k.js",
+        "integrity": "sha384-+yg3aZV1BLnkjbsmLRhbV9Y96iLH1VBfXygJToWJSaEeorhwfvogL/473BPT4fc2"
       },
       {
         "path": "static/chunks/15yb9m1g21ba4.js",
@@ -62,12 +66,12 @@
         "integrity": "sha384-ItZmFaaTCzHouSR4rLKWlXA+ov5KkMBTW4XhzBiJD9UlwQ/1tySuSz5k+TFftY6K"
       },
       {
-        "path": "static/chunks/2kqtno4n017we.js",
-        "integrity": "sha384-Nur/SZZXXvvEmGtgHm3wUrih7eaJl8+itIE9U5HXP85+cppWNGKiuQCvxOs8aclA"
-      },
-      {
         "path": "static/chunks/2lxxah0p74jzo.js",
         "integrity": "sha384-Yn/+33SLkaNK73yddV3hTPqa3Umz3gtar5nI5D7JKVT1/gGfR/8iLPSGQDbny6XJ"
+      },
+      {
+        "path": "static/chunks/2p-b-_sea54u4.js",
+        "integrity": "sha384-OrCna16KCNhKcKWexbfXvz/j3+PANR7BhYzQYjKcseOPpr91AJObPxEz6C4WFR/i"
       },
       {
         "path": "static/chunks/2rmtxf62xs5in.js",
@@ -88,10 +92,6 @@
       {
         "path": "static/chunks/407d8ivf9na-4.js",
         "integrity": "sha384-yCbKyCtPZw1J/YT8sUY5akjs87w6U9pDMwdA6yqFv5Nnv06Cf5bur/D2x1lKgzAI"
-      },
-      {
-        "path": "static/chunks/45c24wt6v1g2s.js",
-        "integrity": "sha384-yc1SzeA086L4BrVs08gCyVYP9oCZH8rSPPk6rQaoDzB1Qo5g/Pll25x5XO0qLmYJ"
       },
       {
         "path": "static/chunks/turbopack-2u1d16houkiyo.js",

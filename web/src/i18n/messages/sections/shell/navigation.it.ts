@@ -60,6 +60,7 @@ export const navigationIt: Translation<typeof navigationEn> = {
     settingsAudit: "Registro attività",
   },
   sectionPages: "Pagine di {section}",
+  moreSettings: "Altre impostazioni",
   advanced: "Avanzate",
   collapse: "Comprimi il menù",
   expand: "Espandi il menù",

@@ -22,6 +22,14 @@ import { UploadButton } from "./UploadCard";
 import type { OwnerDocument } from "./documentFields";
 
 export function DocumentsScreen({ showBooks = false }: { showBooks?: boolean }) {
+  const { t } = useI18n();
+  return <div className="space-y-5">
+    <h1 className="text-2xl font-semibold tracking-tight text-ink">{t("books.accountant")}</h1>
+    <AccountantContent showBooks={showBooks} />
+  </div>;
+}
+
+function AccountantContent({ showBooks }: { showBooks: boolean }) {
   const { business, isOwner, isPlatformAdmin } = useBusiness();
   const { t } = useI18n();
   const permitted = isOwner || isPlatformAdmin;
@@ -31,14 +39,14 @@ export function DocumentsScreen({ showBooks = false }: { showBooks?: boolean }) 
   if (availability.error) return <ErrorState error={availability.error} onRetry={availability.reload} />;
   if (!availability.data?.enabled) return <p>{t("documents.unavailable")}</p>;
   const base = businessPath(business.id, "settings/documents");
-  return <div className="space-y-5">
+  return <>
     <nav aria-label={t("books.workspace")} className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-line bg-surface-muted p-1">
       {([[true, base + "?view=books", t("books.title")], [false, base, t("documents.title")]] as const).map(([books, href, label]) =>
         <Link key={href} href={href} aria-current={showBooks === books ? "page" : undefined}
           className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold focus-visible:outline-focus ${showBooks === books ? "bg-surface text-ink shadow-sm" : "text-ink-muted"}`}>{label}</Link>)}
     </nav>
     {showBooks ? <CashBooks key={business.id} /> : <DocumentWorkspace key={business.id} id={business.id} timezone={business.timezone} />}
-  </div>;
+  </>;
 }
 
 const needsOwner = (doc: OwnerDocument) => doc.state === "needs_one_answer" || doc.state === "unreadable" || doc.state === "extraction_unavailable";

@@ -60,6 +60,7 @@ export const navigationEs: Translation<typeof navigationEn> = {
     settingsAudit: "Registro de actividad",
   },
   sectionPages: "Páginas de {section}",
+  moreSettings: "Más ajustes",
   advanced: "Avanzado",
   collapse: "Contraer el menú",
   expand: "Expandir el menú",

@@ -1,6 +1,7 @@
 export const booksIt = {
   "expires": "Scarica lo ZIP per il commercialista prima del {date}, data prevista per l’eliminazione del registro.",
   "fromLastMonth": "Usa {amount} dal mese chiuso {month}",
+  "accountant": "Contabilità",
   "workspace": "Contabilità e documenti",
   "title": "Registro di cassa",
   "subtitle": "Registra incassi e pagamenti. Ogni valuta ha un saldo separato.",

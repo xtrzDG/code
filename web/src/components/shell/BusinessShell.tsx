@@ -74,18 +74,18 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
   const counts = useAttentionCounts();
   const current = businessLocation(usePathname())?.page ?? null;
 
-  const view = useSearchParams().get("view");
   const documents = useDocumentsAvailability(business.id, role === "owner");
-  const inCashBook = current === "settings/documents" && view === "books" && !!documents.data?.enabled;
+  const inBooks = useSearchParams().get("view") === "books";
+  const inAccountant = current === "settings/documents";
   const items: ShellNavItem[] = visibleSections(role).map((section) => {
-    const pages = visiblePages(section, role, documents.data?.enabled);
+    const pages = visiblePages(section, role);
     const home = pages[0]?.page ?? section;
     return {
       key: section,
       href: businessPath(business.id, home),
       label: t(SECTION_LABELS[section]),
       icon: SECTION_ICONS[section],
-      isActive: !inCashBook && current !== null && sectionOf(current) === section,
+      isActive: !inAccountant && current !== null && sectionOf(current) === section,
       badge: sectionBadge(
         pages.map((entry) => entry.page),
         counts,
@@ -96,7 +96,7 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
       pages: pages.map((entry) => ({
         href: businessPath(business.id, entry.page),
         label: t(entry.label),
-        isActive: !inCashBook && current === entry.page,
+        isActive: !inAccountant && current === entry.page,
         badge: pageBadge(entry.page, counts),
         isAdvanced: entry.isAdvanced,
         onPrefetch: prefetch[entry.page],
@@ -104,8 +104,19 @@ function useNavItems(prefetch: PagePrefetch): ShellNavItem[] {
     };
   });
   if (documents.data?.enabled && role === "owner") {
-    items.push({ key: "cash-books", href: businessPath(business.id, "settings/documents") + "?view=books",
-      label: t("books.title"), icon: IconClipboard, isActive: inCashBook });
+    const documentsHref = businessPath(business.id, "settings/documents");
+    const booksHref = documentsHref + "?view=books";
+    items.splice(items.findIndex((item) => item.key === "settings"), 0, {
+      key: "accountant",
+      href: booksHref,
+      label: t("books.accountant"),
+      icon: IconClipboard,
+      isActive: inAccountant,
+      pages: [
+        { href: booksHref, label: t("books.title"), isActive: inAccountant && inBooks },
+        { href: documentsHref, label: t("documents.title"), isActive: inAccountant && !inBooks },
+      ],
+    });
   }
   if (isPlatformAdmin) {
     items.push({ key: "admin", href: ADMIN_PATH, label: t("nav.admin"), icon: IconShield, isActive: false, secondary: true });
@@ -181,7 +192,7 @@ function SetupFrame({ initialCollapsed, children }: { initialCollapsed: boolean;
       me={me}
       initialCollapsed={initialCollapsed}
       context={<UserContent>{business.name}</UserContent>}
-      title={t("setup.navEntry")}
+      title={t(viewingBooks && canSetUp && documents.data?.enabled ? "books.accountant" : "setup.navEntry")}
       showTabBar={false}
       sidebarReplacement={(collapsed) => <SetupEntry canSetUp={canSetUp} collapsed={collapsed} />}
       switcher={(onNavigate, compact) => (
@@ -198,7 +209,7 @@ function SetupFrame({ initialCollapsed, children }: { initialCollapsed: boolean;
       {viewingBooks && canSetUp && documents.data?.enabled ? children : <>
         <SetupHero canSetUp={canSetUp} />
         {documents.data?.enabled && canSetUp ? <Link className="inline-flex min-h-11 items-center gap-2 text-accent underline"
-          href={businessPath(business.id, "settings/documents") + "?view=books"}><IconClipboard className="size-4" aria-hidden />{t("books.title")}</Link> : null}
+          href={businessPath(business.id, "settings/documents") + "?view=books"}><IconClipboard className="size-4" aria-hidden />{t("books.accountant")}</Link> : null}
       </>}
     </ShellFrame>
   );

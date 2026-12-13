@@ -1,6 +1,7 @@
 export const booksFr = {
   "expires": "Téléchargez le ZIP du comptable avant le {date}, date prévue de suppression de ce livre.",
   "fromLastMonth": "Reprendre {amount} du mois clôturé {month}",
+  "accountant": "Comptabilité",
   "workspace": "Comptabilité et documents",
   "title": "Livre de trésorerie",
   "subtitle": "Suivez les encaissements et les décaissements. Chaque devise a son propre solde.",

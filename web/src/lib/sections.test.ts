@@ -30,10 +30,14 @@ describe("the sections", () => {
     expect(BUSINESS_PAGES.every((page) => canOpenPage(page, "owner"))).toBe(true);
   });
 
-  it("offers documents in Settings only to an owner whose feature is enabled", () => {
+  it("keeps Accountant separate from Settings, owner only, with a stable deep link", () => {
     expect(visiblePages("settings", "owner").some((entry) => entry.page === "settings/documents")).toBe(false);
-    expect(visiblePages("settings", "owner", true).some((entry) => entry.page === "settings/documents")).toBe(true);
-    expect(visiblePages("settings", "staff", true).some((entry) => entry.page === "settings/documents")).toBe(false);
+    expect(canOpenPage("settings/documents", "owner")).toBe(true);
+    expect(canOpenPage("settings/documents", "staff")).toBe(false);
+    expect(pageTitleKeys("settings/documents")).toEqual(["books.accountant"]);
+    expect(visiblePages("settings", "owner").filter((entry) => !entry.isAdvanced).map((entry) => entry.page)).toEqual([
+      "settings", "settings/team", "settings/notifications", "settings/billing",
+    ]);
   });
 
   it("show staff the overview, the inbox, bookings, customers, the test chat and their notifications", () => {

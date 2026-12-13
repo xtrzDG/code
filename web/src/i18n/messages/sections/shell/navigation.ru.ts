@@ -61,6 +61,7 @@ export const navigationRu: Translation<typeof navigationEn> = {
     settingsAudit: "Журнал действий",
   },
   sectionPages: "Страницы раздела «{section}»",
+  moreSettings: "Другие настройки",
   advanced: "Дополнительно",
   collapse: "Свернуть меню",
   expand: "Развернуть меню",

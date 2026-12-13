@@ -29,6 +29,20 @@ async function expectPageOpened(page: Page, businessId: string, path: string): P
   await expect(page.getByRole("button", { name: en.common.retry })).toHaveCount(0);
 }
 
+async function openSetting(page: Page, label: string, advanced: boolean) {
+  const links = page.getByRole("navigation", { name: new RegExp(en.navigation.sections.settings) });
+  const link = links.getByRole("link", { name: label, exact: true });
+  if (advanced && !(await link.isVisible())) {
+    const toggle = links.getByRole("button", { name: en.navigation.moreSettings });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+  await link.click();
+  await expect(link).toHaveAttribute("aria-current", "page");
+  await expect(links.locator('[aria-current="page"]')).toHaveCount(1);
+}
+
 test.describe("every section of a business", () => {
   test("opens from the sidebar, with the open section's pages under it", async ({ page, owner }) => {
     await page.goto(`/b/${owner.businessId}/overview`);
@@ -45,6 +59,11 @@ test.describe("every section of a business", () => {
           if (entry.page === "settings/documents") {
             // The enabled case opens the link in accounting-documents.spec.ts.
             await expect(navigation.getByRole("link", { name: en.documents.title, exact: true })).toHaveCount(0);
+            await expect(navigation.getByRole("link", { name: en.books.accountant, exact: true })).toHaveCount(0);
+          } else if (section === "settings") {
+            await expect(navigation.getByRole("link", { name: text(entry.label), exact: true })).toHaveCount(0);
+            await openSetting(page, text(entry.label), Boolean(entry.isAdvanced));
+            await expectPageOpened(page, owner.businessId, entry.page);
           } else {
             if (entry.isAdvanced) {
               await navigation.getByRole("button", { name: en.navigation.advanced }).click();
@@ -121,13 +140,21 @@ test.describe("on a phone", () => {
           const menu = page.getByRole("dialog", { name: en.navigation.more });
           await expect(menu).toBeVisible();
           await expect(menu.getByRole("link", { name: en.documents.title, exact: true })).toHaveCount(0);
+          await expect(menu.getByRole("link", { name: en.books.accountant, exact: true })).toHaveCount(0);
           await page.keyboard.press("Escape");
           await expect(menu).toBeHidden();
           return;
         }
         const sheet = page.getByRole("dialog", { name: en.navigation.more });
         await expect(sheet).toBeVisible();
-        await sheet.getByRole("link", { name: text(entry.label), exact: true }).click();
+        if (entry.page.startsWith("settings")) {
+          await sheet.getByRole("link", { name: en.navigation.sections.settings, exact: true }).click();
+          await expect(sheet).toBeHidden();
+          await expectPageOpened(page, owner.businessId, "settings");
+          await openSetting(page, text(entry.label), Boolean(entry.isAdvanced));
+        } else {
+          await sheet.getByRole("link", { name: text(entry.label), exact: true }).click();
+        }
         await expect(sheet).toBeHidden();
         await expectPageOpened(page, owner.businessId, entry.page);
         await fits(page, entry.page);

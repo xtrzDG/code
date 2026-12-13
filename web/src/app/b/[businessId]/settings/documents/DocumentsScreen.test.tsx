@@ -58,6 +58,7 @@ it("shows a forwarding address only when the server has enabled receiving email"
 it("does not load tenant records while documents are unavailable", async () => {
   open([], false);
   expect(await screen.findByText(t("documents.unavailable"))).toBeTruthy();
+  expect(screen.getByRole("heading", { level: 1, name: t("books.accountant") })).toBeTruthy();
   expect(api.GET).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("button", { name: t("documents.upload") })).toBeNull();
 });

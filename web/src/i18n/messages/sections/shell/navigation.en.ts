@@ -61,6 +61,7 @@ export const navigationEn = {
     settingsAudit: "Audit log",
   },
   sectionPages: "Pages of {section}",
+  moreSettings: "More settings",
   advanced: "Advanced",
   collapse: "Collapse the menu",
   expand: "Expand the menu",

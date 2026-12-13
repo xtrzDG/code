@@ -65,7 +65,8 @@ test.describe("on a phone", () => {
         audit(page, `/b/${owner.businessId}/${path}`),
       );
     }
-    await page.getByRole("button", { name: en.navigation.more }).click();
+    const tabBar = page.getByRole("navigation", { name: en.navigation.tabBar });
+    await tabBar.getByRole("button", { name: en.navigation.more, exact: true }).click();
     await expect(
       page.getByRole("dialog", { name: en.navigation.more }),
     ).toBeVisible();
@@ -92,7 +93,8 @@ test.describe("on a phone", () => {
     }
     await expect(page.locator("html")).toHaveAttribute("lang", "it");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-    await page.getByRole("button", { name: it.navigation.more }).click();
+    const tabBar = page.getByRole("navigation", { name: it.navigation.tabBar });
+    await tabBar.getByRole("button", { name: it.navigation.more, exact: true }).click();
     await expect(
       page.getByRole("dialog", { name: it.navigation.more }),
     ).toBeVisible();

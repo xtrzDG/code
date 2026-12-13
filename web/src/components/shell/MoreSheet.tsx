@@ -31,10 +31,10 @@ function MoreLinks({ items, onNavigate }: { items: readonly ShellNavItem[]; onNa
         const pages = item.pages && item.pages.length > 1 ? item.pages : [item];
         return (
           <section key={item.key} aria-label={item.label}>
-            <h3 className="mb-1.5 flex items-center gap-2 px-1 text-xs font-semibold tracking-wide text-ink-subtle uppercase">
+            {pages.length > 1 ? <h3 className="mb-1.5 flex items-center gap-2 px-1 text-xs font-semibold tracking-wide text-ink-subtle uppercase">
               <Icon className="size-4" aria-hidden />
               {item.label}
-            </h3>
+            </h3> : null}
             <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
               {pages.map((page, index) => (
                 <li key={page.href} className={cn(index > 0 && "border-t border-line")}>
@@ -47,6 +47,7 @@ function MoreLinks({ items, onNavigate }: { items: readonly ShellNavItem[]; onNa
                       page.isActive ? "font-medium text-accent" : "text-ink",
                     )}
                   >
+                    {pages.length === 1 ? <Icon className="size-5 shrink-0 text-accent" aria-hidden /> : null}
                     <span className="min-w-0 flex-1 py-2 [overflow-wrap:anywhere]">{page.label}</span>
                     <NavBadge count={page.badge ?? 0} />
                     <IconChevronRight className="size-4 shrink-0 text-ink-subtle rtl:-scale-x-100" aria-hidden />

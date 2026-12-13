@@ -1,6 +1,7 @@
 export const booksEn = {
   "expires": "Download the accountant’s ZIP before {date}, when this cash book is scheduled for deletion.",
   "fromLastMonth": "Use {amount} from the closed month {month}",
+  "accountant": "Accountant",
   "workspace": "Books and documents",
   "title": "Cash book",
   "subtitle": "Record money received and paid. Each currency has its own balance.",

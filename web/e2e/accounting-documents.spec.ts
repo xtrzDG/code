@@ -48,9 +48,27 @@ for (const width of [390, 1440]) {
       const navigation = phone
         ? page.getByRole("dialog", { name: en.navigation.more })
         : page.getByRole("navigation", { name: en.nav.mainNavigation });
-      await navigation.getByRole("link", { name: words.title, exact: true }).click();
+      await expect(navigation.getByRole("link", { name: words.title, exact: true })).toHaveCount(0);
+      await expect(navigation.getByRole("link", { name: en.books.title, exact: true })).toHaveCount(0);
+      await navigation.getByRole("link", { name: en.books.accountant, exact: true }).click();
+      await expect(page.getByRole("heading", { name: en.books.accountant, level: 1 })).toBeVisible();
+      const workspace = page.getByRole("navigation", { name: en.books.workspace });
+      await expect(workspace.getByRole("link", { name: en.books.title })).toHaveAttribute("aria-current", "page");
+      await workspace.getByRole("link", { name: words.title, exact: true }).click();
+      await expect(workspace.getByRole("link", { name: words.title })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("button", { name: en.navigation.moreSettings })).toHaveCount(0);
       await expect(page).toHaveURL(new RegExp(`/b/${owner.businessId}/settings/documents$`));
       await expect(page.getByText(words.notice)).toBeVisible();
+      if (phone) {
+        await page.getByRole("button", { name: en.palette.open, exact: true }).click();
+        const palette = page.getByRole("dialog", { name: en.palette.title });
+        await expect(palette).toBeVisible();
+        await page.keyboard.type(en.books.accountant);
+        await expect(palette.getByRole("option", { name: new RegExp(en.books.title) })).toBeVisible();
+        await expect(palette.getByRole("option", { name: new RegExp(words.title) })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(palette).toBeHidden();
+      }
       const intake = page.locator("section").filter({ has: page.getByRole("heading", { name: words.add, exact: true }) });
       const exceptions = page.locator("#document-exceptions");
       const history = page.getByRole("dialog", { name: words.more });

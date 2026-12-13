@@ -12,7 +12,6 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { useDocumentsAvailability } from "@/api/documents";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { SectionTabs, type SectionTab } from "@/components/content/SectionTabs";
 import { IconWrench } from "@/components/icons";
@@ -25,6 +24,7 @@ import { SECTION_DESCRIPTIONS, SECTION_LABELS, visiblePages, type BusinessSectio
 
 import { useAttentionCounts } from "./LiveEvents";
 import { NavBadge } from "./NavBadge";
+import { SettingsLinks } from "./SettingsLinks";
 import { useMemberRole } from "./useMemberRole";
 
 export function SectionFrame({
@@ -51,8 +51,8 @@ export function SectionFrame({
   const label = t(SECTION_LABELS[section]);
   const isConversationOpen = isConversationPath(pathname);
 
-  const documents = useDocumentsAvailability(business.id, section === "settings" && role === "owner");
-  const pages = visiblePages(section, role, documents.data?.enabled);
+  if (location?.page === "settings/documents") return <>{children}</>;
+  const pages = visiblePages(section, role);
   // The advanced pages stand apart at the end: one is "Advanced", several go by their names.
   const advanced = pages.filter((entry) => entry.isAdvanced);
   const tabs: SectionTab[] = pages.map((entry) => ({
@@ -84,13 +84,15 @@ export function SectionFrame({
       <div className={cn(isConversationOpen && "hidden lg:block")}>
         <PageHeader
           title={label}
-          description={t(SECTION_DESCRIPTIONS[section])}
+          description={section === "settings" ? undefined : t(SECTION_DESCRIPTIONS[section])}
           actions={actions}
           primaryAction={primaryAction}
           tight
         />
         {aside}
-        {tabs.length > 1 ? (
+        {section === "settings" && pages.length > 1 ? (
+          <SettingsLinks key={pathname} businessId={business.id} current={location?.page} pages={pages} />
+        ) : tabs.length > 1 ? (
           <SectionTabs
             label={t("navigation.sectionPages", { section: label })}
             tabs={tabs}

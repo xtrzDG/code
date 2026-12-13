@@ -90,15 +90,15 @@ export const SECTION_PAGES: Record<BusinessSection, readonly PageEntry[]> = {
     { page: "settings/team", label: "navigation.pages.settingsTeam", roles: OWNERS },
     // Everyone turns notifications on for their own devices; owners also manage the staff contacts.
     { page: "settings/notifications", label: "navigation.pages.settingsNotifications", roles: EVERYONE },
-    { page: "settings/quick-replies", label: "navigation.pages.settingsQuickReplies", roles: OWNERS },
-    { page: "settings/calls", label: "navigation.pages.settingsCalls", roles: OWNERS },
-    { page: "settings/reviews", label: "navigation.pages.settingsReviews", roles: OWNERS },
-    { page: "settings/deposits", label: "navigation.pages.settingsDeposits", roles: OWNERS },
-    { page: "settings/integrations", label: "navigation.pages.settingsIntegrations", roles: OWNERS },
+    { page: "settings/quick-replies", label: "navigation.pages.settingsQuickReplies", roles: OWNERS, isAdvanced: true },
+    { page: "settings/calls", label: "navigation.pages.settingsCalls", roles: OWNERS, isAdvanced: true },
+    { page: "settings/reviews", label: "navigation.pages.settingsReviews", roles: OWNERS, isAdvanced: true },
+    { page: "settings/deposits", label: "navigation.pages.settingsDeposits", roles: OWNERS, isAdvanced: true },
+    { page: "settings/integrations", label: "navigation.pages.settingsIntegrations", roles: OWNERS, isAdvanced: true },
     { page: "settings/billing", label: "navigation.pages.settingsBilling", roles: OWNERS },
-    { page: "settings/documents", label: "documents.title", roles: OWNERS },
-    { page: "settings/privacy", label: "navigation.pages.settingsPrivacy", roles: OWNERS },
-    { page: "settings/audit", label: "navigation.pages.settingsAudit", roles: OWNERS },
+    { page: "settings/documents", label: "books.accountant", roles: OWNERS },
+    { page: "settings/privacy", label: "navigation.pages.settingsPrivacy", roles: OWNERS, isAdvanced: true },
+    { page: "settings/audit", label: "navigation.pages.settingsAudit", roles: OWNERS, isAdvanced: true },
   ],
 };
 
@@ -144,9 +144,9 @@ export function canOpenPage(page: BusinessPage, role: MemberRole): boolean {
   return entryOf(page).roles.includes(role);
 }
 
-/** The pages of a section this role may open, in order. */
-export function visiblePages(section: BusinessSection, role: MemberRole, documentsEnabled = false): readonly PageEntry[] {
-  return SECTION_PAGES[section].filter((entry) => entry.roles.includes(role) && (entry.page !== "settings/documents" || documentsEnabled));
+/** The pages shown inside a section. Accountant keeps its old URL but has its own navigation. */
+export function visiblePages(section: BusinessSection, role: MemberRole): readonly PageEntry[] {
+  return SECTION_PAGES[section].filter((entry) => entry.roles.includes(role) && entry.page !== "settings/documents");
 }
 
 /** The sections with at least one page for this role. */
@@ -164,7 +164,7 @@ export function pageLabel(page: BusinessPage): MessageKey {
 export function pageTitleKeys(page: BusinessPage): readonly MessageKey[] {
   const section = sectionOf(page);
   const label = pageLabel(page);
-  return label === SECTION_LABELS[section] ? [label] : [label, SECTION_LABELS[section]];
+  return page === "settings/documents" || label === SECTION_LABELS[section] ? [label] : [label, SECTION_LABELS[section]];
 }
 
 /** Every page is in exactly one section's list (a unit test keeps the two tables in step). */

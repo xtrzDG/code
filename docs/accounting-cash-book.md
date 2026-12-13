@@ -7,7 +7,7 @@ No bank login, payment processor credentials or LLM are involved in the journal.
 
 ## The shortest path through a month
 
-1. Open **Settings → Documents → Cash book**. Select the month of the actual
+1. Open **Accountant** (on a phone, **More → Accountant**). Select the month of the actual
    payments. Check the displayed deletion date before entering data.
 2. Import one CSV for that month or enter a cash movement. Check the date
    format, amount sign, currency and description in the preview. Use a stable

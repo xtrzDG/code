@@ -26,7 +26,7 @@ export function CashBooks() {
   const [month, setMonth] = useState(today.slice(0, 7));
   return <section className="space-y-5" aria-labelledby="cash-book-title">
     <header className="flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0"><h1 id="cash-book-title" className="text-3xl font-semibold tracking-tight">{t("books.title")}</h1>
+      <div className="min-w-0"><h2 id="cash-book-title" className="sr-only">{t("books.title")}</h2>
         <p className="mt-1 max-w-prose text-sm text-ink-muted">{t("books.subtitle")}</p></div>
       <label className="grid min-w-0 gap-1 text-sm font-medium">{t("books.period")}
         <Input type="month" className="min-h-11" value={month} onChange={(e) => setMonth(e.target.value)} /></label>

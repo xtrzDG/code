@@ -1,6 +1,7 @@
 export const booksEs = {
   "expires": "Descarga el ZIP contable antes de {date}, fecha prevista de eliminación de este libro.",
   "fromLastMonth": "Usar {amount} del mes cerrado {month}",
+  "accountant": "Contabilidad",
   "workspace": "Contabilidad y documentos",
   "title": "Libro de caja",
   "subtitle": "Registra cobros y pagos. Cada moneda tiene su propio saldo.",

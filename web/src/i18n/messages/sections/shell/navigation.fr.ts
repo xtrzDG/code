@@ -61,6 +61,7 @@ export const navigationFr: Translation<typeof navigationEn> = {
     settingsAudit: "Journal d’audit",
   },
   sectionPages: "Pages de {section}",
+  moreSettings: "Autres réglages",
   advanced: "Avancé",
   collapse: "Réduire le menu",
   expand: "Développer le menu",
