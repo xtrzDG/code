@@ -42,12 +42,22 @@ describe("OperatorNotice", () => {
     expect(screen.getByRole("region", { name: "Service operator" }).textContent).toContain("DANILA GONCHAROV");
   });
 
+  // The Stripe account belongs to the operator as an individual resident in Italy.
+  const ITALY: Record<string, string> = {
+    en: "Italy",
+    es: "Italia",
+    ru: "Итали",
+    fr: "Italie",
+    it: "Italia",
+  };
+
   it.each(CABINET_LANGUAGES)("says in %s who Stripe payers contract with", (locale) => {
     render(<OperatorCard t={textsIn(locale).t} />);
 
     const text = screen.getByTestId("operator-stripe-payers").textContent ?? "";
     expect(text).toContain("DANILA GONCHAROV");
     expect(text).toContain("Stripe");
-    expect(text).toContain("sole proprietor");
+    expect(text).toContain(ITALY[locale]);
+    expect(text).not.toContain("sole proprietor");
   });
 });

@@ -10,6 +10,9 @@ from app.schemas.dto.go_live import GoLiveCheck, GoLiveReadiness
 from app.schemas.typings.assistants.prefixed_id import AssistantVersionId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.platform.constrained_strings import EnvironmentVariableName
+from app.utilities.config_helpers.app_settings.compliance_settings_section import (
+    DEFAULT_DPA_DOCUMENT_VERSION as DPA_VERSION,
+)
 from tests.assembly.georgian_restaurant_seed import seed_georgian_restaurant
 from tests.assembly.international_business_seeds import (
     seed_italian_restaurant,
@@ -59,7 +62,7 @@ def test_a_ready_version_of_a_launch_ready_business_may_go_live() -> None:
     assert result.version_status is AssistantVersionStatus.READY
     assert summarize(result.checks) == [
         ("subscription_or_trial", True, True, ["trialing"]),
-        ("dpa", True, True, ["2026-10-06"]),
+        ("dpa", True, True, [DPA_VERSION]),
         ("profile_gaps", True, True, []),
         ("staff_contact", True, True, []),
         ("autotests", True, True, ["ready", "finished"]),
@@ -71,7 +74,7 @@ def test_a_ready_version_of_a_launch_ready_business_may_go_live() -> None:
     assert result.autotest_run.scenario_count == result.autotest_run.passed_count
     assert result.autotest_run.completed_count == result.autotest_run.scenario_count
     assert result.subscription_status is not None
-    assert str(result.dpa_document_version) == "2026-10-06"
+    assert str(result.dpa_document_version) == DPA_VERSION
 
 
 def test_every_missing_condition_is_listed_with_its_details() -> None:
@@ -91,7 +94,7 @@ def test_every_missing_condition_is_listed_with_its_details() -> None:
     # The trial is still due: it starts when the assistant goes live.
     assert summarize(result.checks) == [
         ("subscription_or_trial", True, True, ["trial_at_go_live"]),
-        ("dpa", False, True, ["2026-10-06"]),
+        ("dpa", False, True, [DPA_VERSION]),
         ("profile_gaps", False, True, ["no_opening_hours"]),
         ("staff_contact", False, True, ["no_handoff_contact"]),
         ("autotests", False, True, ["draft"]),
@@ -199,7 +202,7 @@ def test_readiness_and_refusal_reasons_over_http() -> None:
     assert [
         (reason["code"], reason["details"]) for reason in refused.json()["reasons"]
     ] == [
-        ("dpa", ["2026-10-06"]),
+        ("dpa", [DPA_VERSION]),
         ("staff_contact", ["no_handoff_contact"]),
     ]
 

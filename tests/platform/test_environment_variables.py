@@ -42,10 +42,10 @@ ASSEMBLY_SCENARIOS: tuple[dict[str, str], ...] = (
         "ELEVENLABS_ALLOW_NON_EU_REGION": "true",
     },
     {
-        "STRIPE_SELLER_LEGAL_NAME": "Danila Goncharov (sole proprietor)",
-        "STRIPE_SELLER_ADDRESS": "100 Main St",
-        "STRIPE_SELLER_COUNTRY_CODE": "US",
-        "STRIPE_SELLER_TIME_ZONE": "America/New_York",
+        "STRIPE_SELLER_LEGAL_NAME": "Danila Goncharov",
+        "STRIPE_SELLER_ADDRESS": "Via Esempio 1, Roma",
+        "STRIPE_SELLER_COUNTRY_CODE": "IT",
+        "STRIPE_SELLER_TIME_ZONE": "Europe/Rome",
     },
 )
 

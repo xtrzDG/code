@@ -21,7 +21,9 @@ DEFAULT_SELLER_LEGAL_NAME: str = "Assistant Workshop"
 DEFAULT_SELLER_COUNTRY_CODE: str = "IT"
 DEFAULT_SELLER_TIME_ZONE: str = "Europe/Rome"
 DEFAULT_INVOICE_SERIES: str = "AW"
-# The series of the seller of Stripe payers (STRIPE_SELLER_*), when one is set.
+# The series of the seller of Stripe payers (STRIPE_SELLER_*: the operator as
+# an individual resident in Italy, values on Render only), when one is set;
+# the name predates that account and is kept so the numbering continues.
 DEFAULT_STRIPE_INVOICE_SERIES: str = "AWUS"
 
 

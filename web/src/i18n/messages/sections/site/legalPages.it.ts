@@ -46,7 +46,7 @@ export const legalPagesIt: Translation<typeof legalPagesEn> = {
     address: "Sede legale: {address}.",
     contact: "Contatto:",
     stripePayers:
-      "I clienti che pagano tramite Stripe (Stati Uniti, Unione europea e Israele) stipulano il contratto con {name} come imprenditore individuale (sole proprietor) negli Stati Uniti, che riceve i loro pagamenti ed emette le loro fatture.",
+      "I clienti che pagano tramite Stripe (Stati Uniti, Unione europea e Israele) stipulano il contratto con {name} come persona fisica residente in Italia, che riceve i loro pagamenti ed emette le loro fatture.",
   },
   operatorTitle: "Gestore",
   legalName: "Ragione sociale",

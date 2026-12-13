@@ -23,10 +23,11 @@ export function OperatorNotice({ t, className }: { t: Translator["t"]; className
 
 /**
  * The operator at the top of the Terms and the Privacy Policy: who the
- * user contracts with. Clients who pay through Stripe contract with the
- * same person as a sole proprietor in the United States, the holder of
- * the Stripe account that receives their payments and issues their
- * invoices (STRIPE_SELLER_* on the API).
+ * user contracts with. Clients who pay through Stripe (the European
+ * Union, the United States and Israel, `app/registries/billing/payment_regions.py`)
+ * contract with the same person as an individual resident in Italy, the
+ * holder of the Stripe account that receives their payments and issues
+ * their invoices (STRIPE_SELLER_* on the API, set on Render only).
  */
 export function OperatorCard({ t }: { t: Translator["t"] }) {
   return (

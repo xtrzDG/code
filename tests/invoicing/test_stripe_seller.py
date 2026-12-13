@@ -27,11 +27,13 @@ from app.utilities.config_helpers.app_settings.stripe_seller_settings_section im
 from tests.billing.paid_world import PaidWorld
 from tests.invoicing.invoicing_world import build_seller_trial
 
-US_SELLER: dict[str, str] = {
-    "STRIPE_SELLER_LEGAL_NAME": "Danila Goncharov (sole proprietor)",
-    "STRIPE_SELLER_ADDRESS": "100 Main St\\nRaleigh, NC 27601\\nUnited States",
-    "STRIPE_SELLER_COUNTRY_CODE": "us",
-    "STRIPE_SELLER_TIME_ZONE": "America/New_York",
+# The holder of the Italian Stripe account, an individual resident in Italy
+# (the live values are set on Render only; this address is made up).
+STRIPE_SELLER: dict[str, str] = {
+    "STRIPE_SELLER_LEGAL_NAME": "Danila Goncharov",
+    "STRIPE_SELLER_ADDRESS": "Via Esempio 1\\n00100 Roma RM\\nItalia",
+    "STRIPE_SELLER_COUNTRY_CODE": "it",
+    "STRIPE_SELLER_TIME_ZONE": "Europe/Rome",
 }
 MAIN_SERIES: InvoiceSeries = InvoiceSeries("AW")
 
@@ -52,22 +54,22 @@ def test_no_stripe_seller_is_read_while_none_of_it_is_set() -> None:
 
 def test_the_stripe_seller_is_read_in_its_own_series_without_vat() -> None:
     seller = read_stripe_seller_settings(
-        {**US_SELLER, "STRIPE_SELLER_TAX_ID": "12-3456789"}, MAIN_SERIES
+        {**STRIPE_SELLER, "STRIPE_SELLER_TAX_ID": "TSTTST00A01H501U"}, MAIN_SERIES
     )["stripe_seller"]
 
     assert seller is not None
-    assert str(seller.legal_name) == "Danila Goncharov (sole proprietor)"
-    assert str(seller.address) == "100 Main St\nRaleigh, NC 27601\nUnited States"
-    assert str(seller.country_code) == "US"
-    assert str(seller.time_zone) == "America/New_York"
-    assert str(seller.tax_id) == "12-3456789"
+    assert str(seller.legal_name) == "Danila Goncharov"
+    assert str(seller.address) == "Via Esempio 1\n00100 Roma RM\nItalia"
+    assert str(seller.country_code) == "IT"
+    assert str(seller.time_zone) == "Europe/Rome"
+    assert str(seller.tax_id) == "TSTTST00A01H501U"
     assert str(seller.invoice_series) == "AWUS"
     assert seller.is_vat_registered is False
 
 
-@pytest.mark.parametrize("left_out", sorted(US_SELLER))
+@pytest.mark.parametrize("left_out", sorted(STRIPE_SELLER))
 def test_a_partial_stripe_seller_names_what_is_missing(left_out: str) -> None:
-    partial = {name: value for name, value in US_SELLER.items() if name != left_out}
+    partial = {name: value for name, value in STRIPE_SELLER.items() if name != left_out}
 
     with pytest.raises(ValidationFailedError, match=left_out):
         read_stripe_seller_settings(partial, MAIN_SERIES)
@@ -76,7 +78,7 @@ def test_a_partial_stripe_seller_names_what_is_missing(left_out: str) -> None:
 def test_the_stripe_seller_may_not_share_the_main_series() -> None:
     with pytest.raises(ValidationFailedError, match="STRIPE_SELLER_INVOICE_SERIES"):
         read_stripe_seller_settings(
-            {**US_SELLER, "STRIPE_SELLER_INVOICE_SERIES": "aw"}, MAIN_SERIES
+            {**STRIPE_SELLER, "STRIPE_SELLER_INVOICE_SERIES": "aw"}, MAIN_SERIES
         )
 
 
@@ -111,7 +113,9 @@ def draft_for(business: BusinessDocument) -> InvoiceDocument:
 
 def test_a_stripe_payer_buys_from_the_stripe_seller_and_the_rest_from_seller() -> None:
     world = build_seller_trial(is_vat_registered=True)
-    stripe_seller = read_stripe_seller_settings(US_SELLER, MAIN_SERIES)["stripe_seller"]
+    stripe_seller = read_stripe_seller_settings(STRIPE_SELLER, MAIN_SERIES)[
+        "stripe_seller"
+    ]
     issuing = issuing_with_stripe_seller(world, stripe_seller)
     georgian: BusinessDocument = world.business
     american: BusinessDocument = georgian.model_copy(
@@ -125,8 +129,8 @@ def test_a_stripe_payer_buys_from_the_stripe_seller_and_the_rest_from_seller() -
     assert str(in_georgia.seller.legal_name) == "Assistant Workshop LLC"
     assert str(in_georgia.number).startswith("AW-")
     assert in_georgia.tax_treatment is TaxTreatment.STANDARD
-    assert str(in_the_us.seller.legal_name) == "Danila Goncharov (sole proprietor)"
-    assert str(in_the_us.seller.country_code) == "US"
+    assert str(in_the_us.seller.legal_name) == "Danila Goncharov"
+    assert str(in_the_us.seller.country_code) == "IT"
     assert str(in_the_us.number).startswith("AWUS-")
     assert str(in_the_us.number).endswith("-000001")
     assert in_the_us.tax_treatment is TaxTreatment.NOT_REGISTERED

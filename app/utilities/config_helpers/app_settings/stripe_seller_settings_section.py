@@ -3,8 +3,10 @@ STRIPE_SELLER_LEGAL_NAME, STRIPE_SELLER_ADDRESS, STRIPE_SELLER_COUNTRY_CODE,
 STRIPE_SELLER_TIME_ZONE, STRIPE_SELLER_TAX_ID, STRIPE_SELLER_EMAIL and
 STRIPE_SELLER_INVOICE_SERIES: the seller on the invoices of businesses that
 pay through Stripe, when the Stripe account belongs to someone other than
-the seller of SELLER_* (docs/LAUNCH.md 4.7.1). Unset, SELLER_* sells to
-everyone.
+the seller of SELLER_* (docs/LAUNCH.md 4.7.1): live, the operator as an
+individual resident in Italy, the holder of the Italian Stripe account
+(name, Italian address, optional codice fiscale, IT, Europe/Rome), set on
+Render only. Unset, SELLER_* sells to everyone.
 """
 
 from collections.abc import Mapping
