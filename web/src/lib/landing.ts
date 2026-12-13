@@ -33,7 +33,7 @@ export function acceptLanguageTags(header: string | null | undefined): string[] 
  * every visitor sees the same launch prices in US dollars unless they choose
  * another country.
  */
-export const DEFAULT_LANDING_COUNTRY = "US";
+const DEFAULT_LANDING_COUNTRY = "US";
 
 export function pickLandingCountry(options: { requested?: string | null; available: readonly string[] }): string | null {
   const available = new Set(options.available.map((code) => code.toUpperCase()));
