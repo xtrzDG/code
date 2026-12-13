@@ -97,6 +97,8 @@ class BillingUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[BillingOverviewSource, BillingOverview]
     ] = Factory(
         AssembleBillingOverviewUseCase,
+        business_repo=repositories.business_repo,
+        phone_number_repo=repositories.phone_number_repo,
         subscription_repo=repositories.subscription_repo,
         invoice_repo=repositories.invoice_repo,
         usage_event_repo=repositories.usage_event_repo,
@@ -159,6 +161,7 @@ class BillingUseCasesContainer(containers.DeclarativeContainer):
     )
     choose_setup_option_use_case: Factory[ChooseSetupOptionUseCase] = Factory(
         ChooseSetupOptionUseCase,
+        plan_registry=registries.plan_registry,
         subscription_repo=repositories.subscription_repo,
         invoice_repo=repositories.invoice_repo,
         onboarding_request_repo=repositories.onboarding_request_repo,

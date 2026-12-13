@@ -21,7 +21,6 @@ SAME_BY_VALUE: frozenset[str] = frozenset(
         "Messenger",
         "Telegram",
         "Viber",
-        "Plus",
         "Cloudbeds",
         "Mews",
         "HotelRunner",
@@ -36,8 +35,6 @@ SAME_BY_VALUE: frozenset[str] = frozenset(
 SAME_BY_KEY: dict[str, frozenset[str]] = {
     "es": frozenset(
         {
-            # Plan names stay as they are (glossary row 52).
-            "plans.chat.name",
             # Unit symbols are international.
             "notifications.value_digest.hours",
             "notifications.value_digest.minutes",
@@ -49,12 +46,9 @@ SAME_BY_KEY: dict[str, frozenset[str]] = {
             "niches.restaurant.questions.dietary_options.choices.kosher",
         }
     ),
-    # Plan names stay as they are (glossary: «тариф Chat»).
-    "ru": frozenset({"plans.chat.name"}),
+    "ru": frozenset(),
     "fr": frozenset(
         {
-            # Plan names stay as they are (glossary row 52).
-            "plans.chat.name",
             # French word spelled as in English: «table».
             "niches.restaurant.resource_noun",
         }

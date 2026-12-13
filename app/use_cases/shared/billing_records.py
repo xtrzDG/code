@@ -267,17 +267,14 @@ def void_superseded_invoices(
     now: Microseconds,
     *,
     price_changed: bool,
-    setup_included: bool = False,
 ) -> None:
-    """Void only replaced service periods and a newly included setup fee.
+    """Void only replaced service periods.
     Metered usage remains payable regardless of the new subscription price.
     """
     for invoice in list_open_invoices(
         list_subscription_invoices(invoice_repo, subscription)
     ):
-        if (price_changed and invoice.kind is InvoiceKind.SERVICE_PERIOD) or (
-            setup_included and invoice.kind is InvoiceKind.SETUP_FEE
-        ):
+        if price_changed and invoice.kind is InvoiceKind.SERVICE_PERIOD:
             invoice.status = InvoiceStatus.VOID
             invoice.updated_at = now
             invoice_repo.save(invoice)

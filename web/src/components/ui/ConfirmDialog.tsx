@@ -92,6 +92,7 @@ export function ConfirmDialog({
       onClose={isPending ? () => undefined : onClose}
       title={title}
       size="sm"
+      result={error ? <InlineError error={error} overrides={errorOverrides} /> : null}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={isPending} autoFocus={confirmationText === undefined}>
@@ -129,7 +130,6 @@ export function ConfirmDialog({
             )}
           </Field>
         ) : null}
-        <InlineError error={error} overrides={errorOverrides} />
       </form>
     </Modal>
   );

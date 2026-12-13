@@ -19,6 +19,9 @@ MISSED_CALL_TITLE: LocalizedText = owner_text(
     "notifications.call_report.missed_call_title"
 )
 CALLER_LINE: LocalizedText = owner_text("notifications.call_report.caller_line")
+SUMMARY_UNAVAILABLE: LocalizedText = owner_text(
+    "notifications.call_report.summary_unavailable"
+)
 HIDDEN_NUMBER: LocalizedText = owner_text("notifications.call_report.hidden_number")
 RESULT_LINE: LocalizedText = owner_text("notifications.call_report.result_line")
 BOOKING_LINE: LocalizedText = owner_text("notifications.call_report.booking_line")

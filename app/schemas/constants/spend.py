@@ -54,6 +54,7 @@ class OwnerAction(StrEnum):
 
     TEST_CHAT = "test_chat"
     MENU_IMPORT = "menu_import"
+    DOCUMENT_EXTRACTION = "document_extraction"
     AUTOTEST_RUN = "autotest_run"
     ALIAS_SUGGESTION = "alias_suggestion"
     PHONE_NUMBER_SEARCH = "phone_number_search"

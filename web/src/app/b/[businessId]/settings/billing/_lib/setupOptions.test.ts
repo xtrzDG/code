@@ -23,24 +23,27 @@ const quote = (overrides: Partial<PlanQuote> = {}): PlanQuote =>
 
 describe("setup option fees", () => {
   it("charges nothing to set the assistant up yourself", () => {
-    expect(setupOptionFee(quote(), "self_serve", "monthly")).toBeNull();
+    expect(setupOptionFee(quote(), "self_serve")).toBeNull();
   });
 
-  it("charges the team's setup once with a monthly plan, in the local currency when known", () => {
-    expect(setupOptionFee(quote(), "done_for_you", "monthly")).toEqual(money(44_300, "GEL", true));
+  it("charges the team's setup once in the local currency when known", () => {
+    expect(setupOptionFee(quote(), "done_for_you")).toEqual(money(44_300, "GEL", true));
     const noLocal = quote({
       setup_options: [{ option: "done_for_you", fee: money(15_000, "EUR"), local_fee: null }],
     });
-    expect(setupOptionFee(noLocal, "done_for_you", "monthly")?.money.currency_code).toBe("EUR");
+    expect(setupOptionFee(noLocal, "done_for_you")?.money.currency_code).toBe("EUR");
   });
 
-  it("includes the team's setup in a yearly payment", () => {
-    expect(setupOptionFee(quote(), "done_for_you", "annual")).toBeNull();
+  it("honours a fee already covered by another location", () => {
+    const covered = quote({
+      setup_options: [{ option: "done_for_you", fee: money(0, "EUR"), local_fee: money(0, "GEL") }],
+    });
+    expect(setupOptionFee(covered, "done_for_you")).toBeNull();
   });
 
   it("falls back to the plan's setup fee for a quote without options", () => {
-    expect(setupOptionFee(quote({ setup_options: [] }), "done_for_you", "monthly")).toEqual(money(44_300, "GEL", true));
-    expect(setupOptionFee(quote({ setup_options: [] }), "self_serve", "monthly")).toBeNull();
+    expect(setupOptionFee(quote({ setup_options: [] }), "done_for_you")).toEqual(money(44_300, "GEL", true));
+    expect(setupOptionFee(quote({ setup_options: [] }), "self_serve")).toBeNull();
   });
 });
 

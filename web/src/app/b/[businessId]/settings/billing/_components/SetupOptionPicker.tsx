@@ -4,23 +4,20 @@ import { useBusinessFormat } from "@/components/business/BusinessContext";
 import { Radio } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 
-import { quotedMoneyText, type BillingPeriod, type PlanQuote } from "../_lib/billing";
+import { quotedMoneyText, type PlanQuote } from "../_lib/billing";
 import { SETUP_OPTIONS, setupOptionFee, type SetupOption } from "../_lib/setupOptions";
 
 /**
  * Who sets the assistant up, chosen in the subscribe dialog: the owner
- * with the guide (free) or the platform team (the plan's one-time fee with
- * the first monthly payment, included in a yearly one).
+ * with the guide (free) or the platform team (the plan's one-time fee).
  */
 export function SetupOptionPicker({
   quote,
-  period,
   value,
   onChange,
   disabled,
 }: {
   quote: PlanQuote;
-  period: BillingPeriod;
   value: SetupOption;
   onChange: (option: SetupOption) => void;
   disabled?: boolean;
@@ -29,7 +26,7 @@ export function SetupOptionPicker({
   const format = useBusinessFormat();
 
   const priceOf = (option: SetupOption): string => {
-    const fee = setupOptionFee(quote, option, period);
+    const fee = setupOptionFee(quote, option);
     if (fee) {
       return t("billing.setupOptions.oneTime", { price: quotedMoneyText(fee, format.money) });
     }

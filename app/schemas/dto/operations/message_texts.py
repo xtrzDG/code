@@ -13,7 +13,10 @@ from app.schemas.typings.bookings.constrained_strings import LocalDate, LocalTim
 from app.schemas.typings.businesses.strings import BusinessName
 from app.schemas.typings.contacts.strings import ContactName
 from app.schemas.typings.handoffs.strings import HandoffSummary
-from app.schemas.typings.localization.constrained_strings import LanguageTag
+from app.schemas.typings.localization.constrained_strings import (
+    CountryCode,
+    LanguageTag,
+)
 from app.schemas.typings.localization.strings import FormattedPhoneNumber
 from app.schemas.typings.profiles.strings import CancellationPolicyText
 
@@ -30,6 +33,7 @@ class BookingMessageInput(ImmutableDTO):
     booking_unit: BookingUnit
     language: LanguageTag
     cancellation_policy: CancellationPolicyText | None = None
+    business_country: CountryCode | None = None
 
 
 class BookingStaffNotificationInput(ImmutableDTO):

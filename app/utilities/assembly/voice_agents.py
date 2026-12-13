@@ -76,7 +76,9 @@ def find_existing_voice_agent_id(
 #   prompt; the greeting's short offer of at most two other languages, and
 #   a Spanish voice with its fillers. The phone instruction's rule about
 #   spelling a surname comes with the owner's next publish, as in 5.
-VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(8)
+# 9: quicker turn detection and a single early filler, French Flash voice,
+# short receptionist guidance (including already-published instructions).
+VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(9)
 
 
 def needs_voice_agent_resync(version: AssistantVersionDocument) -> bool:

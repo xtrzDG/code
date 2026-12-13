@@ -11,10 +11,10 @@ from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.incidents import IncidentSeverity
 from app.schemas.constants.jobs import JobLane
 from app.schemas.constants.monitoring import (
+    AdminAlertCodeV1,
     AlertUnit,
     MaintenanceRunKind,
     MaintenanceRunOutcome,
-    PlatformAlertCode,
     PlatformAlertStatus,
 )
 from app.schemas.constants.resilience import CircuitState
@@ -173,10 +173,9 @@ class MaintenanceRunView(ImmutableDTO):
     release: ReleaseVersion | None = None
 
 
-class AlertStateView(ImmutableDTO):
+class AlertStateDetails(ImmutableDTO):
     """A platform alert that fires now, or whose last episode ended within a day."""
 
-    code: PlatformAlertCode
     status: PlatformAlertStatus
     severity: IncidentSeverity
     summary: AlertRuleSummary
@@ -189,6 +188,19 @@ class AlertStateView(ImmutableDTO):
     notification_count: NotificationCount
     resolved_at: Microseconds | None = None
     runbook: AlertRunbookPath
+
+
+class AlertStateView(AlertStateDetails):
+    """An alert from the original, closed vocabulary of the v1 dashboard."""
+
+    code: AdminAlertCodeV1
+
+
+class SystemAlerts(ImmutableDTO):
+    """The two alert channels computed together for the same observation window."""
+
+    alerts: list[AlertStateView]
+    document_extraction_alert: AlertStateDetails | None
 
 
 class AdminSystemView(ImmutableDTO):
@@ -214,3 +226,4 @@ class AdminSystemView(ImmutableDTO):
     last_restore_drill: MaintenanceRunView | None = None
     is_backup_overdue: IsBackupOverdue
     alerts: list[AlertStateView]
+    document_extraction_alert: AlertStateDetails | None = None

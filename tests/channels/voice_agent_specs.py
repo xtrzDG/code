@@ -88,7 +88,7 @@ def build_spec(
             )
             for tag in languages
         ],
-        llm_model=VoiceAgentLlmId("gemini-2.5-flash"),
+        llm_model=VoiceAgentLlmId("gemini-3.5-flash"),
         temperature=VoiceAgentTemperature(0.2),
         asr_keywords=[AsrKeyword("Funicular VR"), AsrKeyword("VR arena 2")],
         turn_timeout_seconds=VoiceTurnTimeoutSeconds(8),

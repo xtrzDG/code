@@ -114,13 +114,12 @@ def test_a_trial_setup_fee_page_paid_after_a_switch_to_annual_starts_no_charges(
         world, "checkout.session.completed", "evt_test_0700", stripe_session(page)
     )
 
-    # The annual price includes the fee the switch voided: the money for it
-    # is owed back, and the page's monthly charges at the old price never
-    # run.
-    assert receipt.outcome is PaymentWebhookOutcome.REFUND_DUE
+    # The assisted setup fee is due on either cadence. Only that one-time
+    # charge is settled; the old monthly schedule is stopped.
+    assert receipt.outcome is PaymentWebhookOutcome.APPLIED
     assert [
         invoice.status for invoice in world.testbed.invoices(world.business.id)
-    ] == [InvoiceStatus.VOID]
+    ] == [InvoiceStatus.PAID]
     assert world.testbed.stripe.cancelled_subscriptions == ["sub_test_0001"]
     annual = world.testbed.subscription(world.business.id)
     assert annual.billing_period is BillingPeriod.ANNUAL
@@ -129,7 +128,7 @@ def test_a_trial_setup_fee_page_paid_after_a_switch_to_annual_starts_no_charges(
     assert not payment_method(world).has_auto_debit
     stored = reload(world, page)
     assert stored.status is PaymentStatus.APPROVED
-    assert stored.is_initial_payment_settled and stored.is_refund_due
+    assert stored.is_initial_payment_settled and not stored.is_refund_due
     assert stored.sealed_card_token is None
 
     # Had Stripe charged it all the same, the money would be owed back.
@@ -145,7 +144,7 @@ def test_a_bill_page_paid_after_the_running_charges_renewed_starts_none() -> Non
     [running] = world.payment_order_repo.list_by_business(business.id)
     first = world.current(business)
     world.record_usage(
-        business.id, UsageKind.VOICE_SECONDS, 500 * 60, occurred_at=first.period_start
+        business.id, UsageKind.VOICE_SECONDS, 2700 * 60, occurred_at=first.period_start
     )
     world.clock.move_to(first.period_end)
     assert renew(world, running, payment_id=2) is PaymentWebhookOutcome.APPLIED

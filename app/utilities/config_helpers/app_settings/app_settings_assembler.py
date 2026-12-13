@@ -11,6 +11,9 @@ from collections.abc import Mapping
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.environment import DeploymentEnvironment
 from app.schemas.typings.platform.strings import DatabaseUrl
+from app.utilities.config_helpers.app_settings.accounting_mail_settings_section import (
+    read_accounting_mail,
+)
 from app.utilities.config_helpers.app_settings.backup_settings_section import (
     read_backup_settings,
 )
@@ -202,6 +205,7 @@ def assemble_app_settings(environment_variables: Mapping[str, str]) -> AppSettin
         ),
         **read_backup_settings(environment_variables),
         **read_media_settings(environment_variables),
+        accounting_mail=read_accounting_mail(environment_variables),
         **read_embedding_settings(environment_variables),
         **read_reply_speed_settings(environment_variables, llm_provider),
         **read_reply_safety_settings(environment_variables, llm_provider),

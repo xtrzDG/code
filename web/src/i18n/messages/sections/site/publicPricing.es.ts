@@ -4,6 +4,26 @@ import type { Translation } from "../../../translate";
 import type { publicPricingEn } from "./publicPricing.en";
 
 export const publicPricingEs: Translation<typeof publicPricingEn> = {
+  volume: {
+    title: "¿Necesitas otro volumen? Crea tu plan",
+    name: "Volumen personalizado",
+    daily: "Un día típico × 30 días",
+    exact: "Volumen mensual",
+    direct: "Indicar totales mensuales",
+    estimate: "Estimar por día",
+    calls: "Llamadas al día",
+    length: "Minutos por llamada",
+    chats: "Chats al día",
+    minutes: "Minutos al mes",
+    dialogs: "Chats al mes",
+    amount: "{price} al mes",
+    included: "{minutes} min · {dialogs} chats · {rate} por minuto adicional",
+    contact: "Contáctanos",
+    required: "Usa números enteros e indica al menos un minuto o un chat.",
+    large: "Para este volumen acordaremos el precio contigo.",
+    current: "Plan actual",
+    start: "Crear una cuenta",
+  },
   converted: "{price} al mes en tu moneda",
   billedIn: "Los planes para este país se facturan en {currency}.",
   conversionNote: "Los importes con ≈ son solo orientativos: convertidos desde euros según {source}, a fecha del {date}; pagas en euros.",

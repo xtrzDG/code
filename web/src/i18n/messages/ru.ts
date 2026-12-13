@@ -1,4 +1,5 @@
 import type { Messages } from "../translate";
+import { documentsRu } from "./sections/documents/ru";
 import { insightsRu } from "./sections/insights";
 import { contentRu } from "./sections/content";
 import { workspaceRu } from "./sections/workspace";
@@ -78,6 +79,7 @@ export const ru: Messages = {
     methodEmail: "Эл. почта",
     country: "Страна",
     phone: "Номер телефона",
+    phoneWithCountry: "Выберите страну или введите полный номер с международным кодом.",
     phonePlaceholder: "Номер без кода страны",
     phoneHint: "Подойдёт любой формат: с +{code} или без.",
     email: "Эл. почта",
@@ -201,6 +203,7 @@ export const ru: Messages = {
   ...setupFlowRu,
   ...assistantFlowRu,
   ...securityFlowRu,
+  ...documentsRu,
   ...helpRu,
   ...siteRu,
   ...customersSectionRu,

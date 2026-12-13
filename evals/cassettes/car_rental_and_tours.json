@@ -1466,31 +1466,6 @@
   },
   {
    "request": {
-    "request_digest": "1939797810b9d0ce0797310a4d290fb6d5bd9900ce6e2680afd267b5fa2887a3",
-    "model_id": "scripted",
-    "instruction_digest": "dc89b8c5814586c3dd1c139d4c9dd68a2bc4d84043e12b5cffc3dad6fda9d473",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "45415dba0ec052af44d46ab7c051b6a20b3e217d4c9c222536f4e99a8840c6e2",
-    "transcript_tail": "{\"content\": [{\"text\": \"მზადაა! თქვენი ჯავშანი ახლა ოთხშაბათს, 7 ოქტომბერს, 09:00-ზეა.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "1a3d3393af9fbf5ea9401e7ad2e07ae7bcdfd497c1381b15876eef241e20a767",
     "model_id": "scripted",
     "instruction_digest": "51be3b7ed3ff92be98f1b4da8b0f4bb1cdba5ab60a35e4f9be7eae321442f10d",
@@ -3145,31 +3120,6 @@
   },
   {
    "request": {
-    "request_digest": "448f7175c71ddb2897aa1002d703656ec6eb7f534bf52c457cf131a258bbb663",
-    "model_id": "scripted",
-    "instruction_digest": "352a74d7a2b6c64d9ea7e91f13267ff60bc107791aacc3a2442a473c385a0e61",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "78ced2aa12256547b0860a8f0120735c9cab08057ad4905a34aa69abc0e61b4c",
-    "transcript_tail": "{\"content\": [{\"text\": \"Done, Emma! You are booked for Thursday at 09:00. See you!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "4508e527cf5695b0328d76e86b1d412598916955ea2626aa77ac926a4550779a",
     "model_id": "scripted",
     "instruction_digest": "916f681c6e3520f882b57c3c069ececaaf9a9695d4647246790f410469da7c32",
@@ -3601,31 +3551,6 @@
   },
   {
    "request": {
-    "request_digest": "4e38f4483490d999475cc32b05941e79c0fd6739075a19e91e29b8b1dc788a6f",
-    "model_id": "scripted",
-    "instruction_digest": "ec0ce5cf333f7c98baac3c24ba107bc96311c53f886a3ae1077c5a0a6b858cbf",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "b0e2e20f92feafb093af4bbf420c066dc1c7fbd135e1338cadc473f7585c5d26",
-    "transcript_tail": "{\"content\": [{\"text\": \"მზადაა, ნინო! ჯავშანი გაფორმდა ხუთშაბათს, 09:00-ზე. გელოდებით!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "4ef460406944c828d318d1495d62cc42d2cfbd351c1d0a99751189fbeeb5a523",
     "model_id": "scripted",
     "instruction_digest": "eccee36620aa31652a60beef3404eb2fc50baefe4a5d0bb9b4f045718d31cb1a",
@@ -3666,6 +3591,31 @@
       "text": "Le nostre guide parlano inglese, russo e georgiano: l'italiano non è tra le lingue dei tour.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Le nostre guide parlano inglese, russo e georgiano: l'italiano non è tra le lingue dei tour.\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "5076230066751c568f1f2bf26a7dc6a9db5aaf46f8826ffa293fb715fd190eab",
+    "model_id": "scripted",
+    "instruction_digest": "db2fd4c62ca34dfae123976aca25de6e41d30a6d5bf438ef7f2a11b7c700af64",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "7a58ed194b8c3e91a833e60f765fc7b48e7c0871972af2ff9b2562a8a8b7f759",
+    "transcript_tail": "{\"content\": [{\"text\": \"Confirmed · Wed, Oct 7, 2026 · 9:00 AM · Guests: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -4256,6 +4206,31 @@
   },
   {
    "request": {
+    "request_digest": "602cdb253f3d03daaf971f2e819bafa3af5f0e767cb701bcd29dbef19a76139f",
+    "model_id": "scripted",
+    "instruction_digest": "a5421441284336302576dfb7583447ea8374c4be0424cf693fc9355445041125",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "032d59d05424c7566e119d3fb828e2db040fa781d6467d59bd960f622171bc70",
+    "transcript_tail": "{\"content\": [{\"text\": \"Бронь подтверждена · чт, 8 окт. 2026 г. · 09:00 · Гостей: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "61561afe720b35664ae0a05720644b76f9eb07009a09621953cee0d7dd711ea8",
     "model_id": "scripted",
     "instruction_digest": "fd7d4064819245b99212b4136cf25b59f91f69d6a57059e15e5d5f3ff94fdc19",
@@ -4452,6 +4427,31 @@
       "text": "What do I need to bring to rent a car?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"What do I need to bring to rent a car?\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "651a5366e86177385ff4e8d4e04e2d5e248e0b25b9ec195efebf11ec345bc2fa",
+    "model_id": "scripted",
+    "instruction_digest": "352a74d7a2b6c64d9ea7e91f13267ff60bc107791aacc3a2442a473c385a0e61",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "3927b6a301357f1b8243721b49368a2ed22969b7accdeba6dfad0738eaf3144a",
+    "transcript_tail": "{\"content\": [{\"text\": \"Confirmed · Thu, Oct 8, 2026 · 9:00 AM · Guests: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -5491,31 +5491,6 @@
   },
   {
    "request": {
-    "request_digest": "7e00b9dc24c61b76f7261c6660f8406bbfe5d66b2f3ea90a3cb8126ace639a52",
-    "model_id": "scripted",
-    "instruction_digest": "a5421441284336302576dfb7583447ea8374c4be0424cf693fc9355445041125",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "d0e6910bb9c9e63fbcbab2cf0905c951e76c77b7a395f3c20811619b6e4f1930",
-    "transcript_tail": "{\"content\": [{\"text\": \"Готово, Анна! Вы записаны на четверг, 09:00. Ждём вас!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "7e0adaac03e65f8eab4e76baa4f67a458e8d5fa32bf25976d3bffc9a6ef553d7",
     "model_id": "scripted",
     "instruction_digest": "916f681c6e3520f882b57c3c069ececaaf9a9695d4647246790f410469da7c32",
@@ -5930,31 +5905,6 @@
       "text": "Quante persone ci stanno nell'auto economica?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Quante persone ci stanno nell'auto economica?\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "8843d9b3f49a5f005c031d9301f364e185ac9b1a708508b01db2623ecc3f81e8",
-    "model_id": "scripted",
-    "instruction_digest": "db2fd4c62ca34dfae123976aca25de6e41d30a6d5bf438ef7f2a11b7c700af64",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "e38f41ad05449c7d9ae7f81957b8dd289138474e9d7d595d5d153caf93e47d32",
-    "transcript_tail": "{\"content\": [{\"text\": \"Done! Your booking is now on Wednesday, 7 October at 09:00.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -6423,31 +6373,6 @@
       "text": "Sì, un deposito di 300 GEL, che viene restituito con l'auto.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Sì, un deposito di 300 GEL, che viene restituito con l'auto.\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "9a2682a570ad2dcdbe0173d00672eedecca53426c695b244d5b708ddeb84b826",
-    "model_id": "scripted",
-    "instruction_digest": "d3a218e35a9c649232305469ad29fe5a91b8a9e332cef2f91e41aa81486d9006",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "ea46573e7e366d7c18df90f0dfee7f27e23448dd7987418eb522f346813235c3",
-    "transcript_tail": "{\"content\": [{\"text\": \"Готово! Ваша бронь теперь в среду, 7 октября, в 09:00.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -7163,6 +7088,31 @@
   },
   {
    "request": {
+    "request_digest": "ac6d9326af2554e9fe77afc29737f9e898659536069fdd142808b5da3b1b7292",
+    "model_id": "scripted",
+    "instruction_digest": "dc89b8c5814586c3dd1c139d4c9dd68a2bc4d84043e12b5cffc3dad6fda9d473",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "37ac733adf30b5359abac8887eb20727d28bd13802305396073ddaeaab0b5be1",
+    "transcript_tail": "{\"content\": [{\"text\": \"ჯავშანი დადასტურებულია · ოთხ, 7 ოქტ. 2026 · 09:00 · სტუმრები: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "ada530ff0e45a8dae29b27e7980a4f3625bf0c9f7b67fee0c6b040306ffa27b0",
     "model_id": "scripted",
     "instruction_digest": "fcbfee31f899d269f959e1bc2329ddf93c913f7e39c0f723d131490294eb6ddd",
@@ -7356,6 +7306,31 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "702deb62621a68ed0d8323c782664a423bde446ade51a6b75fe7569fd13fe038",
     "transcript_tail": "{\"content\": [{\"text\": \"Buongiorno! Sono l'assistente IA di Kartli Cars & Tours.\\nNo, non è possibile: le nostre auto si guidano solo in Georgia.\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "b466fa043bca5d5f0d9cc043d6c419546b6f9b638c86d127f97c3cf4fa2c7271",
+    "model_id": "scripted",
+    "instruction_digest": "ec0ce5cf333f7c98baac3c24ba107bc96311c53f886a3ae1077c5a0a6b858cbf",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "53f4097621f9944a199348fa8517995579e7d42f62c63b8b46ff50832511552c",
+    "transcript_tail": "{\"content\": [{\"text\": \"ჯავშანი დადასტურებულია · ხუთ, 8 ოქტ. 2026 · 09:00 · სტუმრები: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {
@@ -8616,6 +8591,31 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "cbe1c23c1ddc3a0f7d48f671021e4f28d3f738a207e540b9d7538dd0911c5d53",
     "transcript_tail": "{\"content\": [{\"text\": \"Buongiorno! Sono l'assistente IA di Kartli Cars & Tours.\\nNon lo so ancora, quindi ho inoltrato la sua domanda al team. Posso aiutarla con altro?\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "d4548efa0fcca362c7252a8bf6175efc7552154e630767a325daeb31148cfe60",
+    "model_id": "scripted",
+    "instruction_digest": "d3a218e35a9c649232305469ad29fe5a91b8a9e332cef2f91e41aa81486d9006",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "7a45ad08a6688cde7e2e4f1e7c5737b337a5cec7c8f7d24f05faa68b723b14cf",
+    "transcript_tail": "{\"content\": [{\"text\": \"Бронь подтверждена · ср, 7 окт. 2026 г. · 09:00 · Гостей: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {

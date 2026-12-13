@@ -233,6 +233,8 @@ class ConversationFeedUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[CorrectAnswerCommand, AnswerCorrectionResult]
     ] = Factory(
         CorrectAnswerUseCase,
+        business_repo=repositories.business_repo,
+        offer_price_locks=registries.offer_price_locks,
         authorize_business_access=account_use_cases.authorize_business_access_use_case,
         conversation_repo=repositories.conversation_repo,
         conversation_review_repo=repositories.conversation_repo,

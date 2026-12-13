@@ -23,10 +23,15 @@ function streamOf(...chunks: string[]): ReadableStream<Uint8Array> {
 }
 
 describe("BFF body limits", () => {
-  it("gives the menu import room for a 15 MB file and everything else 256 KB", () => {
+  it("gives the menu import room for a 15 MB file and keeps small forms at 256 KB", () => {
     expect(bodyLimitFor("/v1/businesses/biz_1/knowledge/import")).toBe(MENU_IMPORT_BODY_LIMIT_BYTES);
     expect(bodyLimitFor("/v1/businesses/biz_1/knowledge/import/confirm")).toBe(DEFAULT_BODY_LIMIT_BYTES);
     expect(bodyLimitFor("/v1/businesses/biz_1/profile")).toBe(DEFAULT_BODY_LIMIT_BYTES);
+  });
+
+  it("allows a 5 MiB original in base64 only on the document upload route", () => {
+    expect(bodyLimitFor("/v1/businesses/biz_1/documents")).toBe(7 * 1024 * 1024);
+    expect(bodyLimitFor("/v1/businesses/biz_1/documents/doc_1/answer")).toBe(DEFAULT_BODY_LIMIT_BYTES);
   });
 
   it("refuses a declared length over the limit", () => {

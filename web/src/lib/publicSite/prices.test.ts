@@ -79,6 +79,27 @@ describe("plan price lines", () => {
     expect(Object.values(lines).join(" ")).not.toMatch(/\$1,145\.97|\$112\.35/);
   });
 
+  it("shows every fixed US Small price without an FX estimate", () => {
+    const lines = planPriceLines(quote({
+      monthly_price: money(14900, "EUR"),
+      local_monthly_price: money(15900, "USD"),
+      local_annual_price: money(162180, "USD"),
+      local_setup_fee: money(6900, "USD"),
+      local_overage_price_per_minute: money(35, "USD"),
+      local_additional_location_price: money(14900, "USD"),
+    }), "en");
+
+    expect(lines).toEqual({
+      monthly: "$159",
+      annual: "$1,621.80",
+      setupFee: "$69",
+      overage: "$0.35",
+      additionalLocation: "$149",
+      currency: "USD",
+      secondary: { kind: "euros", text: "€149" },
+    });
+  });
+
   it("shows the price book's own amount first and the euros beside it", () => {
     const lines = planPriceLines(
       quote({

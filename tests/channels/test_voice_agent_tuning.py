@@ -53,10 +53,10 @@ def test_model_temperature_keywords_and_turn_timeout_are_written() -> None:
     config = created_agent()["conversation_config"]
 
     prompt = config["agent"]["prompt"]
-    assert prompt["llm"] == "gemini-2.5-flash"
+    assert prompt["llm"] == "gemini-3.5-flash"
     assert prompt["temperature"] == 0.2
-    # A caller hears every second the model thinks: thinking is off.
-    assert prompt["thinking_budget"] == 0
+    assert prompt["reasoning_effort"] == "minimal"
+    assert "thinking_budget" not in prompt
     assert config["asr"] == {
         "quality": "high",
         "keywords": ["Funicular VR", "VR arena 2"],
@@ -103,7 +103,7 @@ def test_a_language_without_its_own_voice_falls_back() -> None:
 
 def test_the_tuning_variables_are_read_and_checked() -> None:
     defaults = read_voice_agent_settings({})["voice_agents"]
-    assert str(defaults.llm_model) == "gemini-2.5-flash"
+    assert str(defaults.llm_model) == "gemini-3.5-flash"
     assert defaults.are_checks_enabled is True
 
     tuned = read_voice_agent_settings(
@@ -134,6 +134,14 @@ def test_a_wrong_tuning_value_names_its_variable(name: str, value: str) -> None:
         read_voice_agent_settings({name: value})
 
 
+@pytest.mark.parametrize("model", ["gemini-2.5-flash", "gemini-2.5-flash-lite"])
+def test_legacy_flash_overrides_keep_their_supported_budget(model: str) -> None:
+    spec = build_spec().model_copy(update={"llm_model": VoiceAgentLlmId(model)})
+    prompt = created_agent(spec)["conversation_config"]["agent"]["prompt"]
+    assert prompt["thinking_budget"] == 0
+    assert "reasoning_effort" not in prompt
+
+
 def test_a_model_that_cannot_turn_thinking_off_gets_no_budget() -> None:
     spec = build_spec().model_copy(
         update={"llm_model": VoiceAgentLlmId("gpt-4.1-mini")}
@@ -147,15 +155,16 @@ def test_a_model_that_cannot_turn_thinking_off_gets_no_budget() -> None:
 def test_a_late_answer_gets_a_filler_in_the_callers_language() -> None:
     config = created_agent()["conversation_config"]
 
-    # Two seconds without an answer: a short phrase of the default
+    # At 800 ms without an answer: a short phrase of the default
     # language (Georgian), another one at random the next time.
     assert config["turn"]["soft_timeout_config"] == {
-        "timeout_seconds": 2.0,
+        "timeout_seconds": 0.8,
         "message": "ერთი წუთით…",
         "additional_soft_timeout_messages": ["ახლავე ვნახავ…"],
         "randomize_fillers": True,
-        "max_soft_timeouts_per_generation": 2,
+        "max_soft_timeouts_per_generation": 1,
         "use_llm_generated_message": False,
+        "disable_until_first_user_message": True,
     }
     # A caller who speaks English hears English ones.
     presets = config["language_presets"]
@@ -208,6 +217,7 @@ def test_tools_that_take_time_are_announced_before_they_run() -> None:
     assert lookup["pre_tool_speech"] == "force"
     assert lookup["execution_mode"] == "immediate"
     assert lookup["tool_call_sound"] == "typing"
+    assert lookup["tool_call_sound_behavior"] == "always"
     # A handoff the platform may hold back is left to the model.
     assert handoff["pre_tool_speech"] == "auto"
     assert "tool_call_sound" not in handoff
@@ -246,3 +256,29 @@ def test_every_language_preset_has_a_greeting_a_voice_and_fillers(
         assert overrides["tts"] == voice_of(code)
         assert overrides["turn"]["soft_timeout_config"]["message"]
     assert presets["en"]["overrides"]["tts"]["model_id"] == str(ENGLISH_FLASH_MODEL)
+
+
+def test_quick_turn_detection_preserves_time_to_spell_and_greeting() -> None:
+    config = created_agent()["conversation_config"]
+    turn = config["turn"]
+    assert turn["turn_eagerness"] == "eager"
+    assert turn["spelling_patience"] == "auto"
+    assert turn["turn_timeout"] == 8
+    assert turn["silence_end_call_timeout"] == 30
+    assert config["agent"]["first_message"]
+    assert "initial_wait_time" not in turn
+    assert "speculative_turn" not in turn
+
+
+@pytest.mark.parametrize("model", ["gemini-3.5-flash", "gemini-3.5-flash-lite"])
+def test_successor_flash_models_get_low_reasoning_and_french_flash(model: str) -> None:
+    spec = build_spec(languages=("en", "fr")).model_copy(
+        update={"llm_model": VoiceAgentLlmId(model)}
+    )
+    config = created_agent(spec)["conversation_config"]
+    prompt = config["agent"]["prompt"]
+    assert prompt["llm"] == model and prompt["reasoning_effort"] == "minimal"
+    assert "thinking_budget" not in prompt
+    french = config["language_presets"]["fr"]["overrides"]
+    assert french["tts"]["model_id"] == str(FLASH_MODEL)
+    assert french["turn"]["soft_timeout_config"]["message"] == "Je vérifie…"

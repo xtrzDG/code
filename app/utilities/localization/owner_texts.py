@@ -143,7 +143,11 @@ def filled_owner_text(
     language (a carrier's name); the others stay for the later rendering.
     """
 
-    text: LocalizedText = owner_text(key, catalog)
+    return fill_localized_text(owner_text(key, catalog), **values)
+
+
+def fill_localized_text(text: LocalizedText, **values: str) -> LocalizedText:
+    """Fill corresponding placeholders in each language of a catalog template."""
     filled: dict[LanguageTag, LocalizedTextValue] = {}
     for language, template in text.values.items():
         value: str = str(template)

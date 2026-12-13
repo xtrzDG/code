@@ -121,3 +121,18 @@ def test_phone_links_open_the_telegram_bot_not_the_widget_demo_page(
     ]
     assert [link["is_answering"] for link in after["phone_test_links"]] == [True]
     assert "/widget/demo" not in str(after)
+
+
+def test_retrying_a_preview_returns_the_reply_without_another_model_turn(
+    workshop: Workshop,
+) -> None:
+    assistant = create_assistant(workshop)
+    fill_profile(workshop, assistant)
+    headers = {**assistant.headers, "Idempotency-Key": "first-answer-chat"}
+    first = send_test_message(workshop, assistant, headers=headers)
+    assert first.status_code == 200 and first.json()["text"]
+    turns = len(workshop.llm.requests)
+    replay = send_test_message(workshop, assistant, headers=headers)
+    assert replay.status_code == 200 and replay.headers["Idempotent-Replayed"] == "true"
+    assert replay.json() == first.json()
+    assert turns > 0 and len(workshop.llm.requests) == turns

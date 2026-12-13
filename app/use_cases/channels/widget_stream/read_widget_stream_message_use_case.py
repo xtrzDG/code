@@ -71,6 +71,7 @@ class ReadWidgetStreamMessageUseCase(
         return WidgetStreamMessageView(
             message_id=message.id,
             author=message.author,
+            language=message.language,
             text=message.text if is_cleared_draft(message) else None,
             direction=self._direction(message),
         )

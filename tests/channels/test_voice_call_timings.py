@@ -107,3 +107,45 @@ def test_only_plain_platform_ids_reach_the_line() -> None:
         )
         == {}
     )
+
+
+def test_measured_audio_latency_excludes_missing_times_and_silent_tool_lines() -> None:
+    def turn(seconds: float) -> dict[str, object]:
+        return {
+            "role": "agent",
+            "conversation_turn_metrics": {
+                "metrics": {"convai_ttf_audio_since_silence": {"elapsed_time": seconds}}
+            },
+        }
+
+    items: list[dict[str, object]] = [
+        {"role": "agent", "time_in_call_secs": 0, "message": None},
+        {"role": "agent", "time_in_call_secs": 1, "message": "Hello"},
+        {"role": "user", "time_in_call_secs": 3},
+        turn(0.7),
+        turn(1.0),
+        turn(1.6),
+        turn(float("nan")),
+        turn(-2),
+    ]
+    fields = elevenlabs_call_timings.audible_response_timings(items)
+    assert fields == {
+        "first_agent_line_s": 1,
+        "speech_to_audio_turns": 3,
+        "speech_to_audio_over_1s": 1,
+        "speech_to_audio_p50_ms": 1000,
+        "speech_to_audio_p95_ms": 1600,
+    }
+    assert elevenlabs_call_timings.audible_response_timings([]) == {
+        "speech_to_audio_turns": 0
+    }
+
+
+def test_missing_greeting_offset_is_not_filled_from_a_later_answer() -> None:
+    fields = elevenlabs_call_timings.audible_response_timings(
+        [
+            {"role": "agent", "message": "Welcome"},
+            {"role": "agent", "message": "What time?", "time_in_call_secs": 7},
+        ]
+    )
+    assert "first_agent_line_s" not in fields

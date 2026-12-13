@@ -27,6 +27,7 @@ from app.schemas.typings.assistants.prefixed_id import AssistantVersionId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from tests.assembly.fake_voice_checks import booking_call
 from tests.assembly.georgian_restaurant_seed import seed_georgian_restaurant
+from tests.assembly.legacy_chat import legacy_chat
 from tests.assembly.publish_helpers import reason_codes
 from tests.assembly.testbed import AssemblyTestbed
 
@@ -144,8 +145,9 @@ def test_without_voice_checks_a_voice_version_is_tested_in_chat_only(
     assert phone_results(testbed, business.id, version.id) == []
 
 
-def test_a_chat_version_gets_no_voice_checks() -> None:
+def test_a_chat_version_gets_no_voice_checks(monkeypatch: pytest.MonkeyPatch) -> None:
     testbed = voice_ready()
+    legacy_chat(testbed, monkeypatch)
     business = seed_georgian_restaurant(testbed, PlanKey.CHAT)
 
     testbed.assemble(business.id, run_autotests=True)

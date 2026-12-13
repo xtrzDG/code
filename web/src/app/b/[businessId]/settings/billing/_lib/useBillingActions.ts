@@ -16,6 +16,7 @@ import { businessPath } from "@/lib/navigation";
 
 import type { PlanChoice } from "../_components/PlansSection";
 import { checkoutReturnUrl, type BillingOverview, type BillingPeriod, type CheckoutSession } from "./billing";
+import { rememberCheckout } from "./checkoutReturn";
 import { DEFAULT_SETUP_OPTION, type SetupOption } from "./setupOptions";
 
 /**
@@ -28,7 +29,7 @@ export function useBillingActions(overview: Query<BillingOverview>) {
   const { t, locale } = useI18n();
   const toast = useToast();
   const router = useRouter();
-  const { business } = useBusiness();
+  const { business, me } = useBusiness();
   const [choice, setChoice] = useState<PlanChoice | null>(null);
   const [setupOption, setSetupOption] = useState<SetupOption>(DEFAULT_SETUP_OPTION);
   const [isCancelling, setCancelling] = useState(false);
@@ -61,17 +62,19 @@ export function useBillingActions(overview: Query<BillingOverview>) {
     if (!choice) {
       return;
     }
-    const body = { plan_key: choice.quote.plan_key, billing_period: choice.period };
+    const body = {
+      plan_key: choice.quote.plan_key, billing_period: choice.period,
+      ...(choice.custom ? { custom_volume: choice.custom } : {}),
+    };
     if (choice.action === "subscribe") {
       setSubscribing(true);
       try {
-        const session = await openPaymentPage((returnUrl) =>
+        await openPaymentPage((returnUrl) =>
           api.POST("/v1/businesses/{business_id}/billing/subscribe", {
             params: pathParams,
             body: { ...body, setup_option: setupOption, ...(returnUrl ? { return_url: returnUrl } : {}) },
           }),
         );
-        window.location.assign(session.checkout_url);
       } catch (caught) {
         setSubscribing(false);
         setDialogError(toApiError(caught));
@@ -97,28 +100,30 @@ export function useBillingActions(overview: Query<BillingOverview>) {
    */
   const openPaymentPage = async (
     request: (returnUrl: string | null) => Promise<ApiResult<CheckoutSession>>,
-  ): Promise<CheckoutSession> => {
+  ): Promise<void> => {
     const returnUrl = checkoutReturnUrl(window.location.origin, businessPath(business.id, "settings/billing"));
+    let session: CheckoutSession;
     try {
-      return await unwrap(request(returnUrl));
+      session = await unwrap(request(returnUrl));
     } catch (caught) {
       if (toApiError(caught).code !== "validation_failed") {
         throw caught;
       }
-      return await unwrap(request(null));
+      session = await unwrap(request(null));
     }
+    rememberCheckout({ businessId: business.id, ownerId: me.user.id }, session.invoice_ids);
+    window.location.assign(session.checkout_url);
   };
 
   const onPay = async () => {
     setPaying(true);
     try {
-      const session = await openPaymentPage((returnUrl) =>
+      await openPaymentPage((returnUrl) =>
         api.POST("/v1/businesses/{business_id}/billing/checkout", {
           params: pathParams,
           body: returnUrl ? { return_url: returnUrl } : {},
         }),
       );
-      window.location.assign(session.checkout_url);
     } catch (caught) {
       setPaying(false);
       toast.error(caught, { conflict: "billing.errors.nothingToPay", not_found: "billing.errors.noSubscription" });

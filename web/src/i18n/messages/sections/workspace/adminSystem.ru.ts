@@ -49,6 +49,7 @@ export const adminSystemRu: Translation<typeof adminSystemEn> = {
       dead_jobs: "Мёртвые задачи",
       inbound_backlog: "Сообщения клиентов ждут обработки",
       outbound_failures: "Сбои доставки",
+      document_extraction_unavailable: "Распознавание документов недоступно",
       llm_errors: "Ошибки модели",
       handoff_spike: "Всплеск передач человеку",
       tool_errors: "Ошибки инструментов",

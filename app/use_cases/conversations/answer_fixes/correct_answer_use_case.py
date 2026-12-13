@@ -1,6 +1,8 @@
 from typed_time_provider import Microseconds, WallClock
 
+from app.contracts.operations import BusinessLockRegistryContract
 from app.contracts.registries import NicheTemplateRegistryContract
+from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.repositories.conversation_repositories import (
     ConversationRepoContract,
     MessageRepoContract,
@@ -33,6 +35,9 @@ from app.use_cases.conversations.answer_fixes.answer_messages import (
     find_question,
     load_answer,
 )
+from app.use_cases.shared.business_access import require_business
+from app.use_cases.shared.offer_price_edits import save_prepared_offer
+from app.utilities.knowledge.offer_prices import drafted_item, stage_price
 
 
 class CorrectAnswerUseCase(
@@ -58,6 +63,8 @@ class CorrectAnswerUseCase(
 
     def __init__(
         self,
+        business_repo: BusinessRepoContract,
+        offer_price_locks: BusinessLockRegistryContract,
         authorize_business_access: UseCaseContract[
             BusinessAccessRequest, BusinessDocument
         ],
@@ -68,6 +75,8 @@ class CorrectAnswerUseCase(
         niche_template_registry: NicheTemplateRegistryContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._business_repo = business_repo
+        self._offer_price_locks = offer_price_locks
         self._authorize_business_access: UseCaseContract[
             BusinessAccessRequest, BusinessDocument
         ] = authorize_business_access
@@ -83,13 +92,20 @@ class CorrectAnswerUseCase(
         self._wall_clock: WallClock[Microseconds] = wall_clock
 
     def run(self, input_data: CorrectAnswerCommand) -> AnswerCorrectionResult:
-        business: BusinessDocument = self._authorize_business_access.run(
+        self._authorize_business_access.run(
             BusinessAccessRequest(
                 user_id=input_data.user_id,
                 business_id=input_data.business_id,
                 required_role=BusinessMemberRole.OWNER,
             )
         )
+        with self._offer_price_locks.lock_for(input_data.business_id):
+            business = require_business(self._business_repo, input_data.business_id)
+            return self._save(input_data, business)
+
+    def _save(
+        self, input_data: CorrectAnswerCommand, business: BusinessDocument
+    ) -> AnswerCorrectionResult:
         conversation, answer = load_answer(
             self._conversation_repo,
             self._message_repo,
@@ -129,13 +145,22 @@ class CorrectAnswerUseCase(
                 now,
             )
         )
-        item = item.model_copy(update={"correction_of": answer.id})
-        self._knowledge_item_repo.save(item)
+        stages_price = (
+            request.scope is AnswerCorrectionScope.PRICE
+            and business.published_assistant_version_id is not None
+        )
+        if stages_price:
+            item = stage_price(item, target)
+        item = save_prepared_offer(
+            self._knowledge_item_repo,
+            item.model_copy(update={"correction_of": answer.id}),
+            stage_existing=stages_price and not is_new,
+        )
         self._conversation_review_repo.mark_improved(business.id, conversation.id, now)
         return AnswerCorrectionResult(
             conversation_id=conversation.id,
             message_id=answer.id,
-            item=to_fact_view(item),
+            item=to_fact_view(drafted_item(item)),
             is_new=is_new,
             question=request.question or item.title,
             language=language,

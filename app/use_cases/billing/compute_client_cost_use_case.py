@@ -37,6 +37,7 @@ from app.schemas.typings.billing.integers import MarginAmountMinor
 from app.schemas.typings.conversations.prefixed_id import ConversationId
 from app.schemas.typings.localization.constrained_strings import CurrencyCode
 from app.use_cases.shared.billing_records import find_current_subscription
+from app.use_cases.shared.custom_volume import planned_volume_cost
 from app.utilities.billing.client_cost_math import (
     LLM_USAGE_KINDS,
     MICRO_UNITS_PER_UNIT,
@@ -166,7 +167,13 @@ class ComputeClientCostUseCase(UseCaseContract[ClientCostQuery, ClientCostReport
             margin=margin,
             margin_percent=margin_percent,
             exchange_rate=exchange_rate,
-            planned_monthly_provider_cost=PLANNED_MONTHLY_PROVIDER_COSTS.get(plan_key),
+            planned_monthly_provider_cost=(
+                planned_volume_cost(
+                    subscription.custom_volume, subscription.currency_code
+                )
+                if subscription is not None and subscription.custom_volume is not None
+                else PLANNED_MONTHLY_PROVIDER_COSTS.get(plan_key)
+            ),
         )
 
     def _reconcile_llm_cost(

@@ -66,15 +66,29 @@ for (const [locale, messages] of Object.entries(LANGUAGES)) {
     await expect(sheet.getByText(title, { exact: false })).toBeVisible();
 
     // The launch's stages, then customers get the new price.
-    await sheet.getByRole("button", { name: messages.applyChanges.sheet.apply }).click();
-    await expect(sheet.getByText(messages.applyChanges.sheet.runningTitle)).toBeVisible();
+    if (locale === "en") {
+      await sheet.getByRole("button", { name: messages.applyChanges.sheet.close, exact: true }).first().click();
+      await page.goto(`/b/${owner.businessId}/assistant`);
+      await banner.getByRole("button", { name: messages.profileEdit.offer.publish }).click();
+    } else {
+      await sheet.getByRole("button", { name: messages.applyChanges.sheet.apply }).click();
+      await expect(sheet.getByText(messages.applyChanges.sheet.runningTitle)).toBeVisible();
+    }
     await expect(banner).toBeHidden({ timeout: 180_000 });
     await expect(sheet).toBeHidden();
     const toast = page.getByRole("status").getByText(new RegExp(`^${escape(lead(messages.applyChanges.done.knows))}.*${escape(title)}`));
     await expect(toast).toBeVisible();
 
-    // Nothing is pending any more: the Assistant's button opens the same sheet, done.
-    await page.getByRole("main").getByRole("button", { name: messages.applyChanges.sheet.apply }).click();
+    // A completed review belongs to Knowledge. Try it only shows publishing while changes are pending.
+    if (locale === "en") {
+      const main = page.getByRole("main");
+      await expect(main.getByRole("button", { name: messages.applyChanges.published })).toHaveCount(0);
+      await expect(main.getByRole("button", { name: messages.profileEdit.offer.publish })).toHaveCount(0);
+      await main.getByRole("link", { name: messages.navigation.pages.assistantKnowledge, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/b/${owner.businessId}/assistant/knowledge$`));
+    }
+    await expect(page.getByRole("main").getByRole("button", { name: messages.applyChanges.sheet.apply })).toHaveCount(0);
+    await page.getByRole("main").getByRole("button", { name: messages.applyChanges.published }).click();
     await expect(sheet.getByText(messages.applyChanges.done.title)).toBeVisible();
     await sheet.getByRole("button", { name: messages.applyChanges.sheet.close, exact: true }).first().click();
     await expect(sheet).toBeHidden();

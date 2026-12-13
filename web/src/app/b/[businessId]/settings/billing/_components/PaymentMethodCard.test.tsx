@@ -34,7 +34,7 @@ const view = (overrides: Partial<PaymentMethodView>): PaymentMethodView => ({
   ...overrides,
 });
 
-function renderCard(view: PaymentMethodView, isPastDue: boolean) {
+function renderCard(view: PaymentMethodView, isPastDue: boolean, hasTrialPrompt = false) {
   const state = {
     method: { data: view, error: null, reload: vi.fn() },
     isOpening: false,
@@ -42,7 +42,7 @@ function renderCard(view: PaymentMethodView, isPastDue: boolean) {
   } as unknown as PaymentMethodState;
   return renderInLocale(
     <BusinessProvider business={business} me={me}>
-      <PaymentMethodCard state={state} canManage isTrial={false} isPastDue={isPastDue} />
+      <PaymentMethodCard state={state} canManage isTrial={false} isPastDue={isPastDue} hasTrialPrompt={hasTrialPrompt} />
     </BusinessProvider>,
   );
 }
@@ -50,6 +50,12 @@ function renderCard(view: PaymentMethodView, isPastDue: boolean) {
 const { t } = textsIn("en");
 
 describe("PaymentMethodCard: a payment that is owed", () => {
+  it("retains payment details but does not repeat the save action in the trial reminder", () => {
+    renderCard(view({ card: null, can_save_card: true, is_trial_card_prompt_due: true }), false, true);
+    expect(screen.getByText(t("billingCard.noCharge"))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t("billingCard.save") })).toBeNull();
+  });
+
   it("asks a past-due Stripe business to pay its bill, with no card button", () => {
     renderCard(view({}), true);
 

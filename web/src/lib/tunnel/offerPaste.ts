@@ -18,9 +18,16 @@ export const MAX_PASTED_LINES = 200;
 
 const MAX_TITLE_LENGTH = 200;
 
-/** Keeps the number of a price cell: digits, separators and grouping ("1 200,50"). */
-function priceText(cell: string): string {
-  return cell.replace(/[^\d.,\s']/g, "").trim();
+/** Strip currency labels around one amount. Keep a range or signed value intact for validation. */
+function priceText(cell: string, currency: string): string {
+  const text = cell.trim();
+  if (!/\d/.test(text)) {
+    return "";
+  }
+  return text.replace(/^[\p{L}\p{Sc}]{1,8}|[\p{L}\p{Sc}]{1,8}$/gu, (label) => {
+    const isCurrency = label.toUpperCase() === currency || /^(?:[A-Z]{1,2})?\p{Sc}$/u.test(label);
+    return isCurrency ? "" : label;
+  }).trim();
 }
 
 /** Minutes from "45", "45 min" or "1:30". */
@@ -43,7 +50,7 @@ function isHeading(cells: readonly string[]): boolean {
  * The items in pasted text, or null when it is a single value (pasted into
  * a field as usual). Empty lines and lines without a name are skipped.
  */
-export function parsePastedOffer(text: string): PastedOffer[] | null {
+export function parsePastedOffer(text: string, currency: string): PastedOffer[] | null {
   const lines = text.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
   if (lines.length < 2 && !text.includes("\t")) {
     return null;
@@ -53,7 +60,7 @@ export function parsePastedOffer(text: string): PastedOffer[] | null {
   const offers = body
     .map(([title = "", price = "", duration = ""]) => ({
       title: title.trim().slice(0, MAX_TITLE_LENGTH),
-      price: priceText(price),
+      price: priceText(price, currency),
       duration: durationText(duration),
     }))
     .filter((offer) => offer.title !== "");

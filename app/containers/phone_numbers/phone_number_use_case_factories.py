@@ -39,6 +39,9 @@ from app.use_cases.channels.phone_numbers import (
 from app.use_cases.channels.phone_numbers import (
     search_phone_numbers_use_case as search,
 )
+from app.use_cases.channels.phone_numbers.enable_phone_answering_use_case import (
+    EnablePhoneAnsweringUseCase,
+)
 
 
 class PhoneNumberUseCaseFactories:
@@ -64,6 +67,26 @@ class PhoneNumberUseCaseFactories:
             phone_number_country_registry=given.phone_number_country_registry,
             phone_number_parser=given.phone_number_parser,
             assistant_version_repo=given.assistant_version_repo,
+            channel_repo=given.channel_repo,
+            plan_registry=given.plan_registry,
+        )
+
+    def enable_phone_answering(self) -> UseCaseContract[PhoneLineQuery, PhoneLineView]:
+        given = self._dependencies
+        return EnablePhoneAnsweringUseCase(
+            given.authorize_business_access,
+            self.get_phone_line(),
+            given.business_repo,
+            given.channel_repo,
+            given.assistant_version_repo,
+            given.phone_number_repo,
+            given.plan_registry,
+            given.agent_setup,
+            given.phone_number_provisioner,
+            given.agent_lock,
+            given.phone_line_lock,
+            given.closure_repo,
+            given.wall_clock,
         )
 
     def search_phone_numbers(

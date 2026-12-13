@@ -8,7 +8,7 @@ import { LoadMore, RefreshFailed } from "@/components/insights/common";
 import { SegmentedControl } from "@/components/insights/SegmentedControl";
 import { replaceUrlQuery } from "@/components/insights/urlQuery";
 import { AnimatedPresenceList } from "@/components/motion";
-import { ConfirmDialog, EmptyState, ErrorState, PageHeader, SkeletonCard, SkeletonCardList, useToast } from "@/components/ui";
+import { ConfirmDialog, EmptyState, ErrorState, PageHeader, SkeletonCard, SkeletonCardList, UserSentence, useToast } from "@/components/ui";
 import { LiveStatus } from "@/components/shell/LiveStatus";
 import { useI18n } from "@/i18n/client";
 import { useTimeZoneLabel } from "@/lib/useTimeZoneLabel";
@@ -107,7 +107,13 @@ export function WaitlistScreen({ initialFilter }: { initialFilter: WaitlistFilte
         onConfirm={onRemove}
         isPending={remove.isPending}
         error={remove.error}
-        title={removing ? t("waitlist.removeTitle", { name: removing.contact_name ?? t("waitlist.customer") }) : ""}
+        title={
+          removing?.contact_name ? (
+            <UserSentence text={t("waitlist.removeTitle")} values={{ name: removing.contact_name }} />
+          ) : (
+            t("waitlist.removeTitle", { name: t("waitlist.customer") })
+          )
+        }
         confirmLabel={t("waitlist.removeConfirm")}
       >
         <p>{t("waitlist.removeBody")}</p>

@@ -5,7 +5,7 @@ import { Badge, Card, EmptyState } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
-import { SEVERITY_TONES, groupAlerts, type AlertState } from "../../_lib/system";
+import { SEVERITY_TONES, groupAlerts, type DashboardAlert } from "../../_lib/system";
 import { useSystemFormat } from "./useSystemFormat";
 
 const SEVERITY_EDGES = {
@@ -19,7 +19,7 @@ const SEVERITY_EDGES = {
  * first, then those resolved within a day. The rule's name is translated;
  * its technical detail stays as the job wrote it.
  */
-export function AlertsCard({ alerts }: { alerts: readonly AlertState[] }) {
+export function AlertsCard({ alerts }: { alerts: readonly DashboardAlert[] }) {
   const { t } = useI18n();
   const { firing, resolved } = groupAlerts(alerts);
   return (
@@ -53,7 +53,7 @@ export function AlertsCard({ alerts }: { alerts: readonly AlertState[] }) {
   );
 }
 
-function AlertRow({ alert }: { alert: AlertState }) {
+function AlertRow({ alert }: { alert: DashboardAlert }) {
   const { t, tp } = useI18n();
   const format = useSystemFormat();
   const isFiring = alert.status === "firing";

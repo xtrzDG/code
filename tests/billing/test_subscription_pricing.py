@@ -65,12 +65,12 @@ def test_a_currency_needs_both_price_and_setup_fee_in_the_price_book() -> None:
 @pytest.mark.parametrize(
     ("plan_key", "currency", "billing_period", "expected"),
     [
-        (PlanKey.CHAT, "GEL", BillingPeriod.MONTHLY, 29300),
-        (PlanKey.VOICE_AND_CHAT, "GEL", BillingPeriod.MONTHLY, 51700),
-        (PlanKey.VOICE_AND_CHAT, "GEL", BillingPeriod.ANNUAL, 527340),
-        (PlanKey.PLUS, "GEL", BillingPeriod.ANNUAL, 1051620),
-        (PlanKey.CHAT, "EUR", BillingPeriod.ANNUAL, 100980),
-        (PlanKey.VOICE_AND_CHAT, "EUR", BillingPeriod.ANNUAL, 178500),
+        (PlanKey.CHAT, "GEL", BillingPeriod.MONTHLY, 42900),
+        (PlanKey.VOICE_AND_CHAT, "GEL", BillingPeriod.MONTHLY, 106900),
+        (PlanKey.VOICE_AND_CHAT, "GEL", BillingPeriod.ANNUAL, 1090380),
+        (PlanKey.PLUS, "GEL", BillingPeriod.ANNUAL, 3415980),
+        (PlanKey.CHAT, "EUR", BillingPeriod.ANNUAL, 151980),
+        (PlanKey.VOICE_AND_CHAT, "EUR", BillingPeriod.ANNUAL, 376380),
     ],
 )
 def test_annual_price_is_twelve_months_minus_fifteen_percent(
@@ -129,10 +129,10 @@ def test_prices_are_never_converted() -> None:
 
 def test_setup_fee_comes_from_the_price_book() -> None:
     assert price_setup_fee(PlanRegistry(), PlanKey.PLUS, CurrencyCode("GEL")) == (
-        money(44300, "GEL")
+        money(18500, "GEL")
     )
     assert price_setup_fee(PlanRegistry(), PlanKey.PLUS, CurrencyCode("EUR")) == (
-        money(15000, "EUR")
+        money(6500, "EUR")
     )
 
 
@@ -140,16 +140,22 @@ def test_overage_price_is_estimated_only_with_an_official_rate() -> None:
     plan = PlanRegistry().get(PlanKey.VOICE_AND_CHAT)
     rates = rate_registry()
 
-    assert price_overage_per_minute(plan, CurrencyCode("GEL"), rates) == (
-        money(44, "GEL"),
-        True,
-    )
-    assert price_overage_per_minute(plan, CurrencyCode("EUR"), rates) == (
-        money(15, "EUR"),
+    assert price_overage_per_minute(
+        plan, CurrencyCode("GEL"), rates, PlanRegistry()
+    ) == (
+        money(95, "GEL"),
         False,
     )
-    assert price_overage_per_minute(plan, CurrencyCode("JPY"), rates) == (
-        money(15, "EUR"),
+    assert price_overage_per_minute(
+        plan, CurrencyCode("EUR"), rates, PlanRegistry()
+    ) == (
+        money(35, "EUR"),
+        False,
+    )
+    assert price_overage_per_minute(
+        plan, CurrencyCode("JPY"), rates, PlanRegistry()
+    ) == (
+        money(35, "EUR"),
         False,
     )
 

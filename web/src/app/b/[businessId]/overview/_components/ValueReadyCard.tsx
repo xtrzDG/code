@@ -94,7 +94,7 @@ export function ValueReadyCard({ model, isPlaceholder }: { model: ValueModel; is
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <CopyButton value={shareUrl} label={t("value.ready.copy")} variant="primary" />
+                <CopyButton value={shareUrl} label={t("value.ready.copy")} variant="secondary" />
                 <a href={shareUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "secondary", size: "sm" })}>
                   <IconExternal className="size-4" aria-hidden />
                   <span>{t("value.ready.open")}</span>

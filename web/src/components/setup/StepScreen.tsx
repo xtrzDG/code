@@ -16,7 +16,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 
 import { IconArrowLeft, IconArrowRight } from "@/components/icons";
-import { Button } from "@/components/ui";
+import { ActionBar, Button } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { prefersCalmMotion } from "@/lib/motionPreference";
@@ -139,33 +139,39 @@ function TunnelScreen({ step, title, text, children, actions, aside, wide = fals
 
       {children ? <div className="mt-8 sm:mt-10">{children}</div> : null}
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-10 flex items-center gap-3 border-t border-line/60 bg-canvas/85 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-        {onBack ? (
-          <Button variant="ghost" size="lg" onClick={onBack} disabled={isBusy} leadingIcon={<IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />}>
-            <span className="max-sm:sr-only">{t("tunnel.back")}</span>
+      <ActionBar
+        className="sticky bottom-0 z-10 -mx-4 mt-8 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:rounded-xl sm:border"
+        result={
+          <div className="flex flex-wrap items-center gap-1">
+            {onBack ? (
+              <Button variant="ghost" size="lg" onClick={onBack} disabled={isBusy} className="px-3"
+                leadingIcon={<IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />}>
+                <span className="max-sm:sr-only">{t("tunnel.back")}</span>
+              </Button>
+            ) : null}
+            {onSkip ? (
+              <Button variant="ghost" size="lg" onClick={onSkip} disabled={isBusy} className="px-2 text-sm">
+                {t("tunnel.skip")}
+              </Button>
+            ) : null}
+            <span role="status" className="sr-only">{isBusy ? actions.busyLabel ?? t("tunnel.saving") : null}</span>
+          </div>
+        }
+      >
+        {onContinue ? (
+          <Button
+            size="lg"
+            onClick={proceed}
+            disabled={!canContinue}
+            isLoading={isBusy}
+            loadingText={actions.busyLabel ?? t("tunnel.saving")}
+            trailingIcon={<IconArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />}
+            className="min-w-0 sm:min-w-36"
+          >
+            {actions.continueLabel ?? t("tunnel.continue")}
           </Button>
         ) : null}
-        <div className="ms-auto flex min-w-0 items-center justify-end gap-1 sm:gap-3">
-          {onSkip ? (
-            <Button variant="ghost" size="lg" onClick={onSkip} disabled={isBusy} className="max-sm:px-3 max-sm:text-sm">
-              {t("tunnel.skip")}
-            </Button>
-          ) : null}
-          {onContinue ? (
-            <Button
-              size="lg"
-              onClick={proceed}
-              disabled={!canContinue}
-              isLoading={isBusy}
-              loadingText={actions.busyLabel ?? t("tunnel.saving")}
-              trailingIcon={<IconArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />}
-              className="min-w-0 shadow-[0_16px_36px_-18px_var(--accent-solid)] sm:min-w-36"
-            >
-              {actions.continueLabel ?? t("tunnel.continue")}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+      </ActionBar>
       {onContinue ? (
         <p className="mt-2 hidden text-end text-xs text-ink-subtle sm:block" aria-hidden>
           {t("tunnel.enterHint")} <kbd className="rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[0.6875rem]">↵</kbd>

@@ -11,11 +11,11 @@ from app.contracts.repositories.conversation_repositories import MessageRepoCont
 from app.contracts.repositories.knowledge_repositories import (
     ScheduleExceptionRepoContract,
 )
-from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.constants.businesses import ServiceMode
 from app.schemas.constants.channels import ChannelKind, MessageDirection
 from app.schemas.constants.conversations import MessageAuthor
 from app.schemas.constants.live_events import LiveEventKind
+from app.schemas.domain.assistants import AssistantVersionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.contacts import ContactDocument
 from app.schemas.domain.conversations import ConversationDocument
@@ -31,6 +31,7 @@ from app.utilities.conversations.reply_language import describe_reply_language
 from app.utilities.conversations.returning_customer_lines import (
     describe_returning_customer,
 )
+from app.utilities.conversations.tool_selection import select_available_tools
 from app.utilities.conversations.turn_context import TurnContext, build_context_line
 
 
@@ -87,7 +88,7 @@ def build_tool_context(
     conversation: ConversationDocument,
     message: InboundMessage,
     language: LanguageTag,
-    available_tools: list[AssistantToolName],
+    version: AssistantVersionDocument,
 ) -> AssistantToolContext:
     """What the model's tools run with in this turn."""
 
@@ -106,7 +107,8 @@ def build_tool_context(
         channel=conversation.channel,
         language=language,
         is_sandbox=conversation.is_sandbox,
-        available_tools=available_tools,
+        available_tools=select_available_tools(version, business, conversation.channel),
+        offer_prices=version.offer_prices if conversation.is_sandbox else None,
         business_timezone=business.timezone,
         client_ip_address=message.client_ip_address,
     )

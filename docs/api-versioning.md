@@ -59,6 +59,8 @@ same key again on every retry of that action. The operations that honour
 it document the header:
 
 - `POST /v1/assistants` (create an assistant);
+- `POST /v1/businesses/{business_id}/knowledge`, `…/test-chat` and
+  `…/setup/first-call/{item_id}` (save a fact and preview it by chat or phone);
 - `POST /v1/businesses/{business_id}/bookings`;
 - `POST /v1/businesses/{business_id}/conversations/{conversation_id}/messages`
   (a staff message);
@@ -68,6 +70,16 @@ it document the header:
 - `POST /v1/public-api/bookings`, `POST /v1/public-api/leads` and
   `POST /v1/public-api/webhooks` (the public API; the keys belong to the
   user who created the API key).
+
+The owner document upload at `POST /v1/businesses/{business_id}/documents` also accepts `Idempotency-Key`. The same owner, business, key, options and file resolve to the existing document’s current view. Reuse with different content or while its original is still being stored returns 409. Authorisation and the feature flag are checked on every request. The document itself holds the fingerprint, and deleting it ends this association. The attachment relay separately deduplicates deliveries for 24 hours, including after the owner deletes the original. See [the relay contract](accounting-email.md).
+
+Monthly journal commands at `POST /v1/businesses/{business_id}/documents/books/{month}`
+carry `expected_revision` from the latest month view (zero before the first
+save). A stale submission receives 409 without appending entries or changing
+the journal. After an interrupted response the client reads the month again
+to determine whether its change committed. Reads and downloads enforce the
+same monthly limit of 1,000 source documents as writes.
+
 
 There is no creating `POST` for leads (the assistant records them), so
 they need no key. Other operations ignore the header. The rules:

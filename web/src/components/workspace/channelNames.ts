@@ -12,3 +12,9 @@ export const CHANNEL_NAMES: Record<Schema<"ChannelKind">, MessageKey> = {
   viber: "channels.kinds.viber",
   owner_test: "channels.kinds.owner_test",
 };
+
+/** Customers can use web chat on the business's own site or on its hosted page. */
+export const PLAN_CHANNEL_NAMES: Record<Schema<"ChannelKind">, MessageKey> = {
+  ...CHANNEL_NAMES,
+  web_chat: "billing.plans.webChat",
+};

@@ -17,8 +17,7 @@ from tests.billing.billing_text_inputs import TBILISI, tbilisi
 FORBIDDEN_FRAGMENTS: tuple[str, ...] = ("licen", "consult", "consulen")
 
 ENGLISH_SERVICE_PERIOD_LINE: str = (
-    "Call and message handling service — Voice + chat, monthly, "
-    "Oct 1, 2026 – Oct 31, 2026"
+    "Call and message handling service — Medium, monthly, Oct 1, 2026 – Oct 31, 2026"
 )
 
 

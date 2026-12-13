@@ -27,7 +27,7 @@ export const referralsFr: Translation<typeof referralsEn> = {
     title: "Lien « Propulsé par »",
     description: "Un petit lien avec votre code de parrainage sous le chat, sur la page du chat et sur la carte imprimée.",
     toggle: "Afficher le lien « Propulsé par »",
-    plusOnly: "Le retirer fait partie de la formule Plus.",
+    unavailable: "Ce réglage est indisponible pour cet établissement.",
     hidden: "Désactivé : le chat, la page et la carte n’affichent aucun lien.",
     saved: "Enregistré",
     footer: "Propulsé par {app}",

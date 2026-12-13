@@ -72,11 +72,28 @@ class UpdateResourceUseCase(UseCaseContract[UpdateResourceCommand, ResourceView]
     ) -> list[KnowledgeItemDocument]:
         """Save the items that stop naming the resource; the items afterwards."""
 
-        changed: dict[str, KnowledgeItemDocument] = {
-            str(item.id): item.model_copy(update={"updated_at": now})
-            for item in items_to_unlink(resource, items)
-        }
-        for item in changed.values():
-            self._knowledge_item_repo.save(item)
+        def detach(current: KnowledgeItemDocument) -> KnowledgeItemDocument:
+            # The owner may have saved or published prices since the resource
+            # editor loaded this row. Change only its relationship to this resource.
+            performers = [
+                value
+                for value in current.performer_resource_ids
+                if value != resource.id
+            ]
+            if performers == current.performer_resource_ids:
+                return current
+            return current.model_copy(
+                update={
+                    "performer_resource_ids": performers,
+                    "updated_at": max(now, current.updated_at),
+                }
+            )
 
+        changed: dict[str, KnowledgeItemDocument] = {}
+        for candidate in items_to_unlink(resource, items):
+            stored = self._knowledge_item_repo.update(
+                resource.business_id, candidate.id, detach
+            )
+            if stored is not None:
+                changed[str(stored.id)] = stored
         return [changed.get(str(item.id), item) for item in items]

@@ -1,5 +1,7 @@
 """The phone instruction: spoken facts, no links, the disclosure in the greeting."""
 
+import pytest
+
 from app.schemas.constants.billing import PlanKey
 from app.transformers.assembly.phone_instruction_transformer import (
     PhoneInstructionTransformer,
@@ -12,6 +14,7 @@ from app.utilities.assembly.phone_instruction_sections import (
     REPEAT_AND_SLOWER_RULE,
 )
 from tests.assembly.georgian_restaurant_seed import seed_georgian_restaurant
+from tests.assembly.legacy_chat import legacy_chat
 from tests.assembly.test_assistant_instruction import build_instruction_source
 from tests.assembly.testbed import AssemblyTestbed
 
@@ -53,8 +56,11 @@ def test_a_voice_version_gets_its_own_phone_instruction() -> None:
     assert positions == sorted(positions)
 
 
-def test_a_chat_version_has_no_phone_instruction() -> None:
+def test_a_chat_version_has_no_phone_instruction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     testbed = AssemblyTestbed()
+    legacy_chat(testbed, monkeypatch)
     business = seed_georgian_restaurant(testbed, plan_key=PlanKey.CHAT)
 
     version = testbed.assemble(business.id)

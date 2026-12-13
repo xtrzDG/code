@@ -1,0 +1,68 @@
+{
+  "source_sha256": "e9608cd1b68876fd59acea5f4338f5e1c42f5602d4c13c1565e13e6b40dffbcf",
+  "schema_sha256": "b8885e76591ea3a2f09fa30d2819423757abc23570c054db09fa1eaa173c5905",
+  "readings": {
+    "primary": {
+      "model": "gpt-5-mini-2025-08-07",
+      "instructions_sha256": "e5910a3d855de57295de86b8a2ddb135bed6631138387d24540cee1546a4e357",
+      "response": {
+        "id": "resp_disputed_total_primary",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-mini-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_primary",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"receipt\", \"vendor\": \"PEBBLE LINE SUPPLY\", \"document_date\": \"2026-12-02\", \"currency\": \"USD\", \"total\": \"18.80\", \"subtotal\": null, \"tax\": null, \"category\": \"supplies\", \"tax_id\": null, \"due_date\": null, \"expiry_date\": null, \"currencies\": [\"USD\"], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    },
+    "verifier": {
+      "model": "gpt-5-nano-2025-08-07",
+      "instructions_sha256": "25e26bea8e5acde88d73e1594c362672585634f5f114cca75af1d2814daf6878",
+      "response": {
+        "id": "resp_disputed_total_verifier",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-nano-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_verifier",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"receipt\", \"vendor\": \"Pebble Line Supply\", \"document_date\": \"2026-12-02\", \"currency\": \"USD\", \"total\": \"78.80\", \"subtotal\": null, \"tax\": null, \"category\": \"supplies\", \"tax_id\": null, \"due_date\": null, \"expiry_date\": null, \"currencies\": [\"USD\"], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    }
+  }
+}

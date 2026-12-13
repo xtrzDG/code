@@ -136,9 +136,8 @@ class AvailabilityResult(ImmutableDTO):
 class CreateBookingCommand(ImmutableDTO):
     """
     Book a resource at a local date (and time) of the business. The server
-    resolves the contact (the given name and phone update it); service and
-    resource as in `AvailabilityQuery`; anonymous bookings capped per network
-    (`client_ip_address`); only the assistant's tool is conversation-capped.
+    resolves the contact and offer as in `AvailabilityQuery`. Anonymous
+    bookings are network-capped and assistant bookings conversation-capped.
     """
 
     business_id: BusinessId
@@ -152,6 +151,7 @@ class CreateBookingCommand(ImmutableDTO):
     service_reference: ServiceReference | None = None
     date: LocalDate
     time: LocalTimeOfDay | None = None
+    guest_end_time: LocalTimeOfDay | None = None
     duration_minutes: BookingDurationMinutes | None = None
     nights: NightCount | None = None
     party_size: PartySize

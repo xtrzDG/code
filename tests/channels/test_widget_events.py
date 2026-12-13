@@ -99,9 +99,35 @@ def test_typing_comes_first_then_the_answer_with_its_cleared_text() -> None:
         "message_id": str(answer.id),
         "author": "assistant",
         "direction": "rtl",
+        "language": "he",
         "text": "כן, יש חניה",
     }
     assert all(message.id is None for message in messages)
+
+
+def test_a_saved_answer_without_a_language_keeps_the_original_event_shape() -> None:
+    testbed = ChannelsTestbed()
+    business = enable_widget(testbed)
+    api = WidgetStreamApi(testbed)
+    answer = stored_answer(
+        testbed, visitor_conversation(testbed, business.id), "Opening at nine"
+    )
+    answer.language = None
+    testbed.message_repo.save(answer)
+    event = widget_event(
+        business.id, LiveEventKind.WIDGET_REPLY, SESSION_KEY, str(answer.id)
+    )
+
+    messages = parse_stream(
+        api.stream(business.id, api.ticket(business.id, SESSION_KEY), [event]).text
+    )
+    assert messages[-1].event == "answer_ready"
+    assert messages[-1].data == {
+        "message_id": str(answer.id),
+        "author": "assistant",
+        "direction": "ltr",
+        "text": "Opening at nine",
+    }
 
 
 def test_no_draft_text_before_the_guard_passed_it_clean() -> None:
@@ -133,7 +159,7 @@ def test_no_draft_text_before_the_guard_passed_it_clean() -> None:
         str(unchecked.id),
         str(staff.id),
     ]
-    assert all("text" not in answer for answer in answers)
+    assert all("text" not in answer and "language" not in answer for answer in answers)
     assert answers[3]["author"] == "staff"
 
 

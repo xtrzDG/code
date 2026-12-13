@@ -119,6 +119,10 @@ class TestWidgetGreetings:
         assert greetings[2]["text"] == (
             "Hello! I am the AI assistant of Funicular VR. How can I help you?"
         )
+        assert (
+            greetings[2]["disclosure"]
+            == "Hello! I am the AI assistant of Funicular VR."
+        )
         assert {item["direction"] for item in greetings} == {"ltr"}
 
     def test_the_live_version_decides_the_languages(self) -> None:
@@ -145,6 +149,7 @@ class TestWidgetGreetings:
                 "Բարև ձեզ։ Ես Funicular VR-ի AI օգնականն եմ։ Ինչո՞վ կարող եմ օգնել։"
             ),
             "direction": "ltr",
+            "disclosure": None,
         }
 
     def test_the_ai_disclosure_stands_in_and_unknown_languages_are_left_out(
@@ -159,6 +164,7 @@ class TestWidgetGreetings:
         assert dutch_greetings[0] == {
             "language": "nl",
             "text": "Hallo! Ik ben de AI-assistent van Funicular VR.",
+            "disclosure": "Hallo! Ik ben de AI-assistent van Funicular VR.",
             "direction": "ltr",
         }
         assert [item["language"] for item in yoruba_greetings] == ["en"]

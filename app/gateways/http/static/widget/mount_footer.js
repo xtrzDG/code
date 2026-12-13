@@ -15,7 +15,7 @@
       row.appendChild(document.createTextNode(" · "));
       var accessibility = footerLink("aw-accessibility", accessibilityUrl(), "noopener noreferrer");
       row.appendChild(accessibility);
-      // "Powered by" with the business's referral code (gone on Plus when
+      // "Powered by" with the business's referral code (gone when
       // the owner turned it off: the config then has no link).
       var powered = null;
       if (typeof config.powered_by_url === "string" && WEB_LINK_PATTERN.test(config.powered_by_url)) {

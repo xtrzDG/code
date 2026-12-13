@@ -3,6 +3,7 @@ from app.registries.billing.local_price_books import (
     LOCAL_ADDITIONAL_LOCATION_PRICE_BOOK,
     LOCAL_MONTHLY_PRICE_BOOK,
     LOCAL_SETUP_FEE_BOOK,
+    VOICE_OVERAGE_MINOR,
 )
 from app.registries.billing.plan_catalog import PLAN_DEFINITIONS
 from app.schemas.constants.billing import PlanKey, SetupOption
@@ -55,6 +56,17 @@ class PlanRegistry(PlanRegistryContract):
             self._stored_plan(plan_key).monthly_price,
             LOCAL_MONTHLY_PRICE_BOOK.get(plan_key, ()),
             currency_code,
+        )
+
+    def find_local_overage_price(
+        self, plan_key: PlanKey, currency_code: CurrencyCode
+    ) -> Money | None:
+        self._stored_plan(plan_key)
+        amount = VOICE_OVERAGE_MINOR.get(currency_code)
+        return (
+            None
+            if amount is None
+            else Money(amount_minor=amount, currency_code=currency_code)
         )
 
     def find_local_setup_fee(

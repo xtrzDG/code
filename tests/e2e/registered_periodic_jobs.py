@@ -16,6 +16,7 @@ from app.containers.periodic_jobs import (
     PURGE_FINISHED_JOBS_JOB,
     SEND_BOOKING_REMINDERS_JOB,
 )
+from app.gateways.worker.periodic.accounting import MAINTAIN_DOCUMENTS_JOB
 from app.gateways.worker.periodic.activation_follow_up import (
     NOTICE_MILESTONES_JOB,
     SEND_ACTIVATION_NUDGES_JOB,
@@ -154,5 +155,6 @@ REGISTERED_PERIODIC_JOBS: list[tuple[JobName, int]] = [
     (QUEUE_BUSINESS_DELETIONS_JOB, 3_600),
     (OFFBOARD_UNPAID_BUSINESSES_JOB, 86_400),
     (REAPPLY_DELETION_LEDGER_JOB, 86_400),
+    (MAINTAIN_DOCUMENTS_JOB, 86_400),
     (REAPPLY_CONTACT_ERASURES_JOB, 86_400),
 ]

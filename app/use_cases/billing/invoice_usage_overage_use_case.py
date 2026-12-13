@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.catalog_registries import ExchangeRateRegistryContract
@@ -27,7 +25,7 @@ from app.schemas.domain.billing import (
 )
 from app.schemas.domain.billing_profiles import InvoiceLineText
 from app.schemas.domain.businesses import BusinessDocument
-from app.schemas.dto.billing import Money, PlanDefinition
+from app.schemas.dto.billing import PlanDefinition
 from app.schemas.dto.billing_ledger import (
     BillingNotice,
     InvoiceDescriptionInput,
@@ -43,13 +41,12 @@ from app.use_cases.shared.billing_records import (
     sum_invoice_amounts,
 )
 from app.use_cases.shared.business_walk import walk_businesses
-from app.use_cases.shared.subscription_pricing import price_overage_per_minute
+from app.use_cases.shared.voice_charges import voice_charges
 from app.utilities.billing.billing_periods import add_local_days, list_package_windows
 from app.utilities.billing.voice_packages import (
-    voice_overage_in_window,
     voice_package_history,
 )
-from app.utilities.money.money_math import multiply_money
+from app.utilities.billing.volume_plan import package_plan
 
 # Months older than this are not looked at again (usage of a closed month
 # arrives within minutes; the bound keeps every run cheap).
@@ -58,8 +55,8 @@ OVERAGE_LOOKBACK_MICROSECONDS: int = 62 * 24 * 60 * 60 * 1_000_000
 
 class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
     """
-    Background job: bill call minutes above the package (concept: 0.15 EUR
-    a minute above the package, "безлимита нет").
+    Background job: bill call minutes above the package (explicit price-book rate
+    per additional voice minute).
 
     Packages are monthly whatever the billing interval, so every month of a
     paid service period that has ended is checked once: the voice minutes
@@ -203,23 +200,28 @@ class InvoiceUsageOverageUseCase(UseCaseContract[JobTick, JobReport]):
         events = self._usage_event_repo.list_by_business_between(
             business.id, window_start, window_end
         )
-        overage_minutes = voice_overage_in_window(
-            events, history, window_start, window_end
+        overage_minutes, amount, _ = voice_charges(
+            self._plan_registry,
+            self._exchange_rate_registry,
+            subscription.currency_code,
+            events,
+            history,
+            window_start,
+            window_end,
+            subscription.launch_pricing_at,
         )
-        if not overage_minutes:
+        if not overage_minutes or amount.currency_code != subscription.currency_code:
             return None
 
         closing_terms = max(
             (term for term in reversed(history) if term.effective_at < window_end),
             key=lambda term: term.effective_at,
         )
-        plan = self._plan_registry.get(closing_terms.plan_key)
-        price_per_minute, _ = price_overage_per_minute(
-            plan, subscription.currency_code, self._exchange_rate_registry
+        plan = package_plan(
+            self._plan_registry.get(closing_terms.plan_key),
+            closing_terms.custom_volume,
+            subscription.currency_code,
         )
-        if price_per_minute.currency_code != subscription.currency_code:
-            return None
-        amount: Money = multiply_money(price_per_minute, Decimal(int(overage_minutes)))
         now: Microseconds = self._wall_clock.now_unix()
         line = InvoiceDescriptionInput(
             kind=InvoiceKind.USAGE_OVERAGE,

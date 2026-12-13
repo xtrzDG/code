@@ -12,10 +12,10 @@ from app.schemas.constants.spend import SpendLevel
 from app.schemas.dto.spend_guard import SpendCheckRequest, SpendVerdict
 from app.schemas.typings.assistants.constrained_strings import LlmModelId
 from tests.spend_guard.spend_world import (
-    CHAT_PLANNED_DAILY_MICRO_USD,
     DAY_START,
     DOLLAR,
     NOON,
+    SMALL_PLANNED_DAILY_MICRO_USD,
     SpendWorld,
     build_spend_world,
     micros,
@@ -37,8 +37,10 @@ def test_the_plan_defaults_are_multiples_of_its_planned_daily_cost() -> None:
 
     assert verdict.level is SpendLevel.NORMAL
     assert verdict.day == "2026-10-05"
-    assert int(verdict.limits.soft_limit_micro_usd) == 5 * CHAT_PLANNED_DAILY_MICRO_USD
-    assert int(verdict.limits.hard_limit_micro_usd) == 15 * CHAT_PLANNED_DAILY_MICRO_USD
+    assert int(verdict.limits.soft_limit_micro_usd) == 5 * SMALL_PLANNED_DAILY_MICRO_USD
+    assert (
+        int(verdict.limits.hard_limit_micro_usd) == 15 * SMALL_PLANNED_DAILY_MICRO_USD
+    )
     assert verdict.cheaper_model_id is None
 
 

@@ -4,6 +4,7 @@ import type { Translation } from "../../../translate";
 import type { applyChangesEn } from "./applyChanges.en";
 
 export const applyChangesIt: Translation<typeof applyChangesEn> = {
+  published: "Tutto pubblicato",
   banner: {
     pending: {
       one: "{count} modifica non è ancora arrivata ai tuoi clienti",

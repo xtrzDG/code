@@ -43,6 +43,15 @@ class StaffLinkTarget(StrEnum):
     INTEGRATIONS = "integrations"
 
 
+class DocumentLinkTarget(StrEnum):
+    """A private destination in the signed token, projected onto a v1 cabinet target."""
+
+    DOCUMENTS = "documents"
+
+
+type SignedLinkTarget = StaffLinkTarget | DocumentLinkTarget
+
+
 class StaffTextStyle(StrEnum):
     """
     How much a staff notification says. DETAILED (Telegram and WhatsApp,

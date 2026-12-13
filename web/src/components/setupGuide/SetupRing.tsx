@@ -33,7 +33,7 @@ export function SetupRing({ compact = false }: { compact?: boolean }) {
       title={label}
       className={cn(
         "flex min-h-11 items-center gap-2 rounded-xl text-sm text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus",
-        compact ? "justify-center px-1" : "px-2 py-1.5",
+        compact ? "min-w-11 justify-center px-1" : "px-2 py-1.5",
       )}
     >
       <ProgressRing percent={percent} size={compact ? 28 : 32} label={label} showNumber={compact} />

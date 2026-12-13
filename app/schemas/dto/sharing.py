@@ -73,7 +73,7 @@ class ShareLinksView(ImmutableDTO):
     `hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per
     channel that is switched on, hosted page first. `source` is the tag the
     links carry; `powered_by_url` is the "Powered by" link the printed table
-    card carries (None when a Plus owner switched it off).
+    card carries (None when the owner switched it off).
     """
 
     business_id: BusinessId
@@ -141,7 +141,7 @@ class HostedChatView(ImmutableDTO):
     and a booking button when it takes bookings (`booking_url`: the
     owner's own booking page, else the button starts a booking in the
     chat). `powered_by_url` is the platform's "Powered by" link with the
-    business's referral code (None when a Plus owner switched it off).
+    business's referral code (None when the owner switched it off).
     `phone_calls` is set when the business's AI assistant answers its phone
     (its live version has voice and its number is connected).
     """

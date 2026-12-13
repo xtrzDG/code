@@ -15,8 +15,8 @@ export const workspaceCommonEs: Translation<typeof workspaceCommonEn> = {
     notIncluded: "No incluido",
   },
   plans: {
-    chat: "Chat",
-    voice_and_chat: "Voz + chat",
-    plus: "Plus",
+    chat: "Plan Small",
+    voice_and_chat: "Plan Medium",
+    plus: "Plan Large",
   },
 };

@@ -11,6 +11,96 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-13 — Monthly cash books
+
+Spec: `845a2ad653dc8e45`
+
+- **Added** owner-only `GET` and `POST /v1/businesses/{business_id}/documents/books/{month}`
+  behind the existing Documents flag. Reads return the month's journal, financial
+  totals per currency, source-document references and change history. Both return
+  `purge_after` in UTC microseconds, based on the first save and the business's
+  retention period. Before the first save, this is the projected deadline.
+  Once the deadline passes, writes return 409 even before the maintenance job runs. Commands
+  require `expected_revision` and return 409 if the revision changed. A month
+  exceeding 1,000 source documents returns 409 before any change or download.
+- **Added** `GET /v1/businesses/{business_id}/documents/books/{month}/export`
+  for a private accountant ZIP. The whole-business privacy export also includes
+  retained journals, even after the pilot is turned off.
+
+## 2026-12-12 — Owner documents and accountant exports
+
+Spec: `8dc2962b966f088a`
+
+- **Added** `POST /v1/businesses/{business_id}/documents/{document_id}/retry`
+  to repeat extraction from the existing original using `expected_updated_at`.
+  Owner views distinguish `extraction_unavailable` with `can_retry` from an
+  unreadable source. Weekly totals include `retryable`. History records
+  `retry_started` and `extraction_unavailable`. The corresponding platform
+  alert appears separately as `document_extraction_alert` in the admin system view.
+  The response retains the original set of codes in `alerts`.
+- **Added** the owner-only `/v1/businesses/{business_id}/documents` workspace, gated by `accounting_documents`. Its endpoints check availability, upload originals, list exceptions, read settings and the weekly summary, answer or undo a decision, correct fields, read decision history or source regions, delete documents, and export monthly totals and CSV/ZIP files. Revisions protect owner edits from overwriting a concurrent decision.
+- **Added** the optional signed attachment relay at `POST /v1/documents/mail/webhook` and the aggregate `GET /v1/admin/documents/precision` endpoint for admins with metrics access.
+- **Added** the optional `opens_documents` flag to `StaffLinkView`. A signed
+  document link uses the existing `overview` destination for older clients.
+
+## 2026-12-12 — Owner journeys for prices, phone answering and handoffs
+
+Spec: `dc825107a0d2c4b6`
+
+- **Added** optional `WidgetGreetingView.disclosure` to the public widget
+  configuration. It identifies the exact AI introduction already present in
+  the greeting. The widget can display it once when the first stored answer
+  starts with the same line in that language. On the existing widget event
+  stream, `answer_ready` includes optional `language` alongside guard-cleared
+  `text` when the stored reply has a language. Older clients can ignore it.
+  Replies without a known language retain the previous event shape.
+- **Added** `BillingOverview.next_number_rental`. The estimate uses the actual rental month, trial coverage and subscription currency. Its amount is absent while an exchange rate is unavailable. The overview retains payable invoices older than its 50 most recent entries.
+- **Added** `KnowledgeItemDetails.pending_price`. While present, the existing
+  price fields are the owner's draft. Its `customer_price` is the formatted
+  price still quoted to customers, or null for an offer without a published price.
+  For a seasonal tariff change, `customer_seasonal_rates` lists the previous
+  intervals and rates in `customer_currency_code`. The draft is in the existing
+  `seasonal_rates` and `currency_code` fields. Publishing promotes the complete
+  tariff that passed the version's checks.
+- **Added** `PhoneLineView.answer_action` and the owner-only
+  `POST /v1/businesses/{business_id}/phone-line/answer`. It enables the
+  published voice assistant on an existing rental. A retry reuses the
+  same number and agent.
+- **Added** optional `expected_resolved_at` to reopening a handoff.
+  With this parameter a newer resolution or another person's resolution
+  produces a conflict.
+
+## 2026-12-12 — A private first answer during setup
+
+Spec: `69f17a84d1948545`
+
+- **Added** `GET` and `POST /v1/businesses/{business_id}/setup/first-call/{item_id}`
+  to check eligibility and request a test on the owner's verified phone.
+  The POST returns 202 after the provider accepts the request.
+- **Changed** `POST /v1/businesses/{business_id}/knowledge` accepts the
+  standard optional `Idempotency-Key` so retrying a save keeps one service.
+  `POST /v1/businesses/{business_id}/test-chat` accepts the same optional
+  header so a lost response can be replayed without a second model turn.
+
+## 2026-12-12 — Monthly custom packages
+
+Spec: `9b983476fc310a63`
+
+**Added** optional volume rules on plan quotes and billing overview and custom volume on
+trial, subscribe, plan change and subscription view. The server verifies both the monthly
+price and the additional minute rate before checkout.
+
+## 2026-12-12 — Launch prices and included channels
+
+Spec: `6a626ca29825306b`
+
+- **Changed** the plan data returned by `GET /v1/plans` and billing views.
+  The stable keys `chat`, `voice_and_chat`, and `plus` now identify Small,
+  Medium, and Large. Each includes the same channels and explicit per-currency
+  voice overage. Clients can continue sending and reading the same keys.
+- **Changed** the “Powered by” preference to be available on every tier.
+  Monetary fields, response types and invoice history keep their formats.
+
 ## 2026-12-02 — Calls: transfers to staff as an opt-in, with the profile's staff number
 
 Spec: `cdb9113854d96083`

@@ -107,6 +107,7 @@ test("an expired session sends the player to sign-in", async ({ page, owner, con
   await page.getByRole("button", { name: datedLabel(en.conversations.calls.playLabel) }).click();
 
   await expect(page).toHaveURL(/\/login\?.*reason=expired/);
+  await expect(page.getByRole("heading", { level: 1, name: en.auth.title, exact: true })).toBeVisible();
   const next = new URL(page.url()).searchParams.get("next");
   expect(next).toBe(`/b/${owner.businessId}/inbox/${CONVERSATION_ID}`);
 });

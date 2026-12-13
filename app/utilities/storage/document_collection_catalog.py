@@ -1,6 +1,5 @@
 """
-Collection (table) names of every stored document type: one source of truth
-for the container wiring and the migrations (a test checks that both match).
+Table names shared by the collection wiring and migrations.
 """
 
 from base_pydantic_schemas import PersistentDocument
@@ -60,6 +59,7 @@ from app.schemas.domain.website_imports import WebsiteImportDocument
 from app.schemas.exceptions.application_errors import NotFoundError
 from app.schemas.typings.storage.constrained_strings import DocumentCollectionName
 from app.utilities.storage.access_collections import ACCESS_COLLECTIONS
+from app.utilities.storage.accounting_collection import ACCOUNTING_COLLECTIONS
 from app.utilities.storage.activation_collections import ACTIVATION_COLLECTIONS
 from app.utilities.storage.audit_chain_collections import AUDIT_CHAIN_COLLECTIONS
 from app.utilities.storage.brand_collections import BRAND_COLLECTIONS
@@ -276,6 +276,7 @@ DOCUMENT_COLLECTIONS: tuple[DocumentCollectionDefinition, ...] = (
     *GROWTH_COLLECTIONS,  # The waitlist and rebooking campaigns (1151).
     *IDEMPOTENCY_COLLECTIONS,  # Idempotency keys of creating requests (1174).
     *INTEGRATION_COLLECTIONS,  # Webhooks and API keys (1181).
+    *ACCOUNTING_COLLECTIONS,
     *PHONE_NUMBER_COLLECTIONS,  # Rented phone numbers and requests (1213).
     *AUDIT_CHAIN_COLLECTIONS,  # View counts, chain checkpoints, checks (1193).
     *BRAND_COLLECTIONS,  # Brands and their shared knowledge (1192).

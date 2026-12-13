@@ -22,17 +22,18 @@ def is_service_unpaid(
     charges instead.
     """
 
-    is_trial_running: bool = (
-        subscription.trial_ends_at is not None and now < subscription.trial_ends_at
-    )
-    return (
-        subscription.status is not SubscriptionStatus.ACTIVE
-        and not is_trial_running
-        and find_covering_paid_invoice(invoices, now) is None
-        and all(
-            invoice.kind is not InvoiceKind.SERVICE_PERIOD for invoice in open_invoices
-        )
-    )
+    if any(invoice.kind is InvoiceKind.SERVICE_PERIOD for invoice in open_invoices):
+        return False
+    if subscription.status is SubscriptionStatus.ACTIVE:
+        return False
+    trial_end = subscription.trial_ends_at
+    if trial_end is not None and now < trial_end:
+        # A card page or a change of billing period can leave only the assisted
+        # setup invoice open. Checkout still prepays the first uncovered period.
+        return any(
+            invoice.kind is InvoiceKind.SETUP_FEE for invoice in open_invoices
+        ) and (find_covering_paid_invoice(invoices, trial_end) is None)
+    return find_covering_paid_invoice(invoices, now) is None
 
 
 def select_order_description(invoices: list[InvoiceDocument]) -> InvoiceDescription:

@@ -50,6 +50,7 @@ export const adminSystemFr: Translation<typeof adminSystemEn> = {
       dead_jobs: "Tâches mortes",
       inbound_backlog: "Messages de clients en attente",
       outbound_failures: "Échecs d’envoi",
+      document_extraction_unavailable: "Lecture de documents indisponible",
       llm_errors: "Erreurs du modèle",
       handoff_spike: "Pic de transferts à une personne",
       tool_errors: "Erreurs d’outils",

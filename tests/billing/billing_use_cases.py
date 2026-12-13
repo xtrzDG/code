@@ -82,6 +82,8 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.authorize = authorize
         self.assemble_overview = AssembleBillingOverviewUseCase(
+            business_repo=self.business_repo,
+            phone_number_repo=self.phone_number_repo,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
             usage_event_repo=self.usage_event_repo,
@@ -149,6 +151,7 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.start_checkout = self.payments.start_checkout
         self.choose_setup_option = ChooseSetupOptionUseCase(
+            plan_registry=self.plan_registry,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
             onboarding_request_repo=self.onboarding_request_repo,

@@ -12,6 +12,15 @@ import { openCircuitCount } from "./circuits";
 
 export type AdminSystem = Schema<"AdminSystemView">;
 export type AlertState = Schema<"AlertStateView">;
+export type DashboardAlert = AlertState | (Schema<"AlertStateDetails"> & { code: "document_extraction_unavailable" });
+
+/** Older servers only send alerts. A document outage can coexist with a general AI outage. */
+export function dashboardAlerts(system: AdminSystem): DashboardAlert[] {
+  const documents = system.document_extraction_alert;
+  if (!documents) return system.alerts;
+  return [...system.alerts, { ...documents, code: "document_extraction_unavailable" }];
+}
+
 export type AlertUnit = Schema<"AlertUnit">;
 export type IncidentSeverity = Schema<"IncidentSeverity">;
 export type JobLane = Schema<"JobLane">;
@@ -47,12 +56,12 @@ const SEVERITY_RANK: Readonly<Record<IncidentSeverity, number>> = { sev1: 0, sev
 
 export interface AlertGroups {
   /** Most severe first, then the longest firing. */
-  firing: AlertState[];
+  firing: DashboardAlert[];
   /** The most recently resolved first. */
-  resolved: AlertState[];
+  resolved: DashboardAlert[];
 }
 
-export function groupAlerts(alerts: readonly AlertState[]): AlertGroups {
+export function groupAlerts(alerts: readonly DashboardAlert[]): AlertGroups {
   const firing = alerts
     .filter((alert) => alert.status === "firing")
     .sort((a, b) => SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity] || a.fired_at - b.fired_at);
@@ -195,7 +204,7 @@ export function sortWorkers(workers: readonly WorkerPulse[]): WorkerPulse[] {
 export function attentionCount(system: AdminSystem): number {
   const deadJobs = system.dead_jobs.reduce((total, tally) => total + tally.count, 0);
   return (
-    system.alerts.filter((alert) => alert.status === "firing").length +
+    dashboardAlerts(system).filter((alert) => alert.status === "firing").length +
     system.workers.filter((worker) => worker.is_stale).length +
     openCircuitCount(system.circuits) +
     deadJobs +

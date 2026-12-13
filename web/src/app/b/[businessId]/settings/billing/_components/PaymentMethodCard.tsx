@@ -32,11 +32,13 @@ export function PaymentMethodCard({
   canManage,
   isTrial,
   isPastDue,
+  hasTrialPrompt,
 }: {
   state: PaymentMethodState;
   canManage: boolean;
   isTrial: boolean;
   isPastDue: boolean;
+  hasTrialPrompt: boolean;
 }) {
   const { t } = useI18n();
   const format = useBusinessFormat();
@@ -51,10 +53,10 @@ export function PaymentMethodCard({
       title={t("billingCard.title")}
       description={t("billingCard.description")}
       footer={
-        view && canSave ? (
+        view && canSave && !hasTrialPrompt ? (
           <Button
             size="sm"
-            variant={view.card && cardExpiryState(view.card, new Date()) !== "expired" ? "secondary" : "primary"}
+            variant="secondary"
             onClick={openCardPage}
             isLoading={isOpening}
             loadingText={t("billingCard.opening")}

@@ -1,6 +1,4 @@
 """
-The declared lookup fields of the document collections, by collection.
-
 Each TEXT, FILTER_TEXT and INTEGER field is a column `doc_<field>`: a
 stored generated one up to migration 1120 (1010, 1040, 1042, 1043, 1051,
 1052, 1061, 1062, 1074, 1081, 1082, 1090, 1093, 1094, 1100, 1102, 1103,
@@ -17,6 +15,7 @@ from collections.abc import Mapping
 
 from app.schemas.dto.storage_queries import DocumentLookupField
 from app.schemas.typings.storage.constrained_strings import DocumentCollectionName
+from app.utilities.storage.accounting_collection import ACCOUNTING_FIELDS
 from app.utilities.storage.audit_chain_collections import AUDIT_LOG_LOOKUP_FIELDS
 from app.utilities.storage.brand_collections import BRAND_LOOKUP_FIELDS
 from app.utilities.storage.calendar_sync_collections import CALENDAR_SYNC_LOOKUP_FIELDS
@@ -291,6 +290,7 @@ DOCUMENT_LOOKUP_FIELDS: Mapping[
     **GROWTH_LOOKUP_FIELDS,
     **CALENDAR_SYNC_LOOKUP_FIELDS,  # Two-way availability (1160).
     **INTEGRATION_LOOKUP_FIELDS,  # Webhooks and API keys (1181).
+    **ACCOUNTING_FIELDS,
     **PHONE_NUMBER_LOOKUP_FIELDS,  # Rented phone numbers and requests (1213).
     **BRAND_LOOKUP_FIELDS,  # Brands and their shared knowledge (1192).
     **DEPOSIT_LOOKUP_FIELDS,  # Deposits and prepayment links (1190).

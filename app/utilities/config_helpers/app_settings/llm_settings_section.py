@@ -69,6 +69,7 @@ class LlmSettingsSection(TypedDict):
 
     llm_provider: LlmProvider
     keyed_llm_providers: frozenset[LlmProvider]
+    accounting_verification_model: LlmModelId | None
     llm_model_id: LlmModelId
     llm_judge_model_id: LlmModelId
     llm_summary_model_id: LlmModelId | None
@@ -106,6 +107,9 @@ def read_llm_settings(
     default_model_id: str = DEFAULT_MODEL_IDS[llm_provider]
     return LlmSettingsSection(
         llm_provider=llm_provider,
+        accounting_verification_model=optional_text(
+            environment_variables, "DOCUMENTS_VERIFICATION_MODEL", LlmModelId
+        ),
         keyed_llm_providers=frozenset(
             provider
             for provider, key_variable in LLM_PROVIDER_KEY_VARIABLES.items()

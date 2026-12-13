@@ -33,8 +33,9 @@ from app.use_cases.shared.package_usage import (
     compute_usage_percent,
     summarize_package_usage,
 )
-from app.use_cases.shared.subscription_pricing import price_overage_per_minute
+from app.use_cases.shared.subscription_pricing import current_overage_rate
 from app.utilities.billing.billing_periods import find_usage_window
+from app.utilities.billing.voice_packages import effective_plan
 
 WARNING_THRESHOLD_PERCENT: int = 80
 
@@ -108,7 +109,9 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
         subscription: SubscriptionDocument,
     ) -> int:
         now: Microseconds = self._wall_clock.now_unix()
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = effective_plan(
+            subscription, self._plan_registry, self._wall_clock.now_unix()
+        )
         window_start, window_end = find_usage_window(
             subscription,
             now,
@@ -153,7 +156,15 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
             ):
                 continue
 
-            if self._warn(business, subscription, plan, totals, metric, usage_percent):
+            if self._warn(
+                business,
+                subscription,
+                plan,
+                totals,
+                metric,
+                usage_percent,
+                now,
+            ):
                 self._package_usage_warning_repo.save(
                     PackageUsageWarningDocument(
                         business_id=business.id,
@@ -177,6 +188,7 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
         totals: PackageUsageTotals,
         metric: PackageMetric,
         usage_percent: PackageUsagePercent,
+        now: Microseconds,
     ) -> bool:
         is_voice: bool = metric is PackageMetric.VOICE_MINUTES
         notice = BillingNotice(
@@ -191,10 +203,8 @@ class CheckPackageUsageUseCase(UseCaseContract[JobTick, JobReport]):
             used_dialogs=None if is_voice else totals.used_dialogs,
             included_dialogs=None if is_voice else plan.included_dialogs,
             overage_price_per_minute=(
-                price_overage_per_minute(
-                    plan,
-                    subscription.currency_code,
-                    self._exchange_rate_registry,
+                current_overage_rate(
+                    subscription, self._plan_registry, self._exchange_rate_registry, now
                 )[0]
                 if is_voice
                 else None

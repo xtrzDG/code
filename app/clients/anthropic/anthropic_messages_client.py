@@ -12,6 +12,7 @@ from anthropic.types.beta import (
 )
 
 from app.contracts.llm_clients import AnthropicMessagesClientContract
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import ExternalServiceError
 
 type AnthropicSdkFactory = Callable[[], anthropic.Anthropic]
@@ -89,7 +90,7 @@ class AnthropicMessagesClient(AnthropicMessagesClientContract):
                 fallbacks=DEFAULT_FALLBACKS if is_fallback_enabled else anthropic.omit,
             )
         except anthropic.AuthenticationError as error:
-            raise ExternalServiceError("Anthropic rejected the API key.") from error
+            raise AiProviderAccountError("Anthropic rejected the API key.") from error
         except anthropic.PermissionDeniedError as error:
             raise ExternalServiceError(
                 "Anthropic denied access to the model."
@@ -105,6 +106,10 @@ class AnthropicMessagesClient(AnthropicMessagesClientContract):
             anthropic.RequestTooLargeError,
             anthropic.UnprocessableEntityError,
         ) as error:
+            if is_exhausted_credit(error.body):
+                raise AiProviderAccountError(
+                    "Anthropic credits are exhausted."
+                ) from error
             raise ExternalServiceError(
                 f"Anthropic rejected the request (HTTP {error.status_code})."
             ) from error
@@ -118,6 +123,8 @@ class AnthropicMessagesClient(AnthropicMessagesClientContract):
                 f"Anthropic is unavailable (HTTP {error.status_code})."
             ) from error
         except anthropic.APIStatusError as error:
+            if error.status_code == 402:
+                raise AiProviderAccountError("Anthropic requires payment.") from error
             raise ExternalServiceError(
                 f"Anthropic returned HTTP {error.status_code}."
             ) from error
@@ -140,7 +147,7 @@ class AnthropicMessagesClient(AnthropicMessagesClientContract):
                 try:
                     self._sdk_client = self._sdk_factory()
                 except anthropic.AnthropicError as error:
-                    raise ExternalServiceError(
+                    raise AiProviderAccountError(
                         "Anthropic is not configured: set ANTHROPIC_API_KEY."
                     ) from error
 
@@ -153,4 +160,21 @@ def build_default_sdk_client() -> anthropic.Anthropic:
     return anthropic.Anthropic(
         timeout=REQUEST_TIMEOUT_SECONDS,
         max_retries=MAX_RETRIES,
+    )
+
+
+def is_exhausted_credit(body: object) -> bool:
+    """The billing refusal returned as HTTP 400 by the Messages API."""
+    if not isinstance(body, dict):
+        return False
+    payload = cast(dict[str, object], body)
+    detail = payload.get("error", payload)
+    if not isinstance(detail, dict):
+        return False
+    refusal = cast(dict[str, object], detail)
+    if refusal.get("type") != "invalid_request_error":
+        return False
+    message = refusal.get("message")
+    return isinstance(message, str) and message.lower().startswith(
+        "your credit balance is too low"
     )

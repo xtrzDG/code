@@ -25,7 +25,7 @@ export const digestChannelsEs: Translation<typeof digestChannelsEn> = {
   whatsappNumberHint: "Con el código de país. Al elegir WhatsApp aceptas recibir estos mensajes.",
   whatsappNotReady: "Los resúmenes por WhatsApp no están disponibles en este momento.",
   save: "Guardar",
-  invalidNumber: "Ingresa el número con su código de país, p. ej., +39 333 123 4567.",
+  invalidNumber: "Introduce el número completo, empezando por + y el prefijo internacional.",
   refusals: {
     telegramNotAvailable: "Los resúmenes por Telegram no están disponibles en este momento.",
     telegramChatNotLinked: "Ese chat ya no está vinculado a este negocio. Elige otro o vuelve a vincularlo.",

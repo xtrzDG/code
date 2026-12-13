@@ -24,7 +24,7 @@ import { unwrap } from "@/api/result";
 import { useQuery } from "@/api/useQuery";
 import type { KnowledgeItemDetails, KnowledgeItemKind, Schema } from "@/api/types";
 import { useI18n } from "@/i18n/client";
-import { blankOfferRow, editOfferRow, initialOfferRows, offerSave, pastedOfferRows, savedOfferRow, type TunnelOfferRow } from "@/lib/tunnel/offer";
+import { blankOfferRow, editOfferRow, initialOfferRows, offerSave, pendingPriceOf, pastedOfferRows, savedOfferRow, type TunnelOfferRow } from "@/lib/tunnel/offer";
 import { browserStorage, exampleKeyOf, readDoneExamples, rememberDoneExample } from "@/lib/tunnel/offerMemory";
 import type { PastedOffer } from "@/lib/tunnel/offerPaste";
 
@@ -35,7 +35,7 @@ import { useLineSaves } from "../useLineSaves";
 
 export type RowStatus = LineSaveStatus;
 
-export type OfferRowPatch = Partial<Pick<TunnelOfferRow, "title" | "price" | "duration" | "kind">>;
+export type OfferRowPatch = Partial<Pick<TunnelOfferRow, "title" | "price" | "duration" | "kind" | "replacementRates">>;
 
 export function useOfferRows(
   businessId: string,
@@ -64,11 +64,27 @@ export function useOfferRows(
   const sequence = useRef(0);
   const latest = useRef<TunnelOfferRow[]>([]);
   const ids = useRef(new Map<string, string>());
+  // Reopening sorts by server creation time. Serialize new rows even when
+  // blur, paste and Continue overlap. Updates keep their per-row queues.
+  const creations = useRef<Promise<void>>(Promise.resolve());
   const toSave = useRef<string[]>([]);
 
   const items = knowledge.data?.items;
   if (rows === null && items && knowledge.updatedAt > loadedAfter) {
     setRows(initialOfferRows(items, examples, currency, { done: readDoneExamples(browserStorage(), businessId), isStepCompleted }));
+  }
+  // After publication refresh the quoted prices without replacing a line
+  // the owner is still typing. A save acknowledges its own price immediately.
+  const [lastItems, setLastItems] = useState(items);
+  if (items && items !== lastItems) {
+    setLastItems(items);
+    if (rows) {
+      const fresh = new Map(items.map((item) => [item.id, item]));
+      setRows(rows.map((row) => {
+        const item = row.id ? fresh.get(row.id) : undefined;
+        return item ? { ...row, pendingPrice: pendingPriceOf(item, currency) } : row;
+      }));
+    }
   }
   const shown = rows ?? [];
 
@@ -104,15 +120,21 @@ export function useOfferRows(
         return false;
       }
       setStatus((current) => ({ ...current, [key]: "saving" }));
-      const request: Promise<KnowledgeItemDetails> =
-        plan.kind === "create"
-          ? unwrap(api.POST("/v1/businesses/{business_id}/knowledge", { params: { path: { business_id: businessId } }, body: plan.body }))
-          : unwrap(
-              api.PATCH("/v1/businesses/{business_id}/knowledge/{item_id}", {
-                params: { path: { business_id: businessId, item_id: plan.id } },
-                body: plan.body,
-              }),
-            );
+      let request: Promise<KnowledgeItemDetails>;
+      if (plan.kind === "create") {
+        request = creations.current.then(() =>
+          unwrap(api.POST("/v1/businesses/{business_id}/knowledge", { params: { path: { business_id: businessId } }, body: plan.body })),
+        );
+        // The failed line stays visible for retry. Later lines can still save.
+        creations.current = request.then(() => undefined, () => undefined);
+      } else {
+        request = unwrap(
+          api.PATCH("/v1/businesses/{business_id}/knowledge/{item_id}", {
+            params: { path: { business_id: businessId, item_id: plan.id } },
+            body: plan.body,
+          }),
+        );
+      }
       const ok = await track(
         request.then(
           (item) => {

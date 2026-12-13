@@ -37,14 +37,14 @@ def test_change_plan_during_the_trial_reprices_at_once() -> None:
     assert overview.subscription is not None
     assert overview.subscription.plan_key is PlanKey.PLUS
     assert overview.subscription.status is SubscriptionStatus.TRIALING
-    assert int(overview.subscription.price.money.amount_minor) == 1051620
+    assert int(overview.subscription.price.money.amount_minor) == 3415980
     assert overview.usage is not None
-    assert int(overview.usage.included_voice_minutes) == 1000
+    assert int(overview.usage.included_voice_minutes) == 9000
     assert testbed.business(business.id).plan_key is PlanKey.PLUS
     assert testbed.flitt.stopped_orders == []
 
 
-def test_moving_to_a_plan_without_voice_switches_the_voice_agent_off() -> None:
+def test_moving_to_small_keeps_the_voice_agent_working() -> None:
     testbed = BillingTestbed()
     owner = testbed.add_user(phone_number="+995599123456")
     business = testbed.add_business(owner, GEORGIA)
@@ -54,7 +54,7 @@ def test_moving_to_a_plan_without_voice_switches_the_voice_agent_off() -> None:
     assert testbed.voice_agent_removals.business_ids == []
     change_plan(testbed, owner, business, PlanKey.CHAT, BillingPeriod.MONTHLY)
 
-    assert testbed.voice_agent_removals.business_ids == [business.id]
+    assert testbed.voice_agent_removals.business_ids == []
 
 
 def test_changing_to_the_same_plan_changes_nothing() -> None:
@@ -134,7 +134,7 @@ def test_switching_from_paid_annual_to_monthly_bills_no_setup_fee() -> None:
         )
     )
 
-    assert session.amount.text == "517,00\xa0₾"
+    assert session.amount.text == "1\xa0069,00\xa0₾"
     assert all(
         invoice.kind is not InvoiceKind.SETUP_FEE
         for invoice in testbed.invoices(business.id)

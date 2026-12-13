@@ -103,6 +103,8 @@ def build_agent_config(
     }
     if spec.llm_model in THINKING_OFF_MODELS:
         prompt["thinking_budget"] = 0
+    elif spec.llm_model in ("gemini-3.5-flash", "gemini-3.5-flash-lite"):
+        prompt["reasoning_effort"] = "minimal"
     agent: JsonObject = {
         "language": to_voice_platform_language(spec.default_language),
         "prompt": prompt,

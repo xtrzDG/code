@@ -121,8 +121,23 @@ test("colours by service, cancelled bookings and the month", async ({ page, requ
   await expect(page).toHaveURL(/cancelled=1/);
   await expect(page.getByRole("button", { name: /, Elif Kaya, .*Cancelled/ })).toBeVisible();
 
-  await page.getByRole("radio", { name: calendar.views.month }).check({ force: true });
+  // A day cannot supply the totals for a month. Keep those cells unavailable
+  // until the server has returned the requested period.
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await page.route("**/bookings/grid?**", async (route) => {
+    await promise;
+    await route.continue();
+  }, { times: 1 });
   const month = page.getByRole("table", { name: /^Bookings of / });
+  try {
+    const requested = page.waitForRequest("**/bookings/grid?**");
+    await page.getByRole("radio", { name: calendar.views.month }).check({ force: true });
+    await requested;
+    await expect(month).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: calendar.loading })).toBeVisible();
+  } finally {
+    resolve();
+  }
   await expect(month).toBeVisible();
   expect(await seriousViolations(page), "the month").toEqual([]);
   await month.locator(`[data-calendar-month-day="${day}"]`).click();

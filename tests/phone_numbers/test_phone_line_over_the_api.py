@@ -12,16 +12,11 @@ from typing import Any
 
 import pytest
 
-from app.containers.app import AppContainer
-from app.schemas.constants.payments import PaymentProvider
-from app.schemas.domain.payment_methods import PaymentMethodSummary
 from app.schemas.dto.jobs import JobTick
-from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.platform.constrained_strings import JobName
-from app.use_cases.shared.billing_records import find_current_subscription
 from tests.e2e.harness import Workshop, bearer, start_workshop
 from tests.e2e.journeys import sign_in_and_create_restaurant
-from tests.e2e.workshop_container import replace_provider
+from tests.phone_numbers.phone_line_api import open_business, search_austin
 from tests.phone_numbers.provisioner_fakes import (
     AUSTIN_NUMBERS,
     FakePhoneNumberProvisioner,
@@ -34,53 +29,12 @@ OTHER_KEY: str = "8e3c1b6a-0d2f-4c7b-9a5e-6f1d3b8c2a47"
 
 
 @pytest.fixture
-def carrier() -> FakePhoneNumberProvisioner:
-    return FakePhoneNumberProvisioner()
-
-
-@pytest.fixture
-def workshop(carrier: FakePhoneNumberProvisioner) -> Iterator[Workshop]:
-    def use_the_fake_carrier(container: AppContainer) -> None:
-        replace_provider(container.adapters.calls.phone_number_provisioner, carrier)
-
-    workshop = start_workshop(prepare=use_the_fake_carrier)
-    with workshop.client:
-        yield workshop
-
-
-@pytest.fixture
 def teamless_workshop() -> Iterator[Workshop]:
     """The plain workshop: no carrier keys, so the team arranges numbers."""
 
     workshop = start_workshop()
     with workshop.client:
         yield workshop
-
-
-def open_business(workshop: Workshop) -> tuple[str, dict[str, str]]:
-    """A restaurant in its free trial, with a card on file (a number needs one)."""
-
-    token, _, business_id = sign_in_and_create_restaurant(workshop)
-    base, headers = f"/v1/businesses/{business_id}", bearer(token)
-    trial = workshop.client.post(f"{base}/billing/trial", json={}, headers=headers)
-    assert trial.status_code == 201, trial.text
-    save_card(workshop, BusinessId(business_id))
-    return base, headers
-
-
-def save_card(workshop: Workshop, business_id: BusinessId) -> None:
-    """The card the owner saved, as the payment provider reported it."""
-
-    container = workshop.container
-    repo = container.repositories.subscription_repo()
-    now = container.time_provider.microsecond_wall_clock().now_unix()
-    with container.utilities.storage_scope().platform_wide():
-        subscription = find_current_subscription(repo, business_id)
-        assert subscription is not None
-        subscription.payment_method_summary = PaymentMethodSummary(
-            provider=PaymentProvider.FLITT, saved_at=now
-        )
-        repo.save(subscription)
 
 
 def test_a_trial_without_a_card_rents_no_number(workshop: Workshop) -> None:
@@ -105,17 +59,6 @@ def test_a_trial_without_a_card_rents_no_number(workshop: Workshop) -> None:
     assert [reason["code"] for reason in refused.json()["reasons"]] == [
         "payment_method_required"
     ]
-
-
-def search_austin(workshop: Workshop, base: str, headers: dict[str, str]) -> JsonObject:
-    found = workshop.client.get(
-        f"{base}/phone-line/offers",
-        params={"country": "us", "number_type": "local", "city": " Austin "},
-        headers=headers,
-    )
-    assert found.status_code == 200, found.text
-    offers: JsonObject = found.json()
-    return offers
 
 
 def maintain(workshop: Workshop) -> None:

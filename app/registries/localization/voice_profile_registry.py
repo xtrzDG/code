@@ -2,8 +2,8 @@
 The voice of the phone assistant in each language (ElevenLabs voices).
 
 A language the low-latency speech model says well (Italian, English,
-Spanish, German, Russian, Ukrainian) gets it; Georgian, Hebrew and every other
-language get the conversational v3 model, the platform's model with the
+Spanish, French, German, Russian, Ukrainian) gets it; Georgian, Hebrew and
+every other language get the conversational v3 model, the platform's model with the
 widest choice of languages, and a steadier voice: a model that speaks a
 language less often drifts less when it speaks evenly. The voices are
 premade voices of the ElevenLabs library, which every workspace has.
@@ -19,7 +19,7 @@ asks to slow down only gets shorter sentences, not a slower voice).
 Each language also has the short phrases the agent says while its answer
 is late ("One sec…"), in that language; a language without its own says a
 sound ("Mmm…") that fits every language and promises no time. The
-Georgian, Hebrew, Ukrainian, Italian, Spanish and German phrases are a
+French, Georgian, Hebrew, Ukrainian, Italian, Spanish and German phrases are a
 draft until a native speaker checks them with the pilot calls
 (docs/LAUNCH.md, 4.6).
 
@@ -114,6 +114,9 @@ VOICE_PROFILES: Mapping[str, VoiceProfile] = MappingProxyType(
             ENGLISH_FLASH_MODEL,
             LIVELY,
             fillers("One sec…", "Just a moment…", "Let me see…"),
+        ),
+        "fr": flash_profile(
+            SARAH, FLASH_MODEL, WARM, fillers("Je vérifie…", "Un instant…")
         ),
         "it": flash_profile(
             SARAH,

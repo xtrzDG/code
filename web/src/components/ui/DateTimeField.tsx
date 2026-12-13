@@ -88,7 +88,7 @@ export function DateTimeField({
       />
       <TimeField
         labelId={fieldLabelId(id)}
-        className="min-w-28 flex-[2]"
+        className="min-w-max flex-[2]"
         value={parts.time}
         onChange={(time) => update({ time })}
         aria-describedby={describedBy}

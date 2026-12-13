@@ -52,7 +52,8 @@ def test_a_day_long_duration_moves_to_an_attribute() -> None:
     assert [(attribute.key, attribute.value) for attribute in item.attributes] == [
         ("duration_minutes", "1440")
     ]
-    assert item.schema_version == "7"
+    assert item.schema_version == "9"
+    assert item.draft_price is None and item.price_minor is None
 
 
 @pytest.mark.parametrize("duration", [5, 45, 720, None])

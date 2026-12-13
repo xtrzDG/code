@@ -1,4 +1,5 @@
 import type { Messages } from "../translate";
+import { documentsFr } from "./sections/documents/fr";
 import { insightsFr } from "./sections/insights";
 import { contentFr } from "./sections/content";
 import { workspaceFr } from "./sections/workspace";
@@ -78,6 +79,7 @@ export const fr: Messages = {
     methodEmail: "E-mail",
     country: "Pays",
     phone: "Numéro de téléphone",
+    phoneWithCountry: "Choisissez un pays ou saisissez le numéro complet avec son indicatif international.",
     phonePlaceholder: "Numéro sans l’indicatif du pays",
     phoneHint: "Tous les formats conviennent : avec ou sans +{code}.",
     email: "Adresse e-mail",
@@ -202,6 +204,7 @@ export const fr: Messages = {
   ...setupFlowFr,
   ...assistantFlowFr,
   ...securityFlowFr,
+  ...documentsFr,
   ...helpFr,
   ...siteFr,
   ...customersSectionFr,

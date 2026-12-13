@@ -56,44 +56,43 @@ def test_georgian_quotes_come_from_the_lari_price_book() -> None:
     assert quote_list.local_currency_code == "GEL"
     # Georgian is not a cabinet language: the names read English, the money
     # still formats for the ka locale.
-    assert voice.name == "Voice + chat"
-    assert voice.monthly_price.money.amount_minor == 17500
-    assert voice.monthly_price.text == "175,00\xa0€"
+    assert voice.name == "Medium"
+    assert voice.monthly_price.money.amount_minor == 36900
+    assert voice.monthly_price.text == "369,00\xa0€"
     assert voice.local_monthly_price is not None
-    assert voice.local_monthly_price.money.amount_minor == 51700
-    assert voice.local_monthly_price.text == "517,00\xa0₾"
+    assert voice.local_monthly_price.money.amount_minor == 106900
+    assert voice.local_monthly_price.text == "1\xa0069,00\xa0₾"
     assert voice.local_monthly_price.is_estimated is False
     assert voice.local_setup_fee is not None
-    assert voice.local_setup_fee.money.amount_minor == 44300
+    assert voice.local_setup_fee.money.amount_minor == 18500
     assert voice.local_setup_fee.is_estimated is False
-    assert voice.annual_price.money.amount_minor == 178500
+    assert voice.annual_price.money.amount_minor == 376380
     assert voice.local_annual_price is not None
-    assert voice.local_annual_price.money.amount_minor == 527340
+    assert voice.local_annual_price.money.amount_minor == 1090380
     assert voice.local_annual_price.is_estimated is False
     # The concept gives the overage only as "≈ 0.44 GEL": a conversion.
     assert voice.local_overage_price_per_minute is not None
-    assert voice.local_overage_price_per_minute.money.amount_minor == 44
-    assert voice.local_overage_price_per_minute.is_estimated is True
-    assert quote_list.exchange_rate is not None
-    assert quote_list.exchange_rate.rate == 2.9552
+    assert voice.local_overage_price_per_minute.money.amount_minor == 95
+    assert voice.local_overage_price_per_minute.is_estimated is False
+    assert quote_list.exchange_rate is None
     chat = find_quote(quote_list.quotes, PlanKey.CHAT)
     plus = find_quote(quote_list.quotes, PlanKey.PLUS)
     assert chat.local_monthly_price is not None
-    assert chat.local_monthly_price.money.amount_minor == 29300
+    assert chat.local_monthly_price.money.amount_minor == 42900
     assert plus.local_monthly_price is not None
-    assert plus.local_monthly_price.money.amount_minor == 103100
+    assert plus.local_monthly_price.money.amount_minor == 334900
 
 
 @pytest.mark.parametrize(
     ("language", "expected_name", "expected_monthly_text"),
     [
-        ("it", "Voce + chat", "175,00\xa0€"),
-        ("en", "Voice + chat", "€175.00"),
-        ("es", "Voz + chat", "175,00\xa0€"),
-        ("ru", "Голос + чат", "175,00\xa0€"),
-        ("fr", "Voix + chat", "175,00\xa0€"),
+        ("it", "Piano Medium", "369,00\xa0€"),
+        ("en", "Medium", "€369.00"),
+        ("es", "Plan Medium", "369,00\xa0€"),
+        ("ru", "Тариф Medium", "369,00\xa0€"),
+        ("fr", "Forfait Medium", "369,00\xa0€"),
         # A language the cabinet lacks: English names, money in its locale.
-        ("de", "Voice + chat", "175,00\xa0€"),
+        ("de", "Medium", "369,00\xa0€"),
     ],
 )
 def test_quotes_are_rendered_in_the_display_language(
@@ -120,9 +119,9 @@ def test_the_plan_catalog_renders_in_italian() -> None:
     )
 
     assert [str(quote.name) for quote in quote_list.quotes] == [
-        "Chat",
-        "Voce + chat",
-        "Plus",
+        "Piano Small",
+        "Piano Medium",
+        "Piano Large",
     ]
     for quote in quote_list.quotes:
         assert "al mese" in str(quote.description)
@@ -160,20 +159,16 @@ def test_usa_quotes_dollars_from_the_price_book_whatever_the_rate() -> None:
 
     assert plus.local_monthly_price is not None
     assert plus.local_monthly_price.is_estimated is False
-    assert plus.local_monthly_price.money.amount_minor == 38900
+    assert plus.local_monthly_price.money.amount_minor == 124900
     assert plus.local_monthly_price.money.currency_code == "USD"
     assert plus.local_setup_fee is not None
-    assert plus.local_setup_fee.money.amount_minor == 16900
+    assert plus.local_setup_fee.money.amount_minor == 6900
     assert plus.local_setup_fee.is_estimated is False
-    # Only the per-minute overage, which no book prices, is an estimate.
+    # The explicit overage has no dependency on a currency feed.
     assert plus.local_overage_price_per_minute is not None
-    assert plus.local_overage_price_per_minute.is_estimated is True
-    rate = quote_list.exchange_rate
-    assert rate is not None
-    assert (str(rate.rate_value), str(rate.source)) == (
-        "1.1351",
-        "European Central Bank",
-    )
+    assert plus.local_overage_price_per_minute.is_estimated is False
+    assert plus.local_overage_price_per_minute.money.amount_minor == 35
+    assert quote_list.exchange_rate is None
 
 
 def test_euro_countries_get_the_euro_price_as_local() -> None:
@@ -189,7 +184,7 @@ def test_euro_countries_get_the_euro_price_as_local() -> None:
     assert plus.local_monthly_price.money == plus.monthly_price.money
     assert plus.local_monthly_price.is_estimated is False
     assert plus.local_overage_price_per_minute is not None
-    assert plus.local_overage_price_per_minute.money.amount_minor == 15
+    assert plus.local_overage_price_per_minute.money.amount_minor == 35
 
 
 def test_a_known_rate_gives_estimated_local_prices() -> None:
@@ -210,7 +205,7 @@ def test_a_known_rate_gives_estimated_local_prices() -> None:
         False,
     )
     assert chat.local_monthly_price is not None
-    assert chat.local_monthly_price.money.amount_minor == 376200
+    assert chat.local_monthly_price.money.amount_minor == 566200
     assert chat.local_monthly_price.money.currency_code == "TRY"
     assert chat.local_monthly_price.is_estimated is True
     assert chat.local_annual_price is not None
@@ -222,10 +217,10 @@ def test_a_known_rate_gives_estimated_local_prices() -> None:
 @pytest.mark.parametrize(
     ("country", "currency", "monthly_minor", "setup_minor"),
     [
-        ("AM", "AMD", 4290000, 6490000),
-        ("IL", "ILS", 39900, 59900),
-        ("KZ", "KZT", 5590000, 8390000),
-        ("PL", "PLN", 42900, 64900),
+        ("AM", "AMD", 6190000, 2690000),
+        ("IL", "ILS", 57900, 24900),
+        ("KZ", "KZT", 7990000, 3490000),
+        ("PL", "PLN", 61900, 26900),
     ],
 )
 def test_regional_price_books_are_quoted_as_billed(

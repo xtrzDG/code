@@ -56,3 +56,7 @@ class ElevenLabsPlatformClientContract(
     ElevenLabsApiClientContract, ElevenLabsAgentTestingClientContract, Protocol
 ):
     """Every ElevenLabs API the platform calls, through one client."""
+
+    def request_outbound_call(self, payload: JsonObject) -> None:
+        """Request a two-way call and check the provider accepted it."""
+        raise NotImplementedError

@@ -1,5 +1,7 @@
 "use client";
 
+import { addDays, formatLocalDate } from "@/components/insights/dates";
+import { weekdayOfDate } from "@/lib/specialDays";
 import type { OpeningInterval, Weekday } from "@/api/types";
 import { IconPlus, IconTrash } from "@/components/icons";
 import { Button, Checkbox, TimeField } from "@/components/ui";
@@ -87,7 +89,9 @@ export function HoursEditor({
   days,
   onChange,
   errors,
+  today,
 }: {
+  today?: string;
   days: DayRows[];
   onChange: (days: DayRows[]) => void;
   errors: Partial<Record<Weekday, MessageKey>>;
@@ -110,6 +114,7 @@ export function HoursEditor({
       <ul className="divide-y divide-line rounded-xl border border-line">
         {days.map((day) => {
           const dayName = weekdayName(day.weekday, locale);
+          const firstDate = today ? addDays(today, (day.weekday - weekdayOfDate(today) + 7) % 7) : null;
           const isOpen = day.rows.length > 0;
           const error = errors[day.weekday];
           return (
@@ -117,6 +122,8 @@ export function HoursEditor({
               <div className="flex items-center justify-between gap-3 sm:w-44 sm:pt-2">
                 <Checkbox
                   id={`day-${day.weekday}`}
+                  aria-label={dayName}
+                  aria-describedby={firstDate ? `hours-applies-${day.weekday}` : undefined}
                   checked={isOpen}
                   onChange={(event) =>
                     updateDay(
@@ -125,6 +132,11 @@ export function HoursEditor({
                     )
                   }
                   label={<span className="font-medium capitalize">{dayName}</span>}
+                  description={firstDate ? (
+                    <span id={`hours-applies-${day.weekday}`} className="text-xs">
+                      {t("profileEdit.hours.appliesFrom", { date: formatLocalDate(firstDate, locale, { weekday: "short", month: "short", day: "numeric" }) })}
+                    </span>
+                  ) : undefined}
                 />
                 {!isOpen ? <span className="text-sm text-ink-subtle sm:hidden">{t("onboarding.week.closed")}</span> : null}
               </div>

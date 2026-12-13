@@ -15,6 +15,7 @@ from app.schemas.exceptions.application_errors import (
 )
 from app.schemas.typings.billing.constrained_integers import CostMicroUsd
 from app.schemas.typings.conversations.strings import MessageText
+from app.utilities.knowledge.offer_prices import checked_item
 from tests.assembly.assembly_store import AssemblyStore
 from tests.assembly.autotest_scripts import (
     PERFECT_SCORES,
@@ -122,9 +123,16 @@ class AssemblyScriptedModels(AssemblyStore):
             # each price question finds its item's price.
             business = self.business_repo.get(message.business_id)
             assert business is not None
+            version = (
+                self.version_repo.get(business.id, message.assistant_version_id)
+                if message.assistant_version_id
+                else None
+            )
+            items = self.knowledge_repo.list_by_business(business.id)
+            prices = version.offer_prices if version else None
             return price_reply(
                 scenario_key,
-                self.knowledge_repo.list_by_business(message.business_id),
+                [checked_item(item, prices) for item in items],
                 str(business.currency_code),
             )
 

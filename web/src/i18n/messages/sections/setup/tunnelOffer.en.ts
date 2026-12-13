@@ -8,6 +8,7 @@ export const tunnelOfferEn = {
   offer: {
     title: "What do you offer?",
     text: "Add what you sell with prices. The assistant only quotes what is here.",
+    importFrom: "Import from a website or menu",
     sourcesLabel: "How to add them",
     sources: {
       type: "Type them in",

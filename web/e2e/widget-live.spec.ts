@@ -9,8 +9,10 @@
  *   and a handoff with the reason no_answer, not in dots that vanish.
  */
 
+import type { Page } from "@playwright/test";
+
 import { expect, test } from "./support/fixtures";
-import { FakeWidgetApi, SITE, STREAM_TICKET, ask, chat, loadWidgetSource, serveSite } from "./support/widget-site";
+import { FakeWidgetApi, SITE, STREAM_TICKET, ask, chat, chatTexts, loadWidgetSource, serveSite } from "./support/widget-site";
 
 test.beforeAll(async () => {
   await loadWidgetSource();
@@ -81,4 +83,38 @@ test("an answer that never comes is handed to the team with a word for the visit
   expect(api.handoffs[0]?.reason).toBe("no_answer");
   // The team's own notice (stored by the API) is not shown twice.
   await expect(chat(page).getByText("A person from our team will answer here.")).toHaveCount(0);
+});
+
+async function expectOneIntroduction(page: Page, delivery: "poll" | "stream") {
+  const api = new FakeWidgetApi();
+  const disclosure = "Hello! I am the AI assistant of Cafe Batumi.";
+  const greeting = disclosure + " How can I help?";
+  const privacy = "https://privacy.example/notice";
+  const body = "Privacy: " + privacy + "\nConfirmed at 4:00 PM.";
+  api.configExtras.greetings = [{ language: "en", direction: "ltr", text: greeting, disclosure }];
+  api.holdAnswers = true;
+  api.streamTickets = delivery === "stream";
+  await serveSite(page.context(), api, { dataOpen: true });
+  await page.goto(`${SITE}/`);
+  await expect.poll(() => chatTexts(page)).toEqual([greeting]);
+  await ask(page, "Table for two?");
+  await expect.poll(() => api.sessionKeys.length).toBe(1);
+  const stored = api.add("assistant", disclosure + "\n" + body);
+  stored.language = "en";
+  if (delivery === "stream") {
+    api.hiddenIds.add(stored.id);
+    await expect.poll(() => api.streamRequests.length).toBeGreaterThan(0);
+    api.pushEvent("answer_ready", { message_id: stored.id, author: stored.author, text: stored.text, language: stored.language });
+  }
+
+  await expect.poll(() => chatTexts(page)).toEqual([greeting, "Table for two?", body]);
+  await expect(chat(page).getByRole("link", { name: privacy, exact: true })).toHaveAttribute("href", privacy);
+}
+
+test("the first answer keeps its privacy link beside one visible AI introduction", async ({ page }) => {
+  await expectOneIntroduction(page, "poll");
+});
+
+test("a streamed first answer shows its privacy link before polling returns the saved reply", async ({ page }) => {
+  await expectOneIntroduction(page, "stream");
 });

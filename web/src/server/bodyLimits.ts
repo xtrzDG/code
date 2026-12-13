@@ -12,10 +12,14 @@ const MEBIBYTE = 1024 * KIBIBYTE;
 export const DEFAULT_BODY_LIMIT_BYTES = 256 * KIBIBYTE;
 /** A 15 MB menu photo or PDF as base64 in JSON. */
 export const MENU_IMPORT_BODY_LIMIT_BYTES = 21 * MEBIBYTE;
+/** A 5 MiB document original encoded in a JSON upload. */
+const DOCUMENT_UPLOAD_BODY_LIMIT_BYTES = 7 * MEBIBYTE;
+const DOCUMENT_UPLOAD_PATH = /^\/v1\/businesses\/[^/]+\/documents$/;
 const MENU_IMPORT_PATH = /^\/v1\/businesses\/[^/]+\/knowledge\/import$/;
 
 /** The limit of a request to an API path ("/v1/..."). */
 export function bodyLimitFor(backendPath: string): number {
+  if (DOCUMENT_UPLOAD_PATH.test(backendPath)) return DOCUMENT_UPLOAD_BODY_LIMIT_BYTES;
   return MENU_IMPORT_PATH.test(backendPath) ? MENU_IMPORT_BODY_LIMIT_BYTES : DEFAULT_BODY_LIMIT_BYTES;
 }
 

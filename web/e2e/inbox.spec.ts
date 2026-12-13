@@ -74,18 +74,27 @@ test("staff open a notification's link on a phone, reply without scrolling and r
     await send.click();
     await expect(page.getByRole("region", { name: en.conversations.transcript }).getByText(reply)).toBeVisible();
     await expect(box).toHaveValue("");
+    // Delivery feedback must leave the next reply accessible immediately.
+    const feedback = page.locator("[data-toast-viewport] > *").last();
+    await expect(feedback).toBeVisible();
+    const notice = await feedback.boundingBox();
+    const input = await box.boundingBox();
+    expect(notice).not.toBeNull();
+    expect(input).not.toBeNull();
+    expect(notice!.y + notice!.height).toBeLessThanOrEqual(input!.y);
     await expect.poll(() => visitorTranscript(request, owner.businessId, visitor)).toContain(reply);
 
     // Resolving gives the conversation back to the assistant.
     await expect(resolve).toBeInViewport();
     await resolve.click();
-    const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
-    await confirm.getByRole("button", { name: en.inboxCard.resolveConfirm.confirm, exact: true }).click();
     await expect(page.getByText(en.inboxCard.resolved)).toBeVisible();
     await expect(resolve).toHaveCount(0);
     const conversationId = new URL(page.url()).pathname.split("/").at(-1)!;
     const card = await cardOf(request, owner.token, owner.businessId, conversationId);
-    expect(card.handoffs.map((handoff) => handoff.status)).not.toContain("open");
+    expect(card.handoffs.map((handoff) => handoff.status)).toEqual(["resolved"]);
+    await page.getByRole("button", { name: en.common.undo, exact: true }).click();
+    await expect(resolve).toBeVisible();
+    await expect.poll(async () => (await cardOf(request, owner.token, owner.businessId, conversationId)).handoffs.some((handoff) => handoff.status !== "resolved")).toBe(true);
   } finally {
     await pushService.close();
     await staff.context.close();
@@ -211,9 +220,14 @@ for (const [locale, texts] of Object.entries({ en, it })) {
       await expect(views.getByRole("radio", { name: new RegExp(`^${texts.inbox.views.all}`) })).toHaveCount(0);
       if (size.width >= 1440) {
         // In English and Italian the whole row fits beside a conversation: Mine ends before More, nothing scrolls away.
-        const mine = await views.locator('label[data-inbox-view="mine"]').boundingBox();
-        const more = await views.locator("[data-more-views]").boundingBox();
-        expect((mine?.x ?? 0) + (mine?.width ?? 0), `${where}: Mine is whole`).toBeLessThanOrEqual(more?.x ?? 0);
+        // Counters arrive asynchronously. Compare both edges in the same layout.
+        const { mineEnd, moreStart } = await views.evaluate((group) => {
+          const mine = group.querySelector('label[data-inbox-view="mine"]');
+          const more = group.querySelector("[data-more-views]");
+          if (!mine || !more) throw new Error("Missing Mine or More");
+          return { mineEnd: mine.getBoundingClientRect().right, moreStart: more.getBoundingClientRect().left };
+        });
+        expect(mineEnd, `${where}: Mine is whole`).toBeLessThanOrEqual(moreStart);
       }
       await views.getByRole("button", { name: texts.inbox.moreViews }).click();
       await page.getByRole("menuitemradio", { name: new RegExp(`^${texts.inbox.views.unassigned}`) }).click();
@@ -222,10 +236,17 @@ for (const [locale, texts] of Object.entries({ en, it })) {
       const chosen = views.locator("[data-more-views]");
       await expect(chosen).toContainText(texts.inbox.views.unassigned);
       await expect(chosen).toBeInViewport({ ratio: 1 });
-      const row = await views.locator("[data-inbox-views]").boundingBox();
-      const box = await chosen.boundingBox();
-      expect((box?.x ?? 0) + (box?.width ?? 0), where).toBeLessThanOrEqual((row?.x ?? 0) + (row?.width ?? 0) + 1);
-      expect(await chosen.evaluate((node) => node.scrollWidth <= node.clientWidth), `${where}: the label is not cut`).toBe(true);
+      const { right, rowEnd, fits } = await chosen.evaluate((node) => {
+        const row = node.closest("[data-inbox-views]");
+        if (!row) throw new Error("The chosen view must be inside the tab row");
+        return {
+          right: node.getBoundingClientRect().right,
+          rowEnd: row.getBoundingClientRect().right,
+          fits: node.scrollWidth <= node.clientWidth,
+        };
+      });
+      expect(right, where).toBeLessThanOrEqual(rowEnd + 1);
+      expect(fits, `${where}: the label is not cut`).toBe(true);
     }
   });
 }
