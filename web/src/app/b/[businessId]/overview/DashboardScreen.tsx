@@ -20,6 +20,7 @@ import { guideCard } from "@/lib/setupGuide/guide";
 
 import { DashboardPeriodSkeleton } from "./_components/DashboardSkeleton";
 import { AttentionTile, NextStepCard } from "./_components/DashboardWidgets";
+import { PackageCard } from "./_components/PackageCard";
 import { InviteCard } from "./_components/InviteCard";
 import {
   canTakeStep,
@@ -47,7 +48,7 @@ import { ValueHero } from "./_components/ValueHero";
  * activity its statistics are one empty card, not a wall of zeros.
  *
  * On a phone the Today block comes first (who waits for a person, today's
- * bookings, questions without an answer), then the value hero; the
+ * bookings, questions without an answer), then current usage and value; the
  * statistics and the topics fold into rows that open on a tap (PhoneFold,
  * remembered per person). Large screens keep the tiles and every block.
  */
@@ -92,6 +93,9 @@ export function DashboardScreen({ initialPeriod }: { initialPeriod: DashboardPer
       <div className="space-y-6 max-lg:space-y-4">
         {/* Phones: today's work before anything else. */}
         <TodayBlock unansweredQuestions={data?.open_unanswered_question_count} className="lg:hidden" />
+
+        {/* The package follows the billing window, independent of the report filter. */}
+        {data?.package ? <PackageCard usage={data.package} /> : null}
 
         {showsValue && value.data ? <ValueHero model={value.data} isPlaceholder={value.isPlaceholder} /> : null}
 

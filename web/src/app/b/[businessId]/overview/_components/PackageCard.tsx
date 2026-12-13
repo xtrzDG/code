@@ -18,21 +18,15 @@ import { isLaunched } from "./dashboardModel";
  * owners only: their warning names the price of an extra minute from the
  * owner-only billing overview.
  */
-export function PackageCard({
-  usage,
-  periodVoiceMinutes,
-}: {
-  usage: DashboardPackageUsage | null;
-  periodVoiceMinutes: number;
-}) {
-  const { t, tp, locale } = useI18n();
+export function PackageCard({ usage }: { usage: DashboardPackageUsage | null }) {
+  const { t, locale } = useI18n();
   const { business, isOwner } = useBusiness();
   const format = useBusinessFormat();
   const businessId = business.id;
   const voiceLevel = usageLevel(usage?.voice_usage_percent);
   const dialogLevel = usageLevel(usage?.dialog_usage_percent);
   const isWarned = isUsageWarned(voiceLevel) || isUsageWarned(dialogLevel);
-  const needsPrice = isOwner && usage !== null && isWarned;
+  const needsPrice = isOwner && usage !== null && (isUsageWarned(voiceLevel) || usage.overage_voice_minutes > 0);
   const beforeLaunch = usage === null && !isLaunched(business.status);
 
   const billingQuery = sectionQueries.billingOverview(businessId, locale);
@@ -67,63 +61,37 @@ export function PackageCard({
     );
   }
 
+  const voice = usage.included_voice_minutes > 0;
+  const dialogs = usage.included_dialogs > 0;
   return (
-    <Card
-      title={t("dashboard.usage.title")}
-      description={t("dashboard.usage.periodUntil", { date: format.date(usage.period_end) })}
-    >
-      <div className="space-y-5">
-        {usage.included_voice_minutes > 0 ? (
-          <Meter
-            label={t("dashboard.usage.voiceMinutes")}
-            valueText={t("dashboard.usage.usedOf", {
-              used: format.number(usage.used_voice_minutes),
-              included: format.number(usage.included_voice_minutes),
-            })}
-            percent={usage.voice_usage_percent ?? 0}
-            level={voiceLevel}
-            used={usage.used_voice_minutes}
-            max={usage.included_voice_minutes}
-          />
-        ) : (
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="font-medium text-ink">{t("dashboard.usage.voiceMinutes")}</span>
-            <span className="text-ink-muted">{t("dashboard.usage.notIncluded")}</span>
-          </div>
-        )}
-        {usage.included_dialogs > 0 ? (
-          <Meter
-            label={t("dashboard.usage.dialogs")}
-            valueText={t("dashboard.usage.usedOf", {
-              used: format.number(usage.used_dialogs),
-              included: format.number(usage.included_dialogs),
-            })}
-            percent={usage.dialog_usage_percent ?? 0}
-            level={dialogLevel}
-            used={usage.used_dialogs}
-            max={usage.included_dialogs}
-          />
-        ) : null}
-        {usage.overage_voice_minutes > 0 ? (
-          <Alert tone="danger">
-            {prices
-              ? t("dashboard.usage.over", {
-                  minutes: format.number(usage.overage_voice_minutes),
-                  cost: prices.overage_cost.text,
-                })
-              : t("dashboard.usage.overStaff", { minutes: format.number(usage.overage_voice_minutes) })}
-          </Alert>
-        ) : isWarned ? (
-          <Alert tone="warning">
-            {prices
-              ? t("dashboard.usage.warning", { price: prices.overage_price_per_minute.text })
-              : t("dashboard.usage.warningStaff")}
-          </Alert>
-        ) : null}
-        <p className="border-t border-line pt-3 text-xs text-ink-muted">
-          {t("dashboard.usage.periodMinutes", { minutes: tp("dashboard.usage.minutes", periodVoiceMinutes) })}
-        </p>
+    <section aria-label={t("dashboard.usage.monthly")} className="space-y-3 rounded-2xl border border-line bg-surface p-4">
+      <div className="grid items-center gap-x-6 gap-y-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 lg:block">
+          <h2 className="text-sm font-semibold text-ink">{t("dashboard.usage.monthly")}</h2>
+          <p className="text-xs text-ink-muted lg:mt-1">{t("dashboard.usage.periodUntil", { date: format.date(usage.period_end) })}</p>
+        </div>
+        <div className={voice && dialogs ? "grid gap-x-6 gap-y-3 sm:grid-cols-2" : "min-w-0"}>
+          {voice && <Meter label={t("dashboard.usage.voiceMinutes")} used={usage.used_voice_minutes} max={usage.included_voice_minutes} />}
+          {dialogs && <Meter label={t("dashboard.usage.dialogs")} used={usage.used_dialogs} max={usage.included_dialogs} />}
+          {!voice && !dialogs && <p className="text-sm text-ink-muted">{t("dashboard.usage.notIncluded")}</p>}
+        </div>
       </div>
-    </Card>
+      {usage.overage_voice_minutes > 0 ? (
+        <Alert tone="danger">
+          {prices
+            ? t("dashboard.usage.over", {
+                minutes: format.number(usage.overage_voice_minutes),
+                cost: prices.overage_cost.text,
+              })
+            : t("dashboard.usage.overStaff", { minutes: format.number(usage.overage_voice_minutes) })}
+        </Alert>
+      ) : isWarned ? (
+        <Alert tone="warning">
+          {needsPrice && prices
+            ? t("dashboard.usage.warning", { price: prices.overage_price_per_minute.text })
+            : t("dashboard.usage.warningStaff")}
+        </Alert>
+      ) : null}
+    </section>
   );
 }
