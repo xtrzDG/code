@@ -75,7 +75,9 @@ def test_a_super_admin_sets_a_flag_and_support_sees_it() -> None:
     assert changed.json()["included_business_ids"] == [str(PILOT)]
     listed = support.get(PATH)
     assert listed.status_code == 200, listed.text
-    (item,) = listed.json()["items"]
+    by_name = {row["name"]: row for row in listed.json()["items"]}
+    assert by_name["accounting_documents"]["is_enabled"] is False
+    item = by_name["release_canary"]
     assert (item["name"], item["rollout_percent"]) == ("release_canary", 10)
     checked = support.get(f"{PATH}/release_canary/businesses/{PILOT}")
     assert checked.status_code == 200, checked.text

@@ -5,6 +5,7 @@
  */
 
 export const applyChangesEn = {
+  published: "Up to date",
   banner: {
     pending: {
       one: "{count} change is not with your customers yet",

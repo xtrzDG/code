@@ -17,7 +17,7 @@ def test_countries_are_listed_in_the_requested_language(client: TestClient) -> N
     georgia = next(c for c in body["countries"] if c["country_code"] == "GE")
     assert italy["display_name"] == "Italia"
     assert italy["calling_code"] == 39
-    assert italy["onboarding_status"] == "pilot"
+    assert italy["onboarding_status"] == "supported"
     assert georgia["display_name"] == "Georgia"
     assert georgia["onboarding_status"] == "supported"
 
@@ -88,23 +88,21 @@ def test_plans_route_quotes_lari_for_georgia_and_dollars_for_the_usa(
     japan = read_json(client.get("/v1/catalog/plans", params={"country_code": "JP"}))
 
     voice = next(q for q in georgia["quotes"] if q["plan_key"] == "voice_and_chat")
-    assert voice["name"] == "Voce + chat"
+    assert voice["name"] == "Piano Medium"
     assert voice["local_monthly_price"]["money"] == {
-        "amount_minor": 51700,
+        "amount_minor": 106900,
         "currency_code": "GEL",
     }
     assert voice["local_monthly_price"]["is_estimated"] is False
-    assert georgia["exchange_rate"]["rate"] == 2.9552
-    assert georgia["exchange_rate"]["rate_value"] == "2.9552"
+    assert georgia["exchange_rate"] is None
     assert usa["local_currency_code"] == "USD"
     usa_voice = next(q for q in usa["quotes"] if q["plan_key"] == "voice_and_chat")
     assert usa_voice["local_monthly_price"] == {
-        "money": {"amount_minor": 19900, "currency_code": "USD"},
-        "text": "$199.00",
+        "money": {"amount_minor": 39900, "currency_code": "USD"},
+        "text": "$399.00",
         "is_estimated": False,
     }
-    assert usa["exchange_rate"]["rate_date"] == "2026-10-01"
-    assert usa["exchange_rate"]["source"] == "Platform planning rate"
+    assert usa["exchange_rate"] is None
     # No book and no rate for yen: nothing local is invented.
     assert all(quote["local_monthly_price"] is None for quote in japan["quotes"])
 
@@ -126,8 +124,8 @@ def test_plans_route_prices_both_setup_options(client: TestClient) -> None:
         "currency_code": "GEL",
     }
     assert options["done_for_you"]["fee"]["money"] == {
-        "amount_minor": 15000,
+        "amount_minor": 6500,
         "currency_code": "EUR",
     }
-    assert options["done_for_you"]["local_fee"]["money"]["amount_minor"] == 44300
-    assert chat["setup_fee"]["money"]["amount_minor"] == 15000
+    assert options["done_for_you"]["local_fee"]["money"]["amount_minor"] == 18500
+    assert chat["setup_fee"]["money"]["amount_minor"] == 6500

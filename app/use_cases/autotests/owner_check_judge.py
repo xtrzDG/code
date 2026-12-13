@@ -5,6 +5,7 @@ from collections.abc import Callable, Sequence
 from app.contracts.llm import LlmAdapterContract
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.assistants import AutotestCheckCode, AutotestExpectation
+from app.schemas.constants.conversations import LlmStopReason
 from app.schemas.dto.assistants.autotest_runs import (
     AutotestCheckFailure,
     OwnerCheckDecision,
@@ -35,9 +36,9 @@ class OwnerCheckJudge:
     answer that says the same in other words passes MUST_MENTION, and one
     that says the forbidden thing in other words fails MUST_NOT_MENTION.
     The rules alone decide when the words already did (a literal mention
-    passes MUST_MENTION and fails MUST_NOT_MENTION), on the scripted
-    rehearsal model, and when the judge cannot be asked or read (no key, a
-    provider error): its note is kept in `judge_notes`.
+    passes MUST_MENTION and fails MUST_NOT_MENTION) or on the scripted
+    rehearsal model. A requested but unavailable or unreadable verdict
+    leaves the check unfinished.
     """
 
     def __init__(
@@ -75,14 +76,32 @@ class OwnerCheckJudge:
                 self._build_request(check, answers, notes_language)
             )
         except ApplicationError:
-            return OwnerCheckDecision(failures=failures)
+            return OwnerCheckDecision(
+                failures=[
+                    check_failure(
+                        AutotestCheckCode.JUDGE_UNAVAILABLE,
+                        "The semantic judge could not be asked.",
+                    )
+                ]
+            )
 
         cost: CostMicroUsd = self._estimate_cost(response)
-        verdict: tuple[bool, JudgeNote | None] | None = parse_owner_check_verdict(
-            None if response.text is None else str(response.text)
+        verdict = (
+            parse_owner_check_verdict(str(response.text))
+            if response.stop_reason is LlmStopReason.END_TURN
+            and response.text is not None
+            else None
         )
         if verdict is None:
-            return OwnerCheckDecision(failures=failures, cost=cost)
+            return OwnerCheckDecision(
+                failures=[
+                    check_failure(
+                        AutotestCheckCode.JUDGE_UNREADABLE,
+                        "The semantic judge did not return a verdict.",
+                    )
+                ],
+                cost=cost,
+            )
 
         conveys, note = verdict
         notes: list[JudgeNote] = [] if note is None else [note]

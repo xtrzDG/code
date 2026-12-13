@@ -11,7 +11,7 @@ import { settlePublic } from "@/server/publicData";
 
 export interface LandingData {
   countries: CountryListItem[];
-  /** The country whose prices are shown (null: the catalog could not be read). */
+  /** The country whose prices are shown (null: no regional hint or no catalog). */
   countryCode: string | null;
   plans: Schema<"PlanQuoteList"> | null;
   niches: NicheSummaryView[] | null;
@@ -19,12 +19,7 @@ export interface LandingData {
   demos: Schema<"PublicDemoList"> | null;
 }
 
-/**
- * The country whose prices a public page shows: the one asked for
- * (?country=), else a guess among the countries with their own price book
- * (the visitor's country by the hosting proxy, else by the browser's
- * languages), so a first look never lands on mere conversions.
- */
+/** Prefer the visitor's selection to regional hints, irrespective of local price books. */
 async function pickPricedCountry(
   countries: readonly CountryListItem[],
   requestedCountry: string | undefined,
@@ -34,7 +29,6 @@ async function pickPricedCountry(
   return pickLandingCountry({
     requested: requestedCountry,
     available: available.map((country) => country.country_code),
-    priced: available.filter((country) => country.has_price_book).map((country) => country.country_code),
     // Set by Vercel and Cloudflare when the site runs behind them.
     geoCountry: headerList.get("x-vercel-ip-country") ?? headerList.get("cf-ipcountry"),
     acceptLanguage: headerList.get("accept-language"),

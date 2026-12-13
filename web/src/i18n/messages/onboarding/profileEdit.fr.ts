@@ -27,11 +27,11 @@ export const profileEditFr: Translation<typeof profileEditEn> = {
       text: "Où vos clients vous trouvent et comment ils vous appellent, les langues dans lesquelles ils écrivent et votre fuseau horaire.",
     },
     offer: {
-      title: "Offre",
+      title: "Prestations",
       text: "Ce que vous vendez, avec les prix. Saisissez-le, collez-le depuis un tableur ou importez-le de votre site ou d’une carte.",
     },
     hours: {
-      title: "Horaires et réservations",
+      title: "Horaires",
       text: "Vos heures d’ouverture et le fonctionnement des réservations.",
     },
     people: {
@@ -90,6 +90,14 @@ export const profileEditFr: Translation<typeof profileEditEn> = {
     answersLanguageHint: "La langue dans laquelle vous rédigez les réponses. L’assistant les traduit pour les clients.",
   },
   offer: {
+    publish: "Publier les modifications",
+    priceUntilPublish: "Brouillon : {draft}. Les clients voient {customer} jusqu’à la publication.",
+    basePrice: "Prix de base",
+    setCurrency: "Définir un prix en {currency}",
+    newCurrencyHint: "Saisissez les nouveaux montants en {currency}. Les montants en {previous} sont conservés jusqu’à l’enregistrement.",
+    draftNightlyRates: "Tarifs saisonniers par nuit du brouillon",
+    currentNightlyRates: "Tarifs saisonniers par nuit visibles par les clients jusqu’à la publication",
+    noSeasonalRates: "Aucun tarif saisonnier",
     kind: "Type",
     kindOf: "Type de {name}",
     duration: "Durée (min)",
@@ -116,6 +124,8 @@ export const profileEditFr: Translation<typeof profileEditEn> = {
     useSuggestedBooking: "Utiliser ces règles",
     deposit: "Acompte, {currency}",
     depositHint: "Laissez vide s’il n’y en a pas.",
+    appliesFrom: "À partir du {date}",
+    appliesNote: "Les horaires hebdomadaires enregistrés s’appliquent aux nouvelles réservations. Les journées spéciales et les horaires individuels sont prioritaires.",
     addDayOff: "Ajouter un jour de fermeture",
     resourcesTitle: "Ce que réservent les clients",
     resourcesText: "Tables, chambres ou professionnels, et combien de chacun, se gèrent sur une page à part.",

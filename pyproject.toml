@@ -39,6 +39,9 @@ dependencies = [
     "recurring-ical-events>=3.8",
     "webauthn>=3.0.1",
     "maxminddb>=3.2.0",
+    "pikepdf>=10.18.4",
+    "pillow>=13.0.0",
+    "pypdfium2>=5.15.2",
 ]
 
 [dependency-groups]

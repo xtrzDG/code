@@ -131,6 +131,28 @@ describe("the cookie banner", () => {
     expect(document.activeElement).toBe(settings);
   });
 
+  it("retains a keyboard choice made before the next frame after reopening", async () => {
+    const request = stubConsentRoute();
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
+    render(
+      <>
+        <ConsentBanner texts={TEXTS} initiallyOpen={false} />
+        <CookieSettingsButton label="Cookie settings" />
+      </>,
+    );
+    const settings = screen.getByRole("button", { name: "Cookie settings" });
+    await userEvent.click(settings);
+    const accept = screen.getByRole("button", { name: TEXTS.accept });
+    accept.focus();
+    expect(frames.length).toBeGreaterThan(0);
+    act(() => frames.splice(0).forEach((callback) => callback(0)));
+    expect(document.activeElement).toBe(accept);
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(document.activeElement).toBe(settings));
+    expect(sentChoice(request)).toMatchObject({ choice: "granted" });
+  });
+
   it("keeps focus on Cookie settings when the answer comes before the reopened box took focus", async () => {
     stubConsentRoute();
     // Frames run only when the test says so: here, the moment focus goes

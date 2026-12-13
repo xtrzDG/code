@@ -101,7 +101,7 @@ def test_the_first_retry_charges_the_saved_card_on_day_one() -> None:
     assert retry.due_at == world.testbed.clock.now()
     [text] = world.testbed.notifier.texts()
     assert text.startswith(
-        "Funicular VR: the payment of GEL517.00 went through on a new try. "
+        "Funicular VR: the payment of GEL1,069.00 went through on a new try. "
         "Thank you, the assistant keeps working in full.\n\nhttp"
     )
     assert run_dunning(world) == 0
@@ -153,13 +153,13 @@ def test_declined_retries_run_on_days_three_and_six_then_stop() -> None:
     texts = world.testbed.notifier.texts()
     assert len(texts) == 3
     assert texts[0].startswith(
-        "Funicular VR: we tried to charge GEL517.00 again and the card was "
+        "Funicular VR: we tried to charge GEL1,069.00 again and the card was "
         "declined. The next try is on "
     )
     assert "You can pay now in Billing; paying saves the card you pay with." in texts[0]
     assert "The assistant keeps full service until" in texts[0]
     assert texts[2].startswith(
-        "Funicular VR: the last try to charge GEL517.00 was declined."
+        "Funicular VR: the last try to charge GEL1,069.00 was declined."
     )
     assert len(world.testbed.flitt.recurring_orders) == 3
 
@@ -256,7 +256,7 @@ def test_the_retry_notices_reach_the_owners_telegram_chats() -> None:
         if contact.channel is ManagerContactChannel.TELEGRAM
     ]
     assert str(italian).startswith(
-        "Funicular VR: abbiamo provato di nuovo ad addebitare 517,00\xa0GEL e la "
+        "Funicular VR: abbiamo provato di nuovo ad addebitare 1.069,00\xa0GEL e la "
         "carta è stata rifiutata."
     )
 

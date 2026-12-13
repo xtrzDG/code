@@ -52,15 +52,15 @@ export function FacebookSignIn({ kind, onConnected }: { kind: MetaChannel; onCon
         />
       ) : step.name === "ready" ? (
         <div className="space-y-2">
-          <p className="text-sm text-ink-muted">{t("metaConnect.openHint")}</p>
+          {kind !== "whatsapp" ? <p className="text-sm text-ink-muted">{t("metaConnect.openHint")}</p> : null}
           <Button onClick={signIn.openWindow} leadingIcon={<IconFacebook aria-hidden className="size-4" />}>
-            {t("metaConnect.openWindow")}
+            {kind === "whatsapp" ? t("metaConnect.continue") : t("metaConnect.openWindow")}
           </Button>
         </div>
       ) : (
         <Button
           onClick={signIn.begin}
-          disabled={notice === "unavailable"}
+          disabled={notice === "unavailable" || (kind === "whatsapp" && step.name === "idle" && !error && signIn.isSdkReady)}
           isLoading={step.name === "starting" || isWaiting || (!signIn.isSdkReady && notice === null)}
           loadingText={step.name === "idle" ? t("metaConnect.preparing") : t("metaConnect.starting")}
           leadingIcon={<IconFacebook aria-hidden className="size-4" />}

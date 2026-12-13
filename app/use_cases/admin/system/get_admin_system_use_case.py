@@ -116,6 +116,7 @@ class GetAdminSystemUseCase(UseCaseContract[AdminSystemQuery, AdminSystemView]):
         pulses = self._health.list_pulses_since(
             Microseconds(int(now) - DAY_MICROSECONDS)
         )
+        alerts = alert_views(self._alerts.get_many(list(self._rules)), self._rules, now)
         return AdminSystemView(
             checked_at=now,
             workers=[worker_view(pulse, now) for pulse in pulses],
@@ -138,9 +139,8 @@ class GetAdminSystemUseCase(UseCaseContract[AdminSystemQuery, AdminSystemView]):
                 self._runs.find_latest(MaintenanceRunKind.RESTORE_DRILL)
             ),
             is_backup_overdue=is_backup_overdue(last_backup, self._backup_max_age, now),
-            alerts=alert_views(
-                self._alerts.get_many(list(self._rules)), self._rules, now
-            ),
+            alerts=alerts.alerts,
+            document_extraction_alert=alerts.document_extraction_alert,
         )
 
     def _lanes(self, now: Microseconds) -> list[LaneView]:

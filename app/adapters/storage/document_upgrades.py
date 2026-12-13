@@ -46,12 +46,18 @@ from collections.abc import Callable, Mapping
 from base_pydantic_schemas import PersistentDocument, SchemaVersion
 from pydantic.fields import FieldInfo
 
+from app.adapters.storage.assistant_version_upgrades import (
+    upgrade_assistant_versions_from_v12,
+)
 from app.adapters.storage.booking_upgrades import upgrade_bookings_from_v4
 from app.adapters.storage.channel_upgrades import upgrade_channels_from_v3
 from app.adapters.storage.contact_upgrades import upgrade_contacts_from_v2
 from app.adapters.storage.conversation_upgrades import upgrade_conversations_from_v5
 from app.adapters.storage.knowledge_item_upgrades import (
     upgrade_knowledge_items_from_v1,
+)
+from app.adapters.storage.launch_subscription_upgrade import (
+    upgrade_subscriptions_from_v6,
 )
 from app.adapters.storage.subscription_upgrades import (
     upgrade_subscriptions_from_v4,
@@ -78,6 +84,9 @@ DOCUMENT_UPCASTERS: Mapping[
     DocumentCollectionName,
     Mapping[DocumentSchemaVersionNumber, DocumentUpcaster],
 ] = {
+    DocumentCollectionName("assistant_versions"): {
+        DocumentSchemaVersionNumber(12): upgrade_assistant_versions_from_v12
+    },
     DocumentCollectionName("bookings"): {
         DocumentSchemaVersionNumber(4): upgrade_bookings_from_v4,
     },
@@ -99,6 +108,7 @@ DOCUMENT_UPCASTERS: Mapping[
     DocumentCollectionName("subscriptions"): {
         DocumentSchemaVersionNumber(4): upgrade_subscriptions_from_v4,
         DocumentSchemaVersionNumber(5): upgrade_subscriptions_from_v5,
+        DocumentSchemaVersionNumber(6): upgrade_subscriptions_from_v6,
     },
 }
 NO_UPCASTERS: Mapping[DocumentSchemaVersionNumber, DocumentUpcaster] = {}

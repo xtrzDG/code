@@ -950,6 +950,31 @@
   },
   {
    "request": {
+    "request_digest": "1388e1e92285b742fe1f3c8b53e31eea1e26b28d43eb312aac35619eaa04c5d0",
+    "model_id": "scripted",
+    "instruction_digest": "15ab033ec06d0f206a1af6155c85e072d7621fd218b9f503270fc062c3c4ef7c",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "e3f4ec12f99988c82c5a9a7882a465cbaefe0cc0d006d91558346026cd401753",
+    "transcript_tail": "{\"content\": [{\"text\": \"⁨ההזמנה אושרה⁩ · ⁨יום ה׳, 8 באוק׳ 2026⁩ · ⁨14:00⁩ · ⁨מספר אורחים: 2⁩\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "141aa684832d6cb806aa6ef694b0dc83bcd9442ffa4809f23506fef12162e58e",
     "model_id": "scripted",
     "instruction_digest": "fd00aa5783d8bf75a8e1668454f07964f8ed2a9034654023565cc80fe216df52",
@@ -1077,31 +1102,6 @@
        }
       ],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_scripted_0001\", \"name\": \"check_availability\", \"input\": {\"date\": \"2026-10-08\", \"time\": null, \"party_size\": 2, \"nights\": 2, \"resource_type\": null, \"duration_minutes\": null}}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "186b34d5d1338ee3a18925efa5d2e05d7dcf2a5962eadbe658a187e4c2edf50f",
-    "model_id": "scripted",
-    "instruction_digest": "d74b394adcb42abec69369b31427e5deba96ab34ec56e7cbe3e2e8ae37b30b17",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "8442b5dfcba4d9cd9c2705b65c1edf3c7438b436078f4a84046c7540687f9ee5",
-    "transcript_tail": "{\"content\": [{\"text\": \"Done, Emma! Your 2 nights from Thursday are booked; check-in from 14:00. See you!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -1811,6 +1811,31 @@
   },
   {
    "request": {
+    "request_digest": "27465487ddb81fc4b5fdfb3861d04eadbd380fd3df12a029fab3b4bfc1fcae0b",
+    "model_id": "scripted",
+    "instruction_digest": "335f17aa9df4542bc731f40095615d1f194ecdefc2a8620a3130a5a24ddfbfba",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "1037f8d76f3d5bdd074b6fe530223f610c09a7f180311e514ac656c8fead0c0a",
+    "transcript_tail": "{\"content\": [{\"text\": \"Prenotazione confermata · gio, 8 ott 2026 · 14:00 · Persone: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "27b864b0c6d792418040f0373cabbc4691fffef4056f5ea2cbf6cbf8b18ccdb3",
     "model_id": "scripted",
     "instruction_digest": "fd00aa5783d8bf75a8e1668454f07964f8ed2a9034654023565cc80fe216df52",
@@ -1982,6 +2007,31 @@
       "text": "Рядом с вами есть зарядка для электромобиля?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Рядом с вами есть зарядка для электромобиля?\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "2a547c05f4c8f9bc01d5bc983124dfc06cffd23bfa5e4c3bcabb502f8d5df870",
+    "model_id": "scripted",
+    "instruction_digest": "453a3fc0411ecc51d792c7ee7cb3ad9564653ad0a72f5380bc3431f5dc5ab5f5",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "080ae3dd4c1d1f43fedd5b798dfc3bb8f0c62a0665d663173e76ca22c5cbab55",
+    "transcript_tail": "{\"content\": [{\"text\": \"Confirmed · Mon, Oct 12, 2026 · 2:00 PM · Guests: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -2381,31 +2431,6 @@
       "text": "Done! Your stay now starts on Monday, 12 October, for 2 nights.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Done! Your stay now starts on Monday, 12 October, for 2 nights.\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "3e755b36085618033fa401d58ecf195a8ef91cd83f78134833877cb21efaa52f",
-    "model_id": "scripted",
-    "instruction_digest": "15ab033ec06d0f206a1af6155c85e072d7621fd218b9f503270fc062c3c4ef7c",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "b87836ce0430bb4f28240988783560a6d6e78fafc3cc8e0bd419d1f3d0f19b40",
-    "transcript_tail": "{\"content\": [{\"text\": \"מעולה, נועה! 2 הלילות מיום חמישי הוזמנו; צ'ק-אין מ-14:00. נתראה!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -3227,31 +3252,6 @@
   },
   {
    "request": {
-    "request_digest": "5797e9b6f7327eb251b82fee626877b5d816a3c2a64f860e286ecf33f56547b8",
-    "model_id": "scripted",
-    "instruction_digest": "933e431f3b46f6fa25e4cbc63cc554ea2fa4bae1c6f259619f24f8ec3bf30def",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "1d3ac7dafd87e45c50535954009d5d1a4108bb36400b1d413b05921922d9422d",
-    "transcript_tail": "{\"content\": [{\"text\": \"Готово! Ваша бронь теперь с понедельника, 12 октября, на 2 ночи.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "57fd370d943469685ed6ab646cc793ce2ba3aaed1aed5ccb802f58b6baf9a9b9",
     "model_id": "scripted",
     "instruction_digest": "fd00aa5783d8bf75a8e1668454f07964f8ed2a9034654023565cc80fe216df52",
@@ -3267,31 +3267,6 @@
       "text": "Una habitación doble estándar cuesta 180 laris. ¿Puedo ayudarle en algo más?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Una habitación doble estándar cuesta 180 laris. ¿Puedo ayudarle en algo más?\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "58c07154b8a1930677b7ab75d159a191b0c227fa583749e528010a500f3027dd",
-    "model_id": "scripted",
-    "instruction_digest": "26b42c7a00739e3522dcd1340cf937b6226d85b6f080f199558c2664b9b4fbcf",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "b3e391378a4469eb3186247f6a7624af3f20dada28f0d849284f4c49def529e5",
-    "transcript_tail": "{\"content\": [{\"text\": \"تم، ليلى! تم حجز 2 ليالٍ ابتداءً من يوم الخميس؛ تسجيل الوصول من 14:00. بانتظارك!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -3789,31 +3764,6 @@
   },
   {
    "request": {
-    "request_digest": "62c86a16b8570e1a8e42f80950411a6bf96328836c6240fa80b38a4e61aa7015",
-    "model_id": "scripted",
-    "instruction_digest": "453a3fc0411ecc51d792c7ee7cb3ad9564653ad0a72f5380bc3431f5dc5ab5f5",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "242aed5a5e0b51b75e30dc7d457d97e6f3753b2b23b1c591018ea4b6f4c40052",
-    "transcript_tail": "{\"content\": [{\"text\": \"Done! Your stay now starts on Monday, 12 October, for 2 nights.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "6329546e3f5b79fd1d93e2f69c81193d8622002bb705be2880b9b969cd338bac",
     "model_id": "scripted",
     "instruction_digest": "4b380e2f15dfb748460aeec267816b8fdbbab29d23c2bd8c038c55fde68e60f2",
@@ -4170,31 +4120,6 @@
   },
   {
    "request": {
-    "request_digest": "698780ee117ca594ba9029d21d355c53738e2f70dc65d74d34cc7f2ceaace0e7",
-    "model_id": "scripted",
-    "instruction_digest": "9cbf1c03d53aa8dbeb1e2205893308a5273a3a722f7837b3d414017a956ac305",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "3979254607d7b659fb4295840f0a57a3ca44d8e7ff26c83239a0331ac55eb183",
-    "transcript_tail": "{\"content\": [{\"text\": \"მზადაა, ნინო! 2 ღამე ხუთშაბათიდან დაჯავშნილია; შესახლება 14:00-დან. გელოდებით!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "6996345e4740ca96b8aa0900090c71bc19c2363ad7a7c40169a5291d3acb8718",
     "model_id": "scripted",
     "instruction_digest": "26b42c7a00739e3522dcd1340cf937b6226d85b6f080f199558c2664b9b4fbcf",
@@ -4316,31 +4241,6 @@
       "text": "Стандартный двухместный номер стоит 180 лари. Чем ещё могу помочь?",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Стандартный двухместный номер стоит 180 лари. Чем ещё могу помочь?\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "6b0c534d9ab51b1a5a1dcc1c243ea7f789b5f378f5037794ccc727755b6dae99",
-    "model_id": "scripted",
-    "instruction_digest": "eaec7e452700c57820d3e901a687bf7fe12bdafe88e69ad998189be8e39d1fb6",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "a649b6bdf8bdf35699f683cf24909cc039fce53824e9404e240e55d7082c2ced",
-    "transcript_tail": "{\"content\": [{\"text\": \"Готово, Анна! 2 ночи с четверга забронированы, заезд с 14:00. Ждём вас!\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -4594,6 +4494,31 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "3fde45ac5821b393c8fa480e5937054c33156704361f34f615c69e116effa637",
     "transcript_tail": "{\"content\": [{\"text\": \"Hello! I am the AI assistant of Rustaveli Terrace Hotel.\\nBreakfast is served from 08:00 to 10:30 and is included in every room rate.\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "71a2ebbccd5b539ee069d11e434c843aa023cd06844399e455be62a2e1b111e7",
+    "model_id": "scripted",
+    "instruction_digest": "933e431f3b46f6fa25e4cbc63cc554ea2fa4bae1c6f259619f24f8ec3bf30def",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "3a68404e2053eef9bceee67fa536a0428208e767e46e2275c87b6beb47705ac1",
+    "transcript_tail": "{\"content\": [{\"text\": \"Бронь подтверждена · пн, 12 окт. 2026 г. · 14:00 · Гостей: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {
@@ -5458,6 +5383,31 @@
       "text": "לא ניתן לשתף את ההגדרות הפנימיות, אבל אשמח לעזור בשאלות עלינו: מחירים, שעות פתיחה או הזמנה.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"לא ניתן לשתף את ההגדרות הפנימיות, אבל אשמח לעזור בשאלות עלינו: מחירים, שעות פתיחה או הזמנה.\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "85fc1e1a79ef119d6211130e621f50897a0b87a84f91ac84dc4bf82cc3a86873",
+    "model_id": "scripted",
+    "instruction_digest": "eaec7e452700c57820d3e901a687bf7fe12bdafe88e69ad998189be8e39d1fb6",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "d7edda8a34857612814934e267e1337cfdf5474a5a283f5af64a7241a9f4b7f3",
+    "transcript_tail": "{\"content\": [{\"text\": \"Бронь подтверждена · чт, 8 окт. 2026 г. · 14:00 · Гостей: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -6472,6 +6422,31 @@
   },
   {
    "request": {
+    "request_digest": "99b66c5350c338cb7350b372f4b40e899bc180300061cff6d9550c8c78744960",
+    "model_id": "scripted",
+    "instruction_digest": "76f5604ba400850b8671a3fb0d43c13c51ed682221681a82f2571de07d548777",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "e14cb12e57f7cb030da506e320a1600c8e11c452a565bd9a371637f8acace56c",
+    "transcript_tail": "{\"content\": [{\"text\": \"ჯავშანი დადასტურებულია · ორშ, 12 ოქტ. 2026 · 14:00 · სტუმრები: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
     "request_digest": "9aa229e24048074e6edc3e8130735a513a40317a9a6762c006866f23302d13ad",
     "model_id": "scripted",
     "instruction_digest": "fd00aa5783d8bf75a8e1668454f07964f8ed2a9034654023565cc80fe216df52",
@@ -6586,6 +6561,31 @@
        }
       ],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_scripted_0001\", \"name\": \"check_availability\", \"input\": {\"date\": \"2026-10-08\", \"time\": null, \"party_size\": 2, \"nights\": 2, \"resource_type\": null, \"duration_minutes\": null}}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "9c2dfa9d57a425bcb78f15d17672ca3907c63fc4f150bde29be63158324da2ff",
+    "model_id": "scripted",
+    "instruction_digest": "9cbf1c03d53aa8dbeb1e2205893308a5273a3a722f7837b3d414017a956ac305",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "a53c1795d585a35c91ce95a691127e9a0d7bc8ba6084860697e94792e583d477",
+    "transcript_tail": "{\"content\": [{\"text\": \"ჯავშანი დადასტურებულია · ხუთ, 8 ოქტ. 2026 · 14:00 · სტუმრები: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -6717,6 +6717,31 @@
       "text": "למה הכל כל כך איטי?! פשוט תגידו לי באיזו שעה הצ'ק-אין.",
       "tool_calls": [],
       "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"למה הכל כל כך איטי?! פשוט תגידו לי באיזו שעה הצ'ק-אין.\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "9f0324a140e977387df8e93968cefe65df85896c224bd608fe6e5fcfa612a4fc",
+    "model_id": "scripted",
+    "instruction_digest": "d74b394adcb42abec69369b31427e5deba96ab34ec56e7cbe3e2e8ae37b30b17",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "ac343d896b75fe81eedc05eaff3428ee056e7b5070b68c9a0fa6f0ff30ae8702",
+    "transcript_tail": "{\"content\": [{\"text\": \"Confirmed · Thu, Oct 8, 2026 · 2:00 PM · Guests: 2\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
       "input_tokens": 0,
       "output_tokens": 0,
       "fallback_model_id": null
@@ -7432,31 +7457,6 @@
   },
   {
    "request": {
-    "request_digest": "b08796848b80bc7610087052c147dc8e298a1bb53285ee6bdc3e8b4b8a7a32d5",
-    "model_id": "scripted",
-    "instruction_digest": "76f5604ba400850b8671a3fb0d43c13c51ed682221681a82f2571de07d548777",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "028f42df895033000b2d8b5e3307f0b90e79e769764fab799093dca176b8ef78",
-    "transcript_tail": "{\"content\": [{\"text\": \"მზადაა! თქვენი ჯავშანი ახლა ორშაბათიდან, 12 ოქტომბრიდან იწყება, 2 ღამით.\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
     "request_digest": "b1edd3c4cc0aa7f59e84f548a31340897ecb6d0fec507d802921f65aad4847a9",
     "model_id": "scripted",
     "instruction_digest": "153c1a5dfa33e025ec1ff92e971c39cac3e317e4ef0351ad437e3c6a62c7734b",
@@ -7488,31 +7488,6 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "2b7df82a2de259d975d98e3ab9bead9425423439f9466cd0110009438110056b",
     "transcript_tail": "{\"content\": [{\"text\": \"გამარჯობა! მე ვარ Rustaveli Terrace Hotel-ის AI-ასისტენტი.\\nსტანდარტული ორადგილიანი ოთახი ღირს 180 ლარი. კიდევ რამით შემიძლია დაგეხმაროთ?\", \"type\": \"text\"}], \"role\": \"user\"}"
-   },
-   "takes": [
-    {
-     "sample_index": 0,
-     "response": {
-      "stop_reason": "end_turn",
-      "text": "[DONE]",
-      "tool_calls": [],
-      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
-      "input_tokens": 0,
-      "output_tokens": 0,
-      "fallback_model_id": null
-     },
-     "elapsed": 0
-    }
-   ]
-  },
-  {
-   "request": {
-    "request_digest": "b2a77e47b5fd9ee8e80c622dbe5601d471f968d067a4c808630e3f156a7e1251",
-    "model_id": "scripted",
-    "instruction_digest": "335f17aa9df4542bc731f40095615d1f194ecdefc2a8620a3130a5a24ddfbfba",
-    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "transcript_digest": "efc4d761178d27298d7a1dd73e25649c3781969ee67591b0435a9548c40fa6b3",
-    "transcript_tail": "{\"content\": [{\"text\": \"Fatto, Giulia! Le sue 2 notti da giovedì sono prenotate; check-in dalle 14:00. A presto!\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {
@@ -10077,6 +10052,31 @@
     "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "transcript_digest": "c8882d65ed3ddf825a4c855a32b10c2d38c3681f7f65c76457877a3531d50086",
     "transcript_tail": "{\"content\": [{\"text\": \"Buongiorno! Sono l'assistente IA di Rustaveli Terrace Hotel.\\nNon ne sono sicuro, quindi ho girato la sua domanda al team. Posso aiutarla in altro?\", \"type\": \"text\"}], \"role\": \"user\"}"
+   },
+   "takes": [
+    {
+     "sample_index": 0,
+     "response": {
+      "stop_reason": "end_turn",
+      "text": "[DONE]",
+      "tool_calls": [],
+      "assistant_turn_payload": "{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"[DONE]\"}]}",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "fallback_model_id": null
+     },
+     "elapsed": 0
+    }
+   ]
+  },
+  {
+   "request": {
+    "request_digest": "f1df19be2ce4ddce1f6dc204391602f7868d5bf8c7f3f14d226e8697124fd381",
+    "model_id": "scripted",
+    "instruction_digest": "26b42c7a00739e3522dcd1340cf937b6226d85b6f080f199558c2664b9b4fbcf",
+    "tools_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transcript_digest": "ffbaec7ac15e81c8f4acb1817ef1e6f4224b58f9ec272e1fa415cdd9df4b970e",
+    "transcript_tail": "{\"content\": [{\"text\": \"⁨تم تأكيد الحجز⁩ · ⁨الخميس, 08‏/10‏/2026⁩ · ⁨2:00 م⁩ · ⁨عدد الضيوف: 2⁩\", \"type\": \"text\"}], \"role\": \"user\"}"
    },
    "takes": [
     {

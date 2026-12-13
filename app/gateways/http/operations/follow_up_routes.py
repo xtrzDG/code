@@ -4,6 +4,7 @@ questions."""
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
+from typed_time_provider import Microseconds
 
 from app.contracts.operator_contract import OperatorContract
 from app.gateways.http.operations.business_access import (
@@ -166,6 +167,7 @@ def build_follow_up_routes(
         business_id: str,
         handoff_id: str,
         user_id: Annotated[UserId, Depends(current_user)],
+        expected_resolved_at: int | None = None,
     ) -> HandoffListItem:
         """
         Open a resolved handoff again (the Undo of "Resolved"): it waits for
@@ -177,6 +179,9 @@ def build_follow_up_routes(
             ReopenHandoffCommand(
                 business_id=business.id,
                 actor_id=user_id,
+                expected_resolved_at=Microseconds(expected_resolved_at)
+                if expected_resolved_at is not None
+                else None,
                 handoff_id=parse_path_id(handoff_id, HandoffId, "Handoff"),
             )
         )

@@ -32,7 +32,7 @@ def test_closed_paid_month_is_not_repriced_after_repeated_plan_changes() -> None
     testbed.record_usage(
         business.id,
         UsageKind.VOICE_SECONDS,
-        399 * SECONDS_IN_MINUTE,
+        2599 * SECONDS_IN_MINUTE,
         occurred_at=period.period_start,
     )
     testbed.clock.move_to(period.period_end)
@@ -61,7 +61,7 @@ def test_only_new_overage_is_billed_after_a_mid_month_downgrade() -> None:
     testbed.record_usage(
         business.id,
         UsageKind.VOICE_SECONDS,
-        399 * SECONDS_IN_MINUTE,
+        2599 * SECONDS_IN_MINUTE,
         occurred_at=before_change,
     )
     testbed.record_usage(business.id, UsageKind.VOICE_SECONDS, 2 * SECONDS_IN_MINUTE)
@@ -71,7 +71,7 @@ def test_only_new_overage_is_billed_after_a_mid_month_downgrade() -> None:
     [bill] = [
         i for i in testbed.invoices(business.id) if i.kind is InvoiceKind.USAGE_OVERAGE
     ]
-    assert int(bill.amount_minor) == 30
+    assert int(bill.amount_minor) == 70
     assert testbed.run_job(testbed.invoice_usage_overage, "invoice_usage_overage") == 0
 
 
@@ -86,12 +86,12 @@ def test_annual_payment_resets_the_allowance_each_month_after_a_downgrade() -> N
     testbed.record_usage(
         business.id,
         UsageKind.VOICE_SECONDS,
-        999 * SECONDS_IN_MINUTE,
+        8999 * SECONDS_IN_MINUTE,
         occurred_at=period.period_start,
     )
     testbed.clock.move_to(next_month)
     change_plan(testbed, owner, business, PlanKey.VOICE_AND_CHAT, BillingPeriod.ANNUAL)
-    testbed.record_usage(business.id, UsageKind.VOICE_SECONDS, 401 * SECONDS_IN_MINUTE)
+    testbed.record_usage(business.id, UsageKind.VOICE_SECONDS, 2601 * SECONDS_IN_MINUTE)
     testbed.clock.move_to(
         add_calendar_months(period.period_start, 2, business.timezone)
     )
@@ -102,7 +102,7 @@ def test_annual_payment_resets_the_allowance_each_month_after_a_downgrade() -> N
         for invoice in testbed.invoices(business.id)
         if invoice.kind is InvoiceKind.USAGE_OVERAGE
     ]
-    assert (bill.period_start, int(bill.amount_minor)) == (next_month, 15)
+    assert (bill.period_start, int(bill.amount_minor)) == (next_month, 35)
 
 
 def test_a_pre_history_row_charges_only_usage_under_known_terms() -> None:
@@ -158,7 +158,7 @@ def test_a_higher_plan_never_rewrites_earlier_overage(plus_seconds: int) -> None
     owner, business = start_trial(testbed, ITALY)
     pay_ahead_and_end_trial(testbed, owner, business)
     period = testbed.subscription(business.id)
-    testbed.record_usage(business.id, UsageKind.VOICE_SECONDS, 500 * SECONDS_IN_MINUTE)
+    testbed.record_usage(business.id, UsageKind.VOICE_SECONDS, 2700 * SECONDS_IN_MINUTE)
     assert read_usage(testbed, owner, business).overage_voice_minutes == 100
 
     testbed.clock.advance(days=1)
@@ -175,7 +175,7 @@ def test_a_higher_plan_never_rewrites_earlier_overage(plus_seconds: int) -> None
     [bill] = [
         i for i in testbed.invoices(business.id) if i.kind is InvoiceKind.USAGE_OVERAGE
     ]
-    assert int(bill.amount_minor) == 1500
+    assert int(bill.amount_minor) == 3500
 
 
 def test_an_admin_waiting_for_an_owner_switch_does_not_void_new_terms(

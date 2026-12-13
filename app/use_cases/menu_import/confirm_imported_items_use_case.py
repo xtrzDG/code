@@ -1,6 +1,8 @@
 from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.jobs import JobQueueFacilitatorContract
+from app.contracts.operations import BusinessLockRegistryContract
+from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.repositories.knowledge_repositories import KnowledgeItemRepoContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.knowledge import KnowledgeItemSource
@@ -15,8 +17,10 @@ from app.schemas.exceptions.application_errors import (
     NotFoundError,
     ValidationFailedError,
 )
+from app.use_cases.shared.business_access import require_business
 from app.use_cases.shared.knowledge_index_queue import queue_knowledge_index
 from app.utilities.knowledge.imported_item_views import build_knowledge_item_view
+from app.utilities.knowledge.offer_prices import drafted_item, stage_price
 
 
 class ConfirmImportedItemsUseCase(
@@ -32,6 +36,8 @@ class ConfirmImportedItemsUseCase(
 
     def __init__(
         self,
+        business_repo: BusinessRepoContract,
+        offer_price_locks: BusinessLockRegistryContract,
         authorize_business_access: UseCaseContract[
             BusinessAccessRequest, BusinessDocument
         ],
@@ -39,6 +45,8 @@ class ConfirmImportedItemsUseCase(
         job_queue: JobQueueFacilitatorContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._business_repo = business_repo
+        self._offer_price_locks = offer_price_locks
         self._authorize_business_access: UseCaseContract[
             BusinessAccessRequest, BusinessDocument
         ] = authorize_business_access
@@ -49,12 +57,19 @@ class ConfirmImportedItemsUseCase(
     def run(
         self, input_data: ConfirmImportedItemsCommand
     ) -> ConfirmImportedItemsResult:
-        business: BusinessDocument = self._authorize_business_access.run(
+        self._authorize_business_access.run(
             BusinessAccessRequest(
                 user_id=input_data.user_id,
                 business_id=input_data.business_id,
             )
         )
+        with self._offer_price_locks.lock_for(input_data.business_id):
+            business = require_business(self._business_repo, input_data.business_id)
+            return self._confirm(input_data, business)
+
+    def _confirm(
+        self, input_data: ConfirmImportedItemsCommand, business: BusinessDocument
+    ) -> ConfirmImportedItemsResult:
         if not input_data.item_ids:
             raise ValidationFailedError("Choose at least one imported item.")
 
@@ -75,10 +90,16 @@ class ConfirmImportedItemsUseCase(
 
         now: Microseconds = self._wall_clock.now_unix()
         confirmed: int = 0
-        for item in items:
+        for index, item in enumerate(items):
             if not item.is_active or item.import_batch_id is not None:
                 # A confirmed item no longer belongs to its import's drafts,
                 # so discarding the import later keeps it.
+                if (
+                    business.published_assistant_version_id is not None
+                    and not item.is_active
+                ):
+                    item = stage_price(drafted_item(item), None)
+                    items[index] = item
                 item.is_active = True
                 item.import_batch_id = None
                 item.updated_at = now
@@ -91,7 +112,7 @@ class ConfirmImportedItemsUseCase(
         return ConfirmImportedItemsResult(
             business_id=business.id,
             activated_items=[
-                build_knowledge_item_view(item, business.owner_language)
+                build_knowledge_item_view(drafted_item(item), business.owner_language)
                 for item in items
             ],
         )

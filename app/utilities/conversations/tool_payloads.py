@@ -1,12 +1,7 @@
-"""
-Tool results as the language model reads them.
+"""Compact results for the model, with major-unit prices and local times.
 
-Results are compact JSON objects with plain values: prices in major units
-of their currency next to the formatted price, dates and times in the
-business time zone. Errors are `{"error": "..."}` with a message the model
-can act on (ask again, choose another date, pass to a colleague).
-Availability and booking results and their errors also state
-`business_today`, so relative dates are checked against today.
+Errors give an actionable message. Availability and booking tools include
+the business date so that relative dates can be checked.
 """
 
 from app.schemas.dto.billing import Money
@@ -154,6 +149,8 @@ def render_availability(
 def render_booking(
     result: BookingResult,
     business_today: str | None = None,
+    *,
+    needs_check: bool = False,
 ) -> LlmToolResultJson:
     booking = result.booking
     rendered: dict[str, object] = {
@@ -168,6 +165,11 @@ def render_booking(
             str(result.confirmation_text), str(booking.contact_name or "")
         ),
     }
+    if needs_check:
+        rendered["confirmation_text"] = (
+            "Stored details differ. Read the saved details, ask the guest to verify "
+            "and do not create another booking."
+        )
     if booking.time is not None:
         rendered["time"] = str(booking.time)
 

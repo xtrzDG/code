@@ -70,6 +70,27 @@ describe("useDestination", () => {
     queryCache.clear();
   });
 
+  it("keeps a regionless visitor's manual selection while an international prefix is incomplete", async () => {
+    const languages = vi.spyOn(navigator, "languages", "get").mockReturnValue(["it"]);
+    try {
+      const answers = answersInTurn();
+      const { result } = renderDestinations();
+      answers.countries.give(ok(COUNTRIES));
+      await waitFor(() => expect(result.current.phone.countryList).toHaveLength(2));
+      expect(result.current.phone.countryCode).toBeNull();
+      act(() => result.current.phone.setCountry("IT"));
+      act(() => result.current.phone.setPhoneNumber("+"));
+      expect(result.current.phone.countryCode).toBe("IT");
+      act(() => result.current.phone.setPhoneNumber("+3"));
+      expect(result.current.phone.countryCode).toBe("IT");
+      act(() => result.current.phone.setPhoneNumber("+7 701 000 0000"));
+      expect(result.current.phone.countryCode).toBeNull();
+      expect(result.current.phone.phoneNumber).toBe("+7 701 000 0000");
+    } finally {
+      languages.mockRestore();
+    }
+  });
+
   it.each([
     ["by e-mail only", emailOnly],
     ["to phones only", phoneOnly],

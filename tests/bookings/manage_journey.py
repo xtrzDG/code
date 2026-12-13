@@ -11,6 +11,7 @@ from httpx2 import Response
 from tests.bookings.conftest import CABINET_BASE_URL
 from tests.e2e.harness import Workshop
 from tests.e2e.journeys import (
+    BOOKING_RECEIPT_RU,
     BOOKING_REQUEST_RU,
     WIDGET_SESSION,
     JsonObject,
@@ -83,7 +84,7 @@ def book_a_table(workshop: Workshop) -> BookedTable:
     booked = ask_widget(
         workshop, restaurant.business_id, WIDGET_SESSION, BOOKING_REQUEST_RU
     )
-    assert str(booked["text"]).endswith("Ваш столик забронирован на 19:00.")
+    assert str(booked["text"]).endswith(BOOKING_RECEIPT_RU)
 
     polled = widget_messages_after(workshop, restaurant, str(greeted["message_id"]))
     [confirmation] = system_texts(polled)

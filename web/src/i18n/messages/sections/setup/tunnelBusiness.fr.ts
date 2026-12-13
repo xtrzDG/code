@@ -4,6 +4,23 @@ import type { Translation } from "../../../translate";
 import type { tunnelBusinessEn } from "./tunnelBusiness.en";
 
 export const tunnelBusinessFr: Translation<typeof tunnelBusinessEn> = {
+  first: {
+    title: "Testez votre première prestation",
+    description: "Ajoutez une prestation et son prix. Votre assistant répondra ici à la question d’un client lors d’un essai privé.",
+    choose: "Choisissez votre secteur",
+    service: "Nom de la prestation",
+    invalidPrice: "Saisissez un prix dans la devise indiquée.",
+    loadError: "Impossible de charger les options de l’entreprise.",
+    retry: "Impossible de terminer l’essai. Réessayez pour reprendre à la dernière étape enregistrée.",
+    try: "Enregistrer et essayer",
+    question: "Combien coûte la prestation \"{service}\" ?",
+    temporaryName: "Mon entreprise",
+    checklist: "Terminer la configuration",
+    full: "Ouvrir la configuration complète",
+    details: "Vérifier les informations de l’entreprise",
+    call: "Appelez-moi",
+    calling: "Appel de test demandé",
+  },
   business: {
     title: "Comment s’appelle votre établissement ?",
     text: "Nous allons créer un assistant qui répond à vos clients à votre place, jour et nuit.",

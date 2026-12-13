@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from app.contracts.localization_utilities import PhoneNumberParserContract
 from app.contracts.repositories.booking_repositories import BookingRepoContract
 from app.contracts.repositories.conversation_repositories import ContactRepoContract
+from app.schemas.constants.conversations import MessageAuthor
 from app.schemas.domain.bookings import BookingDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.contacts import ContactDocument
@@ -64,6 +65,11 @@ def build_call_report_facts(
         caller_name=None if contact is None else contact.name,
         duration_seconds=call.duration_seconds,
         outcome=call.outcome,
+        has_spoken_transcript=bool(call.transcript)
+        and any(
+            line.author is MessageAuthor.CUSTOMER and bool(line.text.strip())
+            for line in input_data.transcript
+        ),
         booking=(
             None
             if booking is None

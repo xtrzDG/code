@@ -27,19 +27,10 @@ export function acceptLanguageTags(header: string | null | undefined): string[] 
     .map((entry) => entry.tag);
 }
 
-/**
- * The country whose prices the page shows. A country the visitor picked
- * (?country=) is always shown. Otherwise the page guesses only among the
- * countries with a price book (`priced`: the plans are billed in their own
- * currency), so nobody lands on prices that are mere conversions: the
- * country a hosting proxy reports for the visitor, else one guessed from
- * the browser languages, else Georgia (the first market) or the first
- * priced country.
- */
+/** An explicit country, then a regional hint. Country restrictions apply to all three. */
 export function pickLandingCountry(options: {
   requested?: string | null;
   available: readonly string[];
-  priced?: readonly string[];
   geoCountry?: string | null;
   acceptLanguage?: string | null;
 }): string | null {
@@ -48,12 +39,9 @@ export function pickLandingCountry(options: {
   if (requested && available.has(requested)) {
     return requested;
   }
-  const priced = (options.priced ?? options.available).filter((code) => available.has(code.toUpperCase()));
   const geo = options.geoCountry?.trim().toUpperCase();
-  if (geo && priced.some((code) => code.toUpperCase() === geo)) {
-    return geo;
-  }
-  return guessCountryCode(acceptLanguageTags(options.acceptLanguage), priced) ?? options.available[0]?.toUpperCase() ?? null;
+  if (geo && available.has(geo)) return geo;
+  return guessCountryCode(acceptLanguageTags(options.acceptLanguage), options.available);
 }
 
 /** The free trial every plan shares ("14 days free on every plan"), or null when they differ or have none. */

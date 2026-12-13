@@ -199,3 +199,18 @@ test("the call card shows the summary in the reader's language", async ({ page, 
   await expect(page.getByText("The caller wants a table for four on Saturday.")).toBeVisible();
   await expect(page.getByText("სტუმარს ოთხკაციანი მაგიდა სურს.")).toHaveCount(0);
 });
+
+test("an unavailable summary leaves the owner the call transcript", async ({ page, owner }) => {
+  const card = cardWithCalls(owner.businessId, ["call_no_summary"]);
+  card.calls = (card.calls ?? []).map((call) => ({
+    ...call,
+    transcript: "Customer: A table for four, please.",
+    summaries: [],
+  }));
+  await serveCard(page, owner.businessId, card);
+  await openCard(page, owner.businessId);
+  await openDetails(page);
+  await expect(page.getByText(en.conversations.calls.summaryUnavailable)).toBeVisible();
+  await page.getByText(en.conversations.calls.transcript, { exact: true }).click();
+  await expect(page.getByText("Customer: A table for four, please.")).toBeVisible();
+});

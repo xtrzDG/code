@@ -49,6 +49,7 @@ setting and on a missing, public or short `ENCRYPTION_KEY`
 | `LIVE_EVENTS_DATABASE_URL` | a direct connection for `LISTEN` | platform owner | `workshop-api` when set | with its role | as `DATABASE_URL_TENANT` |
 | `RESTORE_CHECK_DATABASE_URL` | scratch server of the restore drill (never production) | platform owner | the drill's throwaway Postgres in CI (no secret); a scratch server's role when run by hand | 12 months | new password of the scratch server's role, set where the drill runs |
 | `METRICS_TOKEN` | reads `/metrics` of the API and workers | platform owner | `workshop-api` (Render `generateValue`) | 12 months | generate a new value on Render, update the scraper (Grafana) right after the redeploy |
+| `DOCUMENTS_MAIL_SIGNING_KEY` | authenticates attachment deliveries from the configured inbound mail relay and derives opaque business addresses | platform owner | backend service environment and inbound relay secret store | 12 months and on suspected disclosure | pause delivery, replace the dedicated key on the relay and API together, restart, give owners their newly derived addresses and resume authenticated delivery |
 | `OPENAI_API_KEY`, `EMBEDDINGS_API_KEY` | the language model and embeddings (EU project) | platform owner | `workshop-api`; a separate key for the nightly evals in GitHub (`evals-nightly.yml`) | 12 months | create a key in the EU project, set it, redeploy, delete the old key after `llm_errors` stays quiet for an hour; the evals' key the same way in GitHub |
 | `ANTHROPIC_API_KEY` | the second model provider | platform owner | `workshop-api`; a separate key for the evals in GitHub | 12 months | as OpenAI (a key per environment, never shared) |
 | `ELEVENLABS_API_KEY` | the voice platform's API (agents, calls) | platform owner | `workshop-api` | 12 months | new scoped key in the console, set, redeploy, revoke the old one; `voice_health` must stay quiet |
@@ -99,6 +100,8 @@ each workflow declares; it needs no rotation.
 | TOTP seeds of owners, staff and admins | same (`app/use_cases/admin/security/totp_secret_resealer.py`) | the person, by enrolling again; re-sealed with every key rotation |
 | Public API keys | only a hash is stored (`app/use_cases/integrations/authenticate_api_key_use_case.py`) | the owner: create a new key, then revoke the old one |
 | Outbound webhook signing secrets | shown once, stored sealed | the owner (`app/use_cases/integrations/rotate_webhook_secret_use_case.py`) |
+
+`DOCUMENTS_MAIL_DOMAIN` and `DOCUMENTS_VERIFICATION_MODEL` are routing and model identifiers. The environment guide describes their configuration.
 
 ## Rotation log
 

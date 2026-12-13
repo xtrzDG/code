@@ -4,6 +4,26 @@ import type { Translation } from "../../../translate";
 import type { publicPricingEn } from "./publicPricing.en";
 
 export const publicPricingRu: Translation<typeof publicPricingEn> = {
+  volume: {
+    title: "Нужен другой объём? Собери свой тариф",
+    name: "Свой объём",
+    daily: "Обычный день × 30 дней",
+    exact: "Объём за месяц",
+    direct: "Ввести за месяц",
+    estimate: "Рассчитать по дням",
+    calls: "Звонки в день",
+    length: "Минут на звонок",
+    chats: "Чаты в день",
+    minutes: "Минут в месяц",
+    dialogs: "Чатов в месяц",
+    amount: "{price} в месяц",
+    included: "{minutes} мин · {dialogs} чатов · {rate} за минуту сверх пакета",
+    contact: "Связаться с нами",
+    required: "Введи целые числа и укажи хотя бы минуту или один чат.",
+    large: "Для такого объёма согласуем цену отдельно.",
+    current: "Текущий тариф",
+    start: "Создать аккаунт",
+  },
   converted: "{price} в месяц в вашей валюте",
   billedIn: "Тарифы для этой страны оплачиваются в {currency}.",
   conversionNote: "Суммы со знаком ≈ — только ориентир: они пересчитаны из евро ({source}, на {date}); оплата — в евро.",

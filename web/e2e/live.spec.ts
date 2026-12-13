@@ -11,6 +11,7 @@ import { uniqueSuffix } from "./support/api";
 import { signInAsDemoOwner, visitorAsksForPerson, type DemoOwner } from "./support/demo";
 import { API_URL } from "./support/env";
 import { expect, signInContext, test } from "./support/fixtures";
+import { waitingConversationOf } from "./support/inbox";
 import { en } from "./support/messages";
 
 test.describe.configure({ timeout: 120_000 });
@@ -70,7 +71,7 @@ test("a customer who needs a person appears at once, and the badge counts them",
   await expectSameDocument(page);
 });
 
-test("elsewhere in the cabinet a toast says so and opens the inbox", async ({ page, context, request }) => {
+test("elsewhere in the cabinet the toast opens that customer’s conversation", async ({ page, context, request }) => {
   const owner = await signInAsDemoOwner(request);
   await signInContext(context, owner.token);
 
@@ -83,7 +84,8 @@ test("elsewhere in the cabinet a toast says so and opens the inbox", async ({ pa
 
   await expect(page.getByText(en.live.needsPersonTitle)).toBeVisible();
   await page.getByRole("button", { name: en.live.needsPersonOpen }).click();
-  await expect(page).toHaveURL(new RegExp(`/b/${owner.businessId}/inbox$`));
-  await expect(page.getByText(visitor)).toBeVisible();
+  const conversationId = await waitingConversationOf(request, owner.token, owner.businessId, visitor);
+  await expect(page).toHaveURL(new RegExp(`/b/${owner.businessId}/inbox/${conversationId}$`));
+  await expect(page.getByRole("heading", { name: visitor })).toBeVisible();
   await expectSameDocument(page);
 });

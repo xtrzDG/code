@@ -7,14 +7,14 @@ Telegram, the website chat), books tables, rooms and appointments, takes
 requests, and hands anything difficult to a person. The owner fills in a
 profile in the cabinet and the assistant builds itself.
 
-Any country works: an owner signs in with a phone number of their own
-country (numbers are parsed for 245 regions and stored in E.164), and the
-country sets the languages, currency, time zone, emergency number, how
-login codes are delivered and the call recording rules. Prices are kept in
-the business's currency and bookings are computed in its time zone.
+The United States is the first sales market. Owners in supported countries
+can sign in by phone or e-mail and choose where their business operates.
+The catalogue covers 245 numbering regions. The business country supplies
+regional defaults, including currency, time zones and customer languages.
+The assistant uses the business’s configured currency and time zone.
+Phone-number availability and sign-up restrictions vary by country.
 
-The first market is Italy (the pilot country; plans are priced in EUR). The
-owner's cabinet, the public site, the help center and the owner-facing texts
+The owner's cabinet, the public site, the help center and the owner-facing texts
 come in English, Spanish, Russian, French and Italian; the Italian texts are
 a team draft and the Spanish, Russian and French ones translators' drafts,
 all awaiting a native speaker's review. The legal texts bind in English; a

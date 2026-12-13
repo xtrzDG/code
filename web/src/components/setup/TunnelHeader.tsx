@@ -71,9 +71,9 @@ export function TunnelHeader({
       <Link
         href={homeHref}
         title={t("common.appName")}
-        className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-solid text-on-accent shadow-[0_8px_24px_-8px_var(--accent-solid)]"
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl"
       >
-        <IconSparkles className="size-5" aria-hidden />
+        <span className="flex size-9 items-center justify-center rounded-xl bg-accent-solid text-on-accent shadow-sm"><IconSparkles className="size-5" aria-hidden /></span>
         <span className="sr-only">{t("common.appName")}</span>
       </Link>
       {rail}

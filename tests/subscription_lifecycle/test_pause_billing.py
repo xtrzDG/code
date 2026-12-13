@@ -76,7 +76,7 @@ def test_billing_while_paused_bills_each_month_at_fifteen_percent() -> None:
     assert world.business(business.id).service_mode is ServiceMode.LEADS_ONLY
     [first_month] = pause_invoices(world, business)
     assert first_month.status is InvoiceStatus.ISSUED
-    assert int(first_month.subtotal_minor or first_month.amount_minor) == 7755
+    assert int(first_month.subtotal_minor or first_month.amount_minor) == 16035
     assert first_month.period_start == paused.pause_starts_at
     assert first_month.period_end == paused.period_end
     assert any(
@@ -190,7 +190,7 @@ def test_auto_resume_brings_full_service_back_when_the_pause_ends() -> None:
     world.clock.advance(days=1, hours=1)
     enforce(world)
     renewal = world.invoices(business.id)[-1]
-    assert int(renewal.subtotal_minor or renewal.amount_minor) == 51700
+    assert int(renewal.subtotal_minor or renewal.amount_minor) == 106900
     assert renewal.period_start == pause_until
     assert world.current(business).status is SubscriptionStatus.PAST_DUE
     assert world.business(business.id).service_mode is ServiceMode.FULL

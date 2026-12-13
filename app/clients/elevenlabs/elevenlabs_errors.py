@@ -4,6 +4,7 @@ from typing import cast
 
 import httpx
 
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import (
     ExternalServiceError,
     ProviderRateLimitedError,
@@ -41,6 +42,17 @@ def raise_for_error(response: httpx.Response, path: str) -> None:
         f"ElevenLabs {path.split('/')[3]} request returned HTTP "
         f"{status_code}{_detail_suffix(response)}."
     )
+    detail = read_object(parse_json_object(response.content) or {}, "detail") or {}
+    reason = read_text(detail, "status")
+    if status_code == 402 or reason in {
+        "quota_exceeded",
+        "insufficient_credits",
+        "invalid_api_key",
+    }:
+        raise AiProviderAccountError(
+            "ElevenLabs rejected the platform credentials or available credits."
+        )
+
     if status_code == RATE_LIMITED_STATUS_CODE:
         raise ProviderRateLimitedError(
             message,

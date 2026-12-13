@@ -177,3 +177,10 @@ export function withoutResume(href: string): string {
   url.searchParams.delete(RESUME_PARAM);
   return `${url.pathname}${url.search}${url.hash}`;
 }
+
+/** Load the document with the permissions needed for the next Facebook popup. */
+export function reopenForWhatsApp(kind: string): boolean {
+  if (kind !== "whatsapp" || documentAllowsFacebook(loadedDocumentUrl())) return false;
+  window.location.assign(resumeAddress(window.location.href, kind));
+  return true;
+}

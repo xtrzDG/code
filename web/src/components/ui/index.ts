@@ -1,5 +1,6 @@
 /** Shared UI kit. Import from "@/components/ui". */
 
+export { ActionBar } from "./ActionBar";
 export { Alert } from "./Alert";
 export { Badge, type BadgeTone } from "./Badge";
 export { BarFill } from "./BarFill";

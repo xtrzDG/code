@@ -204,8 +204,7 @@ class RentPhoneNumberUseCase(
             number,
             self._phone_number_parser,
             language,
-            find_answering_agent(self._records.assistant_version_repo, business.id)
-            is not None,
+            find_answering_agent(self._records.assistant_version_repo, business),
         )
 
     def _rent(
@@ -289,7 +288,7 @@ class RentPhoneNumberUseCase(
             self._provisioner,
             records.phone_number_repo,
             number,
-            find_answering_agent(records.assistant_version_repo, business.id),
+            find_answering_agent(records.assistant_version_repo, business),
             label_of(business),
             now,
         )

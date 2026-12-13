@@ -50,7 +50,7 @@ export function useNiche(nicheKey: string) {
   return useQuery(
     queryKeys.catalog.niche(nicheKey, locale),
     () => api.GET("/v1/catalog/niches/{niche_key}", { params: { path: { niche_key: nicheKey }, query: { language: locale } } }),
-    { staleMs: CATALOG_STALE_MS },
+    { staleMs: CATALOG_STALE_MS, enabled: nicheKey !== "" },
   );
 }
 

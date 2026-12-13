@@ -6,6 +6,7 @@ each a settings object of its own, read as `app_settings.<section>`.
 from base_pydantic_schemas import ImmutableDTO
 from pydantic import Field
 
+from app.schemas.configurations.accounting_mail_settings import AccountingMailSettings
 from app.schemas.configurations.backup_settings import BackupSettings
 from app.schemas.configurations.embedding_settings import EmbeddingSettings
 from app.schemas.configurations.garbage_collection_settings import (
@@ -45,6 +46,9 @@ class AppSettingsSections(ImmutableDTO):
     backup: BackupSettings = Field(default_factory=BackupSettings)
     # Voice notes and photos of customers (LLM_TRANSCRIBE_MODEL, MEDIA_MAX_*).
     media: MediaSettings = Field(default_factory=MediaSettings)
+    accounting_mail: AccountingMailSettings = Field(
+        default_factory=AccountingMailSettings
+    )
     embeddings: EmbeddingSettings = Field(default_factory=EmbeddingSettings)
     # Bursts, turn deadline, failover (MESSAGE_COALESCE_*, CHAT_TURN_*, LLM_FALLBACK_*).
     reply_speed: ReplySpeedSettings = Field(default_factory=ReplySpeedSettings)

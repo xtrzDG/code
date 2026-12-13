@@ -26,6 +26,7 @@ import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 import { IconX } from "../icons";
+import { ActionBar } from "./ActionBar";
 import { useClosingContent } from "./useClosingContent";
 import { useModalDialog } from "./useModalDialog";
 
@@ -34,15 +35,9 @@ const SIZES = { sm: "max-w-md", md: "max-w-lg", lg: "max-w-2xl", xl: "max-w-4xl"
 /** The actions of a form inside a modal body: stuck to the dialog's bottom edge while the form scrolls. */
 export function ModalFooter({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div
-      data-modal-footer=""
-      className={cn(
-        "sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-surface px-5 py-3.5",
-        className,
-      )}
-    >
+    <ActionBar inForm className={cn("sticky -bottom-5 z-10 -mx-5 -mb-5", className)}>
       {children}
-    </div>
+    </ActionBar>
   );
 }
 
@@ -52,6 +47,7 @@ export function Modal({
   title,
   description,
   footer,
+  result,
   size = "md",
   children,
 }: {
@@ -60,6 +56,7 @@ export function Modal({
   title: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
+  result?: ReactNode;
   size?: keyof typeof SIZES;
   children: ReactNode;
 }) {
@@ -67,8 +64,8 @@ export function Modal({
   const dialog = useModalDialog(open, onClose);
   const titleId = useId();
   const descriptionId = useId();
-  const closing = useClosingContent(open, [title, description, footer, children] as const);
-  const [shownTitle, shownDescription, shownFooter, shownChildren] = closing.content;
+  const closing = useClosingContent(open, [title, description, footer, children, result] as const);
+  const [shownTitle, shownDescription, shownFooter, shownChildren, shownResult] = closing.content;
 
   return (
     <dialog
@@ -97,7 +94,7 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="motion-press -m-1 rounded-md p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink"
+              className="motion-press -m-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-muted hover:text-ink"
               aria-label={t("common.close")}
             >
               <IconX className="size-5" aria-hidden />
@@ -107,9 +104,7 @@ export function Modal({
             {shownChildren}
           </div>
           {shownFooter ? (
-            <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-line px-5 py-3.5">
-              {shownFooter}
-            </footer>
+            <ActionBar result={shownResult}>{shownFooter}</ActionBar>
           ) : null}
         </div>
       ) : null}

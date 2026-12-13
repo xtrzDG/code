@@ -119,6 +119,7 @@ class AppSettings(AppSettingsSections):
     # The model providers whose API key is set (OPENAI_API_KEY,
     # ANTHROPIC_API_KEY): the SDKs read the keys, the settings only this.
     keyed_llm_providers: frozenset[LlmProvider] = frozenset()
+    accounting_verification_model: LlmModelId | None = None
     llm_model_id: LlmModelId
     llm_judge_model_id: LlmModelId
     # Call summaries for staff (LLM_SUMMARY_MODEL_ID); None: the chat model.

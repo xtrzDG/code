@@ -5,7 +5,16 @@ import type { phoneNumbersEn } from "./phoneNumbers.en";
 
 export const phoneNumbersIt: Translation<typeof phoneNumbersEn> = {
   panel: {
-    noNumber: "Non hai ancora un numero di telefono per le chiamate? Prendine uno da noi: risponde subito con il tuo assistente.",
+    off: "Questo numero non risponde ancora alle chiamate.",
+    enableAnswering: "Attiva la risposta alle chiamate",
+    publishToAnswer: "Pubblica le modifiche e attiva le chiamate",
+    activating: "Attivazione della risposta alle chiamate…",
+    billingNeeded: "Le chiamate sono disattivate. Controlla il piano e l’abbonamento.",
+    billingAction: "Controlla l’abbonamento",
+    channelNeeded: "Ricollega il canale telefonico.",
+    enableFailed: "Il servizio telefonico non ha potuto collegare il numero. Riprova.",
+    changed: "La linea è cambiata. Aggiorna il suo stato e riprova.",
+    noNumber: "Noleggia un numero per le chiamate. Con un piano a pagamento il canone mensile decorre dal noleggio.",
     getNumber: "Ottieni un numero",
     rentedTitle: "Il tuo numero fornito da noi",
     monthly: "{price} al mese",
@@ -26,7 +35,7 @@ export const phoneNumbersIt: Translation<typeof phoneNumbersEn> = {
   },
   tunnel: {
     title: "Chiamate",
-    text: "Prendi un numero da noi e l'assistente risponderà alle chiamate su quel numero, nella lingua dei tuoi clienti. Puoi farlo anche più tardi nella pagina Canali.",
+    text: "Puoi noleggiare un numero ora o più tardi in Canali. Una volta attivata la risposta alle chiamate, il tuo assistente risponderà nella lingua dei clienti.",
   },
   dialog: {
     title: "Ottieni un numero di telefono",
@@ -60,8 +69,8 @@ export const phoneNumbersIt: Translation<typeof phoneNumbersEn> = {
   },
   confirm: {
     title: "Prendere {number}?",
-    price: "Costa {price} al mese, addebitati con il tuo piano a partire da oggi.",
-    channel: "Diventa il tuo canale telefonico e risponde con il tuo assistente.",
+    price: "Il canone mensile è di {price}.",
+    channel: "Con un piano a pagamento il canone decorre subito. Un mese di noleggio iniziato durante la prova è incluso. Se la risposta alle chiamate è disattivata, attivala poi dalla scheda del telefono.",
     giveBack: "Puoi restituirlo quando vuoi scollegando il canale telefonico.",
     callsOnly: "Riceve solo chiamate: i messaggi di testo inviati a questo numero non vengono letti.",
     take: "Prendi il numero",

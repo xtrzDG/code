@@ -96,6 +96,7 @@ def build_knowledge_search_providers(
     text_embedder: Singleton[TextEmbedderContract] = Singleton(
         build_text_embedder,
         settings=config.app_settings,
+        signal_counter=adapters.signal_counter,
         client=Singleton(
             OpenAiEmbeddingsClient,
             api_key=config.app_settings.provided.embeddings.api_key,
@@ -108,6 +109,7 @@ def build_knowledge_search_providers(
     query_text_embedder: Singleton[TextEmbedderContract] = Singleton(
         build_query_text_embedder,
         settings=config.app_settings,
+        signal_counter=adapters.signal_counter,
         client=Singleton(
             OpenAiEmbeddingsClient,
             api_key=config.app_settings.provided.embeddings.api_key,

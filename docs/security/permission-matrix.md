@@ -33,16 +33,16 @@ at each request, so a change takes effect at the next one.
 | Access class | API operations | Of them changing state | Cabinet routes |
 | --- | ---: | ---: | ---: |
 | `public` | 46 | 11 | 14 |
-| `signed_webhook` | 13 | 11 | 0 |
+| `signed_webhook` | 14 | 12 | 0 |
 | `customer` | 17 | 8 | 0 |
 | `account` | 38 | 26 | 2 |
 | `staff` | 115 | 40 | 0 |
-| `owner` | 155 | 115 | 1 |
-| `platform_admin` | 63 | 35 | 0 |
+| `owner` | 178 | 125 | 1 |
+| `platform_admin` | 64 | 35 | 0 |
 | `api_key` | 14 | 5 | 0 |
 | `operator_token` | 1 | 0 | 0 |
 | `as_api` | 0 | 0 | 5 |
-| **All** | 462 | 251 | 22 |
+| **All** | 487 | 262 | 22 |
 
 ## A business's operations by area
 
@@ -87,6 +87,7 @@ owner's consent.
 | `/deposit-settings` | 5 | 4 | 1 | 0 |
 | `/deposits` | 2 | 0 | 1 | 1 |
 | `/digest-preferences` | 2 | 2 | 0 | 0 |
+| `/documents` | 20 | 20 | 0 | 0 |
 | `/dpa` | 2 | 1 | 1 | 0 |
 | `/events` | 1 | 0 | 1 | 0 |
 | `/exports` | 1 | 1 | 0 | 0 |
@@ -102,7 +103,7 @@ owner's consent.
 | `/notification-contacts` | 2 | 1 | 1 | 0 |
 | `/notification-links` | 1 | 0 | 1 | 0 |
 | `/notification-preferences` | 2 | 0 | 1 | 1 |
-| `/phone-line` | 5 | 4 | 1 | 0 |
+| `/phone-line` | 6 | 5 | 1 | 0 |
 | `/privacy-settings` | 2 | 2 | 0 | 0 |
 | `/profile` | 6 | 3 | 3 | 0 |
 | `/public-slug` | 1 | 1 | 0 | 0 |
@@ -116,7 +117,7 @@ owner's consent.
 | `/search` | 1 | 0 | 1 | 0 |
 | `/security` | 2 | 1 | 1 | 0 |
 | `/security-nudge` | 2 | 1 | 1 | 0 |
-| `/setup` | 12 | 6 | 3 | 3 |
+| `/setup` | 14 | 8 | 3 | 3 |
 | `/share-links` | 1 | 0 | 1 | 0 |
 | `/support-access` | 3 | 2 | 1 | 0 |
 | `/test-chat` | 1 | 0 | 0 | 1 |

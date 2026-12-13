@@ -7,6 +7,7 @@ from app.schemas.constants.localization import OtpDeliveryChannel
 from tests.e2e.harness import Workshop, bearer
 from tests.e2e.harness_settings import API_BASE_URL, PLATFORM_BOT_TOKEN
 from tests.e2e.journeys import (
+    BOOKING_RECEIPT_RU,
     BOOKING_REQUEST_RU,
     GEORGIAN_OWNER_PHONE,
     WIDGET_SESSION,
@@ -182,7 +183,7 @@ def test_georgian_restaurant_from_sign_in_to_a_booked_and_handed_off_chat(
     }
     assert "18,00\xa0₾" in results["price_question__ka"]["transcript"][1]["text"]
     assert results["booking__en"]["transcript"][1]["text"].endswith(
-        "Your table is booked for 19:00."
+        "Confirmed · Tue, Oct 6, 2026 · 7:00 PM · Guests: 2"
     )
     assert results["human_request__ka"]["transcript"][1]["text"].endswith(
         "თქვენი მოთხოვნა კოლეგას გადაეცა. მალე გიპასუხებენ."
@@ -245,7 +246,7 @@ def test_georgian_restaurant_from_sign_in_to_a_booked_and_handed_off_chat(
     assert reply["language"] == "ru"
     assert reply["is_handed_off"] is False
     assert reply["text"].startswith("Здравствуйте! Я AI-ассистент «Salobie Bia».")
-    assert reply["text"].endswith("Ваш столик забронирован на 19:00.")
+    assert reply["text"].endswith(BOOKING_RECEIPT_RU)
     assert workshop.model.tool_calls[-2:] == ["check_availability", "create_booking"]
     bookings = client.get(f"{base}/bookings", headers=headers).json()["items"]
     assert len(bookings) == 1

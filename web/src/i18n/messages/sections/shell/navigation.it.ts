@@ -6,7 +6,7 @@ import type { navigationEn } from "./navigation.en";
 export const navigationIt: Translation<typeof navigationEn> = {
   sections: {
     overview: "Panoramica",
-    inbox: "Conversazioni",
+    inbox: "Messaggi",
     bookings: "Prenotazioni",
     customers: "Clienti",
     assistant: "Assistente",
@@ -60,6 +60,7 @@ export const navigationIt: Translation<typeof navigationEn> = {
     settingsAudit: "Registro attività",
   },
   sectionPages: "Pagine di {section}",
+  moreSettings: "Altre impostazioni",
   advanced: "Avanzate",
   collapse: "Comprimi il menù",
   expand: "Espandi il menù",

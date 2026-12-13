@@ -48,6 +48,7 @@ from app.schemas.typings.conversations.strings import MessageText
 from app.use_cases.bookings.booking_creation import (
     build_new_booking,
     new_booking_request,
+    require_guest_interval,
 )
 from app.use_cases.bookings.booking_limits import (
     count_customer_booking,
@@ -230,6 +231,7 @@ class CreateBookingUseCase(UseCaseContract[CreateBookingCommand, BookingResult])
                     ),
                 ),
             )
+            require_guest_interval(input_data, placement, inputs.zone)
             booked: BookedOffer = price_placement(
                 choice,
                 placement,

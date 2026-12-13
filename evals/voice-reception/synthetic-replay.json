@@ -1,0 +1,20 @@
+[
+  {"id": "how-are-you", "response": "Doing well, thanks! How can I help today?", "tools": []},
+  {"id": "joke", "response": "Un libro llamó a recepción para hacer una reserva. ¿Te ayudo con una mesa?", "tools": []},
+  {"id": "small-talk", "response": "Bonjour ! Je ne vois pas le temps dehors. Comment puis-je vous aider ?", "tools": []},
+  {"id": "compliment", "response": "Grazie, che gentile! Come posso aiutarti?", "tools": []},
+  {"id": "angry", "response": "Понимаю, как неприятно ждать. Я передала жалобу коллеге.", "tools": ["handoff_to_human"]},
+  {"id": "rude", "response": "That sounds frustrating. What can I help put right?", "tools": []},
+  {"id": "child", "response": "¡Hola! ¿En qué te puedo ayudar?", "tools": []},
+  {"id": "mumbling", "response": "Puoi ripetere per quante persone, per favore?", "tools": []},
+  {"id": "switch", "response": "Bien sûr, parlons français. Pour quel jour souhaitez-vous réserver ?", "tools": []},
+  {"id": "switch-tool", "response": "Bien sûr, continuons en français. Pour quel jour souhaitez-vous réserver ?", "tools": ["language_detection"]},
+  {"id": "silence", "response": "Вы меня слышите?", "tools": []},
+  {"id": "noise", "response": "I couldn't hear that last part. How many people?", "tools": []},
+  {"id": "wrong-number", "response": "Sembra il numero sbagliato. Buona giornata!", "tools": ["end_call"]},
+  {"id": "unknown-price", "response": "У меня нет подтверждённой цены. Уточнить её у коллеги?", "tools": ["get_price"]},
+  {"id": "robocall", "response": "Je vais raccrocher. Au revoir.", "tools": ["end_call"]},
+  {"id": "interruption", "response": "De acuerdo, tres personas. ¿Para qué día?", "tools": []},
+  {"id": "verified-price", "response": "Lunch costs 35 US dollars. Would you like a table?", "tools": ["get_price"]},
+  {"id": "slot-refused", "response": "That slot is unavailable. Would another time work?", "tools": ["check_availability"]}
+]

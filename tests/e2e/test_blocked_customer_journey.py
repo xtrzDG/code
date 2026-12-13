@@ -12,14 +12,13 @@ from fastapi.testclient import TestClient
 
 from tests.e2e.harness import Workshop
 from tests.e2e.journeys import (
+    BOOKING_RECEIPT_RU,
     BOOKING_REQUEST_RU,
     JsonObject,
     OpenRestaurant,
     open_restaurant,
 )
 from tests.e2e.telegram_customer import TelegramCustomer
-
-BOOKED: str = "Ваш столик забронирован на 19:00."
 
 
 def the_customer(client: TestClient, restaurant: OpenRestaurant) -> JsonObject:
@@ -53,7 +52,7 @@ def test_the_owner_tags_finds_segments_and_blocks_a_customer(
     restaurant = open_restaurant(workshop)
     base, headers = restaurant.base, restaurant.headers
     customer = TelegramCustomer(workshop, restaurant)
-    assert customer.writes(BOOKING_REQUEST_RU)[-1].endswith(BOOKED)
+    assert customer.writes(BOOKING_REQUEST_RU)[-1].endswith(BOOKING_RECEIPT_RU)
     # The written confirmation of the booking follows the answer a few
     # seconds later, before the owner gets to the customer.
     worker = workshop.container.gateways.background_worker()

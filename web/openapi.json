@@ -90,6 +90,363 @@
         "title": "AccountSecurityView",
         "type": "object"
       },
+      "AccountingAvailability": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "AccountingAvailability",
+        "type": "object"
+      },
+      "AccountingDocumentView": {
+        "additionalProperties": false,
+        "properties": {
+          "can_retry": {
+            "default": false,
+            "title": "Can Retry",
+            "type": "boolean"
+          },
+          "can_undo": {
+            "default": false,
+            "title": "Can Undo",
+            "type": "boolean"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "integer"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/AccountingFields"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "include_in_spend": {
+            "title": "Include In Spend",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountingKind"
+          },
+          "media_type": {
+            "$ref": "#/components/schemas/AccountingMediaType"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentQuestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/DocumentReviewState"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "media_type",
+          "state",
+          "include_in_spend",
+          "fields",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AccountingDocumentView",
+        "type": "object"
+      },
+      "AccountingFields": {
+        "additionalProperties": false,
+        "description": "Source facts, each optional. Currency amounts use the currency's minor units.",
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Minor"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "maxLength": 3,
+                "minLength": 3,
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "document_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Date"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Date"
+          },
+          "subtotal_minor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtotal Minor"
+          },
+          "tax_id": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Id"
+          },
+          "tax_minor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Minor"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "title": "AccountingFields",
+        "type": "object"
+      },
+      "AccountingHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AccountingHistory",
+        "type": "object"
+      },
+      "AccountingKind": {
+        "enum": [
+          "receipt",
+          "invoice",
+          "contract",
+          "permit",
+          "unknown"
+        ],
+        "title": "AccountingKind",
+        "type": "string"
+      },
+      "AccountingMediaType": {
+        "enum": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "application/pdf"
+        ],
+        "title": "AccountingMediaType",
+        "type": "string"
+      },
+      "AccountingMonthView": {
+        "additionalProperties": false,
+        "properties": {
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "included": {
+            "title": "Included",
+            "type": "integer"
+          },
+          "month": {
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          },
+          "spend": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingSpend"
+            },
+            "title": "Spend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "spend",
+          "included",
+          "excluded"
+        ],
+        "title": "AccountingMonthView",
+        "type": "object"
+      },
+      "AccountingPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AccountingDocumentView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "AccountingPage",
+        "type": "object"
+      },
+      "AccountingSpend": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "minimum": 0.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "currency",
+          "amount_minor"
+        ],
+        "title": "AccountingSpend",
+        "type": "object"
+      },
       "ActivationEventKind": {
         "description": "A milestone on the way from sign-up to the first customers, recorded\nonce per business: the owner tried the test chat, the assistant went\nlive (first publish), the first real conversation, booking and handoff,\nand the first booking made while the business was closed.\n\nFIRST_AFTER_HOURS_BOOKING is new in this release, so it is kept in the\nsetup state (`SetupStateDocument.after_hours_booking_at`) rather than\nin `activation_events`, which the release before reads.",
         "enum": [
@@ -202,6 +559,49 @@
         ],
         "title": "AdminActionReceipt",
         "type": "object"
+      },
+      "AdminAlertCodeV1": {
+        "description": "Closed set of codes understood by existing /v1/admin/system clients.\n\nA new monitor must have a separate response field. Never extend the\npublished list in place: older cabinets translate only these values.",
+        "enum": [
+          "dead_jobs",
+          "inbound_backlog",
+          "outbound_failures",
+          "llm_errors",
+          "handoff_spike",
+          "tool_errors",
+          "stale_worker",
+          "otp_cap_trips",
+          "quality_drop",
+          "spend_spike",
+          "spend_budget",
+          "backfill_stalled",
+          "answer_budget_fast_burn",
+          "answer_budget_slow_burn",
+          "api_budget_fast_burn",
+          "api_budget_slow_burn",
+          "worker_down",
+          "bulk_personal_data",
+          "tenant_hopping",
+          "failed_sign_in_checks",
+          "audit_chain_broken",
+          "voice_health",
+          "spend_budget_stop",
+          "missed_job_runs",
+          "payment_mismatch",
+          "webhook_signature_failures",
+          "storage_errors",
+          "api_latency",
+          "backup_failed",
+          "tenant_sms_volume",
+          "otp_conversion",
+          "tenant_payment_declines",
+          "booking_spike",
+          "cancellation_spike",
+          "whatsapp_quality",
+          "campaign_opt_outs"
+        ],
+        "title": "AdminAlertCodeV1",
+        "type": "string"
       },
       "AdminClientPage": {
         "additionalProperties": false,
@@ -772,6 +1172,16 @@
             "title": "Dead Jobs",
             "type": "array"
           },
+          "document_extraction_alert": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlertStateDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "expiring_credentials": {
             "items": {
               "$ref": "#/components/schemas/ChannelIssueView"
@@ -841,12 +1251,97 @@
         "title": "AdminSystemView",
         "type": "object"
       },
-      "AlertStateView": {
+      "AlertStateDetails": {
         "additionalProperties": false,
         "description": "A platform alert that fires now, or whose last episode ended within a day.",
         "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "figure": {
+            "minimum": 0.0,
+            "title": "Figure",
+            "type": "integer"
+          },
+          "fired_at": {
+            "title": "Fired At",
+            "type": "integer"
+          },
+          "notification_count": {
+            "minimum": 0.0,
+            "title": "Notification Count",
+            "type": "integer"
+          },
+          "notified_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified At"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "runbook": {
+            "maxLength": 160,
+            "minLength": 20,
+            "pattern": "^docs/operations/[a-z0-9/-]+\\.md\\Z",
+            "title": "Runbook",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/IncidentSeverity"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlatformAlertStatus"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "threshold": {
+            "minimum": 0.0,
+            "title": "Threshold",
+            "type": "integer"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/AlertUnit"
+          }
+        },
+        "required": [
+          "status",
+          "severity",
+          "summary",
+          "figure",
+          "threshold",
+          "unit",
+          "detail",
+          "fired_at",
+          "notification_count",
+          "runbook"
+        ],
+        "title": "AlertStateDetails",
+        "type": "object"
+      },
+      "AlertStateView": {
+        "additionalProperties": false,
+        "description": "An alert from the original, closed vocabulary of the v1 dashboard.",
+        "properties": {
           "code": {
-            "$ref": "#/components/schemas/PlatformAlertCode"
+            "$ref": "#/components/schemas/AdminAlertCodeV1"
           },
           "detail": {
             "title": "Detail",
@@ -915,7 +1410,6 @@
           }
         },
         "required": [
-          "code",
           "status",
           "severity",
           "summary",
@@ -925,7 +1419,8 @@
           "detail",
           "fired_at",
           "notification_count",
-          "runbook"
+          "runbook",
+          "code"
         ],
         "title": "AlertStateView",
         "type": "object"
@@ -1361,6 +1856,28 @@
           "measured_hours"
         ],
         "title": "AnswerLatencyBudgetView",
+        "type": "object"
+      },
+      "AnswerOption": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "pattern": "^[a-z_]{1,24}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 180,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ],
+        "title": "AnswerOption",
         "type": "object"
       },
       "AnswerToImproveKind": {
@@ -3734,6 +4251,16 @@
             "title": "Is Trial Available",
             "type": "boolean"
           },
+          "next_number_rental": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RentalChargeEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "service_mode": {
             "$ref": "#/components/schemas/ServiceMode"
           },
@@ -3751,6 +4278,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/PackageUsageView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volume_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeRules"
               },
               {
                 "type": "null"
@@ -3864,6 +4401,473 @@
           "tax_rate_basis_points"
         ],
         "title": "BillingProfileView",
+        "type": "object"
+      },
+      "BookAction": {
+        "enum": [
+          "add",
+          "import",
+          "void",
+          "restore",
+          "match",
+          "unmatch",
+          "close",
+          "reopen",
+          "balance",
+          "erase_link"
+        ],
+        "title": "BookAction",
+        "type": "string"
+      },
+      "BookBalance": {
+        "additionalProperties": false,
+        "properties": {
+          "closing_minor": {
+            "maximum": 999999999999999.0,
+            "minimum": -999999999999999.0,
+            "title": "Closing Minor",
+            "type": "integer"
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "opening_minor": {
+            "maximum": 999999999999999.0,
+            "minimum": -999999999999999.0,
+            "title": "Opening Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "opening_minor",
+          "closing_minor"
+        ],
+        "title": "BookBalance",
+        "type": "object"
+      },
+      "BookEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "maximum": 999999999999.0,
+            "minimum": 1.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 180,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BookKind"
+          },
+          "source": {
+            "$ref": "#/components/schemas/BookOrigin"
+          },
+          "voided": {
+            "default": false,
+            "title": "Voided",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date",
+          "description",
+          "kind",
+          "amount_minor",
+          "currency",
+          "source"
+        ],
+        "title": "BookEntry",
+        "type": "object"
+      },
+      "BookEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/BookAction"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookBalance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "entry_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Entry Ids",
+            "type": "array"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "action",
+          "at",
+          "count"
+        ],
+        "title": "BookEvent",
+        "type": "object"
+      },
+      "BookKind": {
+        "enum": [
+          "income",
+          "expense",
+          "refund",
+          "reimbursement",
+          "transfer_in",
+          "transfer_out"
+        ],
+        "title": "BookKind",
+        "type": "string"
+      },
+      "BookOrigin": {
+        "enum": [
+          "manual",
+          "document",
+          "statement"
+        ],
+        "title": "BookOrigin",
+        "type": "string"
+      },
+      "BookSource": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_minor": {
+            "maximum": 999999999999.0,
+            "minimum": 1.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountingKind"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "document_id",
+          "kind",
+          "date",
+          "vendor",
+          "currency",
+          "amount_minor",
+          "category",
+          "due_date",
+          "entry_id",
+          "overdue"
+        ],
+        "title": "BookSource",
+        "type": "object"
+      },
+      "BookTotal": {
+        "additionalProperties": false,
+        "properties": {
+          "closing_minor": {
+            "anyOf": [
+              {
+                "maximum": 999999999999999.0,
+                "minimum": -999999999999999.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Minor"
+          },
+          "currency": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "difference_minor": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991.0,
+                "minimum": -9007199254740991.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference Minor"
+          },
+          "expense_minor": {
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Expense Minor",
+            "type": "integer"
+          },
+          "income_minor": {
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Income Minor",
+            "type": "integer"
+          },
+          "movement_minor": {
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Movement Minor",
+            "type": "integer"
+          },
+          "net_minor": {
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Net Minor",
+            "type": "integer"
+          },
+          "opening_minor": {
+            "anyOf": [
+              {
+                "maximum": 999999999999999.0,
+                "minimum": -999999999999999.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opening Minor"
+          },
+          "unpaid_minor": {
+            "maximum": 9007199254740991.0,
+            "minimum": -9007199254740991.0,
+            "title": "Unpaid Minor",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "income_minor",
+          "expense_minor",
+          "net_minor",
+          "movement_minor",
+          "unpaid_minor",
+          "opening_minor",
+          "closing_minor",
+          "difference_minor"
+        ],
+        "title": "BookTotal",
+        "type": "object"
+      },
+      "BookView": {
+        "additionalProperties": false,
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/BookSource"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/BookEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/BookEvent"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "month": {
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])$",
+            "title": "Month",
+            "type": "string"
+          },
+          "purge_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purge After"
+          },
+          "revision": {
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "skipped_duplicates": {
+            "title": "Skipped Duplicates",
+            "type": "integer"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/BookTotal"
+            },
+            "title": "Totals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "revision",
+          "closed",
+          "stale",
+          "entries",
+          "documents",
+          "totals",
+          "history",
+          "skipped_duplicates"
+        ],
+        "title": "BookView",
         "type": "object"
       },
       "BookableOfferView": {
@@ -13818,6 +14822,23 @@
         "title": "DeadJobTally",
         "type": "object"
       },
+      "DecisionAction": {
+        "enum": [
+          "uploaded",
+          "retry_started",
+          "extraction_unavailable",
+          "auto_accepted",
+          "question",
+          "unreadable",
+          "answered",
+          "corrected",
+          "undone",
+          "superseded",
+          "duplicate"
+        ],
+        "title": "DecisionAction",
+        "type": "string"
+      },
       "DeliveryFailureReason": {
         "description": "Why the last send attempt of an outbox message failed, in words a\nbusiness owner can act on (the cabinet says it next to the message):\nthe platform asked for a pause (RATE_LIMITED) or did not answer\n(PROVIDER_UNAVAILABLE), both tried again; it refused the message\n(RECIPIENT_REFUSED: a blocked bot, an unknown recipient, a closed\n24-hour window) or the WhatsApp template (TEMPLATE_REJECTED); the\nbusiness's channel was disconnected (CHANNEL_DISCONNECTED) or its\ncredential stopped working (CREDENTIAL_REJECTED); nothing can carry\nthis kind of message (NOT_CONFIGURED); or its moment passed before it\ncould go (EXPIRED: \"you just called us\" hours later).",
         "enum": [
@@ -14516,6 +15537,180 @@
         "title": "DigestTelegramChatView",
         "type": "object"
       },
+      "DisputedField": {
+        "enum": [
+          "total",
+          "subtotal",
+          "tax",
+          "currency",
+          "document_date",
+          "due_date",
+          "expiry_date",
+          "duplicate"
+        ],
+        "title": "DisputedField",
+        "type": "string"
+      },
+      "DocumentPrecision": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_documents": {
+            "title": "Accepted Documents",
+            "type": "integer"
+          },
+          "audited_fields": {
+            "title": "Audited Fields",
+            "type": "integer"
+          },
+          "correct_fields": {
+            "title": "Correct Fields",
+            "type": "integer"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision"
+          },
+          "target": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Target",
+            "type": "number"
+          }
+        },
+        "required": [
+          "correct_fields",
+          "audited_fields",
+          "accepted_documents",
+          "precision",
+          "target"
+        ],
+        "title": "DocumentPrecision",
+        "type": "object"
+      },
+      "DocumentQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/DisputedField"
+          },
+          "has_crop": {
+            "title": "Has Crop",
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOption"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "options",
+          "has_crop"
+        ],
+        "title": "DocumentQuestion",
+        "type": "object"
+      },
+      "DocumentReviewState": {
+        "enum": [
+          "uploading",
+          "extraction_unavailable",
+          "auto_accepted",
+          "needs_one_answer",
+          "unreadable",
+          "duplicate",
+          "superseded",
+          "reviewed",
+          "deleting"
+        ],
+        "title": "DocumentReviewState",
+        "type": "string"
+      },
+      "DocumentSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "forwarding_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 6,
+                "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9\\-]+(\\.[a-z0-9\\-]+)*\\.([a-z]{2,}|xn--[a-z0-9\\-]+)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forwarding Email"
+          },
+          "strict": {
+            "title": "Strict",
+            "type": "boolean"
+          },
+          "strict_until": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strict Until"
+          }
+        },
+        "required": [
+          "strict",
+          "strict_until"
+        ],
+        "title": "DocumentSettings",
+        "type": "object"
+      },
+      "DocumentWeek": {
+        "additionalProperties": false,
+        "properties": {
+          "processed": {
+            "title": "Processed",
+            "type": "integer"
+          },
+          "questions": {
+            "title": "Questions",
+            "type": "integer"
+          },
+          "retryable": {
+            "default": 0,
+            "title": "Retryable",
+            "type": "integer"
+          },
+          "unreadable": {
+            "title": "Unreadable",
+            "type": "integer"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "processed",
+          "verified",
+          "questions",
+          "unreadable"
+        ],
+        "title": "DocumentWeek",
+        "type": "object"
+      },
       "DpaAcceptanceView": {
         "additionalProperties": false,
         "description": "Who accepted which version of the agreement, and when.",
@@ -14883,6 +16078,19 @@
           "planning"
         ],
         "title": "ExchangeRateSource",
+        "type": "string"
+      },
+      "ExpenseCategory": {
+        "enum": [
+          "supplies",
+          "rent",
+          "utilities",
+          "transport",
+          "services",
+          "fees",
+          "other"
+        ],
+        "title": "ExpenseCategory",
         "type": "string"
       },
       "ExportDownloadLinkView": {
@@ -15585,6 +16793,25 @@
           "text"
         ],
         "title": "FilledQuickReplyView",
+        "type": "object"
+      },
+      "FirstAnswerCallView": {
+        "additionalProperties": false,
+        "properties": {
+          "is_available": {
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_requested": {
+            "default": false,
+            "title": "Is Requested",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_available"
+        ],
+        "title": "FirstAnswerCallView",
         "type": "object"
       },
       "FunnelStep": {
@@ -16710,6 +17937,34 @@
         "title": "HelpTopicView",
         "type": "object"
       },
+      "HistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/DecisionAction"
+          },
+          "at": {
+            "title": "At",
+            "type": "integer"
+          },
+          "fields": {
+            "items": {
+              "maxLength": 180,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "fields",
+          "at"
+        ],
+        "title": "HistoryItem",
+        "type": "object"
+      },
       "HostedChatPhoneCalls": {
         "additionalProperties": false,
         "description": "How the business's AI phone assistant treats calls, for its privacy\nnotice. Calls are recorded only while the owner turned recording on\n(`is_recording_enabled`, off by default): without it the audio is\ndeleted after the call and a transcript without contact or card\nnumbers kept. With it, where the law of the business's country asks\nevery party's consent (`ALL_PARTY_CONSENT`) the caller is asked at the\nstart of the call; a caller may decline anywhere, with the same\nresult. Recordings and transcripts are kept `recording_retention_days`.",
@@ -16738,7 +17993,7 @@
       },
       "HostedChatView": {
         "additionalProperties": false,
-        "description": "What the hosted chat page needs before the widget loads: the business,\nits current address (`slug`; a page opened under an older address or\nthe id moves there), its name, colour and customer languages, whether\nthe chat is on, where the widget script and API live (None while\nAPP_BASE_URL is not set), and the privacy notice with how long the\nbusiness keeps conversations and the records of model calls (its\nSettings → Privacy, the defaults until it chose).\n\nAs a \"link in bio\" page it also shows the business: its opening hours\n(local minutes of the day in `timezone`), its address with a map link\nand a booking button when it takes bookings (`booking_url`: the\nowner's own booking page, else the button starts a booking in the\nchat). `powered_by_url` is the platform's \"Powered by\" link with the\nbusiness's referral code (None when a Plus owner switched it off).\n`phone_calls` is set when the business's AI assistant answers its phone\n(its live version has voice and its number is connected).",
+        "description": "What the hosted chat page needs before the widget loads: the business,\nits current address (`slug`; a page opened under an older address or\nthe id moves there), its name, colour and customer languages, whether\nthe chat is on, where the widget script and API live (None while\nAPP_BASE_URL is not set), and the privacy notice with how long the\nbusiness keeps conversations and the records of model calls (its\nSettings → Privacy, the defaults until it chose).\n\nAs a \"link in bio\" page it also shows the business: its opening hours\n(local minutes of the day in `timezone`), its address with a map link\nand a booking button when it takes bookings (`booking_url`: the\nowner's own booking page, else the button starts a booking in the\nchat). `powered_by_url` is the platform's \"Powered by\" link with the\nbusiness's referral code (None when the owner switched it off).\n`phone_calls` is set when the business's AI assistant answers its phone\n(its live version has voice and its number is connected).",
         "properties": {
           "accent_color": {
             "anyOf": [
@@ -18911,6 +20166,16 @@
             "title": "Languages",
             "type": "array"
           },
+          "pending_price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingOfferPriceView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "performer_resource_ids": {
             "items": {
               "type": "string"
@@ -20219,6 +21484,16 @@
             },
             "title": "Quotes",
             "type": "array"
+          },
+          "volume_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -24239,7 +25514,7 @@
       },
       "PackageUsageView": {
         "additionalProperties": false,
-        "description": "Use of the plan package in the current billing period.\n\nPercents are empty for a package of zero (the Chat plan has no minutes).\nOverage is priced in the subscription currency when an official rate\nallows it (then marked estimated), otherwise in the plan currency.",
+        "description": "Use of the plan package in the current billing period.\n\nPercents are empty for a package of zero (historical plans may have no minutes).\nOverage uses the explicit subscription-currency price. For historical terms\nand currencies outside the book, a converted rate is marked estimated.",
         "properties": {
           "dialog_usage_percent": {
             "anyOf": [
@@ -25998,6 +27273,53 @@
         "title": "PendingDraftView",
         "type": "object"
       },
+      "PendingOfferPriceView": {
+        "additionalProperties": false,
+        "description": "The base price customers still get while an edit is pending. A changed\nseasonal schedule includes its published rates and currency. An empty\nlist means there were no seasonal rates; null means they did not change.",
+        "properties": {
+          "customer_currency_code": {
+            "anyOf": [
+              {
+                "maxLength": 3,
+                "minLength": 3,
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Currency Code"
+          },
+          "customer_price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Price"
+          },
+          "customer_seasonal_rates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SeasonalNightlyRate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Seasonal Rates"
+          }
+        },
+        "title": "PendingOfferPriceView",
+        "type": "object"
+      },
       "PendingOwnerCheckView": {
         "additionalProperties": false,
         "description": "One of the owner's checks the live version was not checked against:\nthe next \"Apply changes\" asks it before customers get anything. ADDED\nwhen the live version was never asked it, CHANGED when the check was\nedited since; with its question, what the answer must do and the\nlanguage it is asked in.",
@@ -26051,10 +27373,31 @@
         "title": "PendingOwnerCheckView",
         "type": "object"
       },
+      "PhoneAnswerAction": {
+        "description": "The next owner action for a held line; absent once it answers or is released.",
+        "enum": [
+          "enable",
+          "publish",
+          "billing",
+          "reconnect"
+        ],
+        "title": "PhoneAnswerAction",
+        "type": "string"
+      },
       "PhoneLineView": {
         "additionalProperties": false,
         "description": "The phone card: the rented number (None: the business rents none, its\nline is its own or not connected yet), an open request (None: none),\nwhether this server rents numbers by itself\n(`are_numbers_self_serve`), the countries where an owner picks a number\nand has it at once (`self_serve_countries`; elsewhere the team arranges\nit), and the country the card starts with (the business's).",
         "properties": {
+          "answer_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhoneAnswerAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "are_numbers_self_serve": {
             "title": "Are Numbers Self Serve",
             "type": "boolean"
@@ -26590,6 +27933,16 @@
             },
             "title": "Quotes",
             "type": "array"
+          },
+          "volume_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeRules"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -26748,49 +28101,6 @@
         ],
         "title": "PlatformAdminView",
         "type": "object"
-      },
-      "PlatformAlertCode": {
-        "description": "What the platform alerts job watches (ops/alerts/*.yaml has each rule's\nthreshold, window and runbook).\n\nDEAD_JOBS: queued jobs ran out of attempts. INBOUND_BACKLOG: a customer\nmessage waits for a worker. OUTBOUND_FAILURES: replies and staff\nnotifications fail for good. LLM_ERRORS: model calls fail. HANDOFF_SPIKE:\nfar more conversations go to people than usual. TOOL_ERRORS: assistant\ntools fail. STALE_WORKER: a worker of the current release stopped\nbeating. OTP_CAP_TRIPS: a platform cap refused login codes.\nQUALITY_DROP: the judge's scores of real conversations fell against the\nweek before (production quality). SPEND_SPIKE: today's provider spend\nis far above the daily mean of the week before. SPEND_BUDGET: today's\nprovider spend passed 80 % of the platform's daily budget.\nBACKFILL_STALLED: a post-deploy data task has not finished within a\nday of becoming due (docs/operations/deploys.md).\nANSWER_BUDGET_FAST_BURN, ANSWER_BUDGET_SLOW_BURN: the error budget of\n\"answered within 60 s\" burns 14.4 times too fast over 1 h and 5 min, or\n6 times over 6 h and 30 min; API_BUDGET_FAST_BURN, API_BUDGET_SLOW_BURN\nthe same for API availability (docs/operations/slo.md).\nWORKER_DOWN: no background worker wrote its pulse for five minutes,\nseen from outside the workers too (the API's pipeline watchdog and\nGET /healthz/pipeline): customers' messages are not answered.\nBULK_PERSONAL_DATA: one business exported or erased personal data more\nthan 20 times in an hour. TENANT_HOPPING: one platform admin entered or\nchanged more than 10 businesses in an hour. FAILED_SIGN_IN_CHECKS: more\nthan 50 wrong sign-in codes in an hour for one destination (a phone, an\ne-mail address, a person's second factor). AUDIT_CHAIN_BROKEN: the\ndaily check found an audit hash chain broken (an entry changed,\nremoved or put in). VOICE_HEALTH: calls of the voice platform's API\nfail, or its finished-call reports stopped while the 7 days before\nexpect calls at this time of day. SPEND_BUDGET_STOP: today's provider\nspend reached the share of the daily budget where every assistant\nstops calling the model (PLATFORM_DAILY_SPEND_STOP_PERCENT).\nMISSED_JOB_RUNS: a periodic job has not succeeded within its interval\nand grace (its heartbeat in `periodic_job_heartbeats`, not Sentry).\nPAYMENT_MISMATCH: the daily reconciliation found payments whose status\nat Flitt or Stripe differs from the platform's record.\nWEBHOOK_SIGNATURE_FAILURES: a burst of webhook deliveries refused as\nunsigned, badly signed or stale (a secret out of step, or probing).\nSTORAGE_ERRORS: the database or the object storage failed requests and\njobs. API_LATENCY: too many API requests took longer than 2 s.\nBACKUP_FAILED: the last off-site backup failed, or none succeeded for\n26 hours. TENANT_SMS_VOLUME: a business passed its hourly SMS volume\n(an alert at 60, refused from 200: SMS pumping through a tenant).\nOTP_CONVERSION: most login codes of the last hour were never used\n(SMS pumping through sign-in). TENANT_PAYMENT_DECLINES: the payments\nof one business were declined 5 times within two hours (card testing\nthrough the platform's payment pages; from 10 its new payment pages\nare refused).\nBOOKING_SPIKE, CANCELLATION_SPIKE: one business got more new bookings,\nor more cancellations, in an hour than its hourly cap of either (fake\nbookings holding every slot, or a mass cancellation). WHATSAPP_QUALITY:\nMeta flagged or downgraded a business's WhatsApp number, lowered a\ntemplate's quality, paused or disabled a template, or moved one into\nthe marketing category (the number risks a restriction).\nCAMPAIGN_OPT_OUTS: a business's campaign was held for review because\ntoo many of the customers it wrote to asked for no more messages\n(ABUSE-05).",
-        "enum": [
-          "dead_jobs",
-          "inbound_backlog",
-          "outbound_failures",
-          "llm_errors",
-          "handoff_spike",
-          "tool_errors",
-          "stale_worker",
-          "otp_cap_trips",
-          "quality_drop",
-          "spend_spike",
-          "spend_budget",
-          "backfill_stalled",
-          "answer_budget_fast_burn",
-          "answer_budget_slow_burn",
-          "api_budget_fast_burn",
-          "api_budget_slow_burn",
-          "worker_down",
-          "bulk_personal_data",
-          "tenant_hopping",
-          "failed_sign_in_checks",
-          "audit_chain_broken",
-          "voice_health",
-          "spend_budget_stop",
-          "missed_job_runs",
-          "payment_mismatch",
-          "webhook_signature_failures",
-          "storage_errors",
-          "api_latency",
-          "backup_failed",
-          "tenant_sms_volume",
-          "otp_conversion",
-          "tenant_payment_declines",
-          "booking_spike",
-          "cancellation_spike",
-          "whatsapp_quality",
-          "campaign_opt_outs"
-        ],
-        "title": "PlatformAlertCode",
-        "type": "string"
       },
       "PlatformAlertStatus": {
         "description": "Whether a platform alert fires right now or its last episode is over.",
@@ -27233,7 +28543,7 @@
       },
       "PoweredByView": {
         "additionalProperties": false,
-        "description": "The \"Powered by\" link of the chat, the hosted page and the table card:\nwhether it is shown, whether the plan lets the owner remove it (Plus),\nthe owner's choice and the link itself (None while it is not shown).",
+        "description": "The \"Powered by\" link of the chat, the hosted page and the table card:\nwhether it is shown, whether the plan lets the owner remove it,\nthe owner's choice and the link itself (None while it is not shown).",
         "properties": {
           "is_hidden": {
             "title": "Is Hidden",
@@ -29231,6 +30541,31 @@
         "title": "ReferralProgramView",
         "type": "object"
       },
+      "RentalChargeEstimate": {
+        "additionalProperties": false,
+        "description": "Next billable rental month. The amount awaits an unavailable exchange rate.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuotedMoney"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starts_at": {
+            "title": "Starts At",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "starts_at"
+        ],
+        "title": "RentalChargeEstimate",
+        "type": "object"
+      },
       "RentedPhoneNumberView": {
         "additionalProperties": false,
         "description": "The number the platform rents for the business: where it is from, what\nit costs a month (fixed when it was taken), ACTIVE or RELEASING (being\ngiven back), and whether calls to it reach the voice agent yet\n(`is_attached`: false until the business has an agent, or for a few\nminutes after it was taken). `has_answering_agent` is false while the\nbusiness has no live voice agent at all (voice off, or the phone\nchannel was switched off since the last publish): the number answers\nonly once the assistant is published again.",
@@ -30983,7 +32318,7 @@
       },
       "ShareLinksView": {
         "additionalProperties": false,
-        "description": "Everything the owner shares: the hosted chat page's address (`slug`,\n`hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per\nchannel that is switched on, hosted page first. `source` is the tag the\nlinks carry; `powered_by_url` is the \"Powered by\" link the printed table\ncard carries (None when a Plus owner switched it off).",
+        "description": "Everything the owner shares: the hosted chat page's address (`slug`,\n`hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per\nchannel that is switched on, hosted page first. `source` is the tag the\nlinks carry; `powered_by_url` is the \"Powered by\" link the printed table\ncard carries (None when the owner switched it off).",
         "properties": {
           "business_id": {
             "title": "Business Id",
@@ -31440,6 +32775,11 @@
               }
             ],
             "title": "Lead Id"
+          },
+          "opens_documents": {
+            "default": false,
+            "title": "Opens Documents",
+            "type": "boolean"
           },
           "target": {
             "$ref": "#/components/schemas/StaffLinkTarget"
@@ -32379,6 +33719,16 @@
         "properties": {
           "billing_period": {
             "$ref": "#/components/schemas/BillingPeriod"
+          },
+          "custom_volume": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VolumeChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "grace_until": {
             "anyOf": [
@@ -34410,6 +35760,146 @@
         "title": "VisitScoreCount",
         "type": "object"
       },
+      "VolumeChoice": {
+        "additionalProperties": false,
+        "description": "Desired monthly package and both displayed rates in the quote currency.",
+        "properties": {
+          "dialogs": {
+            "minimum": 0.0,
+            "title": "Dialogs",
+            "type": "integer"
+          },
+          "expected_overage_minor": {
+            "minimum": 0.0,
+            "title": "Expected Overage Minor",
+            "type": "integer"
+          },
+          "expected_price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "minutes": {
+            "minimum": 0.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "dialogs",
+          "expected_price",
+          "expected_overage_minor"
+        ],
+        "title": "VolumeChoice",
+        "type": "object"
+      },
+      "VolumeFloor": {
+        "additionalProperties": false,
+        "description": "A package cannot undercut a fixed plan that it completely covers.",
+        "properties": {
+          "amount_minor": {
+            "minimum": 0.0,
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "dialogs": {
+            "minimum": 0.0,
+            "title": "Dialogs",
+            "type": "integer"
+          },
+          "minutes": {
+            "minimum": 0.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "dialogs",
+          "amount_minor"
+        ],
+        "title": "VolumeFloor",
+        "type": "object"
+      },
+      "VolumeRules": {
+        "additionalProperties": false,
+        "description": "Integer quote coefficients for offline, instant previews in the cabinet.",
+        "properties": {
+          "currency_code": {
+            "maxLength": 3,
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency Code",
+            "type": "string"
+          },
+          "dialog_units": {
+            "minimum": 1.0,
+            "title": "Dialog Units",
+            "type": "integer"
+          },
+          "floors": {
+            "items": {
+              "$ref": "#/components/schemas/VolumeFloor"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "max_dialogs": {
+            "minimum": 0.0,
+            "title": "Max Dialogs",
+            "type": "integer"
+          },
+          "max_minutes": {
+            "minimum": 0.0,
+            "title": "Max Minutes",
+            "type": "integer"
+          },
+          "minimum_usd": {
+            "minimum": 1.0,
+            "title": "Minimum Usd",
+            "type": "integer"
+          },
+          "minor_per_usd": {
+            "minimum": 1.0,
+            "title": "Minor Per Usd",
+            "type": "integer"
+          },
+          "minute_units": {
+            "minimum": 1.0,
+            "title": "Minute Units",
+            "type": "integer"
+          },
+          "monthly_units": {
+            "minimum": 1.0,
+            "title": "Monthly Units",
+            "type": "integer"
+          },
+          "overage_minor": {
+            "minimum": 0.0,
+            "title": "Overage Minor",
+            "type": "integer"
+          },
+          "units_per_usd": {
+            "minimum": 1.0,
+            "title": "Units Per Usd",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency_code",
+          "max_minutes",
+          "max_dialogs",
+          "minimum_usd",
+          "minute_units",
+          "dialog_units",
+          "monthly_units",
+          "units_per_usd",
+          "minor_per_usd",
+          "overage_minor",
+          "floors"
+        ],
+        "title": "VolumeRules",
+        "type": "object"
+      },
       "WaitlistEndReason": {
         "description": "Why a waitlist entry ended without a booking: the customer said no to\nthe place they were offered, did not answer within the hold, the day\nthey wanted passed, they could be reached in no messenger or chat, or\nstaff took them off the list.",
         "enum": [
@@ -36010,7 +37500,7 @@
       },
       "WidgetConfigView": {
         "additionalProperties": false,
-        "description": "Public configuration the widget script loads before it shows itself.\n\n`business_name` is the name visitors see in the widget header.\n`greetings` holds the first message in the languages the live assistant\nanswers in (the business languages before anything is published) where\na text exists; the widget uses its own text for the others. `accent_color`\nand `position` are the owner's choices (None: the widget's defaults); the\nembed tag's data-color and data-position still win.\n\n`starter_questions` are up to three of the business's FAQ questions per\nlanguage, shown as one-tap chips before the visitor writes;\n`privacy_url` is the business's privacy notice (or the platform's\ndefault one for it; None without CABINET_BASE_URL), linked from the\nfooter; `contact_links` are the other channels, offered on the hosted\nchat page. `powered_by_url` is the footer's \"Powered by\" link with the\nbusiness's referral code (None when a Plus owner switched it off).\n`attachments` says which photos and voice notes the visitor may send\nand how large or long they may be. `business_phone_number` is the\nbusiness's public phone (its profile), offered when the chat cannot\nanswer (the assistant or the API is down); None when not given.",
+        "description": "Public configuration the widget script loads before it shows itself.\n\n`business_name` is the name visitors see in the widget header.\n`greetings` holds the first message in the languages the live assistant\nanswers in (the business languages before anything is published) where\na text exists; the widget uses its own text for the others. `accent_color`\nand `position` are the owner's choices (None: the widget's defaults); the\nembed tag's data-color and data-position still win.\n\n`starter_questions` are up to three of the business's FAQ questions per\nlanguage, shown as one-tap chips before the visitor writes;\n`privacy_url` is the business's privacy notice (or the platform's\ndefault one for it; None without CABINET_BASE_URL), linked from the\nfooter; `contact_links` are the other channels, offered on the hosted\nchat page. `powered_by_url` is the footer's \"Powered by\" link with the\nbusiness's referral code (None when the owner switched it off).\n`attachments` says which photos and voice notes the visitor may send\nand how large or long they may be. `business_phone_number` is the\nbusiness's public phone (its profile), offered when the chat cannot\nanswer (the assistant or the API is down); None when not given.",
         "properties": {
           "accent_color": {
             "anyOf": [
@@ -36175,6 +37665,17 @@
         "properties": {
           "direction": {
             "$ref": "#/components/schemas/TextDirection"
+          },
+          "disclosure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disclosure"
           },
           "language": {
             "maxLength": 16,
@@ -40840,6 +42341,115 @@
         "summary": "Extend Trial",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/v1/admin/documents/precision": {
+      "get": {
+        "operationId": "documents_document_precision",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPrecision"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Document Precision",
+        "tags": [
+          "documents"
         ]
       }
     },
@@ -57493,6 +59103,66 @@
                     "title": "BillingPeriod",
                     "type": "string"
                   },
+                  "custom_volume": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Desired monthly package and both displayed rates in the quote currency.",
+                        "properties": {
+                          "dialogs": {
+                            "minimum": 0,
+                            "title": "Dialogs",
+                            "type": "integer"
+                          },
+                          "expected_overage_minor": {
+                            "minimum": 0,
+                            "title": "Expected Overage Minor",
+                            "type": "integer"
+                          },
+                          "expected_price": {
+                            "additionalProperties": false,
+                            "description": "Amount in minor units of an ISO 4217 currency.",
+                            "properties": {
+                              "amount_minor": {
+                                "minimum": 0,
+                                "title": "Amount Minor",
+                                "type": "integer"
+                              },
+                              "currency_code": {
+                                "maxLength": 3,
+                                "minLength": 3,
+                                "pattern": "^[A-Z]{3}$",
+                                "title": "Currency Code",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "amount_minor",
+                              "currency_code"
+                            ],
+                            "title": "Money",
+                            "type": "object"
+                          },
+                          "minutes": {
+                            "minimum": 0,
+                            "title": "Minutes",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "minutes",
+                          "dialogs",
+                          "expected_price",
+                          "expected_overage_minor"
+                        ],
+                        "title": "VolumeChoice",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "plan_key": {
                     "description": "Subscription plan of one assistant (\"employee\").",
                     "enum": [
@@ -58261,6 +59931,66 @@
                     "title": "BillingPeriod",
                     "type": "string"
                   },
+                  "custom_volume": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Desired monthly package and both displayed rates in the quote currency.",
+                        "properties": {
+                          "dialogs": {
+                            "minimum": 0,
+                            "title": "Dialogs",
+                            "type": "integer"
+                          },
+                          "expected_overage_minor": {
+                            "minimum": 0,
+                            "title": "Expected Overage Minor",
+                            "type": "integer"
+                          },
+                          "expected_price": {
+                            "additionalProperties": false,
+                            "description": "Amount in minor units of an ISO 4217 currency.",
+                            "properties": {
+                              "amount_minor": {
+                                "minimum": 0,
+                                "title": "Amount Minor",
+                                "type": "integer"
+                              },
+                              "currency_code": {
+                                "maxLength": 3,
+                                "minLength": 3,
+                                "pattern": "^[A-Z]{3}$",
+                                "title": "Currency Code",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "amount_minor",
+                              "currency_code"
+                            ],
+                            "title": "Money",
+                            "type": "object"
+                          },
+                          "minutes": {
+                            "minimum": 0,
+                            "title": "Minutes",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "minutes",
+                          "dialogs",
+                          "expected_price",
+                          "expected_overage_minor"
+                        ],
+                        "title": "VolumeChoice",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "plan_key": {
                     "description": "Subscription plan of one assistant (\"employee\").",
                     "enum": [
@@ -58456,6 +60186,66 @@
                     ],
                     "title": "BillingPeriod",
                     "type": "string"
+                  },
+                  "custom_volume": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "description": "Desired monthly package and both displayed rates in the quote currency.",
+                        "properties": {
+                          "dialogs": {
+                            "minimum": 0,
+                            "title": "Dialogs",
+                            "type": "integer"
+                          },
+                          "expected_overage_minor": {
+                            "minimum": 0,
+                            "title": "Expected Overage Minor",
+                            "type": "integer"
+                          },
+                          "expected_price": {
+                            "additionalProperties": false,
+                            "description": "Amount in minor units of an ISO 4217 currency.",
+                            "properties": {
+                              "amount_minor": {
+                                "minimum": 0,
+                                "title": "Amount Minor",
+                                "type": "integer"
+                              },
+                              "currency_code": {
+                                "maxLength": 3,
+                                "minLength": 3,
+                                "pattern": "^[A-Z]{3}$",
+                                "title": "Currency Code",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "amount_minor",
+                              "currency_code"
+                            ],
+                            "title": "Money",
+                            "type": "object"
+                          },
+                          "minutes": {
+                            "minimum": 0,
+                            "title": "Minutes",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "minutes",
+                          "dialogs",
+                          "expected_price",
+                          "expected_overage_minor"
+                        ],
+                        "title": "VolumeChoice",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "plan_key": {
                     "anyOf": [
@@ -70689,6 +72479,3107 @@
         ]
       }
     },
+    "/v1/businesses/{business_id}/documents": {
+      "get": {
+        "operationId": "documents_list_documents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "List Documents",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "operationId": "documents_upload_document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "data_base64": {
+                    "maxLength": 6990508,
+                    "minLength": 4,
+                    "title": "Data Base64",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "default": "unknown",
+                    "enum": [
+                      "receipt",
+                      "invoice",
+                      "contract",
+                      "permit",
+                      "unknown"
+                    ],
+                    "title": "AccountingKind",
+                    "type": "string"
+                  },
+                  "media_type": {
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "application/pdf"
+                    ],
+                    "title": "AccountingMediaType",
+                    "type": "string"
+                  },
+                  "replaces_document_id": {
+                    "anyOf": [
+                      {
+                        "pattern": "^accdoc_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Replaces Document Id"
+                  }
+                },
+                "required": [
+                  "media_type",
+                  "data_base64"
+                ],
+                "title": "AccountingUpload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingDocumentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Upload Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/availability": {
+      "get": {
+        "operationId": "documents_documents_availability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingAvailability"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Documents Availability",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/books/{month}": {
+      "get": {
+        "operationId": "documents_monthly_book",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Monthly Book",
+        "tags": [
+          "documents"
+        ]
+      },
+      "post": {
+        "operationId": "documents_change_monthly_book",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "add",
+                      "import",
+                      "void",
+                      "restore",
+                      "match",
+                      "unmatch",
+                      "close",
+                      "reopen",
+                      "balance",
+                      "erase_link"
+                    ],
+                    "title": "BookAction",
+                    "type": "string"
+                  },
+                  "closing_minor": {
+                    "anyOf": [
+                      {
+                        "maximum": 999999999999999,
+                        "minimum": -999999999999999,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Closing Minor"
+                  },
+                  "currency": {
+                    "anyOf": [
+                      {
+                        "maxLength": 3,
+                        "minLength": 3,
+                        "pattern": "^[A-Z]{3}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Currency"
+                  },
+                  "document_id": {
+                    "anyOf": [
+                      {
+                        "pattern": "^accdoc_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Document Id"
+                  },
+                  "entry_id": {
+                    "anyOf": [
+                      {
+                        "pattern": "^ledger_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Entry Id"
+                  },
+                  "expected_revision": {
+                    "minimum": 0,
+                    "title": "Expected Revision",
+                    "type": "integer"
+                  },
+                  "opening_minor": {
+                    "anyOf": [
+                      {
+                        "maximum": 999999999999999,
+                        "minimum": -999999999999999,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Opening Minor"
+                  },
+                  "rows": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "amount_minor": {
+                          "maximum": 999999999999,
+                          "minimum": 1,
+                          "title": "Amount Minor",
+                          "type": "integer"
+                        },
+                        "category": {
+                          "anyOf": [
+                            {
+                              "enum": [
+                                "supplies",
+                                "rent",
+                                "utilities",
+                                "transport",
+                                "services",
+                                "fees",
+                                "other"
+                              ],
+                              "title": "ExpenseCategory",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "currency": {
+                          "maxLength": 3,
+                          "minLength": 3,
+                          "pattern": "^[A-Z]{3}$",
+                          "title": "Currency",
+                          "type": "string"
+                        },
+                        "date": {
+                          "format": "date",
+                          "title": "Date",
+                          "type": "string"
+                        },
+                        "description": {
+                          "maxLength": 180,
+                          "minLength": 1,
+                          "title": "Description",
+                          "type": "string"
+                        },
+                        "document_id": {
+                          "anyOf": [
+                            {
+                              "pattern": "^accdoc_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Document Id"
+                        },
+                        "kind": {
+                          "enum": [
+                            "income",
+                            "expense",
+                            "refund",
+                            "reimbursement",
+                            "transfer_in",
+                            "transfer_out"
+                          ],
+                          "title": "BookKind",
+                          "type": "string"
+                        },
+                        "reference": {
+                          "anyOf": [
+                            {
+                              "maxLength": 180,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Reference"
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "description",
+                        "kind",
+                        "amount_minor",
+                        "currency"
+                      ],
+                      "title": "BookRow",
+                      "type": "object"
+                    },
+                    "maxItems": 500,
+                    "title": "Rows",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "action"
+                ],
+                "title": "BookCommand",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Change Monthly Book",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/books/{month}/export": {
+      "get": {
+        "operationId": "documents_export_monthly_book",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Private attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Export Monthly Book",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/exports/csv": {
+      "get": {
+        "operationId": "documents_export_documents_csv",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Private attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Export Documents Csv",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/exports/zip": {
+      "get": {
+        "operationId": "documents_export_documents_zip",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Private attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Export Documents Zip",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/months/{month}": {
+      "get": {
+        "operationId": "documents_document_spend",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingMonthView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Document Spend",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/settings": {
+      "get": {
+        "operationId": "documents_get_document_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Get Document Settings",
+        "tags": [
+          "documents"
+        ]
+      },
+      "put": {
+        "operationId": "documents_update_document_settings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "strict": {
+                    "title": "Strict",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "strict"
+                ],
+                "title": "StrictModeSettings",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Update Document Settings",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/weekly": {
+      "get": {
+        "operationId": "documents_weekly_documents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentWeek"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Weekly Documents",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}": {
+      "delete": {
+        "operationId": "documents_delete_document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Delete Document",
+        "tags": [
+          "documents"
+        ]
+      },
+      "put": {
+        "operationId": "documents_review_document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_updated_at": {
+                    "title": "Expected Updated At",
+                    "type": "integer"
+                  },
+                  "fields": {
+                    "additionalProperties": false,
+                    "description": "Source facts, each optional. Currency amounts use the currency's minor units.",
+                    "properties": {
+                      "amount_minor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Amount Minor"
+                      },
+                      "category": {
+                        "anyOf": [
+                          {
+                            "enum": [
+                              "supplies",
+                              "rent",
+                              "utilities",
+                              "transport",
+                              "services",
+                              "fees",
+                              "other"
+                            ],
+                            "title": "ExpenseCategory",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "anyOf": [
+                          {
+                            "maxLength": 3,
+                            "minLength": 3,
+                            "pattern": "^[A-Z]{3}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Currency"
+                      },
+                      "document_date": {
+                        "anyOf": [
+                          {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Document Date"
+                      },
+                      "due_date": {
+                        "anyOf": [
+                          {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Due Date"
+                      },
+                      "expiry_date": {
+                        "anyOf": [
+                          {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Expiry Date"
+                      },
+                      "subtotal_minor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Subtotal Minor"
+                      },
+                      "tax_id": {
+                        "anyOf": [
+                          {
+                            "maxLength": 40,
+                            "minLength": 2,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Tax Id"
+                      },
+                      "tax_minor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Tax Minor"
+                      },
+                      "vendor": {
+                        "anyOf": [
+                          {
+                            "maxLength": 160,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "title": "Vendor"
+                      }
+                    },
+                    "title": "AccountingFields",
+                    "type": "object"
+                  },
+                  "include_in_spend": {
+                    "title": "Include In Spend",
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "receipt",
+                          "invoice",
+                          "contract",
+                          "permit",
+                          "unknown"
+                        ],
+                        "title": "AccountingKind",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "include_in_spend",
+                  "fields",
+                  "expected_updated_at"
+                ],
+                "title": "AccountingReview",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingDocumentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Review Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}/answer": {
+      "post": {
+        "operationId": "documents_answer_document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "choice": {
+                    "pattern": "^[a-z_]{1,24}$",
+                    "title": "Choice",
+                    "type": "string"
+                  },
+                  "expected_updated_at": {
+                    "title": "Expected Updated At",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expected_updated_at",
+                  "choice"
+                ],
+                "title": "DocumentAnswer",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingDocumentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Answer Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}/crop": {
+      "get": {
+        "operationId": "documents_document_crop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "choice",
+            "required": true,
+            "schema": {
+              "title": "Choice",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Private attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Document Crop",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}/history": {
+      "get": {
+        "operationId": "documents_document_history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Document History",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}/original": {
+      "get": {
+        "operationId": "documents_download_original",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Private attachment"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Download Original",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}/retry": {
+      "post": {
+        "operationId": "documents_retry_document_extraction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_updated_at": {
+                    "title": "Expected Updated At",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expected_updated_at"
+                ],
+                "title": "AccountingRevision",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingDocumentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Retry Document Extraction",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/documents/{document_id}/undo": {
+      "post": {
+        "operationId": "documents_undo_document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "title": "Document Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_updated_at": {
+                    "title": "Expected Updated At",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "expected_updated_at"
+                ],
+                "title": "AccountingRevision",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountingDocumentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Undo Document",
+        "tags": [
+          "documents"
+        ]
+      }
+    },
     "/v1/businesses/{business_id}/dpa": {
       "get": {
         "operationId": "compliance_get_dpa_status",
@@ -71794,6 +76685,22 @@
             "schema": {
               "title": "Handoff Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_resolved_at",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Resolved At"
             }
           },
           {
@@ -73518,6 +78425,24 @@
                 }
               ],
               "title": "Language"
+            }
+          },
+          {
+            "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+              "title": "Idempotency-Key"
             }
           },
           {
@@ -77615,6 +82540,158 @@
           }
         },
         "summary": "Get Phone Line",
+        "tags": [
+          "phone_numbers"
+        ]
+      }
+    },
+    "/v1/businesses/{business_id}/phone-line/answer": {
+      "post": {
+        "operationId": "phone_numbers_enable_phone_answering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          },
+          {
+            "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneLineView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Enable Phone Answering",
         "tags": [
           "phone_numbers"
         ]
@@ -82352,7 +87429,7 @@
             "application/json": {
               "schema": {
                 "additionalProperties": false,
-                "description": "HTTP body of a Plus owner's choice to leave the \"Powered by\" link off.\n\nExample: {\"is_hidden\": true}.",
+                "description": "HTTP body of the owner's choice to leave the \"Powered by\" link off.\n\nExample: {\"is_hidden\": true}.",
                 "properties": {
                   "is_hidden": {
                     "title": "Is Hidden",
@@ -86167,6 +91244,290 @@
         ]
       }
     },
+    "/v1/businesses/{business_id}/setup/first-call/{item_id}": {
+      "get": {
+        "operationId": "setup_read_first_call",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstAnswerCallView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Read First Call",
+        "tags": [
+          "setup"
+        ]
+      },
+      "post": {
+        "operationId": "setup_request_first_call",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "business_id",
+            "required": true,
+            "schema": {
+              "title": "Business Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "No user-supplied number, provider, agent, price or call instructions.",
+                "properties": {},
+                "title": "FirstAnswerCallInput",
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstAnswerCallView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Request First Call",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
     "/v1/businesses/{business_id}/setup/guide-dismissal": {
       "delete": {
         "operationId": "setup_bring_guide_back",
@@ -88108,6 +93469,24 @@
             "schema": {
               "title": "Business Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key.",
+              "title": "Idempotency-Key"
             }
           },
           {
@@ -92904,6 +98283,160 @@
         "summary": "Receive Telegram Webhook",
         "tags": [
           "channels"
+        ]
+      }
+    },
+    "/v1/documents/mail/webhook": {
+      "post": {
+        "operationId": "documents_receive_document_mail",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Documents-Signature",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Documents-Signature",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "data_base64": {
+                    "maxLength": 6990508,
+                    "minLength": 4,
+                    "title": "Data Base64",
+                    "type": "string"
+                  },
+                  "delivery_id": {
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "pattern": "^[a-zA-Z0-9_.:-]+$",
+                    "title": "Delivery Id",
+                    "type": "string"
+                  },
+                  "media_type": {
+                    "enum": [
+                      "image/jpeg",
+                      "image/png",
+                      "image/webp",
+                      "application/pdf"
+                    ],
+                    "title": "AccountingMediaType",
+                    "type": "string"
+                  },
+                  "recipient": {
+                    "maxLength": 254,
+                    "minLength": 6,
+                    "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9\\-]+(\\.[a-z0-9\\-]+)*\\.([a-z]{2,}|xn--[a-z0-9\\-]+)$",
+                    "title": "Recipient",
+                    "type": "string"
+                  },
+                  "verified_sender": {
+                    "maxLength": 254,
+                    "minLength": 6,
+                    "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9\\-]+(\\.[a-z0-9\\-]+)*\\.([a-z]{2,}|xn--[a-z0-9\\-]+)$",
+                    "title": "Verified Sender",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "delivery_id",
+                  "recipient",
+                  "verified_sender",
+                  "media_type",
+                  "data_base64"
+                ],
+                "title": "ForwardedAttachment",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Receive Document Mail",
+        "tags": [
+          "documents"
         ]
       }
     },
@@ -102633,7 +108166,7 @@
                 }
               }
             },
-            "description": "Server-Sent Events of one visitor: `stream.ready`, then `typing_started` when a worker starts writing the visitor's answer and `answer_ready` when it (or a staff message) is stored: `message_id`, `author`, `direction` and, for a model reply the reply guard passed as CLEAN, its `text` (otherwise the widget polls GET .../messages, which replaces any draft with the stored text). `stream.resync` asks for one poll; a heartbeat comment every 20 s; the stream ends after 15 minutes and the browser reconnects with the same ticket."
+            "description": "Server-Sent Events of one visitor: `stream.ready`, then `typing_started` when a worker starts writing the visitor's answer and `answer_ready` when it (or a staff message) is stored: `message_id`, `author`, `direction` and, for a model reply the reply guard passed as CLEAN, its `text` and its stored `language` when known. Without text the widget polls GET .../messages, which replaces any draft with the stored text. `stream.resync` asks for one poll; a heartbeat comment every 20 s; the stream ends after 15 minutes and the browser reconnects with the same ticket."
           },
           "401": {
             "content": {

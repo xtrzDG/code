@@ -39,7 +39,7 @@ async function tunnelQuestion(browser: Browser, request: APIRequestContext, labe
   await signInContext(context, await signInByEmail(request, uniqueEmail()));
   await context.addCookies([{ name: "aw_locale", value: "it", url: WEB_URL }]);
   const owner = await context.newPage();
-  await owner.goto("/create");
+  await owner.goto("/create?step=business");
   await owner.locator("label").filter({ hasText: /^Cliniche veterinarie/ }).click();
   await expect(owner.getByRole("group", { name: label })).toBeVisible();
   await context.close();

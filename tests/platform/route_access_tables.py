@@ -68,6 +68,9 @@ PUBLIC_OPERATIONS: dict[str, str] = {
     "POST /v1/voice/webhooks/post-call": "the voice platform's HMAC signature",
     "POST /v1/payments/flitt/webhook": "Flitt's signature",
     "POST /v1/payments/stripe/webhook": "Stripe's signature",
+    "POST /v1/documents/mail/webhook": (
+        "HMAC-SHA256 signature from the configured inbound relay and verified owner"
+    ),
     "GET /v1/telephony/zadarma/notifications": "Zadarma's echo handshake",
     "POST /v1/telephony/zadarma/notifications": "Zadarma's signature",
     "POST /v1/telephony/twilio/voice-fallback/{business_id}": (

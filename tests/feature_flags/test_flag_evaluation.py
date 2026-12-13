@@ -18,6 +18,7 @@ from app.schemas.typings.feature_flags.constrained_strings import (
 )
 from app.schemas.typings.users.prefixed_id import UserId
 from app.utilities.feature_flags.feature_flag_catalog import (
+    ACCOUNTING_DOCUMENTS,
     FEATURE_FLAGS,
     RELEASE_CANARY,
     find_feature_flag,
@@ -106,6 +107,10 @@ def test_a_bucket_is_stable_and_differs_between_flags() -> None:
 
 
 def test_the_registry_names_its_flags_and_nothing_else() -> None:
-    assert [definition.name for definition in FEATURE_FLAGS] == [RELEASE_CANARY]
-    assert find_feature_flag("release_canary") is FEATURE_FLAGS[0]
+    assert [definition.name for definition in FEATURE_FLAGS] == [
+        ACCOUNTING_DOCUMENTS,
+        RELEASE_CANARY,
+    ]
+    assert find_feature_flag("accounting_documents") is FEATURE_FLAGS[0]
+    assert find_feature_flag("release_canary") is FEATURE_FLAGS[1]
     assert find_feature_flag("not_a_flag") is None

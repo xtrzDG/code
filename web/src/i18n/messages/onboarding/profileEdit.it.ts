@@ -27,11 +27,11 @@ export const profileEditIt: Translation<typeof profileEditEn> = {
       text: "Dove ti trovano i clienti e come ti chiamano, le lingue in cui scrivono e il tuo fuso orario.",
     },
     offer: {
-      title: "Offerta",
+      title: "Servizi",
       text: "Cosa vendi, con i prezzi. Scrivilo, incollalo da un foglio di calcolo o importalo dal tuo sito web o da un menù.",
     },
     hours: {
-      title: "Orari e prenotazioni",
+      title: "Orari",
       text: "Quando sei aperto e come funzionano le prenotazioni.",
     },
     people: {
@@ -90,6 +90,14 @@ export const profileEditIt: Translation<typeof profileEditEn> = {
     answersLanguageHint: "La lingua in cui scrivi le risposte. L’assistente le traduce per i clienti.",
   },
   offer: {
+    publish: "Pubblica le modifiche",
+    priceUntilPublish: "Bozza: {draft}. I clienti vedono {customer} fino alla pubblicazione.",
+    basePrice: "Prezzo base",
+    setCurrency: "Imposta un prezzo in {currency}",
+    newCurrencyHint: "Inserisci i nuovi importi in {currency}. Fino al salvataggio restano validi gli importi in {previous}.",
+    draftNightlyRates: "Tariffe stagionali per notte nella bozza",
+    currentNightlyRates: "Tariffe stagionali per notte visibili ai clienti fino alla pubblicazione",
+    noSeasonalRates: "Nessuna tariffa stagionale",
     kind: "Tipo",
     kindOf: "Tipo di {name}",
     duration: "Minuti",
@@ -116,6 +124,8 @@ export const profileEditIt: Translation<typeof profileEditEn> = {
     useSuggestedBooking: "Usa queste regole",
     deposit: "Caparra, {currency}",
     depositHint: "Lascia vuoto se non è prevista.",
+    appliesFrom: "Dal {date}",
+    appliesNote: "Gli orari settimanali salvati si applicano alle nuove prenotazioni. I giorni speciali e gli orari individuali hanno la precedenza.",
     addDayOff: "Aggiungi un giorno di chiusura",
     resourcesTitle: "Cosa prenotano i clienti",
     resourcesText: "Tavoli, camere o professionisti, e quanti ne hai di ciascuno, si gestiscono in una pagina a parte.",

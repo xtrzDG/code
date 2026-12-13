@@ -3,8 +3,8 @@ The semantic judge of the owner's checks that must (not) mention a phrase
 (LLM_JUDGE_MODEL_ID): an answer that says it in other words passes
 MUST_MENTION, one that says the forbidden thing in other words fails
 MUST_NOT_MENTION, and its note is kept. The word rules decide alone when
-the words already did, on the scripted model, without a key (a provider
-error) and when the judge's answer cannot be read.
+the words already did or the model is scripted. An unfinished semantic
+check surfaces its reason and preserves the cost of an unreadable response.
 """
 
 import json
@@ -13,11 +13,12 @@ import pytest
 
 from app.adapters.llm.scripted_llm_adapter import ScriptedLlmAdapter
 from app.schemas.constants.assistants import AutotestCheckCode, AutotestExpectation
+from app.schemas.constants.conversations import LlmStopReason
 from app.schemas.dto.assistants.autotest_runs import (
     OwnerCheckDecision,
     OwnerCheckSpec,
 )
-from app.schemas.dto.conversations import AssistantReply, LlmResponse
+from app.schemas.dto.conversations import AssistantReply, LlmRequest, LlmResponse
 from app.schemas.typings.assistants.constrained_strings import (
     AutotestCaseQuestion,
     AutotestExpectedText,
@@ -162,24 +163,64 @@ def test_the_scripted_rehearsal_model_leaves_it_to_the_rules() -> None:
     ]
 
 
-def test_without_a_key_or_a_readable_answer_the_rules_decide() -> None:
+@pytest.mark.parametrize(
+    "expectation",
+    [AutotestExpectation.MUST_MENTION, AutotestExpectation.MUST_NOT_MENTION],
+)
+def test_an_unavailable_or_unreadable_judge_leaves_the_meaning_unchecked(
+    expectation: AutotestExpectation,
+) -> None:
     # No key: the provider refuses (the scripted model runs out of turns).
     failing = ScriptedLlmAdapter.from_turns([])
     unreadable = ScriptedLlmAdapter.from_turns([say("Да, наверное.")])
-    check = spec(AutotestExpectation.MUST_MENTION, "с собакой можно")
+    check = spec(expectation, "с собакой можно")
 
     refused = decide(judge_with(failing), check, "Питомцы — желанные гости.")
     garbled = decide(judge_with(unreadable), check, "Питомцы — желанные гости.")
 
     assert [failure.code for failure in refused.failures] == [
-        AutotestCheckCode.EXPECTED_TEXT_MISSING
+        AutotestCheckCode.JUDGE_UNAVAILABLE
     ]
     assert refused.cost == CostMicroUsd(0)
     assert [failure.code for failure in garbled.failures] == [
-        AutotestCheckCode.EXPECTED_TEXT_MISSING
+        AutotestCheckCode.JUDGE_UNREADABLE
     ]
     # The unreadable answer was still paid for.
     assert garbled.cost == JUDGE_COST
+
+
+def test_an_incomplete_response_cannot_certify_the_forbidden_meaning_is_absent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model = ScriptedLlmAdapter.from_turns([say(verdict(False))])
+    complete = model.complete
+
+    def truncated(request: LlmRequest) -> LlmResponse:
+        return complete(request).model_copy(
+            update={"stop_reason": LlmStopReason.MAX_TOKENS}
+        )
+
+    monkeypatch.setattr(model, "complete", truncated)
+    decision = decide(
+        judge_with(model),
+        spec(AutotestExpectation.MUST_NOT_MENTION, "скидка"),
+        "Для вас сделаем дешевле.",
+    )
+    assert [failure.code for failure in decision.failures] == [
+        AutotestCheckCode.JUDGE_UNREADABLE
+    ]
+    assert decision.cost == JUDGE_COST
+
+
+def test_scripted_absence_of_forbidden_words_still_passes_without_a_judge() -> None:
+    model = ScriptedLlmAdapter.from_turns([])
+    decision = decide(
+        judge_with(model, judge_model="scripted"),
+        spec(AutotestExpectation.MUST_NOT_MENTION, "скидка"),
+        "Для вас сделаем дешевле.",
+    )
+    assert not model.requests and not decision.failures
+    assert decision.cost == CostMicroUsd(0)
 
 
 @pytest.mark.parametrize(

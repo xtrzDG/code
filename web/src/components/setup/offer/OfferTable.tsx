@@ -24,20 +24,20 @@ import type { TunnelOfferRow } from "@/lib/tunnel/offer";
 import { COMPACT_OFFER_FROM } from "@/lib/tunnel/offerCompact";
 import { parsePastedOffer } from "@/lib/tunnel/offerPaste";
 import { PHONE_SCREEN_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
-import { validateOfferRow } from "@/lib/wizard/offers";
+import { offerCurrency, validateOfferRow } from "@/lib/wizard/offers";
 
 import type { StepMode } from "../stepMode";
 import { OfferCompactList } from "./OfferCompactList";
 import { OfferLine, type OfferColumns } from "./OfferLine";
 import type { OfferRows } from "./useOfferRows";
 
-function ColumnHeads({ columns, currency }: { columns: OfferColumns; currency: string }) {
+function ColumnHeads({ columns, currency }: { columns: OfferColumns; currency: string | null }) {
   const { t } = useI18n();
   return (
     <div aria-hidden className="hidden items-center gap-2 px-2.5 text-xs font-medium tracking-wide text-ink-subtle uppercase sm:flex">
       <span className="min-w-0 flex-1 ps-3">{t("tunnelOffer.offer.name")}</span>
       {columns.showKind ? <span className="w-36 shrink-0 ps-3">{t("profileEdit.offer.kind")}</span> : null}
-      <span className="w-32 shrink-0 pe-3 text-end">{t("tunnelOffer.offer.price", { currency })}</span>
+      <span className="w-32 shrink-0 pe-3 text-end">{currency ? t("tunnelOffer.offer.price", { currency }) : t("profileEdit.offer.basePrice")}</span>
       {columns.showDuration ? <span className="w-24 shrink-0 pe-3 text-end">{t("profileEdit.offer.duration")}</span> : null}
       <span className="w-4 shrink-0" />
       <span className="w-9 shrink-0" />
@@ -85,7 +85,7 @@ export function OfferTable({
   // Several lines pasted at once (from a spreadsheet): each becomes a line of its own.
   const onPaste = (event: ClipboardEvent<HTMLUListElement>) => {
     const target = event.target as HTMLElement;
-    const pasted = target.tagName === "INPUT" ? parsePastedOffer(event.clipboardData.getData("text/plain")) : null;
+    const pasted = target.tagName === "INPUT" ? parsePastedOffer(event.clipboardData.getData("text/plain"), currency) : null;
     if (!pasted || pasted.length === 0) {
       return;
     }
@@ -94,6 +94,8 @@ export function OfferTable({
     toast.success(tp("profileEdit.offer.pasted", count));
   };
 
+  const currencies = new Set(table.rows.map((row) => offerCurrency(row, currency)));
+  const headingCurrency = currencies.size === 1 ? [...currencies][0]! : null;
   const line = (row: TunnelOfferRow, index: number, footer?: ReactNode) => (
     <OfferLine
       key={row.key}
@@ -112,7 +114,7 @@ export function OfferTable({
 
   return (
     <div className="space-y-3">
-      {isEdit && table.rows.length > 0 ? <ColumnHeads columns={columns} currency={currency} /> : null}
+      {isEdit && table.rows.length > 0 ? <ColumnHeads columns={columns} currency={headingCurrency} /> : null}
       {isCompact ? (
         <OfferCompactList table={table} currency={currency} kinds={kinds} onPaste={onPaste} renderLine={line} />
       ) : (

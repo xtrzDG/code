@@ -11,11 +11,13 @@ Everything is in **Settings → [Plan and billing](cabinet:settings/billing)** (
 
 ## The free trial
 
-The trial starts by itself when the assistant goes live, so every trial day is spent with real customers. Nothing is charged during the trial. A few days before it ends the cabinet reminds you to pay.
+Every plan has a 14-day free trial. By default it starts when your assistant goes live. Billing shows the end date.
 
 ## Plans and usage
 
-Each plan includes a number of conversations and call minutes a month; the meters show how much is used. Prices are in your country's currency. You can change the plan at any time.
+Small, Medium and Large include phone calls, website and hosted chat, WhatsApp, Telegram, Instagram, Messenger, bookings, reminders and summaries. Choose by the number of call minutes and chat conversations you need each month. The usage meters show how much you have used.
+
+Billing shows the price for your country, the rate per additional voice minute and the currency of the quote. Self-setup is free. If you choose our team, the setup fee is charged once with either monthly or annual billing. Rented phone numbers have a separate monthly charge.
 
 ## Payment and invoices
 
@@ -23,7 +25,7 @@ Pay by card on the secure payment page. Invoices appear under **Invoices** when 
 
 ## If a payment fails
 
-The assistant keeps working for a grace period while you pay; the cabinet shows how many days are left. After that it pauses until the payment goes through, and nothing is lost.
+You have seven days to settle an unpaid invoice. Billing shows the deadline. After it, the assistant collects requests for your team until the payment goes through.
 
 ## Cancel
 

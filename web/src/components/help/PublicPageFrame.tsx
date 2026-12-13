@@ -19,7 +19,7 @@ export async function PublicPageFrame({ children }: { children: ReactNode }) {
         {children}
       </main>
       <footer className="border-t border-line">
-        <OperatorNotice t={t} className="mx-auto w-full max-w-4xl px-4 py-5 text-xs text-ink-subtle sm:px-6" />
+        <OperatorNotice t={t} className="mx-auto w-full max-w-4xl px-4 py-5 text-xs text-ink-subtle sm:px-6 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center" />
       </footer>
     </div>
   );

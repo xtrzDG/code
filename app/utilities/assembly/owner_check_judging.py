@@ -6,12 +6,13 @@ the word rules (`owner_check_evaluation`) see "собаки разрешены" 
 The judge gets the customer's question, the assistant's answers and what
 they must (or must not) convey, and answers `{"conveys": true|false,
 "note": "..."}` with the note in the owner's language. Anything else is
-unreadable, and the rules decide alone.
+unreadable and leaves a requested semantic check unfinished.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 from app.schemas.constants.assistants import (
+    AutotestCheckCode,
     AutotestExpectation,
     LlmProvider,
 )
@@ -48,6 +49,14 @@ SEMANTIC_JUDGE_PROVIDERS: frozenset[LlmProvider] = frozenset(
 TEXT_EXPECTATIONS: frozenset[AutotestExpectation] = frozenset(
     {AutotestExpectation.MUST_MENTION, AutotestExpectation.MUST_NOT_MENTION}
 )
+
+
+def missing_semantic_verdict(codes: Iterable[AutotestCheckCode]) -> bool:
+    return any(
+        code
+        in (AutotestCheckCode.JUDGE_UNAVAILABLE, AutotestCheckCode.JUDGE_UNREADABLE)
+        for code in codes
+    )
 
 
 def can_judge_meaning(judge_model_id: LlmModelId) -> bool:

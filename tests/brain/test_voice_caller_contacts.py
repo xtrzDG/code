@@ -4,6 +4,8 @@ channel proved, never makes or overwrites a verified phone, and its tools
 get no verified phone. Calls from one number share a call-only contact.
 """
 
+from unittest.mock import patch
+
 from app.registries.billing.plan_registry import PlanRegistry
 from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.constants.channels import ChannelKind
@@ -151,3 +153,23 @@ def test_an_earlier_callers_name_stays_out_of_the_tools() -> None:
 
     assert context.contact_id == earlier.id
     assert context.contact_name is None
+
+
+def test_the_first_tool_reuses_the_version_that_admitted_the_call() -> None:
+    world = build_world(scripted())
+    with patch.object(
+        world.version_repo, "get", wraps=world.version_repo.get
+    ) as version_read:
+        request = VoiceToolCallRequest(
+            business_id=world.business.id,
+            provider_call_id=ProviderCallId("synthetic"),
+            caller_phone_number=None,
+            tool_name=AssistantToolName.CHECK_AVAILABILITY,
+            input_json=LlmToolInputJson(AVAILABILITY_INPUT),
+            language=LanguageTag("en"),
+        )
+        context = open_call(world).run(request)
+    assert context.available_tools
+    version_read.assert_called_once_with(
+        world.business.id, world.business.published_assistant_version_id
+    )

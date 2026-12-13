@@ -27,3 +27,8 @@ def test_no_price_without_a_quoted_item_a_price_or_a_fact_row() -> None:
     assert find_price(FACTS, "How much is the khachapuri?") is None
     assert find_price(FACTS, 'How much is "Lobio"?') is None
     assert find_price(FACTS, 'How much is "Pizza"?') is None
+
+
+def test_the_first_service_name_may_contain_a_quote() -> None:
+    facts = '- Dish: 12" pizza: Price: 19.50 USD'
+    assert find_price(facts, 'How much does "12" pizza" cost?') == "19.50 USD"

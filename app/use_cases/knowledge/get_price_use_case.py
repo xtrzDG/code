@@ -14,6 +14,7 @@ from app.schemas.typings.bookings.constrained_integers import NightCount
 from app.use_cases.shared.assistant_knowledge import load_active_knowledge
 from app.utilities.bookings.stay_quotes import quote_stay
 from app.utilities.knowledge.knowledge_item_views import to_item_view
+from app.utilities.knowledge.offer_prices import checked_item
 from app.utilities.knowledge.ranking.price_matching import rank_price_matches
 from app.utilities.scheduling.booking_placement import DEFAULT_NIGHT_COUNT
 from app.utilities.scheduling.zoned_time import parse_local_date
@@ -53,11 +54,13 @@ class GetPriceUseCase(UseCaseContract[PriceLookupQuery, PriceLookupResult]):
         if business is None:
             raise NotFoundError(f"Business {input_data.business_id} was not found.")
 
-        priced_items: list[KnowledgeItemDocument] = [
+        items = load_active_knowledge(
+            self._knowledge_item_repo, self._brand_knowledge_item_repo, business
+        )
+        quoted = [checked_item(item, input_data.offer_prices) for item in items]
+        priced_items = [
             item
-            for item in load_active_knowledge(
-                self._knowledge_item_repo, self._brand_knowledge_item_repo, business
-            )
+            for item in quoted
             if item.price_minor is not None or item.seasonal_rates
         ]
         matches: list[KnowledgeItemDocument] = [

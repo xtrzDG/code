@@ -17,6 +17,8 @@ from app.containers.use_cases.spend_guard_use_cases import (
     check_owner_action_room_factory,
 )
 from app.containers.utilities import UtilitiesContainer
+from app.use_cases.shared.voice_agent_setup import VoiceAgentSetup
+from app.use_cases.shared.voice_agent_specs import VoiceAgentSources
 
 
 def phone_number_root_provider(
@@ -30,6 +32,7 @@ def phone_number_root_provider(
     transformers: TransformersContainer,
     utilities: UtilitiesContainer,
     account_use_cases: AccountUseCasesContainer,
+    voice_agent_sources: Factory[VoiceAgentSources],
 ) -> Singleton[PhoneNumberRoot]:
     """
     The phone numbers context's one root (W21-PHONE-NUMBERS, migration
@@ -43,6 +46,12 @@ def phone_number_root_provider(
         PhoneNumberRoot,
         dependencies=Factory(
             PhoneNumberDependencies,
+            agent_setup=Factory(
+                VoiceAgentSetup,
+                sources=voice_agent_sources,
+                voice_agent_provisioner=adapters.voice_agent_provisioner,
+            ),
+            agent_lock=registries.voice_agent_lock_registry,
             authorize_business_access=account_use_cases.authorize_business_access_use_case,
             admit_owner_action=admit_owner_action_factory(
                 registries, facilitators, time_provider

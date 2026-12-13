@@ -11,12 +11,11 @@ from app.schemas.exceptions.application_errors import ExternalServiceError
 from tests.e2e.harness import start_workshop
 from tests.e2e.harness_settings import E2E_ENVIRONMENT
 from tests.e2e.workshop_container import replace_provider
+from tests.phone_numbers.phone_line_api import open_business, search_austin
 from tests.phone_numbers.provisioner_fakes import FakePhoneNumberProvisioner
 from tests.phone_numbers.test_phone_line_over_the_api import (
     KEY,
     maintain,
-    open_business,
-    search_austin,
 )
 from tests.storage.postgres_roles import RoleDatabase
 from tests.storage.postgres_server import ThrowawayPostgresServer

@@ -1,0 +1,11 @@
+# First provider outage in the Documents pilot. No tenant or document data.
+code: document_extraction_unavailable
+severity: sev2
+summary: Document extraction is unavailable.
+measure: unavailable document extraction attempts
+threshold: 0
+unit: count
+window_minutes: 15
+volume_floor: 0
+source: rate_limit_buckets (platform-signal:document_extraction_unavailable)
+runbook: docs/operations/runbooks/llm-outage.md

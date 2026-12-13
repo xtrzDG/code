@@ -187,6 +187,6 @@ def test_the_billing_page_lists_numbers_vat_and_receipts() -> None:
     assert invoice.status is InvoiceStatus.PAID
     assert invoice.is_receipt_available
     assert invoice.paid_at is not None
-    assert invoice.tax is not None and int(invoice.tax.money.amount_minor) == 9_306
+    assert invoice.tax is not None and int(invoice.tax.money.amount_minor) == 19_242
     assert int(invoice.tax_rate_basis_points or 0) == 1800
-    assert int(invoice.amount.money.amount_minor) == 61_006
+    assert int(invoice.amount.money.amount_minor) == 126_142

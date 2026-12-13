@@ -20,8 +20,8 @@ ASR_QUALITY: str = "high"
 # and goes on waiting, at most MAX_SOFT_TIMEOUTS times for one answer
 # (ElevenLabs' soft timeout). A tool's own wait is covered by the words
 # the agent must say before it (`elevenlabs_tool_config`).
-SOFT_TIMEOUT_SECONDS: float = 2.0
-MAX_SOFT_TIMEOUTS: int = 2
+SOFT_TIMEOUT_SECONDS: float = 0.8
+MAX_SOFT_TIMEOUTS: int = 1
 
 
 def tts_config(profile: VoiceProfile) -> JsonObject:
@@ -78,6 +78,9 @@ def turn_config(
     """
 
     return {
+        # End-of-speech sensitivity is separate from nudging a silent caller.
+        "turn_eagerness": "eager",
+        "spelling_patience": "auto",
         "turn_timeout": int(spec.turn_timeout_seconds),
         "silence_end_call_timeout": int(limits.silence_end_seconds),
         "soft_timeout_config": {
@@ -86,6 +89,7 @@ def turn_config(
             "randomize_fillers": True,
             "max_soft_timeouts_per_generation": MAX_SOFT_TIMEOUTS,
             "use_llm_generated_message": False,
+            "disable_until_first_user_message": True,
         },
     }
 

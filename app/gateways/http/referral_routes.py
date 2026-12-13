@@ -51,8 +51,7 @@ def build_referral_router(
             rewarded businesses, whether the Overview card is due, and the
             "Powered by" link
         PUT /v1/businesses/{business_id}/referrals/powered-by (owners)
-            leave the "Powered by" link off or bring it back (Plus; 409
-            plan_required otherwise)
+            leave the "Powered by" link off or bring it back (all plans)
         GET /v1/partner
             the signed-in partner's portal (404 for anyone else)
         GET /v1/partner/referrals?limit=&cursor=

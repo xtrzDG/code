@@ -5,10 +5,12 @@ from openai.types.audio.transcription import UsageDuration
 
 from app.contracts.channel_media import VoiceTranscriberContract
 from app.contracts.llm_clients import OpenAiTranscriptionClientContract
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.schemas.dto.media import VoiceTranscriptionInput, VoiceTranscriptionResult
 from app.schemas.typings.media.constrained_integers import AudioDurationSeconds
 from app.schemas.typings.media.strings import TranscribedVoiceText
 from app.utilities.media.media_paths import FILE_EXTENSIONS
+from app.utilities.monitoring.ai_provider_signals import count_openai_call
 
 # Models that take a list of possible languages and keywords; the others
 # take one language at most.
@@ -25,7 +27,12 @@ class OpenAiVoiceTranscriberAdapter(VoiceTranscriberContract):
     themselves otherwise.
     """
 
-    def __init__(self, client: OpenAiTranscriptionClientContract) -> None:
+    def __init__(
+        self,
+        client: OpenAiTranscriptionClientContract,
+        signal_counter: SignalCounterAdapterContract | None = None,
+    ) -> None:
+        self._signals = signal_counter
         self._client: OpenAiTranscriptionClientContract = client
 
     def transcribe(self, request: VoiceTranscriptionInput) -> VoiceTranscriptionResult:
@@ -35,22 +42,23 @@ class OpenAiVoiceTranscriberAdapter(VoiceTranscriberContract):
         )
         takes_hints: bool = model.startswith(MULTI_LANGUAGE_MODEL_PREFIXES)
         extension: str = FILE_EXTENSIONS.get(str(request.audio.media_type), "ogg")
-        transcription: Transcription = self._client.transcribe(
-            model=model,
-            audio=request.audio.content,
-            file_name=f"voice.{extension}",
-            language=(
-                base_languages[0]
-                if len(base_languages) == 1 and not takes_hints
-                else None
-            ),
-            languages=base_languages if takes_hints else [],
-            keywords=(
-                [str(word) for word in request.keywords][:MAX_KEYWORDS]
-                if takes_hints
-                else []
-            ),
-        )
+        with count_openai_call(self._signals):
+            transcription: Transcription = self._client.transcribe(
+                model=model,
+                audio=request.audio.content,
+                file_name=f"voice.{extension}",
+                language=(
+                    base_languages[0]
+                    if len(base_languages) == 1 and not takes_hints
+                    else None
+                ),
+                languages=base_languages if takes_hints else [],
+                keywords=(
+                    [str(word) for word in request.keywords][:MAX_KEYWORDS]
+                    if takes_hints
+                    else []
+                ),
+            )
         usage = transcription.usage
         return VoiceTranscriptionResult(
             text=TranscribedVoiceText(transcription.text.strip()),

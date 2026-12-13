@@ -37,6 +37,7 @@ from app.use_cases.shared.brand_billing import owes_brand_setup_fee
 from app.use_cases.shared.invoice_payments import record_invoice_payment
 from app.use_cases.shared.setup_fee_rules import is_setup_fee_pending
 from app.use_cases.shared.subscription_pricing import price_setup_fee
+from app.utilities.billing.volume_plan import subscribed_plan
 
 
 class IssueDueInvoicesUseCase(
@@ -47,14 +48,9 @@ class IssueDueInvoicesUseCase(
     currency and at the subscription price, with the localized service
     wording (concept tax rule: never "license" or "consultation").
 
-    The one-time setup fee is invoiced together with the first monthly
-    period, and only for a business set up by the platform team
-    (DONE_FOR_YOU): an owner who set the assistant up in the cabinet
-    (SELF_SERVE, or a subscription from before the choice existed) pays no
-    setup fee. An annual subscription includes it (concept: the setup fee
-    is credited to an annual payment), so a business that has already paid
-    any service period (an annual one included) never gets it again, for
-    example after switching from annual to monthly. Issuing is idempotent:
+    The assisted setup fee is invoiced with the first monthly or annual
+    period. Self-serve setup is free. Once any period is paid, the fee
+    cannot be charged again. Issuing is idempotent:
     an existing invoice of the same period is reused, and an open one takes
     the requested PAID or FAILED status. A new invoice is numbered, names
     the seller and the buyer, and carries the VAT of the tax policy on top
@@ -121,7 +117,7 @@ class IssueDueInvoicesUseCase(
     def run(self, input_data: DueInvoicesRequest) -> list[InvoiceDocument]:
         business: BusinessDocument = input_data.business
         subscription: SubscriptionDocument = input_data.subscription
-        plan: PlanDefinition = self._plan_registry.get(subscription.plan_key)
+        plan: PlanDefinition = subscribed_plan(self._plan_registry, subscription)
         business_invoices: list[InvoiceDocument] = self._invoice_repo.list_by_business(
             business.id
         )

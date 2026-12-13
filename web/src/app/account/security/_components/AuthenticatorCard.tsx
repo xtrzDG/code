@@ -148,7 +148,7 @@ export function AuthenticatorCard({
               {t("security.app.remove")}
             </Button>
           ) : (
-            <Button isLoading={isStarting} onClick={() => void start()}>
+            <Button variant="secondary" isLoading={isStarting} onClick={() => void start()}>
               {status === "pending"
                 ? t("security.app.finishSetup")
                 : t("security.app.setUp")}

@@ -7,6 +7,7 @@ from app.use_cases.conversations.replies.reply_review import ReplyReview
 from app.use_cases.conversations.replies.turn_progress import (
     TurnProgress,
     build_reply,
+    reservation_lines,
 )
 from app.utilities.conversations.guard_rewrite_note import build_guard_rewrite_note
 from app.utilities.deposits.payment_line_joining import with_payment_lines
@@ -20,7 +21,7 @@ def clean_reply(
     return build_reply(
         turn,
         progress,
-        text=with_deposit_lines(text, progress),
+        text=with_deposit_lines(guest_answer(turn, progress, text), progress),
         claim_findings=list(review.claim_findings),
         verifier_usage=list(review.verifier_usage),
     )
@@ -41,7 +42,7 @@ def rewritten_reply(
     return build_reply(
         turn,
         progress,
-        text=with_deposit_lines(text, progress),
+        text=with_deposit_lines(guest_answer(turn, progress, text), progress),
         guard_verdict=ReplyGuardVerdict.REWRITTEN,
         guard_reasons=first.reasons,
         unverified_values=first.flagged_values,
@@ -107,3 +108,18 @@ def with_deposit_lines(text: MessageText, progress: TurnProgress) -> MessageText
     """
 
     return with_payment_lines(text, [line.line for line in progress.deposit_lines])
+
+
+def guest_answer(
+    turn: PreparedTurn, progress: TurnProgress, text: MessageText
+) -> MessageText:
+    """Use server facts after review and before appending issued payment links."""
+
+    receipts = reservation_lines(turn, progress)
+    if not receipts:
+        return text
+    if not (progress.disputed or progress.requires_clarification) and (
+        progress.created_handoff_ids or progress.choices is not None
+    ):
+        receipts.append(text)
+    return MessageText("\n".join(str(line) for line in receipts))

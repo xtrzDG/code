@@ -39,6 +39,7 @@ export const BUSINESS_PAGES = [
   "settings/deposits",
   "settings/integrations",
   "settings/billing",
+  "settings/documents",
   "settings/privacy",
   "settings/audit",
 ] as const;

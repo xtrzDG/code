@@ -20,9 +20,16 @@ class FeatureFlagDefinition:
     description: FeatureFlagDescription
 
 
+ACCOUNTING_DOCUMENTS: FeatureFlagName = FeatureFlagName("accounting_documents")
 RELEASE_CANARY: FeatureFlagName = FeatureFlagName("release_canary")
 
 FEATURE_FLAGS: tuple[FeatureFlagDefinition, ...] = (
+    FeatureFlagDefinition(
+        ACCOUNTING_DOCUMENTS,
+        FeatureFlagDescription(
+            "Owner document storage, extraction, reminders and accountant exports."
+        ),
+    ),
     # The rollout check of the deploy runbook: switched on for one
     # business, then a percentage, to see the gate answer exactly as set
     # before a risky change leans on a flag of its own.

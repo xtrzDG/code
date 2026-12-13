@@ -122,6 +122,8 @@ export const settingsRecordsFr: Translation<typeof settingsRecordsEn> = {
       telegram_copies: "Copies chez Telegram",
       assistant_apply: "Modifications appliquées à l’assistant",
       audit_log: "Journal d’audit",
+      accounting_book: "Livre de trésorerie",
+      accounting_document: "Document comptable",
       billing_document: "Facture ou reçu",
       billing_profile: "Informations de facturation",
       business_export: "Export complet des données",

@@ -8,7 +8,7 @@
 
 import type { CountryListItem } from "@/api/types";
 
-import { isCountryAvailable } from "./countryBasics";
+import { toAsciiDigits } from "./countries";
 
 export interface InternationalNumber {
   countryCode: string;
@@ -20,7 +20,7 @@ type Country = Pick<CountryListItem, "country_code" | "calling_code" | "onboardi
 
 /** "+39 351…" -> "39 351…", "0039…" -> "39…"; null for a national number. */
 function afterInternationalPrefix(value: string): string | null {
-  const typed = value.trimStart();
+  const typed = toAsciiDigits(value).trimStart();
   if (typed.startsWith("+")) {
     return typed.slice(1);
   }
@@ -30,17 +30,21 @@ function afterInternationalPrefix(value: string): string | null {
   return null;
 }
 
-/** The country of the longest calling code the digits start with; the chosen one, then an available one, then any. */
+/** A different calling code clears the country hint; a partially typed prefix keeps the owner's choice. */
+export function contradictsCallingCode(value: string, selectedCode: number): boolean {
+  const rest = afterInternationalPrefix(value);
+  if (rest === null) return false;
+  const digits = rest.replace(/[^0-9]/g, "");
+  const code = String(selectedCode);
+  return !code.startsWith(digits) && !digits.startsWith(code);
+}
+
+/** The country of the longest calling code the digits start with; a shared code only identifies a country if it matches the selection. */
 function countryOfCallingCode(digits: string, countries: readonly Country[], chosen: string | null): Country | null {
   const matching = countries.filter((country) => digits.startsWith(String(country.calling_code)));
   const longest = Math.max(...matching.map((country) => String(country.calling_code).length), 0);
   const best = matching.filter((country) => String(country.calling_code).length === longest);
-  return (
-    best.find((country) => country.country_code === chosen) ??
-    best.find(isCountryAvailable) ??
-    best[0] ??
-    null
-  );
+  return best.find((country) => country.country_code === chosen) ?? (best.length === 1 ? best[0]! : null);
 }
 
 /**

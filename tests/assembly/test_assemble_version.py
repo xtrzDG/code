@@ -95,7 +95,7 @@ def test_voice_follows_the_plan() -> None:
     testbed.business_repo.save(plus_business)
 
     assert testbed.assemble(voice_business.id).is_voice_enabled is True
-    assert testbed.assemble(chat_business.id).is_voice_enabled is False
+    assert testbed.assemble(chat_business.id).is_voice_enabled is True
     assert testbed.assemble(plus_business.id).is_voice_enabled is True
 
 

@@ -58,14 +58,14 @@ assistant version (its instruction text and tools)
 
 The voice agent of every business is created and updated by the platform
 from code (`app/adapters/voice/elevenlabs_agent_config.py`); its build is
-versioned by `VOICE_AGENT_REVISION` (now 8,
+versioned by `VOICE_AGENT_REVISION` (now 9,
 `app/utilities/assembly/voice_agents.py`), and `resync_voice_agents` sets
 up every live agent of an older revision again.
 
 | Component | Pin | Where |
 | --- | --- | --- |
-| Agent language model | `gemini-2.5-flash` (Google's stable id, run by ElevenLabs), thinking off (`thinking_budget` 0) | `ELEVENLABS_AGENT_LLM`, `app/schemas/configurations/voice_agent_settings.py` |
-| Speech synthesis | `eleven_flash_v2` (en: ElevenLabs refuses an English agent on v2.5), `eleven_flash_v2_5` (ru, uk, it, de), `eleven_v3_conversational` (ka, he, others) | `app/registries/localization/voice_profile_registry.py` |
+| Agent language model | `gemini-3.5-flash` (ElevenLabs), minimal reasoning effort | `ELEVENLABS_AGENT_LLM`, `app/schemas/configurations/voice_agent_settings.py` |
+| Speech synthesis | `eleven_flash_v2` (en: ElevenLabs refuses an English agent on v2.5), `eleven_flash_v2_5` (ru, uk, it, de, es, fr), `eleven_v3_conversational` (ka, he, others) | `app/registries/localization/voice_profile_registry.py` |
 | Voices | premade library voices Matilda, Sarah, Jessica, Laura by voice id, with stability, speed and per-language wait fillers | `app/registries/localization/voice_profile_registry.py` |
 | Speech recognition | quality `high`, the business's keywords | `app/adapters/voice/elevenlabs_agent_tuning.py` |
 | Temperature and turn timeout | 0.2, 8 s | `ELEVENLABS_AGENT_TEMPERATURE`, `ELEVENLABS_TURN_TIMEOUT_SECONDS` |
@@ -80,7 +80,7 @@ the image); `pyproject.toml` gives the lowest accepted version.
 | --- | --- | --- |
 | `openai` | 3.40.0 | chat, transcription, embeddings, menu import |
 | `anthropic` | 1.17.0 | chat, judge, claim check |
-| `elevenlabs` | 2.74.1 | voice agent set-up and call data |
+| `elevenlabs` | 2.80.0 | voice agent set-up and call data |
 
 ## Changing a pin
 

@@ -102,17 +102,47 @@ test.describe("the public site", () => {
     await page.goto("/en?country=US");
     const pricing = page.locator("#pricing");
     await pricing.scrollIntoViewIfNeeded();
-    await expect(pricing.getByTestId("plan-price").first()).toHaveText(/^\$\d+$/);
-    await expect(pricing.getByTestId("plan-price-euros").first()).toContainText(/€\d+/);
-    // A price book is never an estimate: no "≈" and no raw conversion. The
-    // only amounts with cents are the annual prices: twelve of the book's
-    // whole monthly prices less the annual discount, as they are billed.
-    const text = await pricing.innerText();
-    expect(text).not.toContain("≈");
-    const linesWithCents = text.split("\n").filter((line) => /\$[\d,]+\.\d{2}/.test(line));
-    expect(linesWithCents.length).toBeGreaterThan(0);
-    for (const line of linesWithCents) {
-      expect(line).toMatch(/a year, \d+% less$/);
+    const tiers = [
+      { name: "Small", price: "$159", euros: "€149", minutes: "780", chats: "1,000", location: "$149" },
+      { name: "Medium", price: "$399", euros: "€369", minutes: "2,600", chats: "2,500", location: "$369" },
+      { name: "Large", price: "$1,249", euros: "€1,149", minutes: "9,000", chats: "5,000", location: "$1,149" },
+    ];
+    await expect(pricing.getByTestId("plan-price")).toHaveCount(tiers.length);
+    await expect(pricing.getByText(en.billing.plans.sharedFeatures, { exact: true })).toBeVisible();
+    for (const tier of tiers) {
+      const card = pricing.getByRole("listitem").filter({ has: page.getByRole("heading", { name: tier.name, exact: true }) });
+      await expect(card.getByTestId("plan-price")).toHaveText(tier.price);
+      await expect(card.getByTestId("plan-price-euros")).toContainText(tier.euros);
+      for (const feature of [
+        en.billing.plans.voiceMinutes.replace("{count}", tier.minutes),
+        en.billing.plans.dialogs.replace("{count}", tier.chats),
+        en.billing.plans.overage.replace("{price}", "$0.35"),
+        en.billing.plans.setupFee.replace("{price}", "$69"),
+        en.billing.plans.additionalLocation.replace("{price}", tier.location),
+        en.billing.plans.trial.other.replace("{count}", "14"),
+      ]) {
+        await expect(card.getByText(feature, { exact: true })).toBeVisible();
+      }
+      const channels = card.getByText(en.billing.plans.webChat, { exact: false });
+      for (const channel of ["phone", "whatsapp", "telegram", "instagram", "messenger"] as const) {
+        await expect(channels).toContainText(en.channels.kinds[channel]);
+      }
+      await expect(channels).toContainText(en.billing.plans.webChat);
+      const start = card.getByRole("link", { name: en.landing.pricing.startSetup, exact: true });
+      await expect(start).toHaveAccessibleDescription(tier.name);
+      await expect(start).toHaveAttribute("href", "/create");
+      expect((await start.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      // The quota list contains the channel names once, without a second catalog blurb.
+      expect((await card.innerText()).split(en.channels.kinds.whatsapp)).toHaveLength(2);
+      // Only annual totals and the explicit extra-minute rate use cents in the USD book.
+      const text = await card.innerText();
+      expect(text).not.toContain("≈");
+      const cents = text.split("\n").filter((line) => /\$[\d,]+\.\d{2}/.test(line));
+      expect(cents).toHaveLength(2);
+      expect(cents).toEqual(expect.arrayContaining([
+        expect.stringMatching(/a year, \d+% less$/),
+        en.billing.plans.overage.replace("{price}", "$0.35"),
+      ]));
     }
   });
 

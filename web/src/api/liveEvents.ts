@@ -101,7 +101,7 @@ const CONVERSATION_PREFIX = "conversation_";
 const NOTE_PREFIX = "conversation_note_";
 
 /** The conversations an event names (an assignment names the assignee too, a note itself). */
-function conversationsIn(event: LiveEvent): string[] {
+export function conversationsIn(event: LiveEvent): string[] {
   return event.ids.filter((id) => id.startsWith(CONVERSATION_PREFIX) && !id.startsWith(NOTE_PREFIX));
 }
 

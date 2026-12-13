@@ -8,9 +8,9 @@
  */
 
 import type { KnowledgeItemDetails, KnowledgeItemKind, RequestBody, Schema } from "@/api/types";
-import { majorToMinor, parseDecimalInput } from "@/lib/format";
+import { majorToMinor, moneyInputProblem, parseDecimalInput } from "@/lib/format";
 import { kindHasDuration } from "@/lib/knowledge/kinds";
-import { isOfferRowChanged, newOfferRow, offerRowFromItem, validateOfferRow, type OfferRow } from "@/lib/wizard/offers";
+import { isOfferRowChanged, newOfferRow, offerCurrency, offerRowFromItem, offerSnapshot, validateOfferRow, type OfferRow } from "@/lib/wizard/offers";
 
 import { exampleRowKey } from "./offerMemory";
 import type { PastedOffer } from "./offerPaste";
@@ -21,6 +21,17 @@ const NOT_OFFERS: ReadonlySet<KnowledgeItemKind> = new Set(["faq", "policy"]);
 export interface TunnelOfferRow extends OfferRow {
   /** A niche example nobody touched yet: shown, not saved. */
   isSuggestion: boolean;
+  /** The formatted prices last acknowledged by the API, when a draft exists. */
+  pendingPrice?: {
+    draft: string | null;
+    customer: string | null;
+    seasons?: {
+      draft: Schema<"SeasonalNightlyRate">[];
+      customer: Schema<"SeasonalNightlyRate">[];
+      draftCurrency: string;
+      customerCurrency: string;
+    };
+  };
 }
 
 export function isOfferItem(item: Pick<KnowledgeItemDetails, "kind" | "is_active">): boolean {
@@ -57,7 +68,7 @@ export function initialOfferRows(
   const saved = items
     .filter(isOfferItem)
     .sort(inTypedOrder)
-    .map((item) => ({ ...offerRowFromItem(item, currency), isSuggestion: false }));
+    .map((item) => ({ ...offerRowFromItem(item, currency), isSuggestion: false, pendingPrice: pendingPriceOf(item, currency) }));
   if (saved.length > 0 || isStepCompleted) {
     return saved;
   }
@@ -79,7 +90,7 @@ export function blankOfferRow(kind: KnowledgeItemKind, key: string): TunnelOffer
  * A field typed into: a suggestion becomes the owner's row. A kind that
  * lasts no time (a dish, a product) drops the duration.
  */
-export function editOfferRow(row: TunnelOfferRow, patch: Partial<Pick<OfferRow, "title" | "price" | "duration" | "kind">>): TunnelOfferRow {
+export function editOfferRow(row: TunnelOfferRow, patch: Partial<Pick<OfferRow, "title" | "price" | "duration" | "kind" | "replacementRates">>): TunnelOfferRow {
   const edited = { ...row, ...patch, isSuggestion: false };
   return kindHasDuration(edited.kind) ? edited : { ...edited, duration: "" };
 }
@@ -99,8 +110,9 @@ export type OfferSave =
   | { kind: "update"; id: string; body: KnowledgeItemChange };
 
 function priceMinor(row: OfferRow, currency: string): number | null {
-  const price = parseDecimalInput(row.price, currency);
-  return price === null ? null : majorToMinor(price, currency);
+  const itemCurrency = offerCurrency(row, currency);
+  const price = parseDecimalInput(row.price, itemCurrency);
+  return price === null ? null : majorToMinor(price, itemCurrency);
 }
 
 function durationMinutes(row: OfferRow): number | null {
@@ -109,16 +121,20 @@ function durationMinutes(row: OfferRow): number | null {
 
 /** What saving a row means now: nothing, not yet (invalid), a new item or a change. */
 export function offerSave(row: TunnelOfferRow, currency: string): OfferSave {
-  if (row.isSuggestion || row.title.trim() === "" || !isOfferRowChanged(row)) {
+  if (row.isSuggestion || row.title.trim() === "" || (!isOfferRowChanged(row) && !row.replacementRates)) {
     return { kind: "none" };
   }
   if (Object.keys(validateOfferRow(row, currency)).length > 0) {
     return { kind: "invalid" };
   }
+  const minor = priceMinor(row, currency);
+  const priceChanged = !row.id || !row.sourcePrice || minor !== row.sourcePrice.price_minor || Boolean(row.replacementRates);
+  if (priceChanged && offerCurrency(row, currency) !== currency) return { kind: "invalid" };
   const fields = {
     kind: row.kind,
     title: row.title.trim(),
-    price_minor: priceMinor(row, currency),
+    ...(priceChanged ? { price_minor: minor } : {}),
+    ...(row.replacementRates ? { currency_code: currency, seasonal_rates: row.replacementRates } : {}),
     duration_minutes: durationMinutes(row),
   };
   return row.id ? { kind: "update", id: row.id, body: fields } : { kind: "create", body: { ...fields, is_active: true } };
@@ -127,19 +143,39 @@ export function offerSave(row: TunnelOfferRow, currency: string): OfferSave {
 /** The row after the API stored it: its id and a new baseline. */
 export function savedOfferRow(row: TunnelOfferRow, item: KnowledgeItemDetails, currency: string): TunnelOfferRow {
   const stored = offerRowFromItem(item, currency);
-  return { ...row, id: item.id, baseline: stored.baseline === null ? null : snapshotOf(row, stored) };
+  return { ...row, sourcePrice: stored.sourcePrice, replacementRates: (stored.sourcePrice?.currency_code ?? currency) === currency ? undefined : row.replacementRates,
+    pendingPrice: pendingPriceOf(item, currency), id: item.id, baseline: snapshotOf(row, stored, currency) };
 }
 
 /**
  * The baseline of what the owner sees: the stored item's, unless they
  * typed on while the save was under way (then the row stays changed).
  */
-function snapshotOf(row: TunnelOfferRow, stored: OfferRow): string | null {
-  const typed = { ...stored, title: row.title, price: row.price, duration: row.duration };
-  return isOfferRowChanged(typed) ? stored.baseline : typed.baseline;
+function snapshotOf(row: TunnelOfferRow, stored: OfferRow, currency: string): string {
+  const typedCurrency = offerCurrency(row, currency);
+  const equivalent = offerCurrency(stored, currency) === typedCurrency &&
+    !moneyInputProblem(row.price, typedCurrency) && priceMinor(row, currency) === stored.sourcePrice?.price_minor;
+  // Retain an equivalent spelling like "42.00" while continuing to detect edits typed during the save.
+  return offerSnapshot(equivalent ? { ...stored, price: row.price } : stored);
 }
 
 /** Rows the owner gave a name and a price: the count shown and needed for "done". */
 export function pricedCount(rows: readonly TunnelOfferRow[], currency: string): number {
   return rows.filter((row) => !row.isSuggestion && row.title.trim() !== "" && priceMinor(row, currency) !== null).length;
+}
+
+export function pendingPriceOf(item: KnowledgeItemDetails, currency: string): TunnelOfferRow["pendingPrice"] {
+  const pending = item.pending_price;
+  if (!pending) return undefined;
+  const draftCurrency = item.currency_code ?? currency;
+  const customerCurrency = pending.customer_currency_code ?? currency;
+  // Older APIs supplied the formatted base price only; they did not expose its currency code.
+  const showCodes = Boolean(pending.customer_currency_code && draftCurrency !== customerCurrency);
+  function basePrice(text: string | null | undefined, code: string): string | null {
+    if (!text) return null;
+    return showCodes && !text.includes(code) ? `${text} ${code}` : text;
+  }
+  const prices = { draft: basePrice(item.formatted_price, draftCurrency), customer: basePrice(pending.customer_price, customerCurrency) };
+  if (pending.customer_seasonal_rates == null) return prices;
+  return { ...prices, seasons: { draft: item.seasonal_rates ?? [], customer: pending.customer_seasonal_rates, draftCurrency, customerCurrency } };
 }

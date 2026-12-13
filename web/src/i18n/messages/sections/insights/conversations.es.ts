@@ -30,6 +30,7 @@ export const conversationsEs: Translation<typeof conversationsEn> = {
     playError: "No se pudo cargar la grabación: el servicio de voz no responde. Vuelve a intentarlo en un minuto.",
     playRetry: "Reintentar",
     summary: "Resumen",
+    summaryUnavailable: "El resumen de IA no está disponible. Puedes leer la transcripción de la llamada.",
     transcript: "Transcripción de la llamada",
     noTranscript: "No hay transcripción de esta llamada.",
     guard: {

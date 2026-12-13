@@ -53,6 +53,21 @@ test("the niche's usual hours and ready answers wait until the owner takes them"
   await expect(usual).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "Monday" })).toBeChecked();
 
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const times = page.locator("[data-time-field]");
+    await expect(times.first()).toBeVisible();
+    const clipped = await times.evaluateAll((fields) => fields.filter((field) => {
+      const box = field.getBoundingClientRect();
+      return [...field.querySelectorAll("input, svg")].some((part) => {
+        const rect = part.getBoundingClientRect();
+        return rect.left < box.left || rect.right > box.right ||
+          (part.matches("input") && Math.min(rect.width, rect.height) < 44);
+      });
+    }).map((field) => field.getAttribute("aria-label")));
+    expect(clipped, `time segments stay inside the field at ${width}px`).toEqual([]);
+  }
+
   // Shown, not saved: the page opened again still offers them.
   await page.reload();
   await expect(usual).toBeVisible();
@@ -178,16 +193,23 @@ test.describe("on a phone", () => {
     await servicesGroup.click();
     const list = page.getByRole("list", { name: en.knowledge.kindGroups.service });
     await expect(list.locator("[data-offer-fold]")).toHaveCount(9);
-    await expect(list.getByRole("button", { name: /^Balayage/ })).toContainText("30 EUR · 40 min");
+    const folded = (price: number) => list.getByRole("button", { name: `Balayage ${price} EUR · 40 min`, exact: true });
+    await expect(folded(30)).toBeVisible();
     expect(await findOverflow(page), "the folded offer at 390 px").toEqual([]);
 
     // One line opens for editing; Done saves it and folds it again.
-    await list.getByRole("button", { name: /^Balayage/ }).click();
-    const price = page.getByLabel(`${offer.price.replace("{currency}", "EUR")} 3`, { exact: true });
+    await folded(30).press("Enter");
+    const line = list.getByRole("listitem").filter({ has: page.getByRole("button", { name: en.common.done, exact: true }) });
+    const name = line.getByRole("textbox", { name: `${offer.name} 3`, exact: true });
+    const price = line.getByRole("textbox", { name: `${offer.price.replace("{currency}", "EUR")} 3`, exact: true });
+    await expect(name).toBeFocused();
+    await expect(name).toHaveValue("Balayage");
     await expect(price).toHaveValue("30");
     await price.fill("35");
-    await list.getByRole("button", { name: en.common.done }).click();
-    await expect(list.getByRole("button", { name: /^Balayage/ })).toContainText("35 EUR · 40 min");
+    await expect(price).toHaveValue("35");
+    await expect(name).toHaveValue("Balayage");
+    await line.getByRole("button", { name: en.common.done, exact: true }).press("Enter");
+    await expect(folded(35)).toBeFocused();
     await expect(saveState(page)).toHaveAttribute("data-save-state", "saved");
 
     // The search looks through every group, case aside.
@@ -199,7 +221,7 @@ test.describe("on a phone", () => {
     // Saved for real: the page opened again shows the new price.
     await page.reload();
     await page.getByRole("button", { name: new RegExp(`^${en.knowledge.kindGroups.service}`) }).click();
-    await expect(page.getByRole("button", { name: /^Balayage/ })).toContainText("35 EUR");
+    await expect(folded(35)).toBeVisible();
   });
 
   test("the cards and every section fit the screen in long texts", async ({ page, context, owner }) => {

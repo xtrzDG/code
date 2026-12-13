@@ -123,6 +123,8 @@ export const settingsRecordsEn = {
       telegram_copies: "Copies at Telegram",
       assistant_apply: "Changes applied to the assistant",
       audit_log: "Audit log",
+      accounting_book: "Cash book",
+      accounting_document: "Accounting document",
       billing_document: "Invoice or receipt",
       billing_profile: "Billing details",
       business_export: "Full data export",

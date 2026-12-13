@@ -27,7 +27,7 @@ export const referralsEs: Translation<typeof referralsEn> = {
     title: "Enlace “Con la tecnología de”",
     description: "Un pequeño enlace con tu código de invitación debajo del chat, en la página de chat y en la tarjeta impresa.",
     toggle: "Mostrar el enlace “Con la tecnología de”",
-    plusOnly: "Quitarlo está incluido en el plan Plus.",
+    unavailable: "Este ajuste no está disponible para este negocio.",
     hidden: "Desactivado: el chat, la página y la tarjeta no muestran ningún enlace.",
     saved: "Guardado",
     footer: "Con la tecnología de {app}",
