@@ -34,9 +34,9 @@
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
-    "@sentry/nextjs": "11.20.0",
+    "@sentry/nextjs": "11.23.0",
     "clsx": "2.1.1",
-    "libphonenumber-js": "1.13.17",
+    "libphonenumber-js": "1.13.18",
     "motion": "13.4.6",
     "next": "16.4.6",
     "openapi-fetch": "0.17.0",
