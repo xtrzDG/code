@@ -1466,6 +1466,9 @@
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_PhoneNumber"
          },
          {
+          "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Say"
+         },
+         {
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_StandaloneAgent"
          },
          {
@@ -1476,9 +1479,6 @@
          },
          {
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Tool"
-         },
-         {
-          "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_Say"
          },
          {
           "$ref": "#/$defs/AgentWorkflowRequestModelNodesValue_UpdateState"
@@ -5413,6 +5413,9 @@
        "$ref": "#/$defs/AsyncConversationMetadataPlatformMetadata_PlainIntegration"
       },
       {
+       "$ref": "#/$defs/AsyncConversationMetadataPlatformMetadata_SlackIntegration"
+      },
+      {
        "$ref": "#/$defs/AsyncConversationMetadataPlatformMetadata_ZendeskIntegration"
       },
       {
@@ -5458,6 +5461,49 @@
    "required": [
     "thread_id",
     "workspace_id"
+   ],
+   "type": "object"
+  },
+  "AsyncConversationMetadataPlatformMetadata_SlackIntegration": {
+   "properties": {
+    "channel_id": {
+     "type": "string"
+    },
+    "channel_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "conversation_initiation_source": {
+     "const": "slack_integration",
+     "default": "slack_integration",
+     "type": "string"
+    },
+    "slack_user_id": {
+     "type": "string"
+    },
+    "team_id": {
+     "type": "string"
+    },
+    "thread_ts": {
+     "type": "string"
+    },
+    "trigger_message_ts": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "channel_id",
+    "thread_ts",
+    "slack_user_id",
+    "team_id",
+    "trigger_message_ts"
    ],
    "type": "object"
   },
@@ -7125,6 +7171,7 @@
            "dtmf_request",
            "agent_response_complete",
            "context_usage",
+           "agent_speaker",
            "internal_turn_probability",
            "internal_tentative_agent_response"
           ],
@@ -7164,6 +7211,17 @@
      "default": null
     },
     "max_duration_seconds": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "max_duration_warning_seconds": {
      "anyOf": [
       {
        "type": "integer"
@@ -7215,6 +7273,7 @@
            "dtmf_request",
            "agent_response_complete",
            "context_usage",
+           "agent_speaker",
            "internal_turn_probability",
            "internal_tentative_agent_response"
           ],
@@ -7353,6 +7412,7 @@
            "dtmf_request",
            "agent_response_complete",
            "context_usage",
+           "agent_speaker",
            "internal_turn_probability",
            "internal_tentative_agent_response"
           ],
@@ -7443,6 +7503,7 @@
            "dtmf_request",
            "agent_response_complete",
            "context_usage",
+           "agent_speaker",
            "internal_turn_probability",
            "internal_tentative_agent_response"
           ],
@@ -8034,7 +8095,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -8388,6 +8450,17 @@
     },
     "call_sid": {
      "type": "string"
+    },
+    "conference_transfer_sip_call_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
     },
     "direction": {
      "anyOf": [
@@ -9020,7 +9093,8 @@
       {
        "enum": [
         "user_turn_timeout",
-        "skip_turn_wait_elapsed"
+        "skip_turn_wait_elapsed",
+        "turn_stopped"
        ],
        "type": "string"
       },
@@ -9338,7 +9412,8 @@
       {
        "enum": [
         "user_turn_timeout",
-        "skip_turn_wait_elapsed"
+        "skip_turn_wait_elapsed",
+        "turn_stopped"
        ],
        "type": "string"
       },
@@ -9829,7 +9904,8 @@
       {
        "enum": [
         "user_turn_timeout",
-        "skip_turn_wait_elapsed"
+        "skip_turn_wait_elapsed",
+        "turn_stopped"
        ],
        "type": "string"
       },
@@ -10964,6 +11040,17 @@
   },
   "ConversationHistoryTranscriptSystemToolResultCommonModelInputResult_TransferToNumberError": {
    "properties": {
+    "conference_transfer_sip_call_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "details": {
      "anyOf": [
       {
@@ -11064,6 +11151,17 @@
   },
   "ConversationHistoryTranscriptSystemToolResultCommonModelInputResult_TransferToNumberSipSuccess": {
    "properties": {
+    "conference_transfer_sip_call_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "note": {
      "anyOf": [
       {
@@ -12181,6 +12279,17 @@
   },
   "ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult_TransferToNumberError": {
    "properties": {
+    "conference_transfer_sip_call_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "details": {
      "anyOf": [
       {
@@ -12281,6 +12390,17 @@
   },
   "ConversationHistoryTranscriptSystemToolResultCommonModelOutputResult_TransferToNumberSipSuccess": {
    "properties": {
+    "conference_transfer_sip_call_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "note": {
      "anyOf": [
       {
@@ -13720,7 +13840,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -15363,6 +15484,42 @@
    },
    "type": "object"
   },
+  "IdentityPolicyInput": {
+   "properties": {
+    "rules": {
+     "items": {
+      "$ref": "#/$defs/IdentityPolicyRule"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "rules"
+   ],
+   "type": "object"
+  },
+  "IdentityPolicyRule": {
+   "properties": {
+    "verification_method": {
+     "anyOf": [
+      {
+       "enum": [
+        "unverified",
+        "workspace_asserted",
+        "provider_asserted",
+        "challenge_verified"
+       ],
+       "type": "string"
+      },
+      {}
+     ]
+    }
+   },
+   "required": [
+    "verification_method"
+   ],
+   "type": "object"
+  },
   "KnowledgeBaseLocator": {
    "properties": {
     "id": {
@@ -15997,6 +16154,26 @@
   },
   "ObjectJsonSchemaPropertyInput": {
    "properties": {
+    "additional_properties": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      },
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyInput"
+      },
+      {
+       "$ref": "#/$defs/ArrayJsonSchemaPropertyInput"
+      },
+      {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "constant_value": {
      "anyOf": [
       {
@@ -16127,6 +16304,26 @@
   },
   "ObjectJsonSchemaPropertyOutput": {
    "properties": {
+    "additional_properties": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LiteralJsonSchemaProperty"
+      },
+      {
+       "$ref": "#/$defs/ObjectJsonSchemaPropertyOutput"
+      },
+      {
+       "$ref": "#/$defs/ArrayJsonSchemaPropertyOutput"
+      },
+      {
+       "$ref": "#/$defs/AnyOfJsonSchemaPropertyOutput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "constant_value": {
      "anyOf": [
       {
@@ -16633,6 +16830,17 @@
      "anyOf": [
       {
        "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "user_memory": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/UserMemorySettingsInput"
       },
       {
        "type": "null"
@@ -21288,6 +21496,46 @@
    ],
    "type": "object"
   },
+  "SipColdConferenceTransferConfigInputCustomSipHeadersItem_Dynamic": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "key"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigInputCustomSipHeadersItem_Static": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ],
+   "type": "object"
+  },
   "SipColdConferenceTransferConfigInputTransferDestination_Phone": {
    "properties": {
     "destination": {
@@ -21317,6 +21565,46 @@
    },
    "required": [
     "destination"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigOutputCustomSipHeadersItem_Dynamic": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "dynamic",
+     "default": "dynamic",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "key"
+   ],
+   "type": "object"
+  },
+  "SipColdConferenceTransferConfigOutputCustomSipHeadersItem_Static": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "type": {
+     "const": "static",
+     "default": "static",
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "value"
    ],
    "type": "object"
   },
@@ -21562,6 +21850,27 @@
   },
   "SipTransferInputConfig_SipColdConferenceTransfer": {
    "properties": {
+    "custom_sip_headers": {
+     "anyOf": [
+      {
+       "items": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/SipColdConferenceTransferConfigInputCustomSipHeadersItem_Dynamic"
+         },
+         {
+          "$ref": "#/$defs/SipColdConferenceTransferConfigInputCustomSipHeadersItem_Static"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "transfer_destination": {
      "anyOf": [
       {
@@ -21657,6 +21966,19 @@
   },
   "SipTransferOutputConfig_SipColdConferenceTransfer": {
    "properties": {
+    "custom_sip_headers": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/SipColdConferenceTransferConfigOutputCustomSipHeadersItem_Dynamic"
+       },
+       {
+        "$ref": "#/$defs/SipColdConferenceTransferConfigOutputCustomSipHeadersItem_Static"
+       }
+      ]
+     },
+     "type": "array"
+    },
     "transfer_destination": {
      "anyOf": [
       {
@@ -21674,6 +21996,7 @@
     }
    },
    "required": [
+    "custom_sip_headers",
     "transfer_destination"
    ],
    "type": "object"
@@ -23710,7 +24033,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -23868,7 +24192,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -24342,7 +24667,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -28227,7 +28553,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -28368,7 +28695,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -28825,7 +29153,8 @@
         "template_preview",
         "genesys_bot_connector",
         "subagent_tool",
-        "agent_messages_api"
+        "agent_messages_api",
+        "websocket_api"
        ],
        "type": "string"
       },
@@ -29150,6 +29479,50 @@
     "score",
     "time_in_call_secs"
    ],
+   "type": "object"
+  },
+  "UserMemorySettingsInput": {
+   "properties": {
+    "enabled": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "identity_policy": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/IdentityPolicyInput"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "scale": {
+     "anyOf": [
+      {
+       "enum": [
+        "minimal",
+        "balanced",
+        "maximum"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
    "type": "object"
   },
   "UuiTransferConfig": {
@@ -30113,6 +30486,22 @@
      ],
      "default": null
     },
+    "layout": {
+     "anyOf": [
+      {
+       "enum": [
+        "default",
+        "side-panel"
+       ],
+       "type": "string"
+      },
+      {},
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "listening_text": {
      "anyOf": [
       {
@@ -30929,6 +31318,39 @@
      ],
      "default": null
     },
+    "cancel_end_confirmation": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "carousel_next": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "carousel_previous": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "change_language": {
      "anyOf": [
       {
@@ -30952,6 +31374,17 @@
      "default": null
     },
     "collapse": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "collapse_widget": {
      "anyOf": [
       {
        "type": "string"
@@ -31017,6 +31450,17 @@
      ],
      "default": null
     },
+    "dismiss": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "dismiss_terms": {
      "anyOf": [
       {
@@ -31050,6 +31494,72 @@
      ],
      "default": null
     },
+    "end_call_confirm": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "end_call_confirmation_description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "end_call_confirmation_title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "end_chat": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "end_chat_confirmation_description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "end_chat_confirmation_title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "error_occurred": {
      "anyOf": [
       {
@@ -31062,6 +31572,17 @@
      "default": null
     },
     "expand": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "expand_widget": {
      "anyOf": [
       {
        "type": "string"
@@ -31237,6 +31758,39 @@
      ],
      "default": null
     },
+    "new_message": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "new_messages": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "open_chat": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "queue_timed_out": {
      "anyOf": [
       {
@@ -31270,6 +31824,17 @@
      ],
      "default": null
     },
+    "reconnecting_status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "remove_file": {
      "anyOf": [
       {
@@ -31282,6 +31847,17 @@
      "default": null
     },
     "request_follow_up_feedback": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "resume_call": {
      "anyOf": [
       {
        "type": "string"
@@ -31391,6 +31967,17 @@
      ],
      "default": null
     },
+    "text_mode_label": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
     "thanks_for_feedback": {
      "anyOf": [
       {
@@ -31403,6 +31990,17 @@
      "default": null
     },
     "thanks_for_feedback_details": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "thinking_status": {
      "anyOf": [
       {
        "type": "string"
@@ -31436,6 +32034,17 @@
      "default": null
     },
     "voice_mode": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "voice_mode_label": {
      "anyOf": [
       {
        "type": "string"
@@ -33097,6 +33706,6 @@
   "refresh": "uv run python -m scripts.refresh_vendor_specs --only elevenlabs",
   "source": "https://github.com/elevenlabs/elevenlabs-python",
   "title": "ElevenLabs Agents Platform (types of the Fern-generated Python SDK)",
-  "version": "elevenlabs 2.80.0"
+  "version": "elevenlabs 2.81.0"
  }
 }
