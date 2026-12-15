@@ -25,13 +25,13 @@ floating alias, naming the snapshot to set instead
 
 | Use | Default (pinned) | Variable | Provider |
 | --- | --- | --- | --- |
-| Chat replies, OpenAI deployments | `gpt-5-mini-2025-08-07` | `LLM_MODEL_ID` | OpenAI (EU data residency) |
+| Chat replies, OpenAI deployments | `gpt-5.4-mini-2026-03-17` | `LLM_MODEL_ID` | OpenAI (EU data residency) |
 | Chat replies, Anthropic deployments | `claude-opus-5-5` | `LLM_MODEL_ID` | Anthropic |
-| Failover to the other provider | `claude-sonnet-5-5` / `gpt-5-mini-2025-08-07` | `LLM_FALLBACK_MODEL_ID` | Anthropic / OpenAI |
-| Autotest customer and judge | `claude-sonnet-5-5` / `gpt-5-mini-2025-08-07` | `LLM_JUDGE_MODEL_ID` | the other provider |
-| Claim check of the reply guard | `gpt-5-nano-2025-08-07` / `claude-haiku-4-5-20251001` | `LLM_VERIFIER_MODEL_ID` | the chat's provider |
-| Answers past the soft spend limit | `gpt-5-nano-2025-08-07` / `claude-haiku-4-5-20251001` | `SPEND_SOFT_LIMIT_MODEL_ID` | the chat's provider |
-| Menu photo and PDF import | `gpt-5-mini-2025-08-07` | (the chat model when it is OpenAI's) | OpenAI |
+| Failover to the other provider | `claude-sonnet-5-5` / `gpt-5.4-mini-2026-03-17` | `LLM_FALLBACK_MODEL_ID` | Anthropic / OpenAI |
+| Autotest customer and judge | `claude-sonnet-5-5` / `gpt-5.4-mini-2026-03-17` | `LLM_JUDGE_MODEL_ID` | the other provider |
+| Claim check of the reply guard | `gpt-5.4-nano-2026-03-17` / `claude-haiku-4-5-20251001` | `LLM_VERIFIER_MODEL_ID` | the chat's provider |
+| Answers past the soft spend limit | `gpt-5.4-nano-2026-03-17` / `claude-haiku-4-5-20251001` | `SPEND_SOFT_LIMIT_MODEL_ID` | the chat's provider |
+| Menu photo and PDF import | `gpt-5.4-mini-2026-03-17` | (the chat model when it is OpenAI's) | OpenAI |
 | Voice note transcription | `gpt-4o-transcribe` | `LLM_TRANSCRIBE_MODEL` | OpenAI |
 | Knowledge embeddings | `text-embedding-3-small` | `EMBEDDINGS_MODEL_ID` | OpenAI |
 | Development, tests, evals in CI, preview stand | `scripted` | `LLM_PROVIDER=scripted` | none (offline) |
