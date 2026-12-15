@@ -123,7 +123,8 @@ class OpenAiResponsesClient(OpenAiResponsesClientContract):
             raise ExternalServiceError("OpenAI rate limit or quota reached.") from error
         except (openai.BadRequestError, openai.UnprocessableEntityError) as error:
             raise ExternalServiceError(
-                f"OpenAI rejected the request (HTTP {error.status_code})."
+                f"OpenAI rejected the request (HTTP {error.status_code})"
+                f"{describe_provider_error(error.body)}."
             ) from error
         except openai.InternalServerError as error:
             raise ExternalServiceError(

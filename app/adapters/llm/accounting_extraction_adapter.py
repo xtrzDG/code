@@ -8,6 +8,7 @@ from typing import cast
 from babel.numbers import get_currency_precision, list_currencies
 from pydantic import ValidationError
 
+from app.adapters.llm.openai_llm_adapter import openai_reasoning_effort
 from app.contracts.accounting import AccountingExtractionContract
 from app.contracts.llm_clients import OpenAiResponsesClientContract
 from app.contracts.monitoring import SignalCounterAdapterContract
@@ -17,6 +18,7 @@ from app.schemas.constants.accounting import (
     DisputedField,
     ExpenseCategory,
 )
+from app.schemas.constants.assistants import LlmEffort
 from app.schemas.domain.accounting_decisions import CropBox, Reading
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.assistants.constrained_strings import LlmModelId
@@ -153,12 +155,13 @@ class AccountingExtractionAdapter(AccountingExtractionContract):
                 if media_type is AccountingMediaType.PDF
                 else {"type": "input_image", "image_url": data}
             )
+            model_id: str = str(self._verification if verifying else self._model)
             response = self._client.create_response(
-                model=str(self._verification if verifying else self._model),
+                model=model_id,
                 instructions=SAFETY + " " + PROMPTS[int(verifying)],
                 input_items=[{"role": "user", "content": [part]}],
                 tools=[],
-                reasoning_effort="minimal",
+                reasoning_effort=openai_reasoning_effort(model_id, LlmEffort.MINIMAL),
                 max_output_tokens=2200,
                 text_format=schema(),
             )
