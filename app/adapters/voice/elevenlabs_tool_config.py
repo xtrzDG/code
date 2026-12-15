@@ -19,16 +19,16 @@ LANGUAGE_DESCRIPTION: str = (
     "ru, he or pt-BR."
 )
 REQUEST_BODY_DESCRIPTION: str = "Tool call of the business assistant."
-# No dead air while a tool runs: before a tool that looks something up,
-# books or sends, the agent always says a few words first in the caller's
-# language ("One sec, let me check the schedule"), the tool runs while it
-# speaks, and a soft typing sound fills a wait that lasts longer. The
-# other tools (a handoff the platform may hold back, a note, the call's
-# own tools) leave it to the model.
+# No dead air while a slow tool runs: before a tool that checks the
+# schedule, books or sends, the agent always says a few words first in the
+# caller's language ("One sec, let me check the schedule"), the tool runs
+# while it speaks, and a soft typing sound fills a wait that lasts longer.
+# The quick lookups behind almost every answer (the knowledge search, a
+# price) and the other tools (a handoff the platform may hold back, a
+# note, the call's own tools) leave it to the model: forced words there
+# put "one sec" before every answer of the call.
 SPOKEN_FIRST_TOOLS: frozenset[AssistantToolName] = frozenset(
     {
-        AssistantToolName.SEARCH_KNOWLEDGE,
-        AssistantToolName.GET_PRICE,
         AssistantToolName.CHECK_AVAILABILITY,
         AssistantToolName.CREATE_BOOKING,
         AssistantToolName.JOIN_WAITLIST,

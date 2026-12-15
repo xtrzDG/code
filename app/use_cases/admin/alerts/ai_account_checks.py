@@ -34,7 +34,8 @@ def include_account_blocks(
         return observation
 
     detail = AlertDetailText(
-        f"{observation.detail} Check the platform credentials and available credits "
-        f"for {', '.join(blocked)}: the provider refused the account."
+        f"{observation.detail} Check the platform credentials, model access and "
+        f"available credits for {', '.join(blocked)}: the provider refused the "
+        "account or does not serve the configured model."
     )
     return observation.model_copy(update={"is_firing": True, "detail": detail})

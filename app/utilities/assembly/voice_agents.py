@@ -78,7 +78,11 @@ def find_existing_voice_agent_id(
 #   spelling a surname comes with the owner's next publish, as in 5.
 # 9: quicker turn detection and a single early filler, French Flash voice,
 # short receptionist guidance (including already-published instructions).
-VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(9)
+# 10: no forced words before the knowledge search and a price lookup, so
+# the agent stops saying "one sec" before every answer; they stay forced
+# before checking the schedule, booking and sending. The phone
+# instruction's narrower rule comes with the owner's next publish, as in 5.
+VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(10)
 
 
 def needs_voice_agent_resync(version: AssistantVersionDocument) -> bool:

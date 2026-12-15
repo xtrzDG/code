@@ -18,8 +18,12 @@ from openai.types.responses import (
 from openai.types.shared_params import Reasoning
 
 from app.clients.openai.openai_account_errors import check_openai_account
+from app.clients.provider_error_details import describe_provider_error
 from app.contracts.llm_clients import OpenAiResponsesClientContract
-from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
+from app.schemas.exceptions.ai_account_errors import (
+    AiModelAccessError,
+    AiProviderAccountError,
+)
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
 from app.schemas.typings.platform.strings import PlatformIdentifier
@@ -105,12 +109,14 @@ class OpenAiResponsesClient(OpenAiResponsesClientContract):
                 "OpenAI rejected the API key or project."
             ) from error
         except openai.PermissionDeniedError as error:
-            raise ExternalServiceError(
-                "OpenAI denied access to the model or the data-residency region."
+            raise AiModelAccessError(
+                "OpenAI denied access to the model or the data-residency region"
+                f"{describe_provider_error(error.body)}."
             ) from error
         except openai.NotFoundError as error:
-            raise ExternalServiceError(
-                f"OpenAI does not serve model {model}."
+            raise AiModelAccessError(
+                f"OpenAI does not serve model {model}"
+                f"{describe_provider_error(error.body)}."
             ) from error
         except openai.RateLimitError as error:
             check_openai_account(error)

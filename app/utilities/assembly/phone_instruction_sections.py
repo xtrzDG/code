@@ -69,12 +69,14 @@ VOICE_TONE_RULE: str = (
     "complaint, bad news or an emergency, stay calm and gentle instead. When "
     "the tone above asks for something else, follow it."
 )
-# No dead air: the caller hears that something is happening while a tool
-# runs (the voice platform also makes the agent speak before those tools).
+# No dead air: the caller hears that something is happening while a slow
+# tool runs (the voice platform also makes the agent speak before those
+# tools); a quick answer comes without a filler.
 WORDS_BEFORE_TOOLS_RULE: str = (
-    "Before you call a tool that looks something up, books or sends something, "
-    "first say a few words in the caller's language, such as \"One sec, let me "
-    'check the schedule.", so the caller never waits in silence.'
+    "Before you check the schedule, book, or send something, first say a few "
+    "words in the caller's language, such as \"One sec, let me check the "
+    'schedule.", so the caller never waits in silence. Answer other questions '
+    'straight away, without "one sec" or a similar filler.'
 )
 # A name heard on the phone is often misheard ("Guncharov" for
 # "Goncharov"): a surname is spelled only when needed, and the caller may

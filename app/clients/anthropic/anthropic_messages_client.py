@@ -11,8 +11,12 @@ from anthropic.types.beta import (
     BetaToolUnionParam,
 )
 
+from app.clients.provider_error_details import describe_provider_error
 from app.contracts.llm_clients import AnthropicMessagesClientContract
-from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
+from app.schemas.exceptions.ai_account_errors import (
+    AiModelAccessError,
+    AiProviderAccountError,
+)
 from app.schemas.exceptions.application_errors import ExternalServiceError
 
 type AnthropicSdkFactory = Callable[[], anthropic.Anthropic]
@@ -92,12 +96,14 @@ class AnthropicMessagesClient(AnthropicMessagesClientContract):
         except anthropic.AuthenticationError as error:
             raise AiProviderAccountError("Anthropic rejected the API key.") from error
         except anthropic.PermissionDeniedError as error:
-            raise ExternalServiceError(
-                "Anthropic denied access to the model."
+            raise AiModelAccessError(
+                "Anthropic denied access to the model"
+                f"{describe_provider_error(error.body)}."
             ) from error
         except anthropic.NotFoundError as error:
-            raise ExternalServiceError(
-                f"Anthropic does not serve model {model}."
+            raise AiModelAccessError(
+                f"Anthropic does not serve model {model}"
+                f"{describe_provider_error(error.body)}."
             ) from error
         except anthropic.RateLimitError as error:
             raise ExternalServiceError("Anthropic rate limit reached.") from error
@@ -111,7 +117,8 @@ class AnthropicMessagesClient(AnthropicMessagesClientContract):
                     "Anthropic credits are exhausted."
                 ) from error
             raise ExternalServiceError(
-                f"Anthropic rejected the request (HTTP {error.status_code})."
+                f"Anthropic rejected the request (HTTP {error.status_code})"
+                f"{describe_provider_error(error.body)}."
             ) from error
         except (
             anthropic.OverloadedError,
