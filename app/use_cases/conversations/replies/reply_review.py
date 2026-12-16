@@ -1,12 +1,15 @@
 """
 The reply guard's look at one reply text: invented values and links,
-unsupported policy and availability claims, a booking said to be done that
-no booking tool of the turn made, other people's contact details and
+unsupported policy and availability claims (free times of a day the
+conversation's availability check returned need no verifier:
+`free_time_claims`), a booking said to be done that no booking tool of the
+turn made, other people's contact details and
 quoted team notes.
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import date
 
 from app.contracts.registries import CountryRegistryContract
 from app.contracts.reply_safety import ClaimCheckFacilitatorContract
@@ -48,6 +51,10 @@ from app.utilities.reply_guard.booking_claims import find_unbacked_booking_claim
 from app.utilities.reply_guard.claim_candidates import find_claim_candidates
 from app.utilities.reply_guard.deposit_amount_check import (
     find_deposit_amount_mismatches,
+)
+from app.utilities.reply_guard.free_time_claims import (
+    free_time_dates,
+    names_a_free_day,
 )
 from app.utilities.reply_guard.reply_links import find_foreign_links
 from app.utilities.reply_guard.team_note_quotes import (
@@ -160,9 +167,19 @@ class ReplyReviewer:
         evidence: ReplyEvidence = gather_reply_evidence(
             self._message_repo, turn, progress, self._platform_texts(turn)
         )
-        candidates: list[ClaimCandidate] = find_claim_candidates(
+        found: list[ClaimCandidate] = find_claim_candidates(
             str(text), [*turn.version.languages, turn.reply_language]
         )
+        # Free times a day of this conversation's availability checks has
+        # need no verifier (their times still pass the number guard).
+        free_days: set[date] = free_time_dates(
+            [*progress.tool_calls, *evidence.tool_calls]
+        )
+        candidates: list[ClaimCandidate] = [
+            candidate
+            for candidate in found
+            if not names_a_free_day(str(candidate.claim), free_days)
+        ]
         booking_claims: list[str] = find_unbacked_booking_claims(
             str(text),
             [*turn.version.languages, turn.reply_language],
@@ -195,6 +212,15 @@ class ReplyReviewer:
                 ]
             ),
             claim_findings=[
+                *(
+                    ClaimFinding(
+                        claim=candidate.claim,
+                        topic=candidate.topic,
+                        verdict=ClaimVerdict.SUPPORTED,
+                    )
+                    for candidate in found
+                    if candidate not in candidates
+                ),
                 *result.findings,
                 *(unbacked_booking_finding(claim) for claim in booking_claims),
             ],

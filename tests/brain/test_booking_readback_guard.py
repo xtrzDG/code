@@ -5,6 +5,7 @@ a price or a policy), and the options of a reply are offered once.
 """
 
 import json
+from datetime import date
 
 from app.facilitators.claim_check.verifier_prompt import (
     VERIFIER_INSTRUCTION,
@@ -26,6 +27,7 @@ from app.use_cases.conversations.replies.tool_call_guards import (
     ONE_CHOICE_SET_PER_REPLY,
 )
 from app.utilities.reply_guard.claim_candidates import find_claim_candidates
+from app.utilities.reply_guard.free_time_claims import names_a_free_day
 from tests.brain.brain_orchestrators import GuardOptions
 from tests.brain.brain_world import build_world
 from tests.brain.fake_claim_check import FakeClaimCheck
@@ -34,6 +36,10 @@ from tests.brain.scripted_turns import call_tool, say, scripted
 READBACK: str = (
     "I have you down for Thursday at 11:00, 1 person, under James, for the "
     "free consultation."
+)
+FRIDAY_CHECK: str = (
+    '{"resource_type":null,"date":"2026-10-02","time":null,'
+    '"party_size":2,"duration_minutes":null,"nights":null}'
 )
 CONFIRM: str = json.dumps(
     {"prompt_text": "Shall I book it?", "options": ["Yes, book it", "Another time"]}
@@ -178,3 +184,22 @@ def test_a_claim_still_unbacked_after_the_rewrite_is_cut_from_the_reply() -> Non
 def test_the_verifier_reads_days_and_time_ranges_in_any_language() -> None:
     assert "today and tomorrow count from the local time" in VERIFIER_INSTRUCTION
     assert "a range of free times (09:00–13:30)" in VERIFIER_INSTRUCTION
+
+
+def test_free_times_of_a_checked_day_need_no_verifier() -> None:
+    check = FakeClaimCheck({"free": ClaimVerdict.UNSUPPORTED})
+    world = build_world(
+        scripted(
+            call_tool(AssistantToolName.CHECK_AVAILABILITY, FRIDAY_CHECK),
+            say("Friday has free consultation times. Which one suits you?"),
+        ),
+        guard=GuardOptions(claim_check=check),
+    )
+
+    reply = world.send("A table for 2 on Friday?")
+
+    assert reply.guard_verdict is ReplyGuardVerdict.CLEAN
+    assert check.requests == []
+    # "Free" said of the day, not of its times, still goes to the verifier.
+    assert not names_a_free_day("Parking is free on Friday.", {date(2026, 10, 2)})
+    assert names_a_free_day("Friday has free times.", {date(2026, 10, 2)})

@@ -53,12 +53,11 @@ from app.utilities.assembly.autotest_scenarios import (
     select_kinds,
     select_languages,
 )
+from app.utilities.assembly.booking_nouns import pick_booking_noun
 from app.utilities.assembly.booking_variant_scenarios import (
     plan_variant_goals,
     plan_variant_scenarios,
 )
-from app.utilities.assembly.fact_descriptions import RESOURCE_KIND_NOUNS
-from app.utilities.assembly.fact_formatting import read_english_text
 from app.utilities.assembly.language_scenarios import LANGUAGE_SCENARIO_KINDS
 from app.utilities.assembly.smoke_selection import plan_smoke_scenarios
 from app.utilities.knowledge.offer_prices import checked_item
@@ -151,14 +150,11 @@ class PlanAutotestScenariosUseCase(
             version.languages,
         )
         party_size: int = self._party_size(business)
-        resource_noun: str = (
-            read_english_text(niche.resource_nouns)
-            or RESOURCE_KIND_NOUNS[niche.resource_kind]
-        )
         # What the assistant answers from: a brand's shared prices included.
         items: list[KnowledgeItemDocument] = load_active_knowledge(
             self._knowledge_item_repo, self._brand_knowledge_item_repo, business
         )
+        resource_noun: str = pick_booking_noun(niche, items)
         prices = version.offer_prices
         items = [checked_item(item, prices) for item in items]
         item_prices: dict[str, Money] = collect_item_prices(business, items)
