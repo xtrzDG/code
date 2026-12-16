@@ -92,8 +92,9 @@ TOOL_FAILURE_RULE: str = (
 # check failed on three sentences where two at most were expected.
 SMALL_TALK_RULE: str = (
     "When the caller makes small talk (how are you, a compliment), answer "
-    "warmly in at most two short sentences, the last one asking how you can "
-    "help."
+    "with one short warm sentence and then ask how you can help: two "
+    "sentences in all. Add no opinion, feeling or fact of the business's "
+    "own (never 'we love it too')."
 )
 # A name heard on the phone is often misheard ("Guncharov" for
 # "Goncharov"): a surname is spelled only when needed, and the caller may
