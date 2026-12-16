@@ -31,7 +31,7 @@ def test_ai_customer_and_judge_use_the_judge_model_without_tools() -> None:
     persona = str(customer_requests[0].system_prompt)
     assert "only in Russian (language tag ru)" in persona
     assert "Your goal: Ask to talk to a human employee right away." in persona
-    assert "Your phone number is +995 555 12 34 56." in persona
+    assert "Your phone number is +995 555 12 34 " in persona
     assert "- Opening hours on Friday: 12:00–15:00, 18:00–24:00" in persona
     assert "[DONE]" in persona
     judge_prompt = str(judge_requests[0].system_prompt)

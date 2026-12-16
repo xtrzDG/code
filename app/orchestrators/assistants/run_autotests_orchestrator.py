@@ -9,6 +9,7 @@ from app.schemas.dto.assistants.autotest_runs import (
     AutotestScenarioRun,
 )
 from app.schemas.dto.voice_checks import VoiceCheckRun
+from app.utilities.assembly.fact_formatting import scenario_customer_number
 from app.utilities.assembly.voice_check_runs import split_voice_checks, voice_check_run
 
 
@@ -57,7 +58,9 @@ class RunAutotestsOrchestrator(
                     business=plan.business,
                     version=plan.version,
                     scenario=scenario,
-                    customer_phone_number=plan.customer_phone_number,
+                    customer_phone_number=scenario_customer_number(
+                        plan.customer_phone_number, f"{plan.run_id}:{scenario.key}"
+                    ),
                 )
             )
             for scenario in chats

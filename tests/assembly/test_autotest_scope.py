@@ -75,7 +75,7 @@ def test_japanese_restaurant_is_tested_in_japanese_and_english() -> None:
     assert run.version_status is AssistantVersionStatus.READY
     persona = str(testbed.customer_requests.requests[0].system_prompt)
     assert "only in Japanese (language tag ja)" in persona
-    assert "Your phone number is +81 90-1234-5678." in persona
+    assert "Your phone number is +81 90-1234-56" in persona
 
 
 def test_israeli_clinic_adds_emergencies_in_right_to_left_languages() -> None:
@@ -98,7 +98,7 @@ def test_israeli_clinic_adds_emergencies_in_right_to_left_languages() -> None:
     ]
     assert any("only in Hebrew (language tag he)" in persona for persona in personas)
     assert any(
-        "Your phone number is +972 50-234-5678." in persona for persona in personas
+        "Your phone number is +972 50-234-56" in persona for persona in personas
     )
 
 
