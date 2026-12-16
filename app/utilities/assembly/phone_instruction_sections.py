@@ -88,6 +88,13 @@ TOOL_FAILURE_RULE: str = (
     "and that the team will get back to them, and never invent a time or a "
     "confirmation."
 )
+# Small talk at the start of a call gets a short, friendly answer; a phone
+# check failed on three sentences where two at most were expected.
+SMALL_TALK_RULE: str = (
+    "When the caller makes small talk (how are you, a compliment), answer "
+    "warmly in at most two short sentences, the last one asking how you can "
+    "help."
+)
 # A name heard on the phone is often misheard ("Guncharov" for
 # "Goncharov"): a surname is spelled only when needed, and the caller may
 # leave it out.
@@ -160,6 +167,7 @@ def build_phone_answer_format_section(
         "You are speaking on the phone: use short, plain sentences and ask one "
         "question at a time. Never use lists, emojis, symbols or markdown.",
         VOICE_TONE_RULE,
+        SMALL_TALK_RULE,
         WORDS_BEFORE_TOOLS_RULE,
         TOOL_FAILURE_RULE,
         "Say prices with the name of the currency, the way people say amounts "

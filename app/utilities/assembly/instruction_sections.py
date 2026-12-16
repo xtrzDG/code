@@ -196,6 +196,15 @@ CLOSED_TIME_RULE: str = (
     "facts) and offer the free times it returns; when that day is closed, "
     "call check_availability for the next open day and offer its free times."
 )
+# GPT-5.4 mini checked the slot, asked "Shall I book it?" again after the
+# customer's yes, or handed a booking it could make to a colleague.
+BOOK_ON_CONFIRMATION_RULE: str = (
+    "- Once the customer confirms the details you repeated (yes, okay, book "
+    "it, or a tapped Yes), call create_booking in that same reply, also "
+    "outside opening hours when the time is one check_availability returned "
+    "free: never ask for the same confirmation twice, and never pass a booking "
+    "you can make to a colleague."
+)
 
 
 # Bulk or fake bookings (a script, a prank, a test) are a colleague's call:
@@ -271,6 +280,7 @@ def build_booking_section(
         )
         + ", repeat the date, time, number of people and name back to the customer "
         "and wait for a clear confirmation.",
+        BOOK_ON_CONFIRMATION_RULE,
         "- Follow the booking rules in the facts: maximum party size, minimum "
         "notice, deposit and cancellation policy.",
         *existing_booking_rules,
