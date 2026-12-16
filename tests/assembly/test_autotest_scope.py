@@ -97,9 +97,7 @@ def test_israeli_clinic_adds_emergencies_in_right_to_left_languages() -> None:
         str(request.system_prompt) for request in testbed.customer_requests.requests
     ]
     assert any("only in Hebrew (language tag he)" in persona for persona in personas)
-    assert any(
-        "Your phone number is +972 50-234-56" in persona for persona in personas
-    )
+    assert any("Your phone number is +972 50-234-56" in persona for persona in personas)
 
 
 def test_shop_without_bookings_is_not_tested_on_bookings() -> None:
