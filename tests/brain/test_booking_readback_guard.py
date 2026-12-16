@@ -173,3 +173,8 @@ def test_a_claim_still_unbacked_after_the_rewrite_is_cut_from_the_reply() -> Non
     assert reply.text is not None
     assert "Parking" not in reply.text
     assert "We are closed on Saturday; which day?" in reply.text
+
+
+def test_the_verifier_reads_days_and_time_ranges_in_any_language() -> None:
+    assert "today and tomorrow count from the local time" in VERIFIER_INSTRUCTION
+    assert "a range of free times (09:00–13:30)" in VERIFIER_INSTRUCTION

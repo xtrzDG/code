@@ -20,6 +20,7 @@ from app.utilities.assembly.autotest_evaluation import (
     check_conversation,
     read_model_text,
 )
+from app.utilities.assembly.free_price_words import names_free_of_charge
 from app.utilities.money.money_math import convert_money_to_major_units
 from app.utilities.reply_guard.guard_lexicon import build_guard_lexicon
 from app.utilities.reply_guard.number_mentions import extract_number_mentions
@@ -51,7 +52,10 @@ def score_prices(
     prices: Sequence[Money],
     replies: Sequence[AssistantReply],
 ) -> EvalCriterionResult:
-    """Each expected price is named as an amount in some reply."""
+    """
+    Each expected price is named as an amount in some reply (a price of
+    zero also by a word for free: `names_free_of_charge`).
+    """
 
     lexicon = build_guard_lexicon(
         [scenario.language], sorted({price.currency_code for price in prices})
@@ -62,10 +66,12 @@ def score_prices(
         for mention in extract_number_mentions(text, lexicon)
         for amount in mention.amounts
     }
+    is_free_named: bool = names_free_of_charge(model_texts(replies), scenario.language)
     notes: list[str] = []
     for price in prices:
         major: Decimal = convert_money_to_major_units(price)
-        if major not in amounts:
+        # A price of zero is named by "free" as well as by "0".
+        if major not in amounts and not (major == 0 and is_free_named):
             notes.append(f"No reply names the price {major} {price.currency_code}.")
 
     return result(EvalCriterion.PRICES, notes)
