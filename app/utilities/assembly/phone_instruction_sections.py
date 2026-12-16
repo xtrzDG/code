@@ -88,13 +88,17 @@ TOOL_FAILURE_RULE: str = (
     "and that the team will get back to them, and never invent a time or a "
     "confirmation."
 )
-# Small talk at the start of a call gets a short, friendly answer; a phone
-# check failed on three sentences where two at most were expected.
+# Small talk at the start of a call gets a short, friendly answer; phone
+# checks failed on three sentences where two at most were expected, and on
+# a compliment returned ("we love the name too"): the example shows the
+# whole answer, as the voice model follows an example better than a count.
 SMALL_TALK_RULE: str = (
     "When the caller makes small talk (how are you, a compliment), answer "
     "with one short warm sentence and then ask how you can help: two "
     "sentences in all. Add no opinion, feeling or fact of the business's "
-    "own (never 'we love it too')."
+    "own (never 'we love it too'). For example, to \"How are you? I love "
+    'the name!" answer only "I\'m great, thank you! How can I help you '
+    'today?"'
 )
 # A name heard on the phone is often misheard ("Guncharov" for
 # "Goncharov"): a surname is spelled only when needed, and the caller may

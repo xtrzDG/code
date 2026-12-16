@@ -82,7 +82,10 @@ def find_existing_voice_agent_id(
 # the agent stops saying "one sec" before every answer; they stay forced
 # before checking the schedule, booking and sending. The phone
 # instruction's narrower rule comes with the owner's next publish, as in 5.
-VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(10)
+# 11: the filler waits 1.5 seconds instead of 0.8, so an ordinary answer
+# no longer starts with "One sec…". The phone instruction's small-talk
+# example comes with the owner's next publish, as in 5.
+VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(11)
 
 
 def needs_voice_agent_resync(version: AssistantVersionDocument) -> bool:

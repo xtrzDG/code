@@ -19,8 +19,10 @@ ASR_QUALITY: str = "high"
 # short fillers ("One sec…", `VoiceProfile.wait_fillers`, picked at random)
 # and goes on waiting, at most MAX_SOFT_TIMEOUTS times for one answer
 # (ElevenLabs' soft timeout). A tool's own wait is covered by the words
-# the agent must say before it (`elevenlabs_tool_config`).
-SOFT_TIMEOUT_SECONDS: float = 0.8
+# the agent must say before it (`elevenlabs_tool_config`). At 0.8 seconds
+# an ordinary first answer ("How are you?") already started with
+# "One sec…": the model's usual answer time is above that.
+SOFT_TIMEOUT_SECONDS: float = 1.5
 MAX_SOFT_TIMEOUTS: int = 1
 
 

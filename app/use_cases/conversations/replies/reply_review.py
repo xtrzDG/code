@@ -174,6 +174,9 @@ class ReplyReviewer:
                 ClaimCheckRequest(
                     claims=candidates,
                     evidence=[ReplyEvidenceText(item) for item in evidence.trusted],
+                    customer_details=[
+                        ReplyEvidenceText(item) for item in evidence.customer_given
+                    ],
                     language=turn.reply_language,
                 )
             )

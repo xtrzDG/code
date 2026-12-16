@@ -158,7 +158,7 @@ def test_a_late_answer_gets_a_filler_in_the_callers_language() -> None:
     # At 800 ms without an answer: a short phrase of the default
     # language (Georgian), another one at random the next time.
     assert config["turn"]["soft_timeout_config"] == {
-        "timeout_seconds": 0.8,
+        "timeout_seconds": 1.5,
         "message": "ერთი წუთით…",
         "additional_soft_timeout_messages": ["ახლავე ვნახავ…"],
         "randomize_fillers": True,

@@ -4,6 +4,9 @@ Tool calls of one model response the engine holds back before they run
 
 - a second create_booking of the same response: one booking a response,
   so a single answer cannot book a list of names;
+- a second offer_choices of the same response, or one repeating the
+  options already shown with the reply: one set of options a reply (a
+  later, different set in another round still replaces them);
 - a handoff the assistant decides on alone (an unknown answer or a
   non-standard request, urgency low or normal) in a turn whose
   check_availability returned free times: those times are the answer, and
@@ -33,6 +36,7 @@ from app.schemas.domain.conversations import ToolCallRecord
 from app.schemas.dto.assistant_tools import (
     AssistantToolOutcome,
     HandoffToHumanToolInput,
+    OfferChoicesToolInput,
 )
 from app.schemas.dto.conversations import LlmToolCall
 from app.schemas.typings.conversations.strings import MessageText
@@ -43,6 +47,10 @@ ONE_BOOKING_PER_RESPONSE: str = (
     "Not run: one response makes at most one booking. Book for the customer "
     "you are talking to, one booking after their confirmation; pass a request "
     "for several bookings to a colleague."
+)
+ONE_CHOICE_SET_PER_REPLY: str = (
+    "Not run: these options are already shown with your reply. Do not offer "
+    "them again; write the reply now."
 )
 FREE_TIMES_BEFORE_HANDOFF: str = (
     "Not run: check_availability returned free times in this turn. Offer "
@@ -95,6 +103,11 @@ def held_back_call_outcome(
     ):
         return error_outcome(call, ONE_BOOKING_PER_RESPONSE)
 
+    if call.tool_name is AssistantToolName.OFFER_CHOICES and repeats_choices(
+        progress, call, earlier_calls
+    ):
+        return error_outcome(call, ONE_CHOICE_SET_PER_REPLY)
+
     if call.tool_name is not AssistantToolName.HANDOFF_TO_HUMAN:
         return None
 
@@ -114,6 +127,36 @@ def held_back_call_outcome(
         return error_outcome(call, OFFERED_HANDOFF)
 
     return None
+
+
+def repeats_choices(
+    progress: TurnProgress, call: LlmToolCall, earlier_calls: Sequence[LlmToolCall]
+) -> bool:
+    """
+    Whether options were offered earlier in the same response, or the call
+    offers again the very options the reply already shows (an invalid
+    input is left to the tool, which reports it).
+    """
+
+    if any(
+        earlier.tool_name is AssistantToolName.OFFER_CHOICES
+        for earlier in earlier_calls
+    ):
+        return True
+
+    if progress.choices is None:
+        return False
+
+    try:
+        offer = OfferChoicesToolInput.model_validate_json(call.input_json)
+    except ValidationError:
+        return False
+
+    shown: list[str] = [
+        str(progress.choices.prompt),
+        *map(str, progress.choices.options),
+    ]
+    return shown == [str(offer.prompt_text), *map(str, offer.options)]
 
 
 def read_handoff(call: LlmToolCall) -> HandoffToHumanToolInput | None:

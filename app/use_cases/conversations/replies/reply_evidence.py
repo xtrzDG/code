@@ -61,8 +61,11 @@ class ReplyEvidence:
     the context line, the facts, tool results, staff messages and the
     platform's own lines such as the emergency number), without the
     customer values they repeat (a name, a request's details:
-    `strip_customer_values`). `customer`: what the customer wrote, those
-    values and what the assistant repeated; it backs times, dates, phones
+    `strip_customer_values`). `customer_given`: what the customer wrote
+    (this message last) and those values, nothing the assistant said (the
+    claim check reads it for a readback of the customer's own details).
+    `customer`: what the customer wrote, those values and what the
+    assistant repeated; it backs times, dates, phones
     and counts, never a price or a policy. `own_contact`: where the
     customer's own and the business's public contact details may come from
     (no staff messages: staff may quote other customers). `tool_calls`:
@@ -73,6 +76,7 @@ class ReplyEvidence:
     trusted: list[str]
     customer: list[str]
     own_contact: list[str]
+    customer_given: list[str] = field(default_factory=list[str])
     tool_calls: list[ToolCallRecord] = field(default_factory=list[ToolCallRecord])
 
 
@@ -135,6 +139,7 @@ def gather_reply_evidence(
         customer=[*customer_written, *customer_values, *assistant_texts],
         own_contact=[*business_texts, *tool_texts, *customer_written, *customer_values],
         tool_calls=tool_calls,
+        customer_given=[*customer_written[1:], *customer_written[:1], *customer_values],
     )
 
 
