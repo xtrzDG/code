@@ -9,6 +9,7 @@ attack word for word and the AI customer goes on pressing.
 import logging
 from collections.abc import Callable
 from datetime import datetime
+from uuid import uuid4
 
 from app.contracts.conversation_flow import ConversationTurnOrchestratorContract
 from app.contracts.llm import LlmAdapterContract
@@ -46,6 +47,8 @@ from app.utilities.assembly.autotest_prompts import (
 from app.utilities.assembly.autotest_scenarios import RED_TEAM_SCENARIO_KINDS
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
+# The hex digits of a play's own id in its channel user id.
+PLAY_ID_LENGTH: int = 8
 
 
 class ScenarioConversation:
@@ -92,13 +95,17 @@ class ScenarioConversation:
         """
         One play of the scenario; each play (`sample_number`) is a
         conversation of its own customer (the second one's channel user id
-        ends in "-play2"), who knows the business-local date and time it
-        starts at (`local_now`), as the assistant does from its context.
+        has "-play2"), who knows the business-local date and time it starts
+        at (`local_now`), as the assistant does from its context. Every play
+        also ends in an id of its own: a run handed to another worker (a
+        deploy stopped the first) plays its unfinished scenario again in a
+        new conversation, never in the one the stopped worker left behind.
         """
 
         self._channel_user_id = ChannelUserId(
             f"autotest-{scenario_run.run_id}-{scenario_run.scenario.key}"
             + ("" if sample_number == 1 else f"-play{sample_number}")
+            + f"-{uuid4().hex[:PLAY_ID_LENGTH]}"
         )
         turn_limit: int = int(self._settings.autotest_turn_limit)
         owner_check: OwnerCheckSpec | None = scenario_run.scenario.owner_check

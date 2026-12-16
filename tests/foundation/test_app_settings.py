@@ -17,6 +17,8 @@ def test_defaults_follow_the_concept_stack() -> None:
     assert settings.llm_model_id == "gpt-5.4-mini-2026-03-17"
     assert settings.openai_base_url == "https://eu.api.openai.com/v1"
     assert settings.llm_chat_effort is LlmEffort.LOW
+    # A booking takes the request, the name, the phone and the yes.
+    assert int(settings.autotest_turn_limit) == 6
     assert settings.is_otp_code_logging_enabled is True
     assert settings.default_recording_retention_days == 90
     assert CountryCode("KP") in settings.restricted_country_codes

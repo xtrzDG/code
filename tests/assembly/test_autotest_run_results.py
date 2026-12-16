@@ -104,7 +104,7 @@ def test_sandbox_messages_are_pinned_to_the_version_under_test() -> None:
     georgian_texts = [
         str(message.text)
         for message in messages
-        if str(message.channel_user_id).endswith("__ka")
+        if str(message.channel_user_id).rsplit("-", 1)[0].endswith("__ka")
     ]
     assert georgian_texts and set(georgian_texts) == {CUSTOMER_TEXTS["ka"]}
 

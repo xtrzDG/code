@@ -168,7 +168,7 @@ def read_llm_settings(
             environment_variables, "OPENAI_PROJECT_ID", PlatformIdentifier
         ),
         autotest_turn_limit=read_typed_integer(
-            environment_variables, "AUTOTEST_TURN_LIMIT", 4, AutotestTurnLimit
+            environment_variables, "AUTOTEST_TURN_LIMIT", 6, AutotestTurnLimit
         ),
         scripted_llm_latency_ms=parse_setting(
             "SCRIPTED_LLM_LATENCY_MS",

@@ -191,3 +191,23 @@ def test_a_stand_in_grade_of_a_play_not_shown_stays_on_the_result() -> None:
         f"Play 1 of 2, not shown here: {STAND_IN_JUDGE_TEXT}"
     )
     assert run.is_passed is True
+
+
+def test_every_play_talks_from_a_conversation_of_its_own() -> None:
+    testbed = AssemblyTestbed(PASS_K)
+    business, version = start(testbed)
+
+    run = run_one(testbed, business, version, "en", AutotestScenarioKind.BOOKING)
+
+    user_ids = {
+        str(message.channel_user_id)
+        for message in testbed.conversation.inbound_messages
+    }
+    prefix = f"autotest-{run.id}-booking__en"
+    assert len(user_ids) == 2
+    assert all(user_id.startswith(prefix) for user_id in user_ids)
+    assert sum("-play2-" in user_id for user_id in user_ids) == 1
+    # Each play ends in an id of its own: a run another worker resumes
+    # plays its unfinished scenario again in a new conversation.
+    suffixes = [user_id.rsplit("-", 1)[1] for user_id in user_ids]
+    assert all(len(suffix) == 8 and int(suffix, 16) >= 0 for suffix in suffixes)
