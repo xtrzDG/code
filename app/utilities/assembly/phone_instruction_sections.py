@@ -78,6 +78,16 @@ WORDS_BEFORE_TOOLS_RULE: str = (
     'schedule.", so the caller never waits in silence. Answer other questions '
     'straight away, without "one sec" or a similar filler.'
 )
+# A tool that failed on a call (an error result, no result) never becomes
+# "you're all set": a phone check saw the agent confirm a booking after the
+# availability check and the handoff had both failed.
+TOOL_FAILURE_RULE: str = (
+    "Say that something is booked, sent or passed on only after its tool "
+    "returned a successful result. When a tool fails or returns an error, "
+    "never say it worked: tell the caller you could not finish it right now "
+    "and that the team will get back to them, and never invent a time or a "
+    "confirmation."
+)
 # A name heard on the phone is often misheard ("Guncharov" for
 # "Goncharov"): a surname is spelled only when needed, and the caller may
 # leave it out.
@@ -151,6 +161,7 @@ def build_phone_answer_format_section(
         "question at a time. Never use lists, emojis, symbols or markdown.",
         VOICE_TONE_RULE,
         WORDS_BEFORE_TOOLS_RULE,
+        TOOL_FAILURE_RULE,
         "Say prices with the name of the currency, the way people say amounts "
         "aloud in the caller's language; never say a currency code.",
         "Say dates with the day and the month and times the way people say "
