@@ -13,7 +13,7 @@ from app.facilitators.claim_check.verifier_prompt import (
 from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.conversations import ReplyGuardVerdict
-from app.schemas.constants.reply_safety import ClaimTopic
+from app.schemas.constants.reply_safety import ClaimTopic, ClaimVerdict
 from app.schemas.dto.llm_scripts import ScriptedLlmTurn, ScriptedToolCall
 from app.schemas.dto.reply_safety import ClaimCandidate
 from app.schemas.typings.conversations.strings import (
@@ -21,9 +21,11 @@ from app.schemas.typings.conversations.strings import (
     LlmToolInputJson,
     ReplyEvidenceText,
 )
+from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.use_cases.conversations.replies.tool_call_guards import (
     ONE_CHOICE_SET_PER_REPLY,
 )
+from app.utilities.reply_guard.claim_candidates import find_claim_candidates
 from tests.brain.brain_orchestrators import GuardOptions
 from tests.brain.brain_world import build_world
 from tests.brain.fake_claim_check import FakeClaimCheck
@@ -138,3 +140,36 @@ def test_the_evidence_dates_carry_their_weekday() -> None:
     assert "2026-13-40 (" not in build_verifier_question(
         claims, [ReplyEvidenceText("ref 2026-13-40")]
     )
+
+
+def test_an_offer_of_the_assistant_s_own_step_is_no_claim() -> None:
+    offer = "I can check the free consultation times for Monday if you'd like."
+    claimed = [
+        str(candidate.claim)
+        for candidate in find_claim_candidates(
+            f"{offer} I can confirm parking is free.", [LanguageTag("en")]
+        )
+    ]
+
+    assert claimed == ["I can confirm parking is free."]
+    assert "Let me look" in VERIFIER_INSTRUCTION
+
+
+def test_a_claim_still_unbacked_after_the_rewrite_is_cut_from_the_reply() -> None:
+    check = FakeClaimCheck({"free on monday": ClaimVerdict.UNSUPPORTED})
+    world = build_world(
+        scripted(
+            say("Parking is free on Monday. Which day suits you best?"),
+            say("Parking is free on Monday. We are closed on Saturday; which day?"),
+        ),
+        guard=GuardOptions(claim_check=check),
+    )
+
+    reply = world.send("Saturday at 11:00?")
+
+    assert reply.guard_verdict is ReplyGuardVerdict.REWRITTEN
+    assert reply.is_handed_off is False
+    assert world.handoffs() == []
+    assert reply.text is not None
+    assert "Parking" not in reply.text
+    assert "We are closed on Saturday; which day?" in reply.text
