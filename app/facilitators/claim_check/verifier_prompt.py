@@ -7,18 +7,24 @@ object. What the customer wrote backs only the customer's own details read
 back to them ("I have you down for Thursday at 11:00, 1 person, under
 James"), never what the business offers or charges. Evidence and the
 customer's words are capped so a long conversation cannot make the check
-slow or expensive.
+slow or expensive. Every ISO date of the evidence carries its weekday
+("2026-12-21 (Monday)"): tool results name dates only, and a reply names
+days ("Monday has these free times") the verifier cannot count out itself.
 """
 
 import json
+import re
 from collections.abc import Sequence
+from datetime import date
 
 from app.schemas.dto.reply_safety import ClaimCandidate
 from app.schemas.typings.conversations.strings import ReplyEvidenceText
+from app.utilities.conversations.turn_context import WEEKDAY_NAMES
 
 MAX_EVIDENCE_CHARACTERS: int = 16_000
 MAX_CUSTOMER_CHARACTERS: int = 4_000
 MAX_CLAIM_CHARACTERS: int = 300
+ISO_DATE_PATTERN: re.Pattern[str] = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 VERIFIER_INSTRUCTION: str = (
     "You check the reply of a business's customer assistant before it is "
     "sent. You get the EVIDENCE (the business's facts, tool results and "
@@ -45,7 +51,7 @@ def build_verifier_question(
     the front) and the claims, fenced.
     """
 
-    evidence_text: str = newest_part(evidence, MAX_EVIDENCE_CHARACTERS)
+    evidence_text: str = with_weekdays(newest_part(evidence, MAX_EVIDENCE_CHARACTERS))
     customer_text: str = newest_part(customer_details, MAX_CUSTOMER_CHARACTERS)
 
     numbered_claims: dict[str, str] = {
@@ -72,6 +78,20 @@ def newest_part(texts: Sequence[ReplyEvidenceText], limit: int) -> str:
 
     joined: str = "\n".join(str(text) for text in texts)
     return joined[-limit:] if len(joined) > limit else joined
+
+
+def with_weekdays(text: str) -> str:
+    """Every valid ISO date of the text followed by its weekday in English."""
+
+    def annotate(match: re.Match[str]) -> str:
+        try:
+            day: date = date(*(int(part) for part in match.groups()))
+        except ValueError:
+            return match.group(0)
+
+        return f"{match.group(0)} ({WEEKDAY_NAMES[day.weekday()]})"
+
+    return ISO_DATE_PATTERN.sub(annotate, text)
 
 
 def neutralize_fences(text: str) -> str:

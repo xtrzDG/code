@@ -118,3 +118,23 @@ def test_the_same_options_offered_again_are_refused() -> None:
     assert [call.is_error for call in reply.tool_calls] == [False, True]
     assert reply.choices is not None
     assert str(reply.choices.prompt) == "Shall I book it?"
+
+
+def test_the_evidence_dates_carry_their_weekday() -> None:
+    claims = [
+        ClaimCandidate(
+            claim=ClaimText("Monday has these free times: 09:00, 09:30."),
+            topic=ClaimTopic.AVAILABILITY,
+        )
+    ]
+
+    question = build_verifier_question(
+        claims,
+        [ReplyEvidenceText('{"slots": [{"date": "2026-12-21", "time": "09:00"}]}')],
+    )
+
+    assert '"2026-12-21 (Monday)"' in question
+    # Not a date: left as it is.
+    assert "2026-13-40 (" not in build_verifier_question(
+        claims, [ReplyEvidenceText("ref 2026-13-40")]
+    )
