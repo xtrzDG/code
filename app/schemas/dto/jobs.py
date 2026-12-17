@@ -2,12 +2,10 @@ from base_pydantic_schemas import ImmutableDTO
 from typed_time_provider import Microseconds
 
 from app.schemas.typings.businesses.prefixed_id import BusinessId
+from app.schemas.typings.job_schedules.constrained_integers import JobStartHour
 from app.schemas.typings.localization.constrained_strings import TimezoneName
 from app.schemas.typings.platform.booleans import IsFinalJobAttempt
-from app.schemas.typings.platform.constrained_integers import (
-    JobStartHour,
-    ProcessedItemCount,
-)
+from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
 from app.schemas.typings.platform.constrained_strings import JobName
 from app.schemas.typings.platform.prefixed_id import QueuedJobId
 from app.schemas.typings.platform.strings import JobPayloadJson

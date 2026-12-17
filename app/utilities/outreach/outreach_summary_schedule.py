@@ -9,8 +9,8 @@ from datetime import timedelta
 from typed_time_provider import Microseconds
 
 from app.schemas.dto.jobs import DailyJobStart
+from app.schemas.typings.job_schedules.constrained_integers import JobStartHour
 from app.schemas.typings.localization.constrained_strings import TimezoneName
-from app.schemas.typings.platform.constrained_integers import JobStartHour
 from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.utilities.jobs.periodic_runs import daily_start_day, daily_start_moment
 

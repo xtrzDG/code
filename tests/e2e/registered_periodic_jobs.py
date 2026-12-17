@@ -45,6 +45,7 @@ from app.gateways.worker.periodic.growth_analytics import (
     PURGE_CAMPAIGN_VISITS_JOB,
     PURGE_WEB_VITALS_JOB,
     RECONCILE_PRODUCT_EVENTS_JOB,
+    SEND_OUTREACH_SUMMARY_JOB,
 )
 from app.gateways.worker.periodic.growth_jobs import (
     EXPIRE_WAITLIST_OFFERS_JOB,
@@ -132,6 +133,7 @@ REGISTERED_PERIODIC_JOBS: list[tuple[JobName, int]] = [
     (PURGE_WEB_VITALS_JOB, 86_400),
     (PURGE_CAMPAIGN_VISITS_JOB, 86_400),
     (RECONCILE_PRODUCT_EVENTS_JOB, 86_400),
+    (SEND_OUTREACH_SUMMARY_JOB, 86_400),
     (NOTICE_MILESTONES_JOB, 600),
     (SEND_ACTIVATION_NUDGES_JOB, 3_600),
     (PLATFORM_ALERTS_JOB, 300),
