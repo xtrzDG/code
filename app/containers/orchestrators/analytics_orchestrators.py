@@ -22,3 +22,12 @@ class AnalyticsOrchestratorsContainer(containers.DeclarativeContainer):
     reconcile_product_events_orchestrator = use_case_orchestrator(
         analytics_use_cases.reconcile_product_events_use_case
     )
+    get_admin_outreach_orchestrator = use_case_orchestrator(
+        analytics_use_cases.get_admin_outreach_use_case
+    )
+    record_campaign_visit_orchestrator = use_case_orchestrator(
+        analytics_use_cases.record_campaign_visit_use_case
+    )
+    purge_campaign_visits_orchestrator = use_case_orchestrator(
+        analytics_use_cases.purge_campaign_visits_use_case
+    )

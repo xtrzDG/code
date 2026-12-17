@@ -42,7 +42,6 @@ from app.schemas.domain.notification_preferences import (
     UserNotificationPreferencesDocument,
 )
 from app.schemas.domain.outbound_messages import OutboundMessageDocument
-from app.schemas.domain.product_events import ProductEventDocument
 from app.schemas.domain.profiles import BusinessProfileDocument
 from app.schemas.domain.public_slugs import PublicSlugClaimDocument
 from app.schemas.domain.push_subscriptions import PushSubscriptionDocument
@@ -54,13 +53,13 @@ from app.schemas.domain.setup import (
     SetupStateDocument,
 )
 from app.schemas.domain.staff_deliveries import StaffDeliveryStateDocument
-from app.schemas.domain.web_vitals import WebVitalSampleDocument
 from app.schemas.domain.website_imports import WebsiteImportDocument
 from app.schemas.exceptions.application_errors import NotFoundError
 from app.schemas.typings.storage.constrained_strings import DocumentCollectionName
 from app.utilities.storage.access_collections import ACCESS_COLLECTIONS
 from app.utilities.storage.accounting_collection import ACCOUNTING_COLLECTIONS
 from app.utilities.storage.activation_collections import ACTIVATION_COLLECTIONS
+from app.utilities.storage.analytics_collections import ANALYTICS_COLLECTIONS
 from app.utilities.storage.audit_chain_collections import AUDIT_CHAIN_COLLECTIONS
 from app.utilities.storage.brand_collections import BRAND_COLLECTIONS
 from app.utilities.storage.business_closure_collections import (
@@ -252,13 +251,8 @@ DOCUMENT_COLLECTIONS: tuple[DocumentCollectionDefinition, ...] = (
     DocumentCollectionDefinition(
         DocumentCollectionName("exchange_rates"), ExchangeRateDocument
     ),
-    # Growth analytics: owners' steps to paying, Web Vitals (1074).
-    DocumentCollectionDefinition(
-        DocumentCollectionName("product_events"), ProductEventDocument
-    ),
-    DocumentCollectionDefinition(
-        DocumentCollectionName("web_vital_samples"), WebVitalSampleDocument
-    ),
+    # Growth analytics: steps to paying, Web Vitals (1074), campaign visits (1268).
+    *ANALYTICS_COLLECTIONS,
     *ACTIVATION_COLLECTIONS,  # Nudges sent, done-for-you setup requests (1080).
     *OPERATIONS_COLLECTIONS,  # The platform's alerts, backups, incidents (1093).
     # Platform admins and support's time-boxed access to a business (1103).

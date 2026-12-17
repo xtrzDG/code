@@ -1075,6 +1075,57 @@
         "title": "AdminMetricsView",
         "type": "object"
       },
+      "AdminOutreachView": {
+        "additionalProperties": false,
+        "description": "GET /v1/admin/outreach: visits by `ref` code (`referrals`) and the 50\nnewest visits (`latest`), the owners who signed up and the invoices\npaid in the last 30 days (100 newest each), and Stripe's mode now\n(`stripe_mode`: live, test or not configured, from the configured\nsecret key's prefix; the key itself is never in the answer).",
+        "properties": {
+          "generated_at": {
+            "title": "Generated At",
+            "type": "integer"
+          },
+          "latest": {
+            "items": {
+              "$ref": "#/components/schemas/OutreachVisitView"
+            },
+            "title": "Latest",
+            "type": "array"
+          },
+          "owners": {
+            "items": {
+              "$ref": "#/components/schemas/OutreachSignupView"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/OutreachPaymentView"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "referrals": {
+            "items": {
+              "$ref": "#/components/schemas/OutreachReferralSummary"
+            },
+            "title": "Referrals",
+            "type": "array"
+          },
+          "stripe_mode": {
+            "$ref": "#/components/schemas/PaymentProviderMode"
+          }
+        },
+        "required": [
+          "generated_at",
+          "stripe_mode",
+          "referrals",
+          "latest",
+          "owners",
+          "payments"
+        ],
+        "title": "AdminOutreachView",
+        "type": "object"
+      },
       "AdminPaymentView": {
         "additionalProperties": false,
         "description": "A checkout at the payment provider and how it ended.",
@@ -9354,6 +9405,21 @@
           "count"
         ],
         "title": "CampaignStatusCount",
+        "type": "object"
+      },
+      "CampaignVisitReceipt": {
+        "additionalProperties": false,
+        "description": "The kept visit (its id).",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "CampaignVisitReceipt",
         "type": "object"
       },
       "CancellationOfferView": {
@@ -25357,6 +25423,336 @@
         "title": "OutboundTemplate",
         "type": "object"
       },
+      "OutreachPaymentView": {
+        "additionalProperties": false,
+        "description": "A paid invoice: when, whose, how much, its status now, and whether it\nwas paid in the provider's live mode (None: not recorded, e.g. paid\nbefore this was kept or by hand).",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "business_id": {
+            "title": "Business Id",
+            "type": "string"
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "invoice_id": {
+            "title": "Invoice Id",
+            "type": "string"
+          },
+          "is_live_mode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Live Mode"
+          },
+          "paid_at": {
+            "title": "Paid At",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          }
+        },
+        "required": [
+          "invoice_id",
+          "business_id",
+          "paid_at",
+          "amount",
+          "status"
+        ],
+        "title": "OutreachPaymentView",
+        "type": "object"
+      },
+      "OutreachReferralSummary": {
+        "additionalProperties": false,
+        "description": "The visits of one `ref` code (None: links with utm_* only) in the\nlast 7 and 30 days, the newest, and the countries most of the last 30\ndays came from (`countries`: at most three, most first).",
+        "properties": {
+          "countries": {
+            "items": {
+              "maxLength": 2,
+              "minLength": 2,
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            "title": "Countries",
+            "type": "array"
+          },
+          "last_visit_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Visit At"
+          },
+          "referral_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral Code"
+          },
+          "visits_30_days": {
+            "minimum": 0.0,
+            "title": "Visits 30 Days",
+            "type": "integer"
+          },
+          "visits_7_days": {
+            "minimum": 0.0,
+            "title": "Visits 7 Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "visits_7_days",
+          "visits_30_days"
+        ],
+        "title": "OutreachReferralSummary",
+        "type": "object"
+      },
+      "OutreachSignupView": {
+        "additionalProperties": false,
+        "description": "An owner who signed up: when, how to reach them (the sign-in e-mail\nor phone), the businesses they created since, and the link they came\nby (from `signup_attribution`).",
+        "properties": {
+          "business_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Business Names",
+            "type": "array"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "minLength": 6,
+                "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9\\-]+(\\.[a-z0-9\\-]+)*\\.([a-z]{2,}|xn--[a-z0-9\\-]+)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone_number": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "minLength": 8,
+                "pattern": "^\\+[1-9][0-9]{6,14}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Number"
+          },
+          "referral_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral Code"
+          },
+          "signed_up_at": {
+            "title": "Signed Up At",
+            "type": "integer"
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "utm_campaign": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Campaign"
+          },
+          "utm_source": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Source"
+          }
+        },
+        "required": [
+          "user_id",
+          "signed_up_at"
+        ],
+        "title": "OutreachSignupView",
+        "type": "object"
+      },
+      "OutreachVisitView": {
+        "additionalProperties": false,
+        "description": "One campaign visit of the public site (`created_at`: when).",
+        "properties": {
+          "country_code": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "minLength": 2,
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "integer"
+          },
+          "path": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^/[A-Za-z0-9_\\-/.~%]*$",
+            "title": "Path",
+            "type": "string"
+          },
+          "referral_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referral Code"
+          },
+          "referrer_host": {
+            "anyOf": [
+              {
+                "maxLength": 253,
+                "minLength": 1,
+                "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referrer Host"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "pattern": "^[\\x20-\\x7e]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent"
+          },
+          "utm_campaign": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Campaign"
+          },
+          "utm_medium": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Medium"
+          },
+          "utm_source": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utm Source"
+          }
+        },
+        "required": [
+          "created_at",
+          "path"
+        ],
+        "title": "OutreachVisitView",
+        "type": "object"
+      },
       "OwnerCheckAskedView": {
         "additionalProperties": false,
         "description": "What an owner check asked when it was played: its question and expectation.",
@@ -26662,6 +27058,16 @@
           "stripe"
         ],
         "title": "PaymentProvider",
+        "type": "string"
+      },
+      "PaymentProviderMode": {
+        "description": "Whether a payment provider runs with live credentials (real money),\ntest ones, or none (NOT_CONFIGURED), told from the configured secret\nkey's prefix; never the key itself.",
+        "enum": [
+          "live",
+          "test",
+          "not_configured"
+        ],
+        "title": "PaymentProviderMode",
         "type": "string"
       },
       "PaymentReconciliationView": {
@@ -44911,6 +45317,115 @@
         "summary": "List Niche Template Versions",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/v1/admin/outreach": {
+      "get": {
+        "operationId": "outreach_get_admin_outreach",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOutreachView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Get Admin Outreach",
+        "tags": [
+          "outreach"
         ]
       }
     },
@@ -106516,6 +107031,248 @@
         "summary": "Open Review",
         "tags": [
           "reviews"
+        ]
+      }
+    },
+    "/v1/site/campaign-visits": {
+      "post": {
+        "operationId": "outreach_record_campaign_visit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "HTTP body of POST /v1/site/campaign-visits: the public page (path\nonly) opened by a link with a `ref` code or a utm_* campaign (at least\none of them), the referring site (host only), the visitor's country\n(Cloudflare's CF-IPCountry) and browser (User-Agent, cut to 300).",
+                "properties": {
+                  "country_code": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2,
+                        "minLength": 2,
+                        "pattern": "^[A-Z]{2}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Country Code"
+                  },
+                  "path": {
+                    "maxLength": 200,
+                    "minLength": 1,
+                    "pattern": "^/[A-Za-z0-9_\\-/.~%]*$",
+                    "title": "Path",
+                    "type": "string"
+                  },
+                  "referral_code": {
+                    "anyOf": [
+                      {
+                        "maxLength": 64,
+                        "minLength": 1,
+                        "pattern": "^[A-Za-z0-9._-]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Referral Code"
+                  },
+                  "referrer_host": {
+                    "anyOf": [
+                      {
+                        "maxLength": 253,
+                        "minLength": 1,
+                        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Referrer Host"
+                  },
+                  "user_agent": {
+                    "anyOf": [
+                      {
+                        "maxLength": 300,
+                        "minLength": 1,
+                        "pattern": "^[\\x20-\\x7e]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "User Agent"
+                  },
+                  "utm_campaign": {
+                    "anyOf": [
+                      {
+                        "maxLength": 120,
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Utm Campaign"
+                  },
+                  "utm_content": {
+                    "anyOf": [
+                      {
+                        "maxLength": 120,
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Utm Content"
+                  },
+                  "utm_medium": {
+                    "anyOf": [
+                      {
+                        "maxLength": 120,
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Utm Medium"
+                  },
+                  "utm_source": {
+                    "anyOf": [
+                      {
+                        "maxLength": 120,
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Utm Source"
+                  },
+                  "utm_term": {
+                    "anyOf": [
+                      {
+                        "maxLength": 120,
+                        "minLength": 1,
+                        "pattern": "^[^\\x00-\\x1f\\x7f<>]+$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Utm Term"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "title": "CampaignVisitRequest",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignVisitReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Sign-in required: the bearer token is missing, invalid or expired."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not found, or not visible to the caller: another business and its data are reported as not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflicts with the current state (stale revision, slot taken)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests; Retry-After, when present, says when to retry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "A provider (model, messaging, payments, telephony) failed."
+          }
+        },
+        "summary": "Record Campaign Visit",
+        "tags": [
+          "outreach"
         ]
       }
     },

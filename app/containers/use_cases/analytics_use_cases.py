@@ -10,6 +10,14 @@ from app.containers.use_cases.platform_use_cases import PlatformUseCasesContaine
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.dto.analytics.admin_metrics_query import AdminMetricsQuery
 from app.schemas.dto.analytics.admin_metrics_view import AdminMetricsView
+from app.schemas.dto.analytics.campaign_visits import (
+    CampaignVisitCommand,
+    CampaignVisitReceipt,
+)
+from app.schemas.dto.analytics.outreach_view import (
+    AdminOutreachQuery,
+    AdminOutreachView,
+)
 from app.schemas.dto.analytics.telemetry import (
     TelemetryBatchCommand,
     TelemetryBatchReceipt,
@@ -21,7 +29,16 @@ from app.use_cases.admin.metrics.get_admin_metrics_use_case import (
 from app.use_cases.admin.metrics.reconcile_product_events_use_case import (
     ReconcileProductEventsUseCase,
 )
+from app.use_cases.admin.outreach.get_admin_outreach_use_case import (
+    GetAdminOutreachUseCase,
+)
+from app.use_cases.telemetry.purge_campaign_visits_use_case import (
+    PurgeCampaignVisitsUseCase,
+)
 from app.use_cases.telemetry.purge_web_vitals_use_case import PurgeWebVitalsUseCase
+from app.use_cases.telemetry.record_campaign_visit_use_case import (
+    RecordCampaignVisitUseCase,
+)
 from app.use_cases.telemetry.record_telemetry_use_case import RecordTelemetryUseCase
 
 
@@ -29,7 +46,8 @@ class AnalyticsUseCasesContainer(containers.DeclarativeContainer):
     """
     The founder's growth analytics: the admin metrics, the cabinet's
     telemetry, the daily purge of Web Vitals and the daily reconciliation
-    of the product events with the stored records.
+    of the product events with the stored records; the outreach page, the
+    public site's campaign visits and their daily purge.
     """
 
     facilitators: FacilitatorsContainer = DependenciesContainer()  # type: ignore[assignment]
@@ -81,6 +99,35 @@ class AnalyticsUseCasesContainer(containers.DeclarativeContainer):
             invoice_repo=repositories.invoice_repo,
             product_event_repo=repositories.product_event_repo,
             product_events=facilitators.product_events,
+            wall_clock=time_provider.microsecond_wall_clock,
+        )
+    )
+    get_admin_outreach_use_case: Factory[
+        UseCaseContract[AdminOutreachQuery, AdminOutreachView]
+    ] = Factory(
+        GetAdminOutreachUseCase,
+        authorize_platform_admin=platform_use_cases.authorize_platform_admin_use_case,
+        campaign_visit_repo=repositories.campaign_visit_repo,
+        product_event_repo=repositories.product_event_repo,
+        user_repo=repositories.user_repo,
+        business_repo=repositories.business_repo,
+        invoice_repo=repositories.invoice_repo,
+        wall_clock=time_provider.microsecond_wall_clock,
+        live_modes=registries.payment_live_modes,
+    )
+    record_campaign_visit_use_case: Factory[
+        UseCaseContract[CampaignVisitCommand, CampaignVisitReceipt]
+    ] = Factory(
+        RecordCampaignVisitUseCase,
+        campaign_visit_repo=repositories.campaign_visit_repo,
+        rate_limit_registry=registries.request_rate_limit_registry,
+        wall_clock=time_provider.microsecond_wall_clock,
+    )
+    purge_campaign_visits_use_case: Factory[UseCaseContract[JobTick, JobReport]] = (
+        Factory(
+            PurgeCampaignVisitsUseCase,
+            campaign_visit_repo=repositories.campaign_visit_repo,
+            audit_log_repo=repositories.audit_log_repo,
             wall_clock=time_provider.microsecond_wall_clock,
         )
     )

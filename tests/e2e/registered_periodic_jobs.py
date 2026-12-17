@@ -42,6 +42,7 @@ from app.gateways.worker.periodic.group_conversation_topics import (
     GROUP_CONVERSATION_TOPICS_JOB,
 )
 from app.gateways.worker.periodic.growth_analytics import (
+    PURGE_CAMPAIGN_VISITS_JOB,
     PURGE_WEB_VITALS_JOB,
     RECONCILE_PRODUCT_EVENTS_JOB,
 )
@@ -129,6 +130,7 @@ REGISTERED_PERIODIC_JOBS: list[tuple[JobName, int]] = [
     (REQUEST_VISIT_FEEDBACK_JOB, 600),
     (REFRESH_EXCHANGE_RATES_JOB, 21_600),
     (PURGE_WEB_VITALS_JOB, 86_400),
+    (PURGE_CAMPAIGN_VISITS_JOB, 86_400),
     (RECONCILE_PRODUCT_EVENTS_JOB, 86_400),
     (NOTICE_MILESTONES_JOB, 600),
     (SEND_ACTIVATION_NUDGES_JOB, 3_600),

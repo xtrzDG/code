@@ -9,6 +9,7 @@ from app.containers.registries import RegistriesContainer
 from app.containers.repositories import RepositoriesContainer
 from app.containers.time_provider import TimeProviderContainer
 from app.containers.transformers import TransformersContainer
+from app.containers.use_cases.outreach_notice_provider import outreach_notice_singleton
 from app.containers.utilities import UtilitiesContainer
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.domain.businesses import BusinessDocument
@@ -81,6 +82,7 @@ class AccountUseCasesContainer(containers.DeclarativeContainer):
     time_provider: TimeProviderContainer = DependenciesContainer()  # type: ignore[assignment]
     transformers: TransformersContainer = DependenciesContainer()  # type: ignore[assignment]
     utilities: UtilitiesContainer = DependenciesContainer()  # type: ignore[assignment]
+    outreach_notices = outreach_notice_singleton(config, facilitators)
 
     # --- Access to a business (owners, staff, audited platform admins).
     # Platform support during an open, time-boxed look (1103).
@@ -165,6 +167,7 @@ class AccountUseCasesContainer(containers.DeclarativeContainer):
         passkey_ceremony=adapters.passkey_ceremony,
         business_repo=repositories.business_repo,
         brand_repo=repositories.brand_repo,
+        outreach_notices=outreach_notices,
     )
     authenticate_user_use_case: Factory[
         UseCaseContract[SessionCheck, SessionAssurance]

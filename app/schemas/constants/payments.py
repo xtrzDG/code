@@ -13,6 +13,18 @@ class PaymentProvider(StrEnum):
     STRIPE = "stripe"
 
 
+class PaymentProviderMode(StrEnum):
+    """
+    Whether a payment provider runs with live credentials (real money),
+    test ones, or none (NOT_CONFIGURED), told from the configured secret
+    key's prefix; never the key itself.
+    """
+
+    LIVE = "live"
+    TEST = "test"
+    NOT_CONFIGURED = "not_configured"
+
+
 class PaymentOrderPurpose(StrEnum):
     """
     What a payment order is for. CHECKOUT pays the open invoices and starts

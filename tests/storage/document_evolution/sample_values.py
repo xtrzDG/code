@@ -134,6 +134,7 @@ CONSTRAINED_TEXT_SAMPLES: dict[str, str] = {
         "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
     "SignupSourceTag": "qr",
+    "VisitorUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
     "SupportAccessReason": "Owner asked why bookings stopped",
     "ManualPaymentReference": "TBC 2026-10-04 #88213",
     "ClientNoteText": "Owner prefers WhatsApp; call after 18:00",

@@ -15,6 +15,8 @@ IsExchangeRateStale = bool
 # A provider's answer is about an order's first payment, not its latest.
 IsFirstPayment = bool
 IsInitialPaymentSettled = bool
+# A payment went through the provider's live mode (real money), not its test mode.
+IsLiveMode = bool
 IsPaymentRetry = bool
 IsPriceEstimated = bool
 # A provider's answer is about the payment the order records (not a newer one).

@@ -1,6 +1,7 @@
 from functools import cached_property
 
 from app.containers.payments.payment_dependencies import PaymentDependencies
+from app.contracts.analytics import OutreachNoticeFacilitatorContract
 from app.contracts.payment_declines import PaymentDeclineWatchFacilitatorContract
 from app.contracts.payment_methods import (
     DunningNoticeFacilitatorContract,
@@ -12,6 +13,9 @@ from app.facilitators.billing.dunning_notice_facilitator import (
 )
 from app.facilitators.billing.payment_decline_watch_facilitator import (
     PaymentDeclineWatchFacilitator,
+)
+from app.facilitators.outreach.outreach_notice_facilitator import (
+    OutreachNoticeFacilitator,
 )
 from app.registries.billing.payment_provider_registry import PaymentProviderRegistry
 from app.schemas.constants.payments import PaymentWebhookOutcome
@@ -54,6 +58,7 @@ from app.use_cases.billing.payment_webhook.receive_payment_webhook_use_case impo
     ReceivePaymentWebhookUseCase,
 )
 from app.use_cases.billing.start_checkout_use_case import StartCheckoutUseCase
+from app.utilities.config_helpers.payment_modes import payment_live_modes
 
 
 class PaymentUseCaseFactories:
@@ -63,8 +68,9 @@ class PaymentUseCaseFactories:
     the job that applies what they queued (API-03), the card on file
     ("Save card", "Update card") and the retries of declined automatic
     charges with the owners' notices. Each call builds a new use case; the
-    registry of providers by country, the dunning notices and the watch
-    over declined payments (LOG-05) are made once per root.
+    registry of providers by country, the dunning notices, the team's
+    payment notices and the watch over declined payments (LOG-05) are made
+    once per root.
     """
 
     def __init__(self, dependencies: PaymentDependencies) -> None:
@@ -74,6 +80,15 @@ class PaymentUseCaseFactories:
     def payment_provider_registry(self) -> PaymentProviderRegistryContract:
         return PaymentProviderRegistry(
             payment_settings=self._dependencies.app_settings.payments
+        )
+
+    @cached_property
+    def outreach_notices(self) -> OutreachNoticeFacilitatorContract:
+        settings = self._dependencies.app_settings
+        return OutreachNoticeFacilitator(
+            job_queue=self._dependencies.job_queue,
+            alert_settings=settings.platform_alerts,
+            cabinet_base_url=settings.cabinet_base_url,
         )
 
     @cached_property
@@ -174,9 +189,15 @@ class PaymentUseCaseFactories:
     def apply_payment_job(
         self,
     ) -> UseCaseContract[QueuedJobInput, PaymentWebhookReceipt]:
+        given = self._dependencies
         return ApplyPaymentJobUseCase(
             apply_payment_event=self.apply_payment_event(),
-            secret_cipher=self._dependencies.secret_cipher,
+            secret_cipher=given.secret_cipher,
+            invoice_repo=given.invoice_repo,
+            business_repo=given.business_repo,
+            outreach_notices=self.outreach_notices,
+            live_modes=payment_live_modes(given.app_settings),
+            wall_clock=given.wall_clock,
         )
 
     def get_payment_method(

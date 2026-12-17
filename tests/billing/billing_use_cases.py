@@ -47,7 +47,7 @@ from tests.analytics.recording_product_events import RecordingProductEvents
 from tests.billing.admin_cabinet_parts import build_open_client_cabinet
 from tests.billing.billing_fakes import RecordingVoiceAgentRemoval
 from tests.billing.billing_infrastructure import BillingInfrastructure
-from tests.billing.payment_job_queue import PaymentJobs
+from tests.billing.payment_job_queue import PaymentJobs, PaymentRecords
 from tests.billing.payment_parts import PaymentParts, build_payment_parts
 from tests.foundation.access_support import (
     ACCESS_SETTINGS,
@@ -181,6 +181,7 @@ class BillingUseCases(BillingInfrastructure):
             self.payment_order_repo,
             self.secret_cipher,
             self.payments.apply_event,
+            PaymentRecords(self.invoice_repo, self.business_repo, wall_clock),
         )
         self.end_trials = EndTrialsUseCase(
             business_repo=self.business_repo,

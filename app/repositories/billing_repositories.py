@@ -15,9 +15,11 @@ from app.schemas.domain.billing import (
 from app.schemas.exceptions.application_errors import ConflictError
 from app.schemas.typings.billing.prefixed_id import InvoiceId, SubscriptionId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
+from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.schemas.typings.storage.constrained_strings import DocumentFieldPath
 
 OCCURRED_AT_FIELD: DocumentFieldPath = DocumentFieldPath("occurred_at")
+PAID_AT_FIELD: DocumentFieldPath = DocumentFieldPath("paid_at")
 
 
 class SubscriptionRepository(
@@ -83,6 +85,18 @@ class InvoiceRepository(
             self._list_in_business(business_id),
             key=lambda invoice: invoice.period_start,
             reverse=True,
+        )
+
+    def list_paid_between(
+        self,
+        paid_from: Microseconds,
+        paid_before: Microseconds,
+        limit: DocumentQueryLimit,
+    ) -> list[InvoiceDocument]:
+        return self._collection.list_by_range(
+            time_range(PAID_AT_FIELD, starting_at=paid_from, ending_before=paid_before),
+            is_descending=True,
+            limit=limit,
         )
 
 

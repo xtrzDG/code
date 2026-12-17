@@ -1,6 +1,9 @@
 from typed_time_provider import Microseconds, WallClock
 
-from app.contracts.analytics import RecordProductEventFacilitatorContract
+from app.contracts.analytics import (
+    OutreachNoticeFacilitatorContract,
+    RecordProductEventFacilitatorContract,
+)
 from app.contracts.legal_text_registries import LegalTextRegistryContract
 from app.contracts.passkeys import PasskeyCeremonyAdapterContract
 from app.contracts.platform_admins import PlatformAdminRegistryContract
@@ -70,9 +73,11 @@ class VerifyOtpLoginUseCase(
     wrong code is audited as LOGIN_FAILED, the one that locks the code as
     OTP_LOCKED (`SignInSecurityAudit`). A new
     account keeps where its owner came from (the cabinet's attribution,
-    never changed later). The terms of service version the sign-in page
-    showed is stored as accepted (`record_terms_acceptance`): continuing
-    past the page's acceptance line accepts it.
+    never changed later), and the platform team hears of it unless it is
+    a platform admin's (`announce_signup`, never failing the sign-in). The
+    terms of service version the sign-in page showed is stored as accepted
+    (`record_terms_acceptance`): continuing past the page's acceptance line
+    accepts it.
     """
 
     def __init__(
@@ -96,7 +101,9 @@ class VerifyOtpLoginUseCase(
         passkey_ceremony: PasskeyCeremonyAdapterContract,
         business_repo: BusinessRepoContract,
         brand_repo: BrandRepoContract,
+        outreach_notices: OutreachNoticeFacilitatorContract,
     ) -> None:
+        self._outreach_notices: OutreachNoticeFacilitatorContract = outreach_notices
         self._business_repo: BusinessRepoContract = business_repo
         self._brand_repo: BrandRepoContract = brand_repo
         self._lapsed_invitations: LapsedInvitations = LapsedInvitations(
@@ -155,6 +162,8 @@ class VerifyOtpLoginUseCase(
             input_data.client_ip_address,
         )
         user, is_new_user = self._find_or_create_user(challenge, input_data, now)
+        if is_new_user and not user.is_platform_admin:
+            self._outreach_notices.announce_signup(user)
         mfa_challenge: MfaChallengeView | None = self._second_step.offer(
             user, is_new_user, input_data.client_ip_address
         )

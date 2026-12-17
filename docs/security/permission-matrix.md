@@ -32,17 +32,17 @@ at each request, so a change takes effect at the next one.
 
 | Access class | API operations | Of them changing state | Cabinet routes |
 | --- | ---: | ---: | ---: |
-| `public` | 46 | 11 | 14 |
+| `public` | 47 | 12 | 14 |
 | `signed_webhook` | 14 | 12 | 0 |
 | `customer` | 17 | 8 | 0 |
 | `account` | 38 | 26 | 2 |
 | `staff` | 115 | 40 | 0 |
 | `owner` | 178 | 125 | 1 |
-| `platform_admin` | 64 | 35 | 0 |
+| `platform_admin` | 65 | 35 | 0 |
 | `api_key` | 14 | 5 | 0 |
 | `operator_token` | 1 | 0 | 0 |
 | `as_api` | 0 | 0 | 5 |
-| **All** | 487 | 262 | 22 |
+| **All** | 489 | 263 | 22 |
 
 ## A business's operations by area
 

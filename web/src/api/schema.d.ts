@@ -672,6 +672,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/outreach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Admin Outreach */
+        get: operations["outreach_get_admin_outreach"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/partners": {
         parameters: {
             query?: never;
@@ -6424,6 +6441,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/site/campaign-visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Campaign Visit */
+        post: operations["outreach_record_campaign_visit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/support/contacts": {
         parameters: {
             query?: never;
@@ -7037,6 +7071,27 @@ export interface components {
             revenue: components["schemas"]["RevenueView"];
             /** Web Vitals */
             web_vitals: components["schemas"]["WebVitalView"][];
+        };
+        /**
+         * AdminOutreachView
+         * @description GET /v1/admin/outreach: visits by `ref` code (`referrals`) and the 50
+         *     newest visits (`latest`), the owners who signed up and the invoices
+         *     paid in the last 30 days (100 newest each), and Stripe's mode now
+         *     (`stripe_mode`: live, test or not configured, from the configured
+         *     secret key's prefix; the key itself is never in the answer).
+         */
+        AdminOutreachView: {
+            /** Generated At */
+            generated_at: number;
+            /** Latest */
+            latest: components["schemas"]["OutreachVisitView"][];
+            /** Owners */
+            owners: components["schemas"]["OutreachSignupView"][];
+            /** Payments */
+            payments: components["schemas"]["OutreachPaymentView"][];
+            /** Referrals */
+            referrals: components["schemas"]["OutreachReferralSummary"][];
+            stripe_mode: components["schemas"]["PaymentProviderMode"];
         };
         /**
          * AdminPaymentView
@@ -10098,6 +10153,14 @@ export interface components {
             /** Count */
             count: number;
             status: components["schemas"]["CampaignMessageStatus"];
+        };
+        /**
+         * CampaignVisitReceipt
+         * @description The kept visit (its id).
+         */
+        CampaignVisitReceipt: {
+            /** Id */
+            id: string;
         };
         /**
          * CancellationOfferView
@@ -16578,6 +16641,92 @@ export interface components {
             name: string;
         };
         /**
+         * OutreachPaymentView
+         * @description A paid invoice: when, whose, how much, its status now, and whether it
+         *     was paid in the provider's live mode (None: not recorded, e.g. paid
+         *     before this was kept or by hand).
+         */
+        OutreachPaymentView: {
+            amount: components["schemas"]["Money"];
+            /** Business Id */
+            business_id: string;
+            /** Business Name */
+            business_name?: string | null;
+            /** Invoice Id */
+            invoice_id: string;
+            /** Is Live Mode */
+            is_live_mode?: boolean | null;
+            /** Paid At */
+            paid_at: number;
+            status: components["schemas"]["InvoiceStatus"];
+        };
+        /**
+         * OutreachReferralSummary
+         * @description The visits of one `ref` code (None: links with utm_* only) in the
+         *     last 7 and 30 days, the newest, and the countries most of the last 30
+         *     days came from (`countries`: at most three, most first).
+         */
+        OutreachReferralSummary: {
+            /** Countries */
+            countries?: string[];
+            /** Last Visit At */
+            last_visit_at?: number | null;
+            /** Referral Code */
+            referral_code?: string | null;
+            /** Visits 30 Days */
+            visits_30_days: number;
+            /** Visits 7 Days */
+            visits_7_days: number;
+        };
+        /**
+         * OutreachSignupView
+         * @description An owner who signed up: when, how to reach them (the sign-in e-mail
+         *     or phone), the businesses they created since, and the link they came
+         *     by (from `signup_attribution`).
+         */
+        OutreachSignupView: {
+            /** Business Names */
+            business_names?: string[];
+            /** Email */
+            email?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Referral Code */
+            referral_code?: string | null;
+            /** Signed Up At */
+            signed_up_at: number;
+            /** User Id */
+            user_id: string;
+            /** Utm Campaign */
+            utm_campaign?: string | null;
+            /** Utm Source */
+            utm_source?: string | null;
+        };
+        /**
+         * OutreachVisitView
+         * @description One campaign visit of the public site (`created_at`: when).
+         */
+        OutreachVisitView: {
+            /** Country Code */
+            country_code?: string | null;
+            /** Created At */
+            created_at: number;
+            /** Path */
+            path: string;
+            /** Referral Code */
+            referral_code?: string | null;
+            /** Referrer Host */
+            referrer_host?: string | null;
+            /** User Agent */
+            user_agent?: string | null;
+            /** Utm Campaign */
+            utm_campaign?: string | null;
+            /** Utm Medium */
+            utm_medium?: string | null;
+            /** Utm Source */
+            utm_source?: string | null;
+        };
+        /**
          * OwnerCheckAskedView
          * @description What an owner check asked when it was played: its question and expectation.
          */
@@ -17085,6 +17234,14 @@ export interface components {
          * @enum {string}
          */
         PaymentProvider: "flitt" | "stripe";
+        /**
+         * PaymentProviderMode
+         * @description Whether a payment provider runs with live credentials (real money),
+         *     test ones, or none (NOT_CONFIGURED), told from the configured secret
+         *     key's prefix; never the key itself.
+         * @enum {string}
+         */
+        PaymentProviderMode: "live" | "test" | "not_configured";
         /**
          * PaymentReconciliationView
          * @description The latest reconciliation (today's, else yesterday's; None fields when
@@ -25744,6 +25901,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NicheTextHistoryView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    outreach_get_admin_outreach: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOutreachView"];
                 };
             };
             /** @description Sign-in required: the bearer token is missing, invalid or expired. */
@@ -64157,6 +64399,114 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    outreach_record_campaign_visit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Country Code */
+                    country_code?: string | null;
+                    /** Path */
+                    path: string;
+                    /** Referral Code */
+                    referral_code?: string | null;
+                    /** Referrer Host */
+                    referrer_host?: string | null;
+                    /** User Agent */
+                    user_agent?: string | null;
+                    /** Utm Campaign */
+                    utm_campaign?: string | null;
+                    /** Utm Content */
+                    utm_content?: string | null;
+                    /** Utm Medium */
+                    utm_medium?: string | null;
+                    /** Utm Source */
+                    utm_source?: string | null;
+                    /** Utm Term */
+                    utm_term?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignVisitReceipt"];
+                };
             };
             /** @description Sign-in required: the bearer token is missing, invalid or expired. */
             401: {

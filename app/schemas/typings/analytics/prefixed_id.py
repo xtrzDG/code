@@ -5,6 +5,12 @@ from typing import ClassVar, Literal
 from base_typed_id import BasePrefixedTypedId
 
 
+class CampaignVisitId(BasePrefixedTypedId):
+    """Identifier of one visit of the public site by a campaign link."""
+
+    prefix = "campaign_visit"
+
+
 class ProductEventId(BasePrefixedTypedId):
     """
     Identifier of one product event.

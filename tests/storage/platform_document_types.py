@@ -16,6 +16,7 @@ from app.schemas.domain.billing_profiles import InvoiceCounterDocument
 from app.schemas.domain.brands import BrandDocument, BrandKnowledgeItemDocument
 from app.schemas.domain.business_closures import BusinessDeletionDocument
 from app.schemas.domain.businesses import BusinessDocument
+from app.schemas.domain.campaign_visits import CampaignVisitDocument
 from app.schemas.domain.client_health_changes import AdminDigestStateDocument
 from app.schemas.domain.compliance import AuditLogEntryDocument
 from app.schemas.domain.conversations import LlmTurnDocument
@@ -93,6 +94,8 @@ PLATFORM_DOCUMENT_TYPES: frozenset[type[PersistentDocument]] = frozenset(
         # read every business's steps.
         ProductEventDocument,
         WebVitalSampleDocument,
+        # Campaign visits of the public site name no business (1268).
+        CampaignVisitDocument,
         # Two-factor sign-in belongs to a person, whatever businesses they
         # work for.
         TotpFactorDocument,

@@ -41,6 +41,7 @@ means the data stays in the EU (Render, Frankfurt; EU buckets).
 | The business's knowledge and settings | prices, menus, opening hours, staff names in answers; an item may name a customer, by name or number (it is then listed in that customer's export, and their erasure flags it for the owner) | P | Internal | Postgres | Anthropic (synthetic autotests built from the knowledge: US, SCCs) |
 | Billing of the business | invoices, plan, payment references (never card numbers) | C | Internal | Postgres | Stripe (Stripe Payments Europe, Ireland; onward under DPF and SCCs); Flitt (Georgia: SCCs) |
 | Audit and security logs | who viewed, exported, erased; sign-ins with addresses | C | Confidential | Postgres, append-only hash chain; Render log drain (EU, 30 days) | none |
+| Campaign visits of the public site | when, the page (path only), the link's `ref` code and utm_* values, the referring site (host only), the country Cloudflare guessed and the browser's User-Agent (300 characters); never the address, no cookie (`campaign_visits`, migration 1268) | C | Internal | Postgres (a platform collection; only the founder's outreach page reads it) | none |
 | Technical telemetry | errors, traces, metrics, web vitals | C | Internal (scrubbed of personal data) | Sentry EU, the OTLP collector (EU), Prometheus | none (Sentry EU region; Sentry's US support access under SCCs) |
 | Backups | everything above, encrypted with age | P and C | Restricted | EU bucket of another provider | none |
 | Published content | legal texts, help, catalogs | C | Public | the image | none |
@@ -76,6 +77,7 @@ start otherwise (`tests/legal/test_processor_uses.py`).
 | Idempotency keys | 24 hours | `purge_idempotency_keys`, hourly | `IDEMPOTENCY_KEY_LIFETIME` |
 | Finished queued jobs | 30 days | `purge_finished_jobs`, daily | `FINISHED_JOB_RETENTION_DAYS` |
 | Web vitals | 90 days | `purge_web_vitals`, daily | `WEB_VITAL_RETENTION_SECONDS` |
+| Campaign visits | 90 days | `purge_campaign_visits`, daily | `CAMPAIGN_VISIT_RETENTION_SECONDS` in `app/use_cases/telemetry/purge_campaign_visits_use_case.py` |
 | Audit log | at least 365 days; purged at 1,095 days | `purge_expired_audit_log`, daily, on the platform role through `workshop.purge_expired_audit_chain` (migration 1250), which never removes an entry newer than 1,095 days by the database's clock; `workshop purge-audit-log --older-than-days 1095` by hand only if the job was down (`docs/operations/maintenance.md`) | `MINIMUM_AUDIT_RETENTION_DAYS` (the floor) and `AUDIT_LOG_RETENTION_DAYS` in `app/utilities/compliance/audit_retention.py` |
 | A business that stopped paying | its data, 30 days after the end | `offboard_unpaid_businesses`, then `delete_business` | `DEFAULT_OFFBOARD_AFTER_DAYS` |
 | Invoices and billing records | 10 years for an Italian seller (civil code, art. 2220) | kept when the business is deleted, with the audit log | `app/use_cases/businesses/deletion/delete_business_use_case.py` |

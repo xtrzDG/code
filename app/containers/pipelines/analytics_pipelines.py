@@ -24,3 +24,12 @@ class AnalyticsPipelinesContainer(containers.DeclarativeContainer):
     reconcile_product_events_pipeline = orchestrator_pipeline(
         analytics.reconcile_product_events_orchestrator
     )
+    get_admin_outreach_pipeline = orchestrator_pipeline(
+        analytics.get_admin_outreach_orchestrator
+    )
+    record_campaign_visit_pipeline = orchestrator_pipeline(
+        analytics.record_campaign_visit_orchestrator
+    )
+    purge_campaign_visits_pipeline = orchestrator_pipeline(
+        analytics.purge_campaign_visits_orchestrator
+    )

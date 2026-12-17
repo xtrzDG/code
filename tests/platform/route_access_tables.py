@@ -37,6 +37,9 @@ PUBLIC_OPERATIONS: dict[str, str] = {
     "GET /v1/platform/status": "public status page",
     "GET /v1/public-demos": "the landing page's demo assistants",
     "POST /v1/public-demos/{business_id}/messages": "demo sandbox, rate limited",
+    "POST /v1/site/campaign-visits": (
+        "a campaign link's visit of the public site; validated, rate limited"
+    ),
     "GET /v1/public/chat/{address}": "a business's published hosted chat",
     "GET /v1/public/bookings/{token}": "a signed manage link (HMAC token)",
     "POST /v1/public/bookings/{token}/session": "a signed manage link, rate limited",

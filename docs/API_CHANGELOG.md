@@ -11,6 +11,21 @@ Kinds of change: **Added**, **Changed** (additive), **Deprecated** (with
 sunset date), **Removed** and **Breaking** (only with the `api-breaking`
 label and a migration path).
 
+## 2026-12-17 — Campaign visits and the outreach page
+
+Spec: `8921a12935f08219`
+
+- **Added** public `POST /v1/site/campaign-visits` (202, `CampaignVisitReceipt`):
+  the cabinet's proxy reports a public page opened by a link with a `ref` code or
+  utm_* values (`CampaignVisitRequest`: path, code, campaign, referring host,
+  country, User-Agent; 422 without a code or campaign, 429 past 30 a minute per
+  client network). No cookie; the address is never stored. Visits are kept 90 days.
+- **Added** platform-admin `GET /v1/admin/outreach` (`AdminOutreachView`): visits
+  per `ref` code in the last 7 and 30 days with their main countries, the 50
+  newest visits, the owners who signed up and the invoices paid in the last 30
+  days (live or test), and Stripe's mode now (`stripe_mode`: `live`, `test` or
+  `not_configured`, from the configured secret key's prefix; never the key).
+
 ## 2026-12-13 — Monthly cash books
 
 Spec: `845a2ad653dc8e45`

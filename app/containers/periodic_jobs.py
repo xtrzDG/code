@@ -10,6 +10,7 @@ from app.containers.account_deletion.account_deletion_operator_factories import 
 )
 from app.containers.billing_jobs import billing_job_specs
 from app.containers.closure_periodic_jobs import closure_periodic_job_specs
+from app.containers.growth_analytics_jobs import growth_analytics_job_specs
 from app.containers.operators.operators_container import OperatorsContainer
 from app.containers.voice_periodic_jobs import voice_periodic_job_specs
 from app.contracts.jobs import PeriodicJobOperator
@@ -35,10 +36,6 @@ from app.gateways.worker.periodic.end_expired_support_access import (
 )
 from app.gateways.worker.periodic.group_conversation_topics import (
     group_conversation_topics_job,
-)
-from app.gateways.worker.periodic.growth_analytics import (
-    purge_web_vitals_job,
-    reconcile_product_events_job,
 )
 from app.gateways.worker.periodic.growth_jobs import (
     expire_waitlist_offers_job,
@@ -194,14 +191,8 @@ def periodic_job_specs(
             refresh_exchange_rates_job,
             operator=operators.billing.refresh_exchange_rates_operator,
         ),
-        # Growth analytics: Web Vitals kept 90 days; missing steps derived.
-        Factory(
-            purge_web_vitals_job, operator=operators.analytics.purge_web_vitals_operator
-        ),
-        Factory(
-            reconcile_product_events_job,
-            operator=operators.analytics.reconcile_product_events_operator,
-        ),
+        # Growth analytics: Web Vitals and campaign visits kept 90 days, etc.
+        *growth_analytics_job_specs(operators),
         # Activation: milestones announced, nudges to stuck owners.
         Factory(
             notice_milestones_job, operator=operators.setup.notice_milestones_operator

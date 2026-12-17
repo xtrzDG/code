@@ -1,5 +1,5 @@
 from dependency_injector import containers
-from dependency_injector.providers import DependenciesContainer, Singleton
+from dependency_injector.providers import Callable, DependenciesContainer, Singleton
 
 from app.containers.adapters.adapters_container import AdaptersContainer
 from app.containers.config import ConfigContainer
@@ -77,6 +77,8 @@ from app.registries.turns.turn_slot_registry import (
     build_customer_turn_slots,
     build_test_chat_slots,
 )
+from app.schemas.dto.payment_modes import PaymentLiveModes
+from app.utilities.config_helpers.payment_modes import payment_live_modes
 
 
 class RegistriesContainer(containers.DeclarativeContainer):
@@ -86,6 +88,10 @@ class RegistriesContainer(containers.DeclarativeContainer):
     time_provider: TimeProviderContainer = DependenciesContainer()  # type: ignore[assignment]
 
     language_registry: Singleton[LanguageRegistry] = Singleton(LanguageRegistry)
+    # Whether Stripe's and Flitt's configured credentials are live or test.
+    payment_live_modes: Callable[PaymentLiveModes] = Callable(
+        payment_live_modes, config.app_settings
+    )
     # The voice of the phone assistant in each language (R16-VOICE-TUNING).
     voice_profile_registry: Singleton[VoiceProfileRegistry] = Singleton(
         VoiceProfileRegistry

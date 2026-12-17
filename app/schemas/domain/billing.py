@@ -21,7 +21,7 @@ from app.schemas.domain.billing_profiles import (
     PaymentCardSnapshot,
 )
 from app.schemas.domain.payment_methods import PaymentMethodSummary
-from app.schemas.typings.billing.booleans import IsSetupFeeWaived
+from app.schemas.typings.billing.booleans import IsLiveMode, IsSetupFeeWaived
 from app.schemas.typings.billing.constrained_integers import (
     ClientDiscountPercent,
     CostMicroUsd,
@@ -186,9 +186,14 @@ class InvoiceDocument(BaseDocument):
     Version 4 (W21): the kind `number_rental`, a month of a phone number the
     platform rents for the business; written once the release gate
     `phone_number_rental` opens. Nothing else changed: no upcaster.
+
+    Version 5 (optional): `is_live_mode`, whether the provider took the
+    payment in its live mode (real money) or its test mode, recorded when
+    a provider's payment settles it; None for older payments and payments
+    recorded by hand. No upcaster.
     """
 
-    schema_version: SchemaVersion = SchemaVersion("4")
+    schema_version: SchemaVersion = SchemaVersion("5")
     id: InvoiceId = Field(default_factory=InvoiceId)
     business_id: BusinessId
     subscription_id: SubscriptionId | None = None
@@ -214,6 +219,7 @@ class InvoiceDocument(BaseDocument):
     discount_minor: MoneyAmountMinor | None = None
     credit_minor: MoneyAmountMinor | None = None
     manual_payment: ManualPayment | None = None
+    is_live_mode: IsLiveMode | None = None
 
 
 class UsageEventDocument(BaseDocument):
