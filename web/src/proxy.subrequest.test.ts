@@ -46,7 +46,7 @@ describe("the middleware bypass header", () => {
 
       expect(response.status, value).toBe(307);
       expect(response.headers.get("location"), value).toBe(
-        "/login?next=%2Fb%2Fbiz_1%2Fsettings%2Fbilling",
+        "https://app.example.com/login?next=%2Fb%2Fbiz_1%2Fsettings%2Fbilling",
       );
     }
   });
