@@ -159,6 +159,7 @@ export const settingsRecordsEn = {
       outbound_message: "Outgoing message",
       channel_message_receipt: "Delivery receipt",
       web_vital_sample: "Page speed samples",
+      campaign_visit: "Campaign visits of the public site",
       customer_search: "Customer search",
       customer_segment: "Customer segment",
       customer_settings: "Customer settings",

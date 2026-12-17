@@ -15,6 +15,7 @@ import { toApiError } from "@/api/errors";
 import type { OtpChallengeView, OtpDeliveryChannel } from "@/api/types";
 import { useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
+import { loginPageAttribution } from "@/lib/attribution";
 import type { MessageKey } from "@/i18n/translate";
 import { buildOtpStartBody, classifyOtpStartError, classifyOtpVerifyError, hasInternationalPrefix, type LoginMethod } from "@/lib/countries";
 import { afterSignInPath } from "@/lib/security/secondFactorSuggestion";
@@ -158,10 +159,12 @@ export function useLoginFlow(next: string, openingMethod: LoginMethod) {
     setCodeError(null);
     setVerifying(true);
     try {
+      const campaign = loginPageAttribution(new URLSearchParams(window.location.search));
       const answer = await verifyLogin({
         challenge_id: codeStage.challenge.challenge_id,
         code: parsed.data,
         ...acceptedTermsBody(consent?.termsVersion ?? null),
+        ...(campaign ? { link_attribution: campaign } : {}),
       });
       if (needsSecondStep(answer)) {
         setSecondStep(answer);

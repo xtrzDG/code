@@ -10,6 +10,7 @@ import { adminActionsRu } from "./adminActions.ru";
 import { adminChurnRu } from "./adminChurn.ru";
 import { adminIncidentRu } from "./adminIncident.ru";
 import { adminMetricsRu } from "./adminMetrics.ru";
+import { adminOutreachRu } from "./adminOutreach.ru";
 import { adminReplyGuardRu } from "./adminReplyGuard.ru";
 import { adminReplySpeedRu } from "./adminReplySpeed.ru";
 import { adminSecurityRu } from "./adminSecurity.ru";
@@ -71,6 +72,7 @@ export const workspaceRu: Translation<typeof workspaceEn> = {
   adminSecurity: adminSecurityRu,
   adminActions: adminActionsRu,
   adminMetrics: adminMetricsRu,
+  adminOutreach: adminOutreachRu,
   adminChurn: adminChurnRu,
   adminStory: adminStoryRu,
   adminReplySpeed: adminReplySpeedRu,

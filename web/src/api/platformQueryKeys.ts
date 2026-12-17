@@ -43,6 +43,8 @@ export const platformQueryKeys = {
     encryptionKeys: () => ["admin", "encryptionKeys"] as const,
     /** The founder's growth metrics for one set of filters. */
     metrics: (filters: string) => ["admin", "metrics", filters] as const,
+    /** The founder's outreach page: campaign visits, new owners, payments. */
+    outreach: () => ["admin", "outreach"] as const,
     /** The platform's health (GET /v1/admin/system). */
     system: () => ["admin", "system"] as const,
     /** The SLOs' error budgets (GET /v1/admin/system/error-budget). */

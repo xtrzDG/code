@@ -5,6 +5,8 @@ import {
   decodeAttribution,
   encodeAttribution,
   isAttributionPage,
+  isPublicSitePage,
+  loginPageAttribution,
   sanitizeAttribution,
 } from "./attribution";
 
@@ -69,5 +71,21 @@ describe("first-touch attribution", () => {
     expect(decodeAttribution(encodeAttribution({}))).toBeNull();
     expect(decodeAttribution(btoa("[1,2]"))).toBeNull();
     expect(sanitizeAttribution({ utm_source: 7, first_seen_at: -1, referrer_host: "Example.COM" })).toBeNull();
+  });
+
+  it("reads a sign-in page's campaign from its address, else from the page it goes back to", () => {
+    expect(loginPageAttribution(new URLSearchParams("ref=hotel-7&utm_source=cold-email&next=%2Fcreate"))).toEqual({
+      referral_code: "hotel-7",
+      utm_source: "cold-email",
+    });
+    expect(loginPageAttribution(new URLSearchParams("next=%2Fcreate%3Fref%3Dhotel-7"))).toEqual({ referral_code: "hotel-7" });
+    expect(loginPageAttribution(new URLSearchParams("next=%2F%2Fevil.example%2F%3Fref%3Dx"))).toBeNull();
+    expect(loginPageAttribution(new URLSearchParams("next=%2Fcreate"))).toBeNull();
+    expect(loginPageAttribution(new URLSearchParams(""))).toBeNull();
+  });
+
+  it("tells the public site's pages in a language apart", () => {
+    expect(["/en", "/ru/for/hotel"].every(isPublicSitePage)).toBe(true);
+    expect(["/", "/c/cafe", "/login", "/english"].some(isPublicSitePage)).toBe(false);
   });
 });

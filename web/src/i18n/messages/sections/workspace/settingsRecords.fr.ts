@@ -158,6 +158,7 @@ export const settingsRecordsFr: Translation<typeof settingsRecordsEn> = {
       outbound_message: "Message sortant",
       channel_message_receipt: "Accusé de réception",
       web_vital_sample: "Échantillons de vitesse des pages",
+      campaign_visit: "Visites du site depuis des campagnes",
       customer_search: "Recherche de clients",
       customer_segment: "Segment de clients",
       customer_settings: "Paramètres des clients",

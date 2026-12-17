@@ -10,6 +10,7 @@ import { adminActionsFr } from "./adminActions.fr";
 import { adminChurnFr } from "./adminChurn.fr";
 import { adminIncidentFr } from "./adminIncident.fr";
 import { adminMetricsFr } from "./adminMetrics.fr";
+import { adminOutreachFr } from "./adminOutreach.fr";
 import { adminReplyGuardFr } from "./adminReplyGuard.fr";
 import { adminReplySpeedFr } from "./adminReplySpeed.fr";
 import { adminSecurityFr } from "./adminSecurity.fr";
@@ -71,6 +72,7 @@ export const workspaceFr: Translation<typeof workspaceEn> = {
   adminSecurity: adminSecurityFr,
   adminActions: adminActionsFr,
   adminMetrics: adminMetricsFr,
+  adminOutreach: adminOutreachFr,
   adminChurn: adminChurnFr,
   adminStory: adminStoryFr,
   adminReplySpeed: adminReplySpeedFr,

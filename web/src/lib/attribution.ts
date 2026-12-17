@@ -7,7 +7,11 @@
  *
  * It holds the link's campaign (utm_*), its `ref` code and `src` tag, the
  * referring site (host only, never its path or query), the first page
- * (path only) and when; nothing that names a person. Every value is checked
+ * (path only) and when; nothing that names a person. Without the cookie
+ * (no consent), the link's own values still reach the sign-in: the proxy
+ * carries them from a public page to the sign-in page's address
+ * (`campaignSearch`), and the sign-in sends them along (`link_attribution`,
+ * `loginPageAttribution`), used only when no cookie is there. Every value is checked
  * against the API's rules here, so a strange link can never break a
  * sign-in: a value that does not fit is left out.
  */
@@ -72,6 +76,11 @@ export function isAttributionPage(pathname: string): boolean {
   return pathname === "/" || pathname.startsWith(HOSTED_CHAT_PREFIX) || PUBLIC_SITE_PAGE.test(pathname);
 }
 
+/** A page of the public site in a language ("/en", "/ru/for/hotel"); "/" only redirects there. */
+export function isPublicSitePage(pathname: string): boolean {
+  return PUBLIC_SITE_PAGE.test(pathname);
+}
+
 function cleanText(field: TextField, value: unknown): string | undefined {
   if (typeof value !== "string") {
     return undefined;
@@ -102,7 +111,7 @@ export function sanitizeAttribution(value: unknown): SignupAttribution | null {
 }
 
 /** The referring site's host, unless it is this site or not a web page. */
-function referrerHost(referrer: string | null, ownHost: string): string | undefined {
+export function referrerHost(referrer: string | null, ownHost: string): string | undefined {
   if (!referrer) {
     return undefined;
   }
@@ -120,15 +129,70 @@ function referrerHost(referrer: string | null, ownHost: string): string | undefi
 
 /** What a first visit to `url` tells, `referrer` being the Referer header. */
 export function attributionOfVisit(url: URL, referrer: string | null, nowMs: number): SignupAttribution {
-  const raw: Record<string, unknown> = {
-    referrer_host: referrerHost(referrer, url.hostname),
-    landing_path: url.pathname,
-    first_seen_at: Math.floor(nowMs) * 1000,
-  };
+  return (
+    sanitizeAttribution({
+      ...(linkAttribution(url.searchParams) ?? {}),
+      referrer_host: referrerHost(referrer, url.hostname),
+      landing_path: url.pathname,
+      first_seen_at: Math.floor(nowMs) * 1000,
+    }) ?? {}
+  );
+}
+
+/** The link's own campaign (utm_*, `ref`, `src`) in a query, checked; null without one. */
+export function linkAttribution(search: URLSearchParams): SignupAttribution | null {
+  const raw: Record<string, unknown> = {};
   for (const [parameter, field] of LINK_PARAMETERS) {
-    raw[field] = url.searchParams.get(parameter) ?? undefined;
+    raw[field] = search.get(parameter) ?? undefined;
   }
-  return sanitizeAttribution(raw) ?? {};
+  return sanitizeAttribution(raw);
+}
+
+/** Only the link's campaign fields of a value (what a sign-in may carry without the cookie). */
+export function sanitizeLinkAttribution(value: unknown): SignupAttribution | null {
+  const clean = sanitizeAttribution(value);
+  if (clean === null) {
+    return null;
+  }
+  const kept: SignupAttribution = {};
+  for (const [, field] of LINK_PARAMETERS) {
+    if (clean[field] !== undefined) {
+      kept[field] = clean[field];
+    }
+  }
+  return Object.keys(kept).length > 0 ? kept : null;
+}
+
+/**
+ * The query the sign-in page carries a campaign link's values in: the
+ * link's parameters as they came (`ref`, utm_*, `src`), checked; empty
+ * without any.
+ */
+export function campaignSearch(attribution: SignupAttribution | null): URLSearchParams {
+  const search = new URLSearchParams();
+  for (const [parameter, field] of LINK_PARAMETERS) {
+    const value = attribution?.[field];
+    if (typeof value === "string") {
+      search.set(parameter, value);
+    }
+  }
+  return search;
+}
+
+/**
+ * The campaign a sign-in page was opened with: its own query, else the
+ * query of the page it goes back to (`next`, a path of this site).
+ */
+export function loginPageAttribution(search: URLSearchParams): SignupAttribution | null {
+  const own = linkAttribution(search);
+  if (own !== null) {
+    return own;
+  }
+  const next = search.get("next");
+  if (!next?.startsWith("/") || next.startsWith("//")) {
+    return null;
+  }
+  return linkAttribution(new URL(next, "https://site.invalid").searchParams);
 }
 
 function toBase64Url(text: string): string {
