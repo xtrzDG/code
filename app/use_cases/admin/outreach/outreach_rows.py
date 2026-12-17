@@ -26,6 +26,11 @@ from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.schemas.typings.users.prefixed_id import UserId
 
 TOP_COUNTRIES: int = 3
+# The events that tell who signed up and which businesses they created.
+SIGNUP_EVENTS: tuple[ProductEventName, ...] = (
+    ProductEventName.SIGNED_UP,
+    ProductEventName.BUSINESS_CREATED,
+)
 
 
 def referral_summaries(

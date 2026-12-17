@@ -1,8 +1,8 @@
 """
 The growth analytics' part of the worker's periodic jobs: Web Vitals and
 the public site's campaign visits kept 90 days, missing product events
-derived from the stored records. `periodic_jobs.py` places them in the
-worker's list.
+derived from the stored records, the founder's daily outreach summary
+e-mail. `periodic_jobs.py` places them in the worker's list.
 """
 
 from dependency_injector.providers import Factory
@@ -13,6 +13,7 @@ from app.gateways.worker.periodic.growth_analytics import (
     purge_campaign_visits_job,
     purge_web_vitals_job,
     reconcile_product_events_job,
+    send_outreach_summary_job,
 )
 
 
@@ -31,5 +32,9 @@ def growth_analytics_job_specs(
         Factory(
             reconcile_product_events_job,
             operator=analytics.reconcile_product_events_operator,
+        ),
+        Factory(
+            send_outreach_summary_job,
+            operator=analytics.send_outreach_summary_operator,
         ),
     )

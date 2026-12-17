@@ -11,8 +11,9 @@ from app.containers.utilities import UtilitiesContainer
 
 class AnalyticsOperatorsContainer(containers.DeclarativeContainer):
     """
-    Operators of the growth analytics: the admin metrics, the outreach page
-    and the daily reconciliation read every business (platform-wide); the
+    Operators of the growth analytics: the admin metrics, the outreach page,
+    its daily summary e-mail and the daily reconciliation read every
+    business (platform-wide); the
     cabinet's telemetry, the campaign visits and their and the Web Vitals'
     purges touch only platform collections.
     """
@@ -41,4 +42,7 @@ class AnalyticsOperatorsContainer(containers.DeclarativeContainer):
     )
     purge_campaign_visits_operator = pipeline_operator(
         analytics_pipelines.purge_campaign_visits_pipeline, storage_scope
+    )
+    send_outreach_summary_operator = platform_pipeline_operator(
+        analytics_pipelines.send_outreach_summary_pipeline, storage_scope
     )

@@ -146,6 +146,7 @@ class UseCasesContainer(AccountingUseCasesContainer):
         repositories=CoreUseCasesContainer.repositories,
         billing_use_cases=BusinessUseCasesContainer.billing,
         registries=CoreUseCasesContainer.registries,
+        outreach_notices=CoreUseCasesContainer.accounts.outreach_notices,
     )
     demo: DemoUseCasesContainer = Container(  # type: ignore[assignment]
         DemoUseCasesContainer,

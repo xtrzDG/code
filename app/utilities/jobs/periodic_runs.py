@@ -4,10 +4,12 @@ Periods of periodic jobs and the rule that decides when a run may start.
 A periodic job runs once per period, shared by every worker: the date of a
 daily job, the ISO week of a weekly job, or the interval that contains now
 for any other job (aligned to the UNIX epoch, so every worker computes the
-same period). All in UTC.
+same period). All in UTC, except a daily job with a local start hour
+(`DailyJobStart`): its period is the local day whose start hour last
+passed, so it is due from that hour of the day on.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, time, timedelta
 
 from typed_time_provider import Microseconds
 
@@ -15,11 +17,13 @@ from app.contracts.jobs import PeriodicRunDecision
 from app.schemas.constants.jobs import PeriodicJobRunStatus
 from app.schemas.domain.jobs import PeriodicJobRunDocument
 from app.schemas.dto.job_queue import PeriodicRunStart
+from app.schemas.dto.jobs import DailyJobStart
 from app.schemas.typings.platform.constrained_integers import (
     JobAttemptCount,
     JobIntervalSeconds,
 )
 from app.schemas.typings.platform.constrained_strings import JobPeriodKey
+from app.utilities.scheduling.zoned_time import load_time_zone
 
 MICROSECONDS_PER_SECOND: int = 1_000_000
 DAY_SECONDS: int = 24 * 60 * 60
@@ -55,6 +59,33 @@ def compute_period_key(
         tz=UTC,
     )
     return JobPeriodKey(interval_start.strftime(INTERVAL_START_FORMAT))
+
+
+def daily_start_day(start: DailyJobStart, now: Microseconds) -> date:
+    """
+    The local day whose start hour last passed at `now`: from 08:00 on, the
+    day itself; before it, the day before.
+    """
+
+    local: datetime = datetime.fromtimestamp(
+        int(now) // MICROSECONDS_PER_SECOND, tz=load_time_zone(start.time_zone)
+    )
+    return (local.replace(tzinfo=None) - timedelta(hours=int(start.hour))).date()
+
+
+def daily_start_moment(start: DailyJobStart, day: date) -> Microseconds:
+    """The start hour of a local day, as a UTC moment."""
+
+    moment = datetime.combine(
+        day, time(int(start.hour)), tzinfo=load_time_zone(start.time_zone)
+    )
+    return Microseconds(int(moment.timestamp()) * MICROSECONDS_PER_SECOND)
+
+
+def daily_start_period_key(start: DailyJobStart, now: Microseconds) -> JobPeriodKey:
+    """The period of a daily job due from a local hour: that local day."""
+
+    return JobPeriodKey(daily_start_day(start, now).isoformat())
 
 
 def decide_periodic_run_start(start: PeriodicRunStart) -> PeriodicRunDecision:

@@ -557,6 +557,7 @@
     {"name": "purge_web_vitals", "access": "worker", "every_seconds": 86400, "lane": "default", "runs_in": "one worker"},
     {"name": "purge_campaign_visits", "access": "worker", "every_seconds": 86400, "lane": "default", "runs_in": "one worker"},
     {"name": "reconcile_product_events", "access": "worker", "every_seconds": 86400, "lane": "default", "runs_in": "one worker"},
+    {"name": "send_outreach_summary", "access": "worker", "every_seconds": 86400, "lane": "default", "runs_in": "one worker"},
     {"name": "notice_milestones", "access": "worker", "every_seconds": 600, "lane": "default", "runs_in": "one worker"},
     {"name": "send_activation_nudges", "access": "worker", "every_seconds": 3600, "lane": "default", "runs_in": "one worker"},
     {"name": "platform_alerts", "access": "worker", "every_seconds": 300, "lane": "default", "runs_in": "one worker"},

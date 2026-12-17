@@ -4,15 +4,19 @@ from app.contracts.analytics import OutreachNoticeFacilitatorContract
 from app.contracts.jobs import JobQueueFacilitatorContract
 from app.schemas.configurations.platform_alert_settings import PlatformAlertSettings
 from app.schemas.domain.users import UserDocument
-from app.schemas.dto.outreach_notices import PaymentNotice
+from app.schemas.dto.outreach_notices import OutreachDailySummary, PaymentNotice
 from app.schemas.exceptions.base_exception import ApplicationError
 from app.schemas.typings.monitoring.strings import PlatformAlertMessage
 from app.schemas.typings.platform.constrained_strings import CabinetBaseUrl
-from app.utilities.jobs.platform_team_alerts import queue_team_message
+from app.utilities.jobs.platform_team_alerts import (
+    queue_team_emails,
+    queue_team_message,
+)
 from app.utilities.outreach.outreach_notice_texts import (
     compose_payment_notice,
     compose_signup_notice,
 )
+from app.utilities.outreach.outreach_summary_texts import compose_daily_summary
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -26,7 +30,7 @@ class OutreachNoticeFacilitator(OutreachNoticeFacilitatorContract):
     episodes or cooldown (those belong to the platform alerts' checks).
     Without recipients nothing is queued. Never raises: a notice that
     could not be composed or queued is logged and the sign-up or payment
-    goes on.
+    goes on. The daily outreach summary goes to the e-mail recipients only.
     """
 
     def __init__(
@@ -52,6 +56,16 @@ class OutreachNoticeFacilitator(OutreachNoticeFacilitatorContract):
             logger.exception(
                 "The payment notice of %s was not queued.", notice.business_id
             )
+
+    def send_daily_summary(self, summary: OutreachDailySummary) -> None:
+        try:
+            queue_team_emails(
+                self._job_queue,
+                self._alert_settings,
+                compose_daily_summary(summary, self._cabinet_base_url),
+            )
+        except ApplicationError:
+            logger.exception("The daily outreach summary was not queued.")
 
     def _queue(self, message: PlatformAlertMessage) -> None:
         queue_team_message(self._job_queue, self._alert_settings, message)

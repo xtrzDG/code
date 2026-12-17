@@ -9,7 +9,6 @@ from app.contracts.repositories.business_repositories import BusinessRepoContrac
 from app.contracts.repositories.user_repositories import UserRepoContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.access import PlatformAdminPermission
-from app.schemas.constants.analytics import ProductEventName
 from app.schemas.domain.billing import InvoiceDocument
 from app.schemas.domain.product_events import ProductEventDocument
 from app.schemas.domain.users import UserDocument
@@ -22,6 +21,7 @@ from app.schemas.dto.platform_admins import PlatformAdminAccessRequest
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.use_cases.admin.outreach.outreach_rows import (
+    SIGNUP_EVENTS,
     business_names,
     created_businesses,
     newest_signups,
@@ -34,10 +34,6 @@ from app.use_cases.admin.outreach.outreach_rows import (
 DAY_SECONDS: int = 24 * 60 * 60
 LATEST_VISITS: DocumentQueryLimit = DocumentQueryLimit(50)
 LATEST_ROWS: DocumentQueryLimit = DocumentQueryLimit(100)
-SIGNUP_EVENTS: tuple[ProductEventName, ...] = (
-    ProductEventName.SIGNED_UP,
-    ProductEventName.BUSINESS_CREATED,
-)
 
 
 class GetAdminOutreachUseCase(UseCaseContract[AdminOutreachQuery, AdminOutreachView]):

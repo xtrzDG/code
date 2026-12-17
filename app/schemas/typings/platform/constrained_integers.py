@@ -125,6 +125,13 @@ class JobRetentionDays(BaseConstrainedTypedInt):
     le = 366
 
 
+class JobStartHour(BaseConstrainedTypedInt):
+    """The local hour (0-23) from which a daily job is due each day."""
+
+    ge = 0
+    le = 23
+
+
 class KeysetReadLimit(BaseConstrainedTypedInt):
     """
     How many items a repository reads for one keyset page: the page size

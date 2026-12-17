@@ -33,3 +33,6 @@ class AnalyticsPipelinesContainer(containers.DeclarativeContainer):
     purge_campaign_visits_pipeline = orchestrator_pipeline(
         analytics.purge_campaign_visits_orchestrator
     )
+    send_outreach_summary_pipeline = orchestrator_pipeline(
+        analytics.send_outreach_summary_orchestrator
+    )

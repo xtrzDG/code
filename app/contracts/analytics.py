@@ -8,7 +8,7 @@ from typing import Protocol
 from app.contracts.facilitator_contract import FacilitatorContract
 from app.schemas.domain.users import UserDocument
 from app.schemas.dto.analytics.product_event_drafts import ProductEventDraft
-from app.schemas.dto.outreach_notices import PaymentNotice
+from app.schemas.dto.outreach_notices import OutreachDailySummary, PaymentNotice
 
 
 class RecordProductEventFacilitatorContract(FacilitatorContract, Protocol):
@@ -26,7 +26,8 @@ class RecordProductEventFacilitatorContract(FacilitatorContract, Protocol):
 class OutreachNoticeFacilitatorContract(FacilitatorContract, Protocol):
     """
     The platform team's notice of each new sign-up and each paid payment
-    (to PLATFORM_ALERT_EMAILS and PLATFORM_ALERT_TELEGRAM_CHAT_IDS).
+    (to PLATFORM_ALERT_EMAILS and PLATFORM_ALERT_TELEGRAM_CHAT_IDS), and
+    the daily outreach summary (to PLATFORM_ALERT_EMAILS only).
     """
 
     def announce_signup(self, user: UserDocument) -> None:
@@ -40,5 +41,12 @@ class OutreachNoticeFacilitatorContract(FacilitatorContract, Protocol):
         """
         Queue the notice of a payment: the business, the amount and the
         provider's mode. Never raises: a notice must not fail a payment.
+        """
+        raise NotImplementedError
+
+    def send_daily_summary(self, summary: OutreachDailySummary) -> None:
+        """
+        Queue the day's outreach summary e-mail to each address of
+        PLATFORM_ALERT_EMAILS (none: nothing is queued). Never raises.
         """
         raise NotImplementedError

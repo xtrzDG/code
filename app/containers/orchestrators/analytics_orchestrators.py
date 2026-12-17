@@ -31,3 +31,6 @@ class AnalyticsOrchestratorsContainer(containers.DeclarativeContainer):
     purge_campaign_visits_orchestrator = use_case_orchestrator(
         analytics_use_cases.purge_campaign_visits_use_case
     )
+    send_outreach_summary_orchestrator = use_case_orchestrator(
+        analytics_use_cases.send_outreach_summary_use_case
+    )

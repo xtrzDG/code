@@ -35,6 +35,9 @@ PLATFORM_WIDE_OPERATORS: dict[str, str] = {
         "platform admin's outreach page: visits, sign-ups, every business's payments"
     ),
     "analytics.reconcile_product_events_operator": "daily job over every business",
+    "analytics.send_outreach_summary_operator": (
+        "daily outreach summary e-mail: every business's sign-ups and payments"
+    ),
     "billing.process_payment_webhook_operator": "payment webhook: order first",
     "billing.end_trials_operator": "periodic job over every business",
     "billing.dunning_operator": "periodic job: retries over every business",
