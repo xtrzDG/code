@@ -35,7 +35,9 @@ class SendOutreachSummaryUseCase(UseCaseContract[JobTick, JobReport]):
     The `send_outreach_summary` job, once a day from 08:00 in New York: the
     founder's outreach of the 24 hours up to that 08:00 (the campaign visits
     per `ref` code, the owners who signed up, the invoices paid, Stripe's
-    mode now) as one e-mail to PLATFORM_ALERT_EMAILS. The period comes from
+    mode now) as one e-mail to each address of PLATFORM_ALERT_EMAILS; the
+    run reports how many e-mails were queued (0 without addresses). The
+    actual sending is the `send_platform_alert` job's. The period comes from
     the run's time, so a run that is late or retried covers the same day.
     Reads the same records as the outreach page, one indexed read each.
     """
@@ -74,7 +76,7 @@ class SendOutreachSummaryUseCase(UseCaseContract[JobTick, JobReport]):
         wanted: set[BusinessId] = {invoice.business_id for invoice in paid}
         wanted.update(b for user in signed_up for b in created.get(user.id, []))
         names = business_names(self._businesses.get_many(sorted(wanted, key=str)))
-        self._outreach_notices.send_daily_summary(
+        queued: ProcessedItemCount = self._outreach_notices.send_daily_summary(
             OutreachDailySummary(
                 time_zone=OUTREACH_SUMMARY_START.time_zone,
                 window_start=start,
@@ -90,4 +92,4 @@ class SendOutreachSummaryUseCase(UseCaseContract[JobTick, JobReport]):
                 ],
             )
         )
-        return JobReport(processed_count=ProcessedItemCount(1))
+        return JobReport(processed_count=queued)

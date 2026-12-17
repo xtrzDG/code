@@ -9,6 +9,7 @@ PLATFORM_ALERT_EMAILS addresses only, never to the Telegram chats.
 import json
 from datetime import UTC, date, datetime
 
+import pytest
 from typed_time_provider import Microseconds
 
 from app.facilitators.outreach.outreach_notice_facilitator import (
@@ -172,7 +173,10 @@ def test_an_empty_day_still_says_so() -> None:
     assert "Страница:" not in text
 
 
-def test_the_summary_goes_to_the_alert_emails_only() -> None:
+def test_the_summary_goes_to_the_alert_emails_only(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
     queue = RecordingJobQueue()
     settings = PlatformAlertSettings(
         telegram_chat_ids=[AlertChatId("-1001234567890")],
@@ -182,8 +186,13 @@ def test_the_summary_goes_to_the_alert_emails_only() -> None:
         ],
     )
 
-    OutreachNoticeFacilitator(queue, settings, None).send_daily_summary(summary())
+    queued = OutreachNoticeFacilitator(queue, settings, None).send_daily_summary(
+        summary()
+    )
 
+    assert int(queued) == 2
+    assert "queued for 2 of 2 e-mail recipients" in caplog.text
+    assert "@" not in caplog.text
     deliveries = [json.loads(str(job.payload)) for job in queue.jobs]
     assert [(d["channel"], d["address"]) for d in deliveries] == [
         ("email", "website@getassistantworkshop.com"),
@@ -193,13 +202,19 @@ def test_the_summary_goes_to_the_alert_emails_only() -> None:
     assert all(d["text"].startswith("Assistant Workshop: сводка") for d in deliveries)
 
 
-def test_without_alert_emails_nothing_is_queued() -> None:
+def test_without_alert_emails_nothing_is_queued_and_the_log_says_so(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     queue = RecordingJobQueue()
     settings = PlatformAlertSettings(telegram_chat_ids=[AlertChatId("-100123")])
 
-    OutreachNoticeFacilitator(queue, settings, None).send_daily_summary(summary())
+    queued = OutreachNoticeFacilitator(queue, settings, None).send_daily_summary(
+        summary()
+    )
 
+    assert int(queued) == 0
     assert queue.jobs == []
+    assert "not sent: PLATFORM_ALERT_EMAILS is empty" in caplog.text
 
 
 def test_a_day_is_a_local_new_york_day() -> None:

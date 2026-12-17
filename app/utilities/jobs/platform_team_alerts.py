@@ -15,6 +15,7 @@ from app.schemas.dto.platform_alerts import PlatformAlertDelivery
 from app.schemas.exceptions.base_exception import ApplicationError
 from app.schemas.typings.handoffs.strings import ManagerContactAddress
 from app.schemas.typings.monitoring.strings import PlatformAlertMessage
+from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
 from app.schemas.typings.platform.constrained_strings import JobName, JobSerialKey
 from app.schemas.typings.platform.strings import JobPayloadJson
 from app.utilities.jobs.platform_alert_lane import platform_alert_lane
@@ -43,10 +44,13 @@ def queue_team_emails(
     job_queue: JobQueueFacilitatorContract,
     alert_settings: PlatformAlertSettings,
     message: PlatformAlertMessage,
-) -> None:
-    """Queue the message for the team's e-mail recipients only (never raises)."""
+) -> ProcessedItemCount:
+    """
+    Queue the message for the team's e-mail recipients only (never raises);
+    how many were queued (0 without PLATFORM_ALERT_EMAILS).
+    """
 
-    queue_to_recipients(
+    return queue_to_recipients(
         job_queue,
         [(ManagerContactChannel.EMAIL, str(email)) for email in alert_settings.emails],
         message,
@@ -57,7 +61,10 @@ def queue_to_recipients(
     job_queue: JobQueueFacilitatorContract,
     recipients: list[tuple[ManagerContactChannel, str]],
     message: PlatformAlertMessage,
-) -> None:
+) -> ProcessedItemCount:
+    """Queue the message for each recipient; how many were queued."""
+
+    queued: int = 0
     for channel, address in recipients:
         try:
             job_queue.enqueue(
@@ -75,6 +82,10 @@ def queue_to_recipients(
             )
         except ApplicationError:
             logger.exception("A team message by %s was not queued.", channel.value)
+        else:
+            queued += 1
+
+    return ProcessedItemCount(queued)
 
 
 def team_recipients(

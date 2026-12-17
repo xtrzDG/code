@@ -7,6 +7,7 @@ from app.schemas.domain.users import UserDocument
 from app.schemas.dto.outreach_notices import OutreachDailySummary, PaymentNotice
 from app.schemas.exceptions.base_exception import ApplicationError
 from app.schemas.typings.monitoring.strings import PlatformAlertMessage
+from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
 from app.schemas.typings.platform.constrained_strings import CabinetBaseUrl
 from app.utilities.jobs.platform_team_alerts import (
     queue_team_emails,
@@ -57,15 +58,32 @@ class OutreachNoticeFacilitator(OutreachNoticeFacilitatorContract):
                 "The payment notice of %s was not queued.", notice.business_id
             )
 
-    def send_daily_summary(self, summary: OutreachDailySummary) -> None:
+    def send_daily_summary(self, summary: OutreachDailySummary) -> ProcessedItemCount:
+        recipients: int = len(self._alert_settings.emails)
+        if recipients == 0:
+            logger.warning(
+                "The daily outreach summary was not sent: PLATFORM_ALERT_EMAILS"
+                " is empty."
+            )
+            return ProcessedItemCount(0)
+
         try:
-            queue_team_emails(
+            queued = queue_team_emails(
                 self._job_queue,
                 self._alert_settings,
                 compose_daily_summary(summary, self._cabinet_base_url),
             )
         except ApplicationError:
             logger.exception("The daily outreach summary was not queued.")
+            return ProcessedItemCount(0)
+
+        logger.info(
+            "The daily outreach summary was queued for %d of %d e-mail"
+            " recipients (send_platform_alert).",
+            int(queued),
+            recipients,
+        )
+        return queued
 
     def _queue(self, message: PlatformAlertMessage) -> None:
         queue_team_message(self._job_queue, self._alert_settings, message)

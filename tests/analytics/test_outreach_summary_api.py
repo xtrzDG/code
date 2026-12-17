@@ -95,3 +95,22 @@ def test_the_founder_gets_the_days_outreach_by_email() -> None:
     assert "Оплаты: 0" in text
     for private in ("sk_test", "SummarySecretValue", "Mozilla", "mail.google.com"):
         assert private not in text
+
+
+def test_without_alert_emails_the_run_reports_nothing_sent() -> None:
+    workshop = start_workshop(E2E_ENVIRONMENT)
+    with workshop.client:
+        assert workshop.client.post(VISITS, json=VISIT).status_code == 202
+        operator = (
+            workshop.container.operators.analytics.send_outreach_summary_operator()
+        )
+
+        report = operator.operate(
+            JobTick(
+                job_name=SEND_OUTREACH_SUMMARY_JOB,
+                scheduled_at=next_summary_time(workshop),
+            )
+        )
+
+        assert queued_summaries(workshop) == []
+    assert int(report.processed_count) == 0

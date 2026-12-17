@@ -9,6 +9,7 @@ from app.contracts.facilitator_contract import FacilitatorContract
 from app.schemas.domain.users import UserDocument
 from app.schemas.dto.analytics.product_event_drafts import ProductEventDraft
 from app.schemas.dto.outreach_notices import OutreachDailySummary, PaymentNotice
+from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
 
 
 class RecordProductEventFacilitatorContract(FacilitatorContract, Protocol):
@@ -44,9 +45,10 @@ class OutreachNoticeFacilitatorContract(FacilitatorContract, Protocol):
         """
         raise NotImplementedError
 
-    def send_daily_summary(self, summary: OutreachDailySummary) -> None:
+    def send_daily_summary(self, summary: OutreachDailySummary) -> ProcessedItemCount:
         """
         Queue the day's outreach summary e-mail to each address of
-        PLATFORM_ALERT_EMAILS (none: nothing is queued). Never raises.
+        PLATFORM_ALERT_EMAILS and log how many (none: nothing is queued and
+        a warning says so); how many were queued. Never raises.
         """
         raise NotImplementedError

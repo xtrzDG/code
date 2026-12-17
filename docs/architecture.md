@@ -2150,7 +2150,11 @@ Flitt) отключение проверено на фейках; в прода�
   `PLATFORM_ALERT_EMAILS` (в Telegram не уходит) через `send_platform_alert`;
   тема «Assistant Workshop: сводка за <дата>» (дата конца периода, ISO),
   текст на русском (`outreach_summary_texts.py`). Без User-Agent, стран,
-  адресов и ключей.
+  адресов и ключей. Задача сообщает, сколько писем поставлено в очередь
+  («processed N items», 0 без адресов), и пишет в лог «queued for N of M
+  e-mail recipients» или предупреждение «PLATFORM_ALERT_EMAILS is empty»;
+  каждая отправленная `send_platform_alert` пишет «went out by email to
+  w***e@domain» (адрес замаскирован).
 
 ## Счета для бухгалтера: номера, НДС, PDF
 
