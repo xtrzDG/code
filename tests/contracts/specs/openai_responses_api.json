@@ -1449,6 +1449,100 @@
    ],
    "type": "object"
   },
+  "ConfigurationToolDefinition": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/FunctionToolParam"
+    },
+    {
+     "$ref": "#/$defs/FileSearchTool"
+    },
+    {
+     "$ref": "#/$defs/ComputerTool"
+    },
+    {
+     "$ref": "#/$defs/ComputerUsePreviewTool"
+    },
+    {
+     "$ref": "#/$defs/WebSearchTool"
+    },
+    {
+     "$ref": "#/$defs/MCPTool"
+    },
+    {
+     "$ref": "#/$defs/CodeInterpreterTool"
+    },
+    {
+     "$ref": "#/$defs/ClockToolParam"
+    },
+    {
+     "$ref": "#/$defs/ProgrammaticToolCallingParam"
+    },
+    {
+     "$ref": "#/$defs/ImageGenTool"
+    },
+    {
+     "$ref": "#/$defs/FunctionShellToolParam"
+    },
+    {
+     "$ref": "#/$defs/CustomToolParam"
+    },
+    {
+     "$ref": "#/$defs/NamespaceToolParam"
+    },
+    {
+     "$ref": "#/$defs/ToolSearchToolParam"
+    },
+    {
+     "$ref": "#/$defs/WebSearchPreviewTool"
+    },
+    {
+     "$ref": "#/$defs/ApplyPatchToolParam"
+    },
+    {
+     "$ref": "#/$defs/ResponseVideoReadTool"
+    }
+   ]
+  },
+  "ConfigurationToolEntry": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ToolDefinitionEntryParam"
+    },
+    {
+     "$ref": "#/$defs/ToolReferenceEntryParam"
+    }
+   ]
+  },
+  "ConfigurationToolRef": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/FunctionToolRefParam"
+    },
+    {
+     "$ref": "#/$defs/CustomToolRefParam"
+    },
+    {
+     "$ref": "#/$defs/NamespaceToolRefParam"
+    },
+    {
+     "$ref": "#/$defs/McpToolRefParam"
+    },
+    {
+     "$ref": "#/$defs/HostedToolRefParam"
+    }
+   ]
+  },
+  "ConfigurationToolUpdate": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ReplaceToolUpdateParam"
+    },
+    {
+     "$ref": "#/$defs/IncrementalToolUpdateParam"
+    }
+   ]
+  },
   "ContainerAutoParam": {
    "properties": {
     "file_ids": {
@@ -2121,6 +2215,29 @@
      ]
     },
     "name": {
+     "type": "string"
+    },
+    "type": {
+     "const": "custom",
+     "default": "custom",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "name"
+   ],
+   "type": "object"
+  },
+  "CustomToolRefParam": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "namespace": {
+     "minLength": 1,
      "type": "string"
     },
     "type": {
@@ -3457,6 +3574,29 @@
    ],
    "type": "object"
   },
+  "FunctionToolRefParam": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "namespace": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "type": {
+     "const": "function",
+     "default": "function",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "name"
+   ],
+   "type": "object"
+  },
   "GrammarSyntax1": {
    "enum": [
     "lark",
@@ -3482,6 +3622,34 @@
     "type",
     "code",
     "message"
+   ],
+   "type": "object"
+  },
+  "HostedToolRefParam": {
+   "additionalProperties": false,
+   "properties": {
+    "type": {
+     "enum": [
+      "code_interpreter",
+      "programmatic_tool_calling",
+      "clock",
+      "tool_search",
+      "file_search",
+      "web_search",
+      "web_search_preview",
+      "web_search_preview_2025_03_11",
+      "web_search_2025_08_26",
+      "image_generation",
+      "computer",
+      "computer_use_preview",
+      "shell",
+      "apply_patch"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "type"
    ],
    "type": "object"
   },
@@ -4005,6 +4173,25 @@
     "message.output_text.logprobs"
    ],
    "type": "string"
+  },
+  "IncrementalToolUpdateParam": {
+   "additionalProperties": false,
+   "properties": {
+    "add": {
+     "items": {
+      "$ref": "#/$defs/ConfigurationToolEntry"
+     },
+     "type": "array"
+    },
+    "remove": {
+     "items": {
+      "$ref": "#/$defs/ConfigurationToolRef"
+     },
+     "type": "array"
+    }
+   },
+   "required": [],
+   "type": "object"
   },
   "InlineSkillParam": {
    "properties": {
@@ -5281,6 +5468,30 @@
    "required": [],
    "type": "object"
   },
+  "McpToolRefParam": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "server_label": {
+     "maxLength": 128,
+     "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+     "type": "string"
+    },
+    "type": {
+     "const": "mcp",
+     "default": "mcp",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "server_label"
+   ],
+   "type": "object"
+  },
   "MessagePhase": {
    "enum": [
     "commentary",
@@ -5818,6 +6029,25 @@
    ],
    "type": "object"
   },
+  "NamespaceToolRefParam": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "type": {
+     "const": "namespace",
+     "default": "namespace",
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "name"
+   ],
+   "type": "object"
+  },
   "OutputItem": {
    "anyOf": [
     {
@@ -5921,6 +6151,9 @@
     },
     {
      "$ref": "#/$defs/VideoReadCallOutput"
+    },
+    {
+     "$ref": "#/$defs/ResponseConfigurationUpdate"
     }
    ]
   },
@@ -6722,6 +6955,21 @@
    ],
    "type": "object"
   },
+  "ReplaceToolUpdateParam": {
+   "additionalProperties": false,
+   "properties": {
+    "replace": {
+     "items": {
+      "$ref": "#/$defs/ConfigurationToolEntry"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "replace"
+   ],
+   "type": "object"
+  },
   "ReplayTool": {
    "anyOf": [
     {
@@ -7039,6 +7287,55 @@
     }
    ]
   },
+  "ResponseConfigurationUpdate": {
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "reasoning": {
+     "properties": {
+      "effort": {
+       "$ref": "#/$defs/ReasoningEffort"
+      },
+      "experimental": {
+       "$ref": "#/$defs/ExperimentalReasoning"
+      }
+     },
+     "type": "object"
+    },
+    "text": {
+     "properties": {
+      "format": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/ResponseFormatText"
+        },
+        {
+         "$ref": "#/$defs/TextResponseFormatJsonSchema"
+        }
+       ]
+      }
+     },
+     "required": [
+      "format"
+     ],
+     "type": "object"
+    },
+    "tools": {
+     "$ref": "#/$defs/ConfigurationToolUpdate"
+    },
+    "type": {
+     "const": "configuration_update",
+     "default": "configuration_update",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "type"
+   ],
+   "type": "object"
+  },
   "ResponseConfigurationUpdateItemParam": {
    "properties": {
     "id": {
@@ -7079,6 +7376,9 @@
       "format"
      ],
      "type": "object"
+    },
+    "tools": {
+     "$ref": "#/$defs/ConfigurationToolUpdate"
     },
     "type": {
      "const": "configuration_update",
@@ -7993,6 +8293,30 @@
    },
    "required": [
     "type"
+   ],
+   "type": "object"
+  },
+  "ToolDefinitionEntryParam": {
+   "additionalProperties": false,
+   "properties": {
+    "definition": {
+     "$ref": "#/$defs/ConfigurationToolDefinition"
+    }
+   },
+   "required": [
+    "definition"
+   ],
+   "type": "object"
+  },
+  "ToolReferenceEntryParam": {
+   "additionalProperties": false,
+   "properties": {
+    "reference": {
+     "$ref": "#/$defs/ConfigurationToolRef"
+    }
+   },
+   "required": [
+    "reference"
    ],
    "type": "object"
   },
