@@ -127,11 +127,11 @@ describe("a campaign link's values on the way to sign in", () => {
   it("follow a visitor without a session to the sign-in page", async () => {
     const created = await proxy(page("/create", { referer: `${SITE}/en?ref=hotel-7&utm_campaign=december` }));
     expect(created.status).toBe(307);
-    expect(created.headers.get("location")).toBe(`${SITE}/login?next=%2Fcreate&utm_campaign=december&ref=hotel-7`);
+    expect(created.headers.get("location")).toBe(`/login?next=%2Fcreate&utm_campaign=december&ref=hotel-7`);
 
     const signIn = await proxy(page("/login", { referer: `${SITE}/ru?ref=hotel-7` }));
     expect(signIn.status).toBe(307);
-    expect(signIn.headers.get("location")).toBe(`${SITE}/login?ref=hotel-7`);
+    expect(signIn.headers.get("location")).toBe(`/login?ref=hotel-7`);
 
     const carried = await proxy(page("/login?ref=hotel-7", { referer: `${SITE}/ru?ref=hotel-7` }));
     expect(carried.status).toBe(200);

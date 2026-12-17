@@ -36,6 +36,7 @@
  */
 
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { redirectTo } from "@/server/relativeRedirect";
 
 import { LOCALE_COOKIE, matchLocale, negotiateLocale, resolveLocale, DEFAULT_LOCALE } from "@/i18n/config";
 import { isMetaSignInPage } from "@/lib/metaSignInPages";
@@ -101,7 +102,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   // POSTs (Server Actions send Next-Action), so answer 303: the browser
   // repeats the visit as a GET, which does carry the cookie.
   if (request.method === "POST" && !request.headers.has("next-action")) {
-    return NextResponse.redirect(new URL(`${pathname}${search}`, request.url), 303);
+    return redirectTo(`${pathname}${search}`, 303);
   }
 
   const hostedChat = hostedChatAddress(pathname);
@@ -111,17 +112,17 @@ async function route(request: NextRequest): Promise<NextResponse> {
 
   if (!token && isProtectedPath(pathname)) {
     const login = new URL(loginPath({ next: `${pathname}${search}` }), request.url);
-    return NextResponse.redirect(withLinkCampaign(login, navigationCampaign(request)));
+    return redirectTo(withLinkCampaign(login, navigationCampaign(request)));
   }
   if (!token && pathname === LOGIN_PATH && request.method === "GET") {
     // "Sign in" on a page opened by a campaign link: the link's values come along.
     const campaign = navigationCampaign(request);
     if ([...campaign.keys()].some((name) => !searchParams.has(name))) {
-      return NextResponse.redirect(withLinkCampaign(new URL(request.url), campaign));
+      return redirectTo(withLinkCampaign(new URL(request.url), campaign));
     }
   }
   if (token && pathname === LOGIN_PATH && !searchParams.has("reason")) {
-    return NextResponse.redirect(new URL(safeNextPath(searchParams.get("next"), HOME_PATH), request.url));
+    return redirectTo(safeNextPath(searchParams.get("next"), HOME_PATH));
   }
   const readerLocale = resolveLocale({
     cookieValue: request.cookies.get(LOCALE_COOKIE)?.value,
@@ -129,7 +130,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   });
   const localized = localizedRedirectPath(pathname, readerLocale);
   if (localized !== null) {
-    return NextResponse.redirect(new URL(`${localized}${search}`, request.url));
+    return redirectTo(`${localized}${search}`);
   }
 
   const requestHeaders = forwardedRequestHeaders(request);

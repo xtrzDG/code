@@ -8,6 +8,7 @@
  */
 
 import { NextResponse, type NextRequest } from "next/server";
+import { redirectTo } from "./relativeRedirect";
 
 import { isPreviewRequest } from "@/lib/hostedChat/preview";
 
@@ -39,7 +40,7 @@ export async function routeHostedChat(request: NextRequest, address: string): Pr
   const lookup = await lookUpHostedChat(address, request.headers);
   if (lookup.kind === "found" && lookup.view.slug && lookup.view.slug !== address) {
     // Printed QR codes keep the old address: it leads to the current one.
-    const response = NextResponse.redirect(new URL(hostedChatPath(lookup.view.slug, search), request.url), 308);
+    const response = redirectTo(hostedChatPath(lookup.view.slug, search), 308);
     response.headers.set(ROBOTS_HEADER, NOINDEX);
     return response;
   }

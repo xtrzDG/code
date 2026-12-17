@@ -23,7 +23,7 @@ describe("GET /api/auth/expired", () => {
     const response = await GET(request("aw_session=valid-token"));
 
     expect(response.headers.get("set-cookie")).toBeNull();
-    expect(response.headers.get("location")).toBe("https://cabinet.example/b/biz_1/bookings");
+    expect(response.headers.get("location")).toBe("/b/biz_1/bookings");
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/v1\/me$/);
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer valid-token");
@@ -49,7 +49,7 @@ describe("GET /api/auth/expired", () => {
 
     expect(response.headers.get("set-cookie")).toMatch(/aw_session=;.*Max-Age=0/i);
     expect(response.headers.get("location")).toBe(
-      "https://cabinet.example/login?next=%2Fb%2Fbiz_1%2Fbookings&reason=expired",
+      "/login?next=%2Fb%2Fbiz_1%2Fbookings&reason=expired",
     );
   });
 

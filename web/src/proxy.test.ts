@@ -16,7 +16,7 @@ describe("proxy", () => {
     const response = await proxy(request);
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(RETURN_URL);
+    expect(response.headers.get("location")).toBe("/b/biz_1/billing?checkout=return");
   });
 
   it("leaves Server Action POSTs alone", async () => {
@@ -36,7 +36,7 @@ describe("proxy", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(
-      "https://app.example.com/login?next=%2Fb%2Fbiz_1%2Fbilling%3Fcheckout%3Dreturn",
+      "/login?next=%2Fb%2Fbiz_1%2Fbilling%3Fcheckout%3Dreturn",
     );
   });
 
@@ -44,7 +44,7 @@ describe("proxy", () => {
     const response = await proxy(new NextRequest("https://app.example.com/n/AQID_token-text"));
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://app.example.com/login?next=%2Fn%2FAQID_token-text");
+    expect(response.headers.get("location")).toBe("/login?next=%2Fn%2FAQID_token-text");
   });
 });
 
@@ -55,7 +55,7 @@ describe("proxy on the public site", () => {
     );
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://app.example.com/it/privacy?from=footer");
+    expect(response.headers.get("location")).toBe("/it/privacy?from=footer");
   });
 
   it("prefers the language cookie for that redirect", async () => {
@@ -63,7 +63,7 @@ describe("proxy on the public site", () => {
       new NextRequest("https://app.example.com/terms", { headers: { cookie: "aw_locale=it", "accept-language": "en" } }),
     );
 
-    expect(response.headers.get("location")).toBe("https://app.example.com/it/terms");
+    expect(response.headers.get("location")).toBe("/it/terms");
   });
 
   it("renders a public page in its own language and starts a new visitor's cabinet in it", async () => {
@@ -108,7 +108,7 @@ describe("proxy on the public site", () => {
   ])("picks the browser's language among the five for a legal page without one (%s)", async (acceptLanguage, location) => {
     const response = await proxy(new NextRequest("https://app.example.com/privacy", { headers: { "accept-language": acceptLanguage } }));
 
-    expect(response.headers.get("location")).toBe(`https://app.example.com${location}`);
+    expect(response.headers.get("location")).toBe(location);
   });
 
   it("lets the language chosen in the switcher win over the browser's", async () => {
@@ -116,7 +116,7 @@ describe("proxy on the public site", () => {
       new NextRequest("https://app.example.com/cookies", { headers: { cookie: "aw_locale=fr", "accept-language": "ru,en;q=0.5" } }),
     );
 
-    expect(response.headers.get("location")).toBe("https://app.example.com/fr/cookies");
+    expect(response.headers.get("location")).toBe("/fr/cookies");
   });
 });
 
@@ -141,7 +141,7 @@ describe("proxy on the hosted chat page", () => {
     const response = await proxy(new NextRequest("https://app.example.com/c/business_1?src=table"));
 
     expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe("https://app.example.com/c/cafe-batumi?src=table");
+    expect(response.headers.get("location")).toBe("/c/cafe-batumi?src=table");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 
@@ -214,7 +214,7 @@ describe("proxy and the session cookie in production", () => {
 
     // No session: sign in first.
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe("https://app.example.com/login");
+    expect(response.headers.get("location")).toBe("/login");
     expect(response.cookies.get("aw_session")).toMatchObject({ value: "", maxAge: 0 });
     expect(response.cookies.get("__Host-aw_session")).toBeUndefined();
   });
@@ -233,7 +233,7 @@ describe("proxy and the session cookie in production", () => {
     expect(real.status).toBe(307);
     // On this machine over plain HTTP it is (the e2e suite): a signed-in user leaves the sign-in page.
     expect(local.status).toBe(307);
-    expect(local.headers.get("location")).toBe("http://localhost:3010/businesses");
+    expect(local.headers.get("location")).toBe("/businesses");
   });
 });
 
