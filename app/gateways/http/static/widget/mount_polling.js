@@ -52,6 +52,7 @@
       }
       var raw = storageGet(conversationStorageOrNull(), storagePrefix + "history");
       if (raw !== state.storedHistory) {
+        canIdentifyOpening = false;
         var unsaved = state.history.filter(function (item) {
           return item.failed;
         });
@@ -190,7 +191,32 @@
       }
     }
 
+    function rememberOpeningReply(message, id) {
+      if (!openingReply) {
+        if (!canIdentifyOpening) {
+          return;
+        }
+        canIdentifyOpening = false;
+        if (!message || message.author !== "assistant" || typeof id !== "string" || !id ||
+            state.history.some(function (item) {
+              return item.role === "staff" || (item.role === "assistant" && item.id !== id);
+            })) {
+          return;
+        }
+        openingReply = { id: id, language: null };
+      }
+      // A stored poll can supply the language missing from an older stream.
+      if (message && id === openingReply.id) {
+        openingReply.language = message.author === "assistant" && typeof message.text === "string" &&
+          typeof message.language === "string" ? message.language : null;
+      }
+    }
+
     function receiveMessages(page) {
+      if (page.items.length) {
+        var first = page.items[0];
+        rememberOpeningReply(first, first && first.id);
+      }
       var known = {};
       state.history.forEach(function (item) {
         if (item.id) {

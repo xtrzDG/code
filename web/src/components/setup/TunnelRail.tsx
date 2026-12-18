@@ -5,7 +5,8 @@
  * they go deeper. A station they may jump to (one already reached, or done)
  * is a button; the current one is marked `aria-current="step"`, with the
  * step's name right under its dot (aligned to the rail's end for the first
- * and the last). On phones the line stays and "3 / 8" stands beside it.
+ * and the last). When eight touch targets cannot fit on a line, numbered
+ * stations wrap into a grid with the current step count above them.
  */
 
 import { IconCheck } from "@/components/icons";
@@ -42,35 +43,36 @@ export function TunnelRail({ place, states, canOpen, onOpen }: TunnelRailProps) 
   const last = TUNNEL_STEPS.length - 1;
 
   return (
-    <nav aria-label={t("tunnel.railLabel")} className="min-w-0 flex-1 sm:pb-4">
-      <div className="flex items-center gap-3">
-        <span className="shrink-0 text-xs font-medium text-ink-muted tabular-nums sm:hidden">
+    <nav aria-label={t("tunnel.railLabel")} className="@container/rail min-w-0 flex-1">
+      <div className="@min-[22rem]/rail:pb-4">
+        <span className="block text-center text-xs font-medium text-ink-muted tabular-nums @min-[22rem]/rail:hidden">
           {Math.min(current + 1, TUNNEL_STEPS.length)} / {TUNNEL_STEPS.length}
         </span>
-        <ol className="relative flex flex-1 items-center justify-between">
-          <span aria-hidden className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-line" />
+        <ol className="relative grid grid-cols-2 justify-items-center @min-[11rem]/rail:grid-cols-4 @min-[22rem]/rail:flex @min-[22rem]/rail:items-center @min-[22rem]/rail:justify-between">
+          <span aria-hidden className="absolute inset-x-5.5 top-1/2 hidden @min-[22rem]/rail:block h-px -translate-y-1/2 bg-line" />
           <span
             aria-hidden
             className={cn(
-              "tunnel-rail-fill absolute inset-x-1 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-gradient-to-r from-accent-solid via-tone-sand to-accent-solid",
+              "tunnel-rail-fill absolute inset-x-5.5 top-1/2 hidden @min-[22rem]/rail:block h-0.5 -translate-y-1/2 rounded-full bg-gradient-to-r from-accent-solid via-tone-sand to-accent-solid",
               RAIL_FILLS[Math.min(current, last)],
             )}
           />
           {TUNNEL_STEPS.map((step, index) => {
             const isCurrent = index === current;
             const state = isCurrent ? "current" : states[step];
-            const label = `${t(`tunnel.steps.${step}`)} (${t(`tunnel.stepState.${state}`)})`;
+            const label = `${index + 1}. ${t(`tunnel.steps.${step}`)} (${t(`tunnel.stepState.${state}`)})`;
             const dot = (
               <span
                 className={cn(
-                  "relative flex size-3 items-center justify-center rounded-full border transition-all duration-(--motion-slow) sm:size-5",
-                  isCurrent && "size-4 border-accent bg-accent-solid shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent-solid)_25%,transparent)] sm:size-6",
+                  "relative flex size-6 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-all duration-(--motion-slow) group-hover:scale-110 @min-[22rem]/rail:size-5",
+                  isCurrent && "border-accent bg-accent-solid text-on-accent shadow-[0_0_0_4px_color-mix(in_oklab,var(--accent-solid)_25%,transparent)] @min-[22rem]/rail:size-6",
                   !isCurrent && state === "done" && "border-accent-solid bg-accent-solid text-on-accent",
                   !isCurrent && state === "skipped" && "border-dashed border-line-strong bg-surface",
                   !isCurrent && state === "todo" && "border-line-strong bg-surface",
                 )}
               >
-                {!isCurrent && state === "done" ? <IconCheck className="hidden size-3 sm:block" aria-hidden /> : null}
+                <span className="@min-[22rem]/rail:hidden" aria-hidden>{index + 1}</span>
+                {!isCurrent && state === "done" ? <IconCheck className="hidden size-3 @min-[22rem]/rail:block" aria-hidden /> : null}
               </span>
             );
             return (
@@ -81,7 +83,7 @@ export function TunnelRail({ place, states, canOpen, onOpen }: TunnelRailProps) 
                     onClick={() => onOpen(step)}
                     aria-label={label}
                     title={t(`tunnel.steps.${step}`)}
-                    className="flex size-7 cursor-pointer items-center justify-center rounded-full transition-transform hover:scale-110 sm:size-8"
+                    className="group flex size-11 cursor-pointer items-center justify-center rounded-full"
                   >
                     {dot}
                   </button>
@@ -91,7 +93,7 @@ export function TunnelRail({ place, states, canOpen, onOpen }: TunnelRailProps) 
                     aria-label={label}
                     aria-current={isCurrent ? "step" : undefined}
                     title={t(`tunnel.steps.${step}`)}
-                    className="flex size-7 items-center justify-center sm:size-8"
+                    className="flex size-11 items-center justify-center"
                   >
                     {dot}
                   </span>
@@ -113,7 +115,7 @@ function StepLabel({ text, edge }: { text: string; edge: "start" | "end" | null 
       aria-hidden
       data-rail-label
       className={cn(
-        "pointer-events-none absolute top-full mt-0.5 hidden text-xs font-medium whitespace-nowrap text-ink-muted sm:block",
+        "pointer-events-none absolute top-full mt-0.5 hidden text-xs font-medium whitespace-nowrap text-ink-muted @min-[22rem]/rail:block",
         edge === "start" ? "start-0" : edge === "end" ? "end-0" : "start-1/2 -translate-x-1/2 rtl:translate-x-1/2",
       )}
     >

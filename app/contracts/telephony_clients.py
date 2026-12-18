@@ -46,6 +46,12 @@ class TwilioPhoneNumbersClientContract(ClientContract, Protocol):
         """
         raise NotImplementedError
 
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        """The owned SID matching both the exact number and the purchase label."""
+        raise NotImplementedError
+
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProviderPhoneNumberId:
         """
         Rent exactly this number. Raises PhoneNumberUnavailableError when it

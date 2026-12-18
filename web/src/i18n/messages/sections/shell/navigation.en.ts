@@ -6,7 +6,7 @@
 export const navigationEn = {
   sections: {
     overview: "Overview",
-    inbox: "Inbox",
+    inbox: "Messages",
     bookings: "Bookings",
     customers: "Customers",
     assistant: "Assistant",
@@ -15,7 +15,7 @@ export const navigationEn = {
   /** Shorter names for the phone tab bar, where a long word would not fit a fifth of the screen. */
   tabLabels: {
     overview: "Overview",
-    inbox: "Inbox",
+    inbox: "Messages",
     bookings: "Bookings",
   },
   descriptions: {
@@ -61,6 +61,7 @@ export const navigationEn = {
     settingsAudit: "Audit log",
   },
   sectionPages: "Pages of {section}",
+  moreSettings: "More settings",
   advanced: "Advanced",
   collapse: "Collapse the menu",
   expand: "Expand the menu",

@@ -5,6 +5,9 @@ from collections.abc import Iterator
 
 from typed_time_provider import Microseconds, WallClock
 
+from app.contracts.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentRepoContract,
+)
 from app.contracts.phone_numbers import (
     PhoneLineLockRegistryContract,
     PhoneNumberProvisionerAdapterContract,
@@ -24,7 +27,6 @@ from app.schemas.constants.phone_numbers import (
     PhoneNumberRequestStatus,
     PhoneNumberStatus,
 )
-from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.phone_numbers import (
     PhoneNumberDocument,
     PhoneNumberRequestDocument,
@@ -32,11 +34,13 @@ from app.schemas.domain.phone_numbers import (
 from app.schemas.dto.jobs import JobReport, JobTick
 from app.schemas.dto.phone_numbers.provisioning import PhoneNumberRelease
 from app.schemas.exceptions.application_errors import ExternalServiceError
-from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
 from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.use_cases.channels.phone_numbers.phone_line_lookups import (
     find_answering_agent,
+)
+from app.use_cases.channels.phone_numbers.reconcile_number_purchases import (
+    ReconcileNumberPurchases,
 )
 from app.use_cases.channels.phone_numbers.rental_checks import label_of
 from app.use_cases.channels.phone_numbers.rented_line_channel import (
@@ -78,6 +82,7 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
     def __init__(
         self,
         phone_number_repo: PhoneNumberRepoContract,
+        purchase_intent_repo: PhoneNumberPurchaseIntentRepoContract,
         phone_number_request_repo: PhoneNumberRequestRepoContract,
         business_repo: BusinessRepoContract,
         channel_repo: ChannelRepoContract,
@@ -86,6 +91,14 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
         phone_line_lock: PhoneLineLockRegistryContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._purchases = ReconcileNumberPurchases(
+            purchase_intent_repo,
+            phone_number_repo,
+            channel_repo,
+            phone_number_provisioner,
+            phone_line_lock,
+            wall_clock,
+        )
         self._phone_number_repo: PhoneNumberRepoContract = phone_number_repo
         self._request_repo: PhoneNumberRequestRepoContract = phone_number_request_repo
         self._business_repo: BusinessRepoContract = business_repo
@@ -101,7 +114,8 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
 
     def run(self, input_data: JobTick) -> JobReport:
         del input_data
-        processed: int = sum(
+        processed: int = self._purchases.run(BATCH)
+        processed += sum(
             1
             for number in self._walk(PhoneNumberStatus.RELEASING)
             if self._give_back(number)
@@ -174,29 +188,29 @@ class MaintainPhoneNumbersUseCase(UseCaseContract[JobTick, JobReport]):
             return True
 
     def _keep_attached(self, number: PhoneNumberDocument) -> bool:
-        agent_id: VoiceAgentId | None = find_answering_agent(
-            self._assistant_version_repo, number.business_id
-        )
+        business = self._business_repo.get(number.business_id)
+        if business is None:
+            return False
         if (
             number.voice_platform_number_id is not None
-            and number.attached_agent_id == agent_id
+            and number.attached_agent_id
+            == find_answering_agent(self._assistant_version_repo, business)
             and not needs_fallback(
-                number, self._provisioner.voice_fallback_url_of(number.business_id)
+                number, self._provisioner.voice_fallback_url_of(business.id)
             )
         ):
             return False
 
-        business: BusinessDocument | None = self._business_repo.get(number.business_id)
-        if business is None:
-            return False
-
         with self._phone_line_lock.lock_for(number.business_id):
-            stored: PhoneNumberDocument | None = self._phone_number_repo.get(
-                number.business_id, number.id
-            )
-            if stored is None:
+            business = self._business_repo.get(number.business_id)
+            stored = self._phone_number_repo.get(number.business_id, number.id)
+            if (
+                business is None
+                or stored is None
+                or stored.status is not PhoneNumberStatus.ACTIVE
+            ):
                 return False
-
+            agent_id = find_answering_agent(self._assistant_version_repo, business)
             now: Microseconds = self._wall_clock.now_unix()
             attached: PhoneNumberDocument = attach_to_agent(
                 self._provisioner,

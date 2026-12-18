@@ -2,6 +2,7 @@
 
 from app.schemas.constants.billing import (
     BillingPeriod,
+    InvoiceKind,
     InvoiceStatus,
     PlanKey,
     SubscriptionStatus,
@@ -41,10 +42,10 @@ def test_plan_change_stops_automatic_charges_at_the_old_price() -> None:
     assert world.testbed.flitt.stopped_orders == [str(order.id)]
     subscription = world.testbed.subscription(world.business.id)
     assert subscription.provider_reference is None
-    assert int(subscription.price_minor) == 103100
+    assert int(subscription.price_minor) == 334900
     next_invoice = world.testbed.invoices(world.business.id)[-1]
     assert next_invoice.period_start == period_end
-    assert int(next_invoice.amount_minor) == 103100
+    assert int(next_invoice.amount_minor) == 334900
     assert session.invoice_ids == [next_invoice.id]
 
 
@@ -65,15 +66,16 @@ def test_plan_change_voids_bills_at_the_old_price() -> None:
 
     assert [
         invoice.status for invoice in world.testbed.invoices(world.business.id)
-    ] == [InvoiceStatus.VOID, InvoiceStatus.VOID]
+    ] == [InvoiceStatus.ISSUED, InvoiceStatus.VOID]
     session = checkout(world)
-    [annual] = [
+    [setup, annual] = [
         invoice
         for invoice in world.testbed.invoices(world.business.id)
         if invoice.status is InvoiceStatus.ISSUED
     ]
-    assert int(annual.amount_minor) == 527340
-    assert session.invoice_ids == [annual.id]
+    assert int(annual.amount_minor) == 1090380
+    assert setup.kind is InvoiceKind.SETUP_FEE
+    assert set(session.invoice_ids) == {setup.id, annual.id}
 
 
 def test_cancel_stops_automatic_charges() -> None:
@@ -131,7 +133,7 @@ def test_paying_with_a_new_checkout_stops_the_previous_schedule() -> None:
     world.testbed.clock.move_to(period_end)
     world.testbed.deliver_flitt_callback(
         world.testbed.callback_parameters(
-            first_order, "declined", payment_id=3, amount=51700
+            first_order, "declined", payment_id=3, amount=106900
         )
     )
     assert world.testbed.subscription(world.business.id).status is (
@@ -153,7 +155,7 @@ def test_charges_of_a_replaced_schedule_are_refunded_not_booked() -> None:
     world.testbed.clock.move_to(period_end)
     world.testbed.deliver_flitt_callback(
         world.testbed.callback_parameters(
-            first_order, "declined", payment_id=3, amount=51700
+            first_order, "declined", payment_id=3, amount=106900
         )
     )
     retry = checkout(world)
@@ -167,7 +169,7 @@ def test_charges_of_a_replaced_schedule_are_refunded_not_booked() -> None:
     receipt = world.testbed.deliver_flitt_callback(
         {
             **world.testbed.callback_parameters(
-                first_order, "approved", payment_id=5, amount=51700
+                first_order, "approved", payment_id=5, amount=106900
             ),
             "order_id": f"{first_order.id}_5",
             "parent_order_id": str(first_order.id),
@@ -208,7 +210,7 @@ def test_a_declined_charge_of_a_replaced_schedule_changes_nothing() -> None:
 
     receipt = world.testbed.deliver_flitt_callback(
         world.testbed.callback_parameters(
-            first_order, "declined", payment_id=6, amount=51700
+            first_order, "declined", payment_id=6, amount=106900
         )
     )
 

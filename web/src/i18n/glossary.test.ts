@@ -4,11 +4,15 @@
  * mistakes before anything is rendered):
  *
  * - every text is in its own script: no Cyrillic, Georgian or Hebrew in
- *   English or Italian (the languages of the cabinet);
+ *   English, Spanish, French or Italian, no Georgian or Hebrew in Russian;
  * - the Italian glossary: the assistant is "assistente" (never a helper), and
  *   versions and autotests are words of the Assistant's advanced pages (and
  *   the platform admin) only; elsewhere an owner applies changes, sees
  *   updates and checks.
+ *
+ * - the Spanish, Russian and French glossaries (the translators' glossary
+ *   of the five-language release): checked on the translated texts (a
+ *   text still the same as English is placeholderTexts.test.ts's concern).
  *
  * The public landing page and its words are its own; the rules here are
  * for the cabinet.
@@ -17,8 +21,11 @@
 import { describe, expect, it } from "vitest";
 
 import { en } from "./messages/en";
+import { es } from "./messages/es";
+import { fr } from "./messages/fr";
 import { it as italian } from "./messages/it";
-import type { MessageTree } from "./translate";
+import { ru } from "./messages/ru";
+import { lookupMessage, type MessageTree } from "./translate";
 
 type Leaf = { path: string; text: string };
 
@@ -53,6 +60,7 @@ const GEORGIAN = /[Ⴀ-ჿ]{3,}/;
 const HEBREW = /[֐-׿]{3,}/;
 
 const otherScript = (text: string) => CYRILLIC.test(text) || GEORGIAN.test(text) || HEBREW.test(text);
+const notRussianScript = (text: string) => GEORGIAN.test(text) || HEBREW.test(text);
 
 function offenders(tree: MessageTree, isWrong: (text: string) => boolean): string[] {
   return cabinetLeaves(tree)
@@ -67,6 +75,80 @@ describe("texts are in their own language", () => {
 
   it("Italian has no Russian, Georgian or Hebrew", () => {
     expect(offenders(italian, otherScript)).toEqual([]);
+  });
+
+  it("Spanish and French have no Russian, Georgian or Hebrew; Russian no Georgian or Hebrew", () => {
+    expect(offenders(es, otherScript)).toEqual([]);
+    expect(offenders(fr, otherScript)).toEqual([]);
+    expect(offenders(ru, notRussianScript)).toEqual([]);
+  });
+});
+
+/** The cabinet texts a translator has already written (no longer the English placeholder). */
+function translatedLeaves(tree: MessageTree): Leaf[] {
+  return cabinetLeaves(tree).filter((leaf) => {
+    const english = lookupMessage(en as unknown as MessageTree, leaf.path.replace(/\.(zero|one|two|few|many)$/, ".other"));
+    return lookupMessage(en as unknown as MessageTree, leaf.path) !== leaf.text && english !== leaf.text;
+  });
+}
+
+const wrongIn = (tree: MessageTree, pattern: RegExp) =>
+  translatedLeaves(tree)
+    .filter((leaf) => pattern.test(prose(leaf.text)))
+    .map((leaf) => `${leaf.path}: ${leaf.text}`);
+
+/**
+ * A whole-word match for Spanish: JavaScript's \\b knows only ASCII letters,
+ * so /\\bbot\\b/ would fire on «botón» and /\\bos\\s/ on «dueños clientes».
+ */
+const wholeWord = (alternatives: string) => new RegExp(`(?<![\\p{L}\\p{N}_])(${alternatives})(?![\\p{L}\\p{N}_])`, "iu");
+
+describe("the Spanish glossary (neutral Latin American Spanish, «tú»)", () => {
+  it("uses no Spain-only or regional words and never «vosotros»", () => {
+    expect(wrongIn(es, wholeWord("vosotr[oa]s|vuestr[oa]s?|os\\s+\\p{L}+|coger|cogí|ordenador(es)?|móvil(es)?"))).toEqual([]);
+  });
+
+  it("calls the assistant «asistente», never a helper or a bot, and keeps «usted» out of the cabinet", () => {
+    expect(wrongIn(es, wholeWord("ayudante|bot|chatbot"))).toEqual([]);
+    // The chat's privacy notice speaks to customers, who may read «usted».
+    expect(wrongIn(es, /\busted(es)?\b/i).filter((line) => !line.startsWith("privacyNotice."))).toEqual([]);
+  });
+
+  it("says «reserva» and «solicitud», never booking, lead or ticket", () => {
+    // Booking.com is a brand name, as the hotels and rentals read it.
+    expect(wrongIn(es, wholeWord("booking(?!\\.com)|bookings|leads?|tickets?"))).toEqual([]);
+  });
+});
+
+describe("the Russian glossary («вы», natural Russian)", () => {
+  it("writes «вы» in lowercase inside a sentence", () => {
+    expect(wrongIn(ru, /[^.!?\n]\s(Вы|Вас|Вам|Вами|Ваш[а-я]*)(?![а-яё])/u)).toEqual([]);
+  });
+
+  it("uses Russian words, not anglicisms: no букинг, лид, тикет, дашборд, сэндбокс", () => {
+    expect(wrongIn(ru, /(букинг|(?<![а-яё])лид(ы|ов|а)?(?![а-яё])|тикет|дашборд|сэндбокс|песочниц)/iu)).toEqual([]);
+  });
+
+  it("calls the assistant «помощник» in the cabinet, never a bot", () => {
+    expect(wrongIn(ru, /(?<![а-яё])(чат-)?бот(а|ом|у|ы)?(?![а-яё])/iu)).toEqual([]);
+  });
+
+  it("quotes with «ёлочки», not English quotes", () => {
+    expect(wrongIn(ru, /["“”][а-яё]/iu)).toEqual([]);
+  });
+});
+
+describe("the French glossary («vous», French typography)", () => {
+  it("puts a non-breaking space before : ; ? ! and inside « »", () => {
+    expect(wrongIn(fr, / [:;?!»]|« /u)).toEqual([]);
+  });
+
+  it("addresses the owner as «vous», never «tu»", () => {
+    expect(wrongIn(fr, /\b(tu|ton|ta|tes|toi)\b/i).filter((line) => !line.startsWith("privacyNotice."))).toEqual([]);
+  });
+
+  it("uses French words, not anglicisms: no booking, inbox, lead or ticket", () => {
+    expect(wrongIn(fr, /\b(booking(?!\.com)|bookings|inbox|leads?|tickets?|dashboard)\b/i)).toEqual([]);
   });
 });
 
@@ -96,7 +178,7 @@ describe("every text the cabinet's pages carry", () => {
   const ACTIONSCRIPT_PACKAGE = /\bpackage\s+[a-z0-9.]+\s*\{/i;
 
   it("never reads as source code to the scan", () => {
-    const wrong = [en, italian].flatMap((tree) => leaves(tree).filter((leaf) => ACTIONSCRIPT_PACKAGE.test(leaf.text)));
+    const wrong = [en, es, ru, fr, italian].flatMap((tree) => leaves(tree).filter((leaf) => ACTIONSCRIPT_PACKAGE.test(leaf.text)));
     expect(wrong.map((leaf) => `${leaf.path}: ${leaf.text}`)).toEqual([]);
   });
 });

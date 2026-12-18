@@ -2,6 +2,7 @@ import logging
 
 from app.contracts.facilitators import StaffNotificationSenderContract
 from app.contracts.use_case_contract import UseCaseContract
+from app.schemas.constants.handoffs import ManagerContactChannel
 from app.schemas.domain.businesses import ManagerContact
 from app.schemas.dto.jobs import JobReport, QueuedJobInput
 from app.schemas.dto.platform_alerts import PlatformAlertDelivery
@@ -10,10 +11,13 @@ from app.schemas.typings.conversations.strings import MessageText
 from app.schemas.typings.handoffs.strings import ManagerName
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
+from app.schemas.typings.users.constrained_strings import EmailAddress
+from app.utilities.security.login_destination_masking import mask_email_address
 
 logger: logging.Logger = logging.getLogger(__name__)
 PLATFORM_TEAM: ManagerName = ManagerName("Platform team")
 TEAM_LANGUAGE: LanguageTag = LanguageTag("en")
+VISIBLE_CHAT_CHARACTERS: int = 3
 
 
 class SendPlatformAlertUseCase(UseCaseContract[QueuedJobInput, JobReport]):
@@ -54,4 +58,21 @@ class SendPlatformAlertUseCase(UseCaseContract[QueuedJobInput, JobReport]):
             )
             return JobReport()
 
+        logger.info(
+            "A platform team message went out by %s to %s.",
+            delivery.channel.value,
+            masked_recipient(delivery.channel, str(delivery.address)),
+        )
         return JobReport(processed_count=ProcessedItemCount(len(parts)))
+
+
+def masked_recipient(channel: ManagerContactChannel, address: str) -> str:
+    """
+    The recipient for the log: an e-mail keeps its first and last letter
+    and its domain ("w***e@example.com"), a chat only its last characters.
+    """
+
+    if channel is ManagerContactChannel.EMAIL and "@" in address:
+        return str(mask_email_address(EmailAddress(address)))
+
+    return "***" + address[-VISIBLE_CHAT_CHARACTERS:]

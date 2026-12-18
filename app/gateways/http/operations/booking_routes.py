@@ -185,6 +185,7 @@ def build_booking_routes(
                 language=body.language,
                 country_hint=body.country_hint,
                 conversation_id=body.conversation_id,
+                is_added_by_staff=True,
             )
         )
 

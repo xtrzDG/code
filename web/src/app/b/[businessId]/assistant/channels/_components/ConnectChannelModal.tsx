@@ -51,6 +51,7 @@ export function ConnectChannelModal({
   errorOverrides,
   onClose,
   onSubmit,
+  onWhatsAppConnected,
 }: {
   kind: ConnectableChannel | null;
   isReconnect: boolean;
@@ -59,6 +60,7 @@ export function ConnectChannelModal({
   errorOverrides?: ErrorMessageOverrides;
   onClose: () => void;
   onSubmit: (kind: ConnectableChannel, body: ConnectChannelBody) => Promise<boolean>;
+  onWhatsAppConnected?: () => void;
 }) {
   const { t } = useI18n();
   const name = kind ? t(CHANNEL_NAMES[kind]) : "";
@@ -81,6 +83,7 @@ export function ConnectChannelModal({
           errorOverrides={errorOverrides}
           onClose={onClose}
           onSubmit={onSubmit}
+          onWhatsAppConnected={onWhatsAppConnected}
         />
       ) : null}
     </Modal>
@@ -95,6 +98,7 @@ function ConnectChannelForm({
   errorOverrides,
   onClose,
   onSubmit,
+  onWhatsAppConnected,
 }: {
   kind: ConnectableChannel;
   isReconnect: boolean;
@@ -103,6 +107,7 @@ function ConnectChannelForm({
   errorOverrides?: ErrorMessageOverrides;
   onClose: () => void;
   onSubmit: (kind: ConnectableChannel, body: ConnectChannelBody) => Promise<boolean>;
+  onWhatsAppConnected?: () => void;
 }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -120,7 +125,9 @@ function ConnectChannelForm({
   const facebookKind = isMetaChannel(kind) && offersFacebook(signInOptions.data, kind) ? kind : null;
   const onFacebookConnected = (channel: ChannelView) => {
     queryCache.update<ChannelView[]>(queryKeys.channels.list(business.id), (list) => upsertChannel(list, channel));
+    queryCache.invalidate(queryKeys.channels.shareAll(business.id));
     toast.success(t("channels.connectedToast", { channel: t(CHANNEL_NAMES[kind]) }));
+    if (kind === "whatsapp") onWhatsAppConnected?.();
     onClose();
   };
   // Meta's ids and tokens are for those who know them: behind a click, open when updating.
@@ -140,6 +147,7 @@ function ConnectChannelForm({
     }
     const ok = await onSubmit(kind, result.body);
     if (ok) {
+      if (kind === "whatsapp") onWhatsAppConnected?.();
       // Credentials never stay in memory longer than needed.
       setForm({ ...EMPTY_CONNECT_FORM, countryHint: business.country_code });
     }

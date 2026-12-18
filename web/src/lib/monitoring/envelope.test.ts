@@ -1,8 +1,10 @@
+import type { BrowserOptions } from "@sentry/nextjs";
 import { describe, expect, it, vi } from "vitest";
 
 import { createClientReporter, MAX_CLIENT_REPORTS, type BrowserSentry } from "./clientReporter";
 import { createWindowLimiter, envelopeUrl, parseDsn, readdressEnvelope } from "./envelope";
-import { TUNNEL_PATH, TUNNEL_PLACEHOLDER_DSN } from "./options";
+import { NO_PERSONAL_DATA, TUNNEL_PATH, TUNNEL_PLACEHOLDER_DSN } from "./options";
+import { scrubEvent } from "./scrub";
 
 const DSN = "https://publickey@o1.ingest.de.sentry.io/4507";
 
@@ -45,16 +47,16 @@ describe("envelopes through the tunnel", () => {
   });
 });
 
-function fakeSentry(): BrowserSentry & { captured: unknown[]; options: Record<string, unknown>[] } {
+function fakeSentry(): BrowserSentry & { captured: unknown[]; options: BrowserOptions[] } {
   const captured: unknown[] = [];
-  const options: Record<string, unknown>[] = [];
+  const options: BrowserOptions[] = [];
   return {
     captured,
     options,
     init: (value) => options.push(value),
     captureException: (error) => captured.push(error),
-    dedupeIntegration: () => "dedupe",
-    linkedErrorsIntegration: () => "linked",
+    dedupeIntegration: () => ({ name: "Dedupe" }),
+    linkedErrorsIntegration: () => ({ name: "LinkedErrors" }),
   };
 }
 
@@ -70,14 +72,17 @@ describe("browser error reports", () => {
 
     expect(load).toHaveBeenCalledTimes(1);
     expect(sentry.options).toEqual([
-      expect.objectContaining({
+      {
         dsn: TUNNEL_PLACEHOLDER_DSN,
         tunnel: TUNNEL_PATH,
         environment: "production",
+        // Sentry 11 ignores sendDefaultPii: without this it tells Sentry
+        // to keep the sender's IP address.
+        dataCollection: NO_PERSONAL_DATA,
         defaultIntegrations: false,
-        integrations: ["dedupe", "linked"],
-        sendDefaultPii: false,
-      }),
+        integrations: [{ name: "Dedupe" }, { name: "LinkedErrors" }],
+        beforeSend: scrubEvent,
+      },
     ]);
     expect(sentry.captured).toHaveLength(2);
   });

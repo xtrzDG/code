@@ -100,5 +100,6 @@ export const inboxCardIt: Translation<typeof inboxCardEn> = {
     confirm: "Risolvi",
   },
   resolved: "Segnata come risolta. L'assistente torna a rispondere a questo cliente.",
+  undoSuperseded: "La conversazione è stata risolta di nuovo. Aggiorna per vedere lo stato attuale.",
   reopened: "Il passaggio a una persona è di nuovo aperto. L'assistente resta in silenzio finché non viene risolto.",
 };

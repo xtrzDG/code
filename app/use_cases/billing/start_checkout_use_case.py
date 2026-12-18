@@ -16,6 +16,7 @@ from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.billing import (
     InvoiceKind,
     InvoiceStatus,
+    SubscriptionStatus,
 )
 from app.schemas.constants.payments import PaymentOrderPurpose
 from app.schemas.constants.users import BusinessMemberRole
@@ -64,7 +65,7 @@ class StartCheckoutUseCase(UseCaseContract[StartCheckoutCommand, CheckoutSession
     Without open invoices the next service period is invoiced first: during
     the trial it starts when the trial ends (paid ahead, the trial is kept),
     otherwise at the end of the current period or of a period already paid
-    ahead, or now if that has passed; the first monthly invoice brings the
+    ahead, or now if that has passed; the first service invoice brings the
     one-time setup fee. A bill that is already paid is never collected
     again, and while automatic charges run (in the trial too) there is
     nothing to pay. An unpaid period that has already ended is voided and
@@ -201,7 +202,9 @@ class StartCheckoutUseCase(UseCaseContract[StartCheckoutCommand, CheckoutSession
             for invoice in open_invoices
             if invoice.kind is InvoiceKind.SERVICE_PERIOD and invoice.period_end <= now
         ]
-        if ended_periods != []:
+        # A running pause's months stay payable at their share of the price
+        # once they end: billing a period from now would charge one at full.
+        if ended_periods != [] and subscription.status is not SubscriptionStatus.PAUSED:
             return self._rebill_from_now(
                 business,
                 subscription,

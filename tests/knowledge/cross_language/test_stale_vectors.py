@@ -25,6 +25,7 @@ from app.use_cases.knowledge.update_knowledge_item_use_case import (
 )
 from app.use_cases.shared.knowledge_index_queue import INDEX_KNOWLEDGE_JOB
 from tests.compliance.audit_repositories import audit_log_repository
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 from tests.knowledge.cross_language.world import CrossLanguageWorld
 from tests.knowledge.website_import.recording_job_queue import RecordingJobQueue
 
@@ -58,6 +59,7 @@ def test_creating_editing_and_deleting_an_item_queue_its_indexing() -> None:
     queue = RecordingJobQueue()
     audit = audit_log_repository()
     create = CreateKnowledgeItemUseCase(
+        offer_price_locks=in_memory_offer_price_locks(),
         business_repo=world.business_repo,
         knowledge_item_repo=world.knowledge_item_repo,
         resource_repo=world.resource_repo,
@@ -67,6 +69,7 @@ def test_creating_editing_and_deleting_an_item_queue_its_indexing() -> None:
         audit_log_repo=audit,
     )
     update = UpdateKnowledgeItemUseCase(
+        offer_price_locks=in_memory_offer_price_locks(),
         business_repo=world.business_repo,
         knowledge_item_repo=world.knowledge_item_repo,
         resource_repo=world.resource_repo,

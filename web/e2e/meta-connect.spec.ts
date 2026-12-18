@@ -105,7 +105,12 @@ async function serveMeta(page: Page, businessId: string) {
 const cardOf = (page: Page, channel: string) => page.getByRole("region", { name: channel, exact: true });
 
 test("WhatsApp connects with Facebook's signup window on the Channels page", async ({ page, owner }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const sent = await serveMeta(page, owner.businessId);
+  const chatUrl = "https://wa.me/15555550123?text=Hello";
+  await page.route("**/share-links*", (route) => route.fulfill({
+    json: { business_id: owner.businessId, slug: "demo", links: [{kind: "whatsapp", url: chatUrl, account_label: "+15555550123"}] },
+  }));
   await watchPolicyViolations(page);
   const response = await page.goto(`/b/${owner.businessId}/assistant/channels`);
   const headers = response?.headers() ?? {};
@@ -123,6 +128,10 @@ test("WhatsApp connects with Facebook's signup window on the Channels page", asy
   await expect(page.getByText(en.channels.connectedToast.replace("{channel}", whatsapp))).toBeVisible();
   await expect(dialog).toBeHidden();
 
+  const testMessage = cardOf(page, whatsapp).getByRole("link", { name: en.metaConnect.testMessage });
+  await expect(testMessage).toHaveAttribute("href", chatUrl);
+  await expect(testMessage).toBeFocused();
+  await expect(testMessage).toBeInViewport({ ratio: 1 });
   expect(sent.starts).toBe(1);
   expect(sent.complete).toEqual([
     { state: STATE, code: "AQB-e2e-code-0000", whatsapp_business_account_id: "102290129340398", phone_number_id: "106540352242923" },
@@ -176,10 +185,12 @@ test("reached from another page, the dialog loads the page once and opens again"
   await navigation.getByRole("link", { name: en.navigation.pages.assistantChannels, exact: true }).click();
   const whatsapp = en.channels.kinds.whatsapp;
   await cardOf(page, whatsapp).getByRole("button", { name: `${en.channels.connect} — ${whatsapp}` }).click();
-  await page.getByRole("dialog").getByRole("button", { name: en.metaConnect.continue }).click();
 
   // A full load of the Channels page, the dialog open again, the marker gone.
   await expect(page.getByRole("dialog").getByRole("button", { name: en.metaConnect.continue })).toBeEnabled();
   await expect(page).toHaveURL(new RegExp(`/b/${owner.businessId}/assistant/channels$`));
+  await page.getByRole("dialog").getByRole("button", { name: en.metaConnect.continue }).click();
+  await expect(cardOf(page, whatsapp).getByText(en.channels.state.connected)).toBeVisible();
+  expect(sdkLoads.length).toBeGreaterThan(0);
   expect(sdkLoads.every((url) => url.includes("/assistant/channels"))).toBe(true);
 });

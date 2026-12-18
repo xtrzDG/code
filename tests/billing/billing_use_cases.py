@@ -47,7 +47,7 @@ from tests.analytics.recording_product_events import RecordingProductEvents
 from tests.billing.admin_cabinet_parts import build_open_client_cabinet
 from tests.billing.billing_fakes import RecordingVoiceAgentRemoval
 from tests.billing.billing_infrastructure import BillingInfrastructure
-from tests.billing.payment_job_queue import PaymentJobs
+from tests.billing.payment_job_queue import PaymentJobs, PaymentRecords
 from tests.billing.payment_parts import PaymentParts, build_payment_parts
 from tests.foundation.access_support import (
     ACCESS_SETTINGS,
@@ -82,6 +82,8 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.authorize = authorize
         self.assemble_overview = AssembleBillingOverviewUseCase(
+            business_repo=self.business_repo,
+            phone_number_repo=self.phone_number_repo,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
             usage_event_repo=self.usage_event_repo,
@@ -120,6 +122,7 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.voice_agent_removals = RecordingVoiceAgentRemoval()
         self.change_plan = ChangePlanUseCase(
+            plan_change_lock=self.plan_change_lock,
             authorize_business_access=authorize,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
@@ -148,6 +151,7 @@ class BillingUseCases(BillingInfrastructure):
         )
         self.start_checkout = self.payments.start_checkout
         self.choose_setup_option = ChooseSetupOptionUseCase(
+            plan_registry=self.plan_registry,
             subscription_repo=self.subscription_repo,
             invoice_repo=self.invoice_repo,
             onboarding_request_repo=self.onboarding_request_repo,
@@ -177,6 +181,7 @@ class BillingUseCases(BillingInfrastructure):
             self.payment_order_repo,
             self.secret_cipher,
             self.payments.apply_event,
+            PaymentRecords(self.invoice_repo, self.business_repo, wall_clock),
         )
         self.end_trials = EndTrialsUseCase(
             business_repo=self.business_repo,

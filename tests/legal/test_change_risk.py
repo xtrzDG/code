@@ -30,7 +30,13 @@ REVIEW_QUESTIONS: tuple[str, ...] = (
     "Failure",
     "Rollback",
 )
-LANGUAGE_NAMES: dict[str, str] = {"en": "English", "it": "Italian"}
+LANGUAGE_NAMES: dict[str, str] = {
+    "en": "English",
+    "es": "Spanish",
+    "ru": "Russian",
+    "fr": "French",
+    "it": "Italian",
+}
 RISK_LABEL: str = "risk:high"
 LABELER: str = ".github/labeler.yml"
 
@@ -84,4 +90,4 @@ def test_the_template_names_the_cabinet_languages() -> None:
     names = [LANGUAGE_NAMES[str(language.value)] for language in CABINET_LANGUAGES]
 
     assert all(name in template for name in names)
-    assert re.search(r"\b(ru|ka|Russian|Georgian)\b", template) is None
+    assert re.search(r"\b(ka|Georgian)\b", template) is None

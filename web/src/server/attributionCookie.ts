@@ -18,6 +18,7 @@ import {
   decodeAttribution,
   encodeAttribution,
   isAttributionPage,
+  sanitizeLinkAttribution,
   type SignupAttribution,
 } from "@/lib/attribution";
 
@@ -69,8 +70,12 @@ export function keepAttribution(response: NextResponse, attribution: SignupAttri
 /**
  * The sign-in body with the cookie's attribution as `signup_attribution`
  * (the API keeps it only when the sign-in creates the account). Whatever
- * the browser put there itself is replaced: only the cookie counts. A body
- * that is not a JSON object goes on unchanged (the API answers 422).
+ * the browser put there itself is replaced: the cookie counts first. Without
+ * one, the campaign link the sign-in page was opened with
+ * (`link_attribution`: only its `ref`, utm_* and `src` values, checked)
+ * takes its place, so a visitor who never accepted the cookie still signs
+ * up with the link's code. A body that is not a JSON object goes on
+ * unchanged (the API answers 422).
  */
 export function withSignupAttribution(body: string, cookieValue: string | undefined): string {
   let parsed: unknown;
@@ -82,8 +87,8 @@ export function withSignupAttribution(body: string, cookieValue: string | undefi
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     return body;
   }
-  const { signup_attribution: _ignored, ...rest } = parsed as Record<string, unknown>;
-  const attribution = decodeAttribution(cookieValue);
+  const { signup_attribution: _ignored, link_attribution: link, ...rest } = parsed as Record<string, unknown>;
+  const attribution = decodeAttribution(cookieValue) ?? sanitizeLinkAttribution(link);
   return JSON.stringify(attribution === null ? rest : { ...rest, signup_attribution: attribution });
 }
 

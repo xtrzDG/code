@@ -1,7 +1,7 @@
 {
   "collection": "subscriptions",
   "document_type": "SubscriptionDocument",
-  "schema_version": 5,
+  "schema_version": 8,
   "shape": {
     "additionalProperties": false,
     "properties": {
@@ -24,6 +24,42 @@
         "minLength": 3,
         "pattern": "^[A-Z]{3}$",
         "type": "string"
+      },
+      "custom_volume": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "dialogs": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "minutes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "monthly_minor": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "overage_minor": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "minutes",
+              "dialogs",
+              "monthly_minor",
+              "overage_minor"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "discount": {
         "anyOf": [
@@ -78,6 +114,17 @@
       "is_setup_fee_waived": {
         "default": false,
         "type": "boolean"
+      },
+      "launch_pricing_at": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       },
       "pause_starts_at": {
         "anyOf": [
@@ -225,7 +272,7 @@
         "default": null
       },
       "schema_version": {
-        "default": "5",
+        "default": "8",
         "type": "string"
       },
       "setup_option": {
@@ -267,6 +314,71 @@
       },
       "updated_at": {
         "type": "integer"
+      },
+      "voice_package_history": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "custom_volume": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "dialogs": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "minutes": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "monthly_minor": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "overage_minor": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "minutes",
+                    "dialogs",
+                    "monthly_minor",
+                    "overage_minor"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "effective_at": {
+              "type": "integer"
+            },
+            "included_voice_minutes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "plan_key": {
+              "enum": [
+                "chat",
+                "voice_and_chat",
+                "plus"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "effective_at",
+            "plan_key",
+            "included_voice_minutes"
+          ],
+          "type": "object"
+        },
+        "type": "array"
       }
     },
     "required": [

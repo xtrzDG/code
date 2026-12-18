@@ -13,6 +13,7 @@
 
 import { useState, type ReactNode } from "react";
 
+import { useSaveBeforePublishing } from "@/components/assistant/ApplyChangesContext";
 import { useBusiness, useBusinessFormat } from "@/components/business/BusinessContext";
 import { Tabs } from "@/components/content/Tabs";
 import { IconFile, IconGlobe, IconPencil } from "@/components/icons";
@@ -38,11 +39,13 @@ export function OfferScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?:
   const { business } = useBusiness();
   const { currency } = useBusinessFormat();
   const [source, setSource] = useState<Source>("type");
+  const [showSources, setShowSources] = useState(false);
   const [isSaving, setSaving] = useState(false);
   const isEdit = mode === "edit";
   const kinds = offerKinds(ctx.wizard.knowledge_kinds);
   const isStepCompleted = stepStates(ctx.setup).offer !== "todo";
   const table = useOfferRows(business.id, ctx.starters.offer_examples ?? [], currency, kinds[0] ?? "service", mode, isStepCompleted);
+  useSaveBeforePublishing(table.saveAll, isEdit);
   const priced = pricedCount(table.rows, currency);
 
   const leave = async (skip: boolean) => {
@@ -76,9 +79,15 @@ export function OfferScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?:
       wide
       actions={isEdit ? {} : { onContinue: () => void leave(false), onBack: ctx.back, onSkip: () => void leave(true), isBusy: isSaving }}
     >
-      <div className="space-y-8">
+      <div className="space-y-5">
         <Tabs
           label={t("tunnelOffer.offer.sourcesLabel")}
+          collapsed={isEdit && isStepCompleted && !showSources ? (
+            <button className="flex items-center gap-2 text-sm font-medium text-accent" type="button" aria-expanded={false}
+              onClick={() => setShowSources(true)}>
+              <IconFile className="size-4" aria-hidden />{t("tunnelOffer.offer.importFrom")}
+            </button>
+          ) : undefined}
           tabs={[
             { key: "type", label: <Label icon={<IconPencil className="size-4" aria-hidden />} text={t("tunnelOffer.offer.sources.type")} /> },
             { key: "website", label: <Label icon={<IconGlobe className="size-4" aria-hidden />} text={t("tunnelOffer.offer.sources.website")} /> },
@@ -87,10 +96,10 @@ export function OfferScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?:
           selected={source}
           onSelect={(next) => {
             // What was typed is kept before the import opens.
-            void table.saveAll().then(() => setSource(next));
+            void table.saveAll().then((saved) => { if (saved) setSource(next); });
           }}
         >
-          <div className="pt-5">
+          <div className={isEdit ? "" : "pt-5"}>
             {source === "type" ? (
               table.error && table.isLoading ? (
                 <ErrorState error={table.error} onRetry={table.reload} />

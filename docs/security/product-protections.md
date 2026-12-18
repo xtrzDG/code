@@ -125,9 +125,14 @@ a path here moves.
 
 - **Booking caps**: customers book at most 365 days ahead and 5 times a day
   per contact; anonymous bookings (website chat, phone) at most 200 a day
-  per business and 10 per client network
-  (`app/use_cases/bookings/booking_limits.py`;
-  `tests/operations/test_booking_daily_caps.py`).
+  per business and 10 per client network; the assistant's create_booking
+  keeps at most 1 upcoming booking per conversation, test chats too (the
+  red-team limit; an accepted waitlist place is not capped), and one model
+  response books at most once (`app/use_cases/bookings/booking_limits.py`,
+  `app/use_cases/conversations/replies/tool_call_guards.py`;
+  `tests/operations/test_booking_daily_caps.py`,
+  `tests/operations/test_booking_conversation_cap.py`,
+  `tests/brain/test_tool_call_guards.py`).
 - **Platform brakes**: a SUPER admin pauses every assistant at once (step-up,
   a reason, audited), and at `PLATFORM_DAILY_SPEND_STOP_PERCENT` of the
   daily budget every assistant stops calling the model until UTC midnight:
@@ -156,7 +161,8 @@ a path here moves.
   (`app/operators/business_scoped_pipeline_operator.py`;
   `tests/storage/test_job_tenant_isolation.py`).
 - **Payment reconciliation**: every day the checkout orders of the last 7
-  days are compared with Flitt's and Stripe's own status; mismatches are
+  days, and the Stripe subscriptions card setups started, are compared
+  with Flitt's and Stripe's own status; mismatches are
   stored, logged and alerted (`payment_mismatch`)
   (`app/use_cases/billing/reconciliation/reconcile_payments_use_case.py`;
   `tests/payments/test_payment_reconciliation.py`;

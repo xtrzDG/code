@@ -54,6 +54,11 @@ class ArrivalsAtTheLock(PhoneLineLockRegistryContract):
         self._count: int = 0
         self._guard = threading.Lock()
 
+    def lock_number(
+        self, number: E164PhoneNumber, *, through_commit: bool = False
+    ) -> AbstractContextManager[object]:
+        return self.inner.lock_number(number, through_commit=through_commit)
+
     def lock_for(self, business_id: BusinessId) -> AbstractContextManager[object]:
         return self._arrive_then_hold(business_id)
 

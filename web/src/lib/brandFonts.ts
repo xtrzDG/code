@@ -27,11 +27,15 @@ export const LATIN_FONT_FILE = "noto-sans-latin-wght";
 type BrandFontFile = ScriptFontFile | typeof LATIN_FONT_FILE;
 
 /**
- * The file a language's own script needs beyond Latin (English and Italian:
- * none; the script files stay in typeface.css for a language that joins).
+ * The file a language's own script needs beyond Latin (English, Spanish,
+ * French and Italian: none; Russian: Cyrillic; the other script files stay
+ * in typeface.css for a language that joins).
  */
 export const SCRIPT_FONT_OF_LOCALE: Record<Locale, ScriptFontFile | null> = {
   en: null,
+  es: null,
+  ru: "noto-sans-cyrillic-wght",
+  fr: null,
   it: null,
 };
 

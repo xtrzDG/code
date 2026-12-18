@@ -52,6 +52,7 @@ export const adminSystemEn = {
       dead_jobs: "Dead jobs",
       inbound_backlog: "Customer messages waiting",
       outbound_failures: "Failed deliveries",
+      document_extraction_unavailable: "Document reader unavailable",
       llm_errors: "Model errors",
       handoff_spike: "Handoff spike",
       tool_errors: "Tool errors",

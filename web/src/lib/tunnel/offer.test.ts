@@ -38,6 +38,14 @@ const EXAMPLES: Schema<"StarterOfferView">[] = [
 ];
 
 describe("offer rows", () => {
+  it("shows both sides of an unpublished edit, including clearing the price", () => {
+    const draft = item({ formatted_price: "$42.00", price_minor: 4200, pending_price: { customer_price: "$35.00" } });
+    const [row] = initialOfferRows([draft], [], "USD");
+    expect(row?.pendingPrice).toEqual({ draft: "$42.00", customer: "$35.00" });
+    const removed = savedOfferRow(row!, { ...draft, price_minor: null, formatted_price: null }, "USD");
+    expect(removed.pendingPrice).toEqual({ draft: null, customer: "$35.00" });
+    expect(savedOfferRow(row!, { ...draft, pending_price: null }, "USD").pendingPrice).toBeUndefined();
+  });
   it("offer the niche's examples to an empty table, with their minutes", () => {
     const rows = initialOfferRows([item({ id: "faq_1", kind: "faq", title: "Parking?" })], EXAMPLES, "EUR");
     expect(rows.map((row) => [row.title, row.price, row.isSuggestion, row.key])).toEqual([
@@ -170,5 +178,29 @@ describe("rows of the profile editor's offer table", () => {
       kind: "create",
       body: { kind: "menu_item", title: "Lobio", price_minor: 1200, duration_minutes: null, is_active: true },
     });
+  });
+});
+
+describe("existing offer currencies", () => {
+  const winter = { starts_on: "12-20", ends_on: "01-10", nightly_rate_minor: 19000 };
+  const stored = item({ kind: "room_type", duration_minutes: null, currency_code: "JPY", price_minor: 15000, seasonal_rates: [winter] });
+  it("retains yen when a US owner edits only the title and refuses an implicit currency switch", () => {
+    const [row] = initialOfferRows([stored], [], "USD");
+    expect(row!.price).toBe("15000");
+    const renamed = offerSave(editOfferRow(row!, { title: "Twin room" }), "USD");
+    expect(renamed.kind).toBe("update");
+    if (renamed.kind === "update") {
+      expect(renamed.body).not.toHaveProperty("price_minor");
+      expect(renamed.body).not.toHaveProperty("currency_code");
+    }
+    expect(offerSave(editOfferRow(row!, { price: "42" }), "USD").kind).toBe("invalid");
+  });
+  it("replaces base and seasonal amounts together only when a new business-currency price was explicitly entered", () => {
+    const [row] = initialOfferRows([stored], [], "USD");
+    const seasons = [{ ...winter, nightly_rate_minor: 18875 }];
+    const converted = editOfferRow(row!, { price: "142.50", replacementRates: seasons });
+    expect(offerSave(converted, "USD")).toMatchObject({kind: "update", body: { price_minor: 14250, currency_code: "USD", seasonal_rates: seasons }});
+    const ack = savedOfferRow(converted, { ...stored, price_minor: 14250, currency_code: "USD", seasonal_rates: seasons }, "USD");
+    expect(offerSave(ack, "USD")).toEqual({ kind:"none" });
   });
 });

@@ -26,7 +26,7 @@ class ReferralProgramQuery(ImmutableDTO):
 class PoweredByView(ImmutableDTO):
     """
     The "Powered by" link of the chat, the hosted page and the table card:
-    whether it is shown, whether the plan lets the owner remove it (Plus),
+    whether it is shown, whether the plan lets the owner remove it,
     the owner's choice and the link itself (None while it is not shown).
     """
 
@@ -57,7 +57,7 @@ class ReferralProgramView(ImmutableDTO):
 
 class PoweredByRequest(ImmutableDTO):
     """
-    HTTP body of a Plus owner's choice to leave the "Powered by" link off.
+    HTTP body of the owner's choice to leave the "Powered by" link off.
 
     Example: {"is_hidden": true}.
     """
@@ -66,7 +66,7 @@ class PoweredByRequest(ImmutableDTO):
 
 
 class PoweredByCommand(ImmutableDTO):
-    """An owner shows or hides the "Powered by" link (Plus only)."""
+    """An owner shows or hides the "Powered by" link."""
 
     user_id: UserId
     business_id: BusinessId

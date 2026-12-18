@@ -6,6 +6,9 @@
  */
 
 export const metaConnectEn = {
+  testMessage: "Send a test message",
+  testHint: "Send the message from your own WhatsApp and check the reply in the same chat.",
+  testMissingNumber: "Reconnect WhatsApp to find the public number for your test.",
   continue: "Continue with Facebook",
   intro: {
     whatsapp:

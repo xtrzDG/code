@@ -86,15 +86,19 @@ def settle_order_invoices(
     now: Microseconds,
     *,
     card: PaymentCardSnapshot | None = None,
+    is_void_paid: bool = True,
 ) -> int:
     """
-    Mark the checkout's invoices and return how many changed. A payment
-    is money received, so an approved payment marks even a voided
-    invoice as paid, except a service period another payment or a trial
-    already covers (two checkout pages paid for nearly the same month,
-    a page paid after the trial started): that one is voided instead,
-    and so is every open period of the subscription the payment covers.
-    A decline touches open invoices only.
+    Mark the checkout's invoices and return how many this payment settled.
+    A payment is money received, so an approved payment marks even a
+    voided invoice as paid (unless `is_void_paid` is false: a page that no
+    longer fits leaves what a change voided to be owed back), except a
+    service period another payment or a trial already covers (two checkout
+    pages paid for nearly the same month, a page paid after the trial
+    started): that one is voided instead, and so is every open period of
+    the subscription the payment covers. An invoice this very payment
+    already paid (a repeated attempt) counts as settled. A decline touches
+    open invoices only.
     """
 
     paid_periods: list[InvoiceDocument] = [
@@ -109,7 +113,20 @@ def settle_order_invoices(
             payment_order.business_id,
             invoice_id,
         )
-        if invoice is None or invoice.status is InvoiceStatus.PAID:
+        if invoice is None:
+            continue
+
+        if invoice.status is InvoiceStatus.PAID:
+            changed_count += int(
+                status is InvoiceStatus.PAID
+                and payment_reference is not None
+                and invoice.provider_reference == payment_reference
+            )
+            continue
+
+        if status is InvoiceStatus.PAID and (
+            invoice.status is InvoiceStatus.VOID and not is_void_paid
+        ):
             continue
 
         if status is InvoiceStatus.FAILED and (

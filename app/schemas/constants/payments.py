@@ -5,12 +5,24 @@ class PaymentProvider(StrEnum):
     """
     Payment service that charges owners: Flitt (concept: auto-debit) in
     Georgia and Armenia, Stripe in the EU, the US and Israel
-    (`PaymentProviderRegistry`). STRIPE is stored only once the
-    `stripe_payments` release gate opens.
+    (`PaymentProviderRegistry`). STRIPE is stored only while the
+    `stripe_payments` release gate is open, as it is from this release.
     """
 
     FLITT = "flitt"
     STRIPE = "stripe"
+
+
+class PaymentProviderMode(StrEnum):
+    """
+    Whether a payment provider runs with live credentials (real money),
+    test ones, or none (NOT_CONFIGURED), told from the configured secret
+    key's prefix; never the key itself.
+    """
+
+    LIVE = "live"
+    TEST = "test"
+    NOT_CONFIGURED = "not_configured"
 
 
 class PaymentOrderPurpose(StrEnum):

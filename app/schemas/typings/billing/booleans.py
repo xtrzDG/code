@@ -7,12 +7,16 @@ Example:
 HasLocalPriceBook = bool
 IsAutoDebitActive = bool
 IsCardSetupAvailable = bool
+# A checkout's automatic charges still fit its subscription when it is paid.
+IsCheckoutScheduleCurrent = bool
 IsClientDiscountActive = bool
 IsDerivedExchangeRate = bool
 IsExchangeRateStale = bool
 # A provider's answer is about an order's first payment, not its latest.
 IsFirstPayment = bool
 IsInitialPaymentSettled = bool
+# A payment went through the provider's live mode (real money), not its test mode.
+IsLiveMode = bool
 IsPaymentRetry = bool
 IsPriceEstimated = bool
 # A provider's answer is about the payment the order records (not a newer one).

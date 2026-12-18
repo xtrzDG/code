@@ -20,7 +20,7 @@ import { useClosingContent } from "../ui/useClosingContent";
 import { useModalDialog } from "../ui/useModalDialog";
 import { AccountPanel } from "./AccountPanel";
 import { NavBadge } from "./NavBadge";
-import type { ShellNavItem } from "./types";
+import type { ShellNavItem, ShellSubLink } from "./types";
 
 function MoreLinks({ items, onNavigate }: { items: readonly ShellNavItem[]; onNavigate: () => void }) {
   const { t } = useI18n();
@@ -28,32 +28,23 @@ function MoreLinks({ items, onNavigate }: { items: readonly ShellNavItem[]; onNa
     <nav aria-label={t("nav.mainNavigation")} className="space-y-4">
       {items.map((item) => {
         const Icon = item.icon;
-        const pages = item.pages && item.pages.length > 1 ? item.pages : [item];
+        const pages: readonly ShellSubLink[] = item.pages && item.pages.length > 1 ? item.pages : [item];
+        const advanced = pages.filter((page) => page.isAdvanced);
         return (
           <section key={item.key} aria-label={item.label}>
-            <h3 className="mb-1.5 flex items-center gap-2 px-1 text-xs font-semibold tracking-wide text-ink-subtle uppercase">
+            {pages.length > 1 ? <h3 className="mb-1.5 flex items-center gap-2 px-1 text-xs font-semibold tracking-wide text-ink-subtle uppercase">
               <Icon className="size-4" aria-hidden />
               {item.label}
-            </h3>
-            <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
-              {pages.map((page, index) => (
-                <li key={page.href} className={cn(index > 0 && "border-t border-line")}>
-                  <IntentLink
-                    href={page.href}
-                    onClick={onNavigate}
-                    aria-current={page.isActive ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-12 items-center gap-3 px-4 text-sm transition-colors active:bg-surface-muted",
-                      page.isActive ? "font-medium text-accent" : "text-ink",
-                    )}
-                  >
-                    <span className="min-w-0 flex-1 py-2 [overflow-wrap:anywhere]">{page.label}</span>
-                    <NavBadge count={page.badge ?? 0} />
-                    <IconChevronRight className="size-4 shrink-0 text-ink-subtle rtl:-scale-x-100" aria-hidden />
-                  </IntentLink>
-                </li>
-              ))}
-            </ul>
+            </h3> : null}
+            <MorePages pages={pages.filter((page) => !page.isAdvanced)} onNavigate={onNavigate} />
+            {advanced.length ? (
+              <details open={advanced.some((page) => page.isActive) || undefined}>
+                <summary className="cursor-pointer content-center px-4 text-sm text-ink-muted">
+                  {t("navigation.advanced")}
+                </summary>
+                <MorePages pages={advanced} onNavigate={onNavigate} />
+              </details>
+            ) : null}
           </section>
         );
       })}
@@ -125,5 +116,30 @@ export function MoreSheet({
         </div>
       ) : null}
     </dialog>
+  );
+}
+
+
+function MorePages({ pages, onNavigate }: { pages: readonly ShellSubLink[]; onNavigate: () => void }) {
+  return (
+    <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
+      {pages.map((page, index) => (
+        <li key={page.href} className={cn(index > 0 && "border-t border-line")}>
+          <IntentLink
+            href={page.href}
+            onClick={onNavigate}
+            aria-current={page.isActive ? "page" : undefined}
+            className={cn(
+              "flex min-h-12 items-center gap-3 px-4 text-sm transition-colors active:bg-surface-muted",
+              page.isActive ? "font-medium text-accent" : "text-ink",
+            )}
+          >
+            <span className="min-w-0 flex-1 py-2 [overflow-wrap:anywhere]">{page.label}</span>
+            <NavBadge count={page.badge ?? 0} />
+            <IconChevronRight className="size-4 shrink-0 text-ink-subtle rtl:-scale-x-100" aria-hidden />
+          </IntentLink>
+        </li>
+      ))}
+    </ul>
   );
 }

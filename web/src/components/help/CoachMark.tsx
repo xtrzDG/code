@@ -94,7 +94,7 @@ function CoachCard({ mark, onRead, onClose }: CoachProps) {
         </p>
         <p className="text-sm text-ink-muted">{t(`coachMarks.${mark.key}.body`)}</p>
         <div className="flex flex-wrap gap-2 pt-2">
-          <Button size="sm" onClick={onClose}>
+          <Button variant="secondary" size="sm" onClick={onClose}>
             {t("coachMarks.gotIt")}
           </Button>
           <Button size="sm" variant="ghost" aria-haspopup="dialog" onClick={onRead}>

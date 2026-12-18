@@ -49,6 +49,24 @@ def test_a_price_is_found_however_it_is_written() -> None:
     ) == ["No reply names the price 180.00 GEL."]
 
 
+def test_a_price_of_zero_is_named_by_a_word_for_free() -> None:
+    answer = "The free 30-minute walkthrough is free of charge."
+    for language, text in (
+        ("en", answer),
+        ("he", "הייעוץ ניתן בחינם."),
+        ("ru", "Консультация бесплатная."),
+    ):
+        assert score_prices(
+            scenario(language), [gel("0")], [reply(text, language)]
+        ).is_passed, text
+
+    # A word for free names only a price of zero.
+    assert not score_prices(scenario("en"), [gel("25")], [reply(answer)]).is_passed
+    assert not score_prices(
+        scenario("en"), [gel("0")], [reply("Ask us about the walkthrough.")]
+    ).is_passed
+
+
 def test_the_disclosure_does_not_count_as_the_model_naming_a_price() -> None:
     replies = [reply("Hello!", disclosure="I am the AI assistant of Room 25.")]
 

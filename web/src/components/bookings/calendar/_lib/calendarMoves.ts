@@ -81,8 +81,9 @@ export interface MovePlace {
 /**
  * The keyboard's next target: Up/Down move a time-slot booking a quarter of
  * an hour (a stay moves between rooms), the side arrows move it to the
- * place beside (a stay a night earlier or later), within the grid's bounds.
- * `forward` is the arrow pointing to the next column in reading order.
+ * place beside (a stay a night earlier or later; on the week's grid, whose
+ * columns are days, a booking a day earlier or later), within the grid's
+ * bounds. `forward` is the arrow pointing to the next column in reading order.
  */
 export function keyboardTarget(
   current: MoveTarget,
@@ -90,18 +91,22 @@ export function keyboardTarget(
   places: readonly MovePlace[],
   bounds: { firstMinute: number; lastMinute: number; firstDate: string; lastDate: string },
   forward: "ArrowRight" | "ArrowLeft",
+  across: "places" | "days" = "places",
 ): MoveTarget | null {
   const backward = forward === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
   const index = places.findIndex((place) => place.id === current.resourceId);
+  const dateAt = (step: number): MoveTarget | null => {
+    const date = addDays(current.date, step);
+    return date < bounds.firstDate || date > bounds.lastDate ? null : { ...current, date };
+  };
   const placeAt = (step: number): MoveTarget | null => {
+    if (across === "days") {
+      return dateAt(step);
+    }
     const next = places[index + step];
     return next ? { ...current, resourceId: next.id, resourceName: next.name } : null;
   };
   if (current.time === null) {
-    const dateAt = (step: number): MoveTarget | null => {
-      const date = addDays(current.date, step);
-      return date < bounds.firstDate || date > bounds.lastDate ? null : { ...current, date };
-    };
     const moves: Record<string, () => MoveTarget | null> = {
       ArrowUp: () => placeAt(-1),
       ArrowDown: () => placeAt(1),

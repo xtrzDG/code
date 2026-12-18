@@ -1,0 +1,10 @@
+{
+  "carrier_account_sid": "AC00000000000000000000000000000000",
+  "created_at": 1790000000000000,
+  "id": "phone_number_37b22110-ee68-40f2-a4c5-c5204dc2ca83",
+  "phone_number": "+15125550142",
+  "releasing_sid": "Sample ProviderPhoneNumberId",
+  "renting_business_id": "business_afd22cd3-7680-49c3-a3ab-46b07bb3086a",
+  "schema_version": "1",
+  "updated_at": 1790000000000000
+}

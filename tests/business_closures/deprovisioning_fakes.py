@@ -41,6 +41,7 @@ from app.schemas.typings.channels.strings import (
     TelegramCallbackQueryId,
 )
 from app.schemas.typings.conversations.strings import ChannelUserId
+from app.schemas.typings.localization.constrained_strings import E164PhoneNumber
 from app.schemas.typings.media.strings import ProviderMediaId
 from app.schemas.typings.meta_connection.constrained_strings import (
     WhatsAppBusinessAccountId,
@@ -155,6 +156,11 @@ class DisconnectCalendar(
 
 
 class Lock(PhoneLineLockRegistryContract):
+    def lock_number(
+        self, number: E164PhoneNumber, *, through_commit: bool = False
+    ) -> AbstractContextManager[object]:
+        return nullcontext(object())
+
     def lock_for(self, business_id: BusinessId) -> AbstractContextManager[object]:
         return nullcontext(object())
 

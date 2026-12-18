@@ -13,6 +13,7 @@ from app.schemas.dto.knowledge import KnowledgeSearchRequest, KnowledgeSearchRes
 from app.use_cases.shared.assistant_knowledge import load_active_knowledge
 from app.use_cases.shared.business_access import require_business
 from app.utilities.knowledge.knowledge_item_views import to_item_view
+from app.utilities.knowledge.offer_prices import checked_item
 from app.utilities.knowledge.ranking.ranked_item import RankedItem
 
 
@@ -25,9 +26,11 @@ def load_searched_knowledge(
     """The business (or `NotFoundError`) and the active items it searches."""
 
     business: BusinessDocument = require_business(business_repo, request.business_id)
-    return business, load_active_knowledge(
+    items = load_active_knowledge(
         knowledge_item_repo, brand_knowledge_item_repo, business
     )
+
+    return business, [checked_item(item, request.offer_prices) for item in items]
 
 
 def search_result(

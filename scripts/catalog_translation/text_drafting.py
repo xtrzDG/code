@@ -31,8 +31,11 @@ from app.utilities.localization.text_catalog_files import placeholders
 BATCH_SIZE: int = 40
 MAX_OUTPUT_TOKENS: LlmMaxOutputTokens = LlmMaxOutputTokens(8000)
 LANGUAGE_NAMES: dict[CabinetLanguage, str] = {
-    CabinetLanguage.ITALIAN: "Italian",
     CabinetLanguage.ENGLISH: "English",
+    CabinetLanguage.SPANISH: "Spanish",
+    CabinetLanguage.RUSSIAN: "Russian",
+    CabinetLanguage.FRENCH: "French",
+    CabinetLanguage.ITALIAN: "Italian",
 }
 # How the cabinet of each language speaks to owners (the web dictionaries
 # use the same words).
@@ -41,6 +44,27 @@ STYLE_NOTES: dict[CabinetLanguage, str] = {
         "Address the owner informally (tu). The business is «attività», the "
         "owner «titolare», the assistant «l'assistente», a booking "
         "«prenotazione», a deposit «caparra»."
+    ),
+    CabinetLanguage.SPANISH: (
+        "Write neutral Latin American Spanish that reads naturally in the US "
+        "and in Spain (no vosotros, no regionalisms such as «coger» or "
+        "«ordenador»). Address the owner as «tú», warm and direct. The "
+        "business is «negocio», the assistant «el asistente», a booking "
+        "«reserva», an appointment «cita», a deposit «depósito»."
+    ),
+    CabinetLanguage.RUSSIAN: (
+        "Write natural modern Russian, not a calque of English. Address the "
+        "owner as «вы» in lowercase; buttons are short verbs. The assistant "
+        "is «помощник», a booking «запись» (a table or room: «бронь»), a "
+        "request «заявка», the inbox «Входящие». Use «ёлочки» quotes and "
+        "no anglicisms where a common Russian word exists."
+    ),
+    CabinetLanguage.FRENCH: (
+        "Write natural French of France. Address the owner as «vous»; "
+        "buttons are infinitives. Put a non-breaking space before : ; ? ! "
+        "and inside « ». The assistant is «l'assistant», a booking "
+        "«réservation», an appointment «rendez-vous», the inbox «boîte de "
+        "réception», a deposit «acompte»."
     ),
     CabinetLanguage.ENGLISH: "",
 }

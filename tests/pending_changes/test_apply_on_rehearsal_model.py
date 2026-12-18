@@ -6,6 +6,10 @@ is listed in the owner's words, applied after a quick check, and the
 test bookings of the first checks no longer hold the tables.
 """
 
+from app.schemas.dto.knowledge import PriceLookupQuery
+from app.schemas.typings.businesses.prefixed_id import BusinessId
+from app.schemas.typings.knowledge.strings import KnowledgeTitle
+from app.schemas.typings.localization.constrained_strings import LanguageTag
 from tests.e2e.harness import Workshop
 from tests.pending_changes.rehearsal_workshop import add_item, edit_item, read_pending
 from tests.setup.launch_steps import (
@@ -34,7 +38,19 @@ def test_a_new_price_goes_live_after_the_first_launch(workshop: Workshop) -> Non
     assert read_pending(workshop, assistant)["count"] == 0
 
     workshop.clock.advance(60)
-    edit_item(workshop, assistant, str(item["id"]), {"price_minor": 2000})
+    edited = edit_item(workshop, assistant, str(item["id"]), {"price_minor": 2000})
+    assert edited["price_minor"] == 2000
+    assert edited["pending_price"]["customer_price"]
+    get_price = workshop.container.use_cases.knowledge.get_price_use_case()
+    query = PriceLookupQuery(
+        business_id=BusinessId(assistant.business_id),
+        item_name=KnowledgeTitle("Хачапури"),
+        language=LanguageTag("ru"),
+    )
+    with workshop.container.utilities.storage_scope().scoped_to_business(
+        query.business_id
+    ):
+        assert get_price.run(query).matches[0].price_minor == 1800
     pending = read_pending(workshop, assistant, "ru")
     assert pending["is_live"] is True
     assert pending["count"] == 1
@@ -58,6 +74,10 @@ def test_a_new_price_goes_live_after_the_first_launch(workshop: Workshop) -> Non
     assert started["checks_total"] == 4
     assert applied["stage"] == "live", applied
     assert applied["version_number"] == 2
+    with workshop.container.utilities.storage_scope().scoped_to_business(
+        query.business_id
+    ):
+        assert get_price.run(query).matches[0].price_minor == 2000
     assert read_pending(workshop, assistant)["count"] == 0
 
 

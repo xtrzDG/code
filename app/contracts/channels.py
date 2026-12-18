@@ -174,6 +174,14 @@ class VoiceWebhookAdapterContract(AdapterContract, Protocol):
         """
         raise NotImplementedError
 
+    def log_call_timings(self, body: bytes) -> None:
+        """
+        Log the timings of the finished call of a verified post-call webhook
+        (its tools' and turns' durations at the platform; numbers and tool
+        names only). Other events and malformed reports log nothing.
+        """
+        raise NotImplementedError
+
     def parse_call_start_failure(self, body: bytes) -> MissedCallReport | None:
         """
         The caller of a verified post-call webhook about a call the platform

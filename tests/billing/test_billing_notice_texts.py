@@ -55,9 +55,9 @@ def test_payment_failed_notice_names_amount_and_deadline_per_language() -> None:
         "dopo, raccoglierà solo le richieste."
     )
     # Languages the owner text catalog lacks read English: Georgian is no
-    # longer an owner language, French never was.
+    # longer an owner language, German never was.
     assert render("ka") == render("en")
-    assert render("fr") == render("en")
+    assert render("de") == render("en")
 
 
 def test_notice_dates_are_local_to_the_business() -> None:

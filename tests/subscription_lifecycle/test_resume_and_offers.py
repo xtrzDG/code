@@ -187,7 +187,7 @@ def test_taking_the_downgrade_moves_to_the_next_cheaper_plan() -> None:
 
     subscription = world.current(business)
     assert subscription.plan_key is PlanKey.CHAT
-    assert int(subscription.price_minor) == 29300
+    assert int(subscription.price_minor) == 42900
     assert subscription.status is SubscriptionStatus.ACTIVE
 
 
@@ -205,7 +205,7 @@ def test_taking_the_credit_puts_it_on_the_ledger_once() -> None:
 
     [line] = world.billing_credit_repo.list_by_business(business.id)
     assert line.kind is BillingCreditKind.GRANTED
-    assert int(line.amount_minor) == 25850
+    assert int(line.amount_minor) == 53450
     assert line.save_offer_for == world.current(business).id
     with pytest.raises(ConflictError):
         accept(

@@ -144,7 +144,16 @@ class ElevenLabsVoiceCheckAdapter(VoiceCheckAdapterContract):
         try:
             for case in cases:
                 test_id: VoiceCheckTestId = self._client.create_test(
-                    build_test_config(case)
+                    build_test_config(
+                        case,
+                        dict(
+                            zip(
+                                [tool.name for tool in batch.agent.tools],
+                                tool_ids,
+                                strict=True,
+                            )
+                        ),
+                    )
                 )
                 test_ids.append(test_id)
                 tests[test_id] = case

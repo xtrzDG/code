@@ -1,8 +1,9 @@
 # Glossary of the owner cabinet
 
 The words owners and staff read in the cabinet, the staff notifications and
-the texts the platform writes for them, in English and Italian (the two
-interface languages, `CABINET_LANGUAGES`), with the Russian and Georgian
+the texts the platform writes for them, in English and Italian (Spanish,
+Russian and French joined `CABINET_LANGUAGES` as translators' drafts; their
+translators' glossary follows the same concepts), with the Russian and Georgian
 wording the staff notifications and the customer-facing texts still carry. A
 new text uses these words; a text that needs a word missing here adds it
 first. Staff are small-business people, not engineers: no developer jargon,

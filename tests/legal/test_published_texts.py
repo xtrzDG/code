@@ -152,6 +152,25 @@ def test_final_texts_without_open_fields_pass(tmp_path: Path) -> None:
     assert check_legal_texts.main(environment, directory, "2026-10-06") == 0
 
 
-def test_the_shipped_texts_are_drafts_with_open_fields() -> None:
-    assert check_legal_texts.main({}) == 0
-    assert check_legal_texts.main({"LEGAL_TEXTS_FINAL": "true"}) == 1
+def test_the_earlier_shipped_texts_had_open_fields() -> None:
+    earlier = {"DPA_DOCUMENT_VERSION": "2026-10-06"}
+
+    assert check_legal_texts.main(earlier, today="2026-12-13") == 0
+    assert (
+        check_legal_texts.main(
+            {**earlier, "LEGAL_TEXTS_FINAL": "true"}, today="2026-12-13"
+        )
+        == 1
+    )
+
+
+def test_the_shipped_texts_from_2026_12_14_are_final(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    final = {"LEGAL_TEXTS_FINAL": "true"}
+
+    assert check_legal_texts.main(final, today="2026-12-14") == 0
+    output = capsys.readouterr().out
+    for kind in ("dpa", "terms", "privacy", "cookies"):
+        assert f"{kind}-2026-12-14.en.md: 0 field(s)" in output
+    assert "final; 0 field(s) to fill in" in output

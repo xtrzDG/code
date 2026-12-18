@@ -56,10 +56,8 @@ class StartTrialAtGoLiveUseCase(UseCaseContract[GoLiveTrialRequest, GoLiveTrial]
 
     def run(self, input_data: GoLiveTrialRequest) -> GoLiveTrial:
         business: BusinessDocument = input_data.business
-        plan_key, billing_period = choose_go_live_trial(
-            business,
-            find_current_subscription(self._subscription_repo, business.id),
-        )
+        current = find_current_subscription(self._subscription_repo, business.id)
+        plan_key, billing_period = choose_go_live_trial(business, current)
         plan: PlanDefinition = self._plan_registry.get(plan_key)
         if not is_trial_due_at_go_live(
             self._subscription_repo.list_by_business(business.id), plan
@@ -75,6 +73,7 @@ class StartTrialAtGoLiveUseCase(UseCaseContract[GoLiveTrialRequest, GoLiveTrial]
             billing_period,
             self._wall_clock.now_unix(),
             is_additional_location(self._business_repo, business),
+            current.custom_volume if current else None,
         )
         self._product_events.record(
             billing_event(ProductEventName.TRIAL_STARTED, subscription)

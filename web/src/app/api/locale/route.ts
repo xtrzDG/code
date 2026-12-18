@@ -1,5 +1,5 @@
 /**
- * POST /api/locale {"locale": "en" | "it"} — change the interface
+ * POST /api/locale {"locale": "en" | "es" | "ru" | "fr" | "it"} — change the interface
  * language: stored in a cookie and, for a signed-in user, in the account
  * (PATCH /v1/me) so it follows them to other devices. Answers 204; a body
  * over 1 KB is refused with 413, a request from another site with 403.

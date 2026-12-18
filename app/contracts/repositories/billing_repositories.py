@@ -19,6 +19,7 @@ from app.schemas.domain.billing import (
 )
 from app.schemas.typings.billing.prefixed_id import InvoiceId, SubscriptionId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
+from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 
 
 class SubscriptionRepoContract(RepoContract, Protocol):
@@ -51,6 +52,18 @@ class InvoiceRepoContract(RepoContract, Protocol):
         raise NotImplementedError
 
     def list_by_business(self, business_id: BusinessId) -> list[InvoiceDocument]:
+        raise NotImplementedError
+
+    def list_paid_between(
+        self,
+        paid_from: Microseconds,
+        paid_before: Microseconds,
+        limit: DocumentQueryLimit,
+    ) -> list[InvoiceDocument]:
+        """
+        The invoices of every business paid within the period, newest
+        first, at most `limit` (platform-wide; indexed by `paid_at`).
+        """
         raise NotImplementedError
 
 

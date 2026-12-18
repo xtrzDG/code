@@ -15,7 +15,7 @@ import { businessPath } from "@/lib/navigation";
 import { formatDateSpan, windowDates } from "../_lib/calendarDates";
 import type { CalendarGrid, MoveTarget } from "../_lib/calendarTypes";
 import { layoutStays, stayNights } from "../_lib/nightsLayout";
-import { CalendarLegend } from "../CalendarLegend";
+import { CalendarLegend, STATUS_DISPLAY } from "../CalendarLegend";
 import { useMoveAnnouncement } from "../useMoveAnnouncement";
 import { useMoveGestures, type MovePreview } from "../useMoveGestures";
 import { nightsLocator } from "./nightsLocate";
@@ -145,7 +145,7 @@ export function NightsView({
           })}
         </div>
       </div>
-      <CalendarLegend hintId={hintId} showHint={stays.length > 0} />
+      <CalendarLegend hintId={hintId} showHint={stays.length > 0} display={STATUS_DISPLAY} bookings={[]} />
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>

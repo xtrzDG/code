@@ -21,10 +21,12 @@ from app.schemas.domain.billing_profiles import (
     PaymentCardSnapshot,
 )
 from app.schemas.domain.payment_methods import PaymentMethodSummary
-from app.schemas.typings.billing.booleans import IsSetupFeeWaived
+from app.schemas.typings.billing.booleans import IsLiveMode, IsSetupFeeWaived
 from app.schemas.typings.billing.constrained_integers import (
     ClientDiscountPercent,
     CostMicroUsd,
+    IncludedDialogs,
+    IncludedVoiceMinutes,
     MoneyAmountMinor,
     UsageQuantity,
 )
@@ -60,12 +62,30 @@ class SubscriptionDiscount(PersistentDocument):
     granted_at: Microseconds
 
 
+class VolumePackage(PersistentDocument):
+    """Monthly volume and rates accepted in the subscription currency."""
+
+    minutes: IncludedVoiceMinutes
+    dialogs: IncludedDialogs
+    monthly_minor: MoneyAmountMinor
+    overage_minor: MoneyAmountMinor
+
+
+class VoicePackageTerms(PersistentDocument):
+    """The monthly voice allowance effective from this instant (inclusive)."""
+
+    effective_at: Microseconds
+    plan_key: PlanKey
+    included_voice_minutes: IncludedVoiceMinutes
+    custom_volume: VolumePackage | None = None
+
+
 class SubscriptionDocument(BaseDocument):
     """
     Subscription of a business to a plan (concept table `subscriptions`).
 
     `setup_option` is how the business is set up: DONE_FOR_YOU brings the
-    plan's setup fee with the first monthly invoice; SELF_SERVE, and None
+    plan's setup fee with the first subscription invoice; SELF_SERVE, and None
     (a subscription from before the choice existed, or the trial that
     starts at go-live), is free.
 
@@ -80,9 +100,14 @@ class SubscriptionDocument(BaseDocument):
     runs the automatic charges of `provider_reference` (rows of version 4
     with charges running are Flitt's), and `payment_method_summary`, the
     card those charges go to as the provider reported it.
+    Version 6: dated voice allowances protect already included usage when a plan
+    changes. Earlier rows can only attest to the plan at their last update.
+    Version 7: launch_pricing_at protects completed pre-launch usage windows.
+    Version 8: optional negotiated volume and rate. Absent on fixed plans.
     """
 
-    schema_version: SchemaVersion = SchemaVersion("5")
+    schema_version: SchemaVersion = SchemaVersion("8")
+    custom_volume: VolumePackage | None = None
     id: SubscriptionId = Field(default_factory=SubscriptionId)
     business_id: BusinessId
     plan_key: PlanKey
@@ -102,6 +127,10 @@ class SubscriptionDocument(BaseDocument):
     pause_until: Microseconds | None = None
     payment_provider: PaymentProvider | None = None
     payment_method_summary: PaymentMethodSummary | None = None
+    launch_pricing_at: Microseconds | None = None
+    voice_package_history: list[VoicePackageTerms] = Field(
+        default_factory=list[VoicePackageTerms]
+    )
 
 
 class OnboardingRequestDocument(BaseDocument):
@@ -157,9 +186,14 @@ class InvoiceDocument(BaseDocument):
     Version 4 (W21): the kind `number_rental`, a month of a phone number the
     platform rents for the business; written once the release gate
     `phone_number_rental` opens. Nothing else changed: no upcaster.
+
+    Version 5 (optional): `is_live_mode`, whether the provider took the
+    payment in its live mode (real money) or its test mode, recorded when
+    a provider's payment settles it; None for older payments and payments
+    recorded by hand. No upcaster.
     """
 
-    schema_version: SchemaVersion = SchemaVersion("4")
+    schema_version: SchemaVersion = SchemaVersion("5")
     id: InvoiceId = Field(default_factory=InvoiceId)
     business_id: BusinessId
     subscription_id: SubscriptionId | None = None
@@ -185,6 +219,7 @@ class InvoiceDocument(BaseDocument):
     discount_minor: MoneyAmountMinor | None = None
     credit_minor: MoneyAmountMinor | None = None
     manual_payment: ManualPayment | None = None
+    is_live_mode: IsLiveMode | None = None
 
 
 class UsageEventDocument(BaseDocument):

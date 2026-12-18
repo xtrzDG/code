@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 
 import type { SentenceWithUserValues } from "@/i18n/userValues";
 
-import { useToastList } from "./toastList";
+import { useToastList } from "./useToastList";
 
 export type ToastTone = "success" | "error" | "info";
 
@@ -79,6 +79,7 @@ export function ToastViewport({
   const viewport = (
     <div
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center gap-2 p-4 sm:items-end"
+      data-toast-viewport=""
       aria-live="polite"
       aria-relevant="additions"
     >

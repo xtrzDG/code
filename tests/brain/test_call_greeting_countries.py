@@ -60,9 +60,9 @@ def test_recorded_calls_always_say_so_whatever_the_profile_says(
         (
             "US",
             "en",
-            "Hello! This is the AI assistant of Sakhli. The call is recorded. If "
+            "Hi, Sakhli, this is the AI assistant. The call is recorded. If "
             "you do not want it recorded, just say so and we will continue without "
-            'a recording. To talk to a staff member, say "operator". Sakhli is '
+            'a recording. Want a person instead? Just say "operator". Sakhli is '
             "responsible for your data and uses it only to handle your request. "
             "For the full privacy notice, ask me for the link or see our web page.",
         ),
@@ -100,7 +100,7 @@ def test_notice_countries_offer_the_call_without_a_recording_too(
 
     assert (
         "The call is recorded. If you do not want it recorded, just say so and "
-        "we will continue without a recording. To talk"
+        "we will continue without a recording. Want a person"
     ) in greeting.text
 
 

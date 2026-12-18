@@ -10,6 +10,7 @@ import { useAdminMetrics } from "../../_lib/useAdminMetrics";
 import { AdminsLine } from "./AdminsLine";
 import { BusinessFunnelCard, BusinessTunnelCard } from "./BusinessGrowthCards";
 import { ChurnCard } from "./ChurnCard";
+import { DocumentPrecision } from "./DocumentPrecision";
 import { CohortGrid } from "./CohortGrid";
 import { FunnelCard, TunnelCard } from "./FunnelCard";
 import { KpiTiles } from "./KpiTiles";
@@ -78,6 +79,7 @@ export function MetricsScreen() {
               <SourcesCard rows={view.growth.sources} format={format} />
               <WebVitalsCard rows={view.web_vitals} format={format} />
             </div>
+            <DocumentPrecision />
           </div>
         </div>
       )}

@@ -43,6 +43,7 @@ from tests.spend_guard.spend_world import DOLLAR, NOON, build_spend_world, micro
 
 COSTLY: list[OwnerAction] = [
     OwnerAction.MENU_IMPORT,
+    OwnerAction.DOCUMENT_EXTRACTION,
     OwnerAction.AUTOTEST_RUN,
     OwnerAction.ALIAS_SUGGESTION,
     OwnerAction.PHONE_NUMBER_RENTAL,

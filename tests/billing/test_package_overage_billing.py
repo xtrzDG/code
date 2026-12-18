@@ -70,7 +70,7 @@ def test_an_annual_plan_meters_the_package_per_month() -> None:
     usage = read_usage(testbed, owner, business)
 
     assert int(usage.used_voice_minutes) == 300
-    assert int(usage.included_voice_minutes) == 400
+    assert int(usage.included_voice_minutes) == 2600
     assert int(usage.overage_voice_minutes) == 0
     assert usage.period_start > period_start
     assert check_usage(testbed) == 0
@@ -85,7 +85,7 @@ def test_minutes_above_the_package_are_billed_once_per_month() -> None:
     testbed.record_usage(
         business.id,
         UsageKind.VOICE_SECONDS,
-        2_000 * SECONDS_IN_MINUTE,
+        4_200 * SECONDS_IN_MINUTE,
         occurred_at=Microseconds(int(period.period_start) + MICROSECONDS_PER_DAY),
     )
 
@@ -103,7 +103,7 @@ def test_minutes_above_the_package_are_billed_once_per_month() -> None:
         for invoice in testbed.invoices(business.id)
         if invoice.kind is InvoiceKind.USAGE_OVERAGE
     ]
-    assert int(overage.amount_minor) == 1_600 * 44
+    assert int(overage.amount_minor) == 1_600 * 95
     assert str(overage.currency_code) == "GEL"
     assert overage.status is InvoiceStatus.ISSUED
     assert (overage.period_start, overage.period_end) == (
@@ -115,7 +115,7 @@ def test_minutes_above_the_package_are_billed_once_per_month() -> None:
     ).replace("\xa0", " ")
     [(_, text)] = testbed.notifier.sent
     # Georgian is not an owner language any more: the notice reads English.
-    assert "The bill for the extra minutes is GEL704.00" in str(text)
+    assert "The bill for the extra minutes is GEL1,520.00" in str(text)
 
 
 def test_usage_within_the_package_is_not_billed() -> None:
@@ -126,7 +126,7 @@ def test_usage_within_the_package_is_not_billed() -> None:
     testbed.record_usage(
         business.id,
         UsageKind.VOICE_SECONDS,
-        400 * SECONDS_IN_MINUTE,
+        2600 * SECONDS_IN_MINUTE,
         occurred_at=period.period_start,
     )
     testbed.clock.move_to(period.period_end)

@@ -214,7 +214,6 @@ class VoiceUseCasesContainer(containers.DeclarativeContainer):
     # the re-sync and the voice checks of autotests).
     voice_agent_sources: Factory[VoiceAgentSources] = Factory(
         VoiceAgentSources,
-        business_profile_repo=repositories.business_profile_repo,
         knowledge_item_repo=repositories.knowledge_item_repo,
         brand_knowledge_item_repo=repositories.brand_knowledge_item_repo,
         resource_repo=repositories.resource_repo,

@@ -118,6 +118,7 @@ class ConversationOrchestratorsContainer(containers.DeclarativeContainer):
         VoiceToolCallOrchestrator,
         open_voice_conversation=conversation_use_cases.open_voice_conversation_use_case,
         run_assistant_tool=conversation_use_cases.run_assistant_tool_use_case,
+        hold_back_phone_handoff=conversation_use_cases.hold_back_phone_handoff_use_case,
         record_voice_tool_call=conversation_use_cases.record_voice_tool_call_use_case,
         storage_scope=utilities.storage_scope,
     )

@@ -16,7 +16,8 @@ business and hour, and a warning line of the API or the worker names the
 business ("had more than 40 new bookings this hour"). Owners' test chats
 never count. Nothing is refused by this alert: the booking caps
 (5 a day per contact, 10 a day per client network and 200 a day per
-business for anonymous bookings, `booking_limits.py`) do the refusing.
+business for anonymous bookings, 1 upcoming booking per conversation made
+by the assistant's create_booking, `booking_limits.py`) do the refusing.
 
 ## Check
 

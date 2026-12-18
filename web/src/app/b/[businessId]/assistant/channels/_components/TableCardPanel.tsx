@@ -115,7 +115,7 @@ export function TableCardPanel({
             <p className="text-sm font-medium text-ink">{t("referrals.poweredBy.title")}</p>
             <p id={hintId} className="text-xs text-ink-muted">
               {!poweredBy.is_removable
-                ? t("referrals.poweredBy.plusOnly")
+                ? t("referrals.poweredBy.unavailable")
                 : poweredBy.is_shown
                   ? t("referrals.poweredBy.description")
                   : t("referrals.poweredBy.hidden")}

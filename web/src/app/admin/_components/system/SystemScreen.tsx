@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useI18n } from "@/i18n/client";
 
 import type { CreateIncidentBody } from "../../_lib/incidentForm";
-import { attentionCount, withCircuits, type AdminSystem } from "../../_lib/system";
+import { attentionCount, dashboardAlerts, withCircuits, type AdminSystem } from "../../_lib/system";
 import { useAdminSystem } from "../../_lib/useAdminSystem";
 import { useIncidents } from "../../_lib/useIncidents";
 import { AlertsCard } from "./AlertsCard";
@@ -100,7 +100,7 @@ export function SystemScreen({ canPause = false, userId }: { canPause?: boolean;
       ) : (
         <div className="space-y-6">
           <PlatformBrakesCard canPause={canPause} />
-          <AlertsCard alerts={data.alerts} />
+          <AlertsCard alerts={dashboardAlerts(data)} />
           <CampaignHoldsCard canRelease={canPause} />
           <ErrorBudgetCard />
           <SystemDetails data={data} incidents={incidents} onRecord={() => setRecordOpen(true)} />

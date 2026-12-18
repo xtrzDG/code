@@ -61,6 +61,7 @@ class PhoneLineChannels:
             world.settings,
             world.clock.wall_clock,
             StorageScopeContext(),
+            phone_line_lock=world.phone_line_lock,
             product_events=world.product_events,
             step_up=AllowStepUp(),
             phone_number_repo=world.phone_number_repo,

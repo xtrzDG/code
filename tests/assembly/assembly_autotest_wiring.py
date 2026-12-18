@@ -119,7 +119,6 @@ class AssemblyAutotestWiring(AssemblyScriptedModels):
         self.brand_knowledge_repo = in_memory_brand_knowledge_repo()
         # What voice agents are built from: publishing and the voice checks.
         self.voice_agent_sources = VoiceAgentSources(
-            business_profile_repo=self.profile_repo,
             knowledge_item_repo=self.knowledge_repo,
             brand_knowledge_item_repo=self.brand_knowledge_repo,
             resource_repo=self.resource_repo,
@@ -206,6 +205,7 @@ class AssemblyAutotestWiring(AssemblyScriptedModels):
             judge_llm_adapter=self.judge_llm,
             message_repo=self.message_repo,
             app_settings=self.settings,
+            wall_clock=self.wall_clock,
             llm_token_prices=llm_token_prices or DEFAULT_LLM_TOKEN_PRICES,
         )
         self.finish_autotest_run_use_case = FinishAutotestRunUseCase(

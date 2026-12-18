@@ -223,7 +223,7 @@ async function goLive(request: APIRequestContext, ownerToken: string, businessId
 
 test("a business launched minutes ago reads 'ready', counted since its launch, in en and it", async ({ page, account, request }) => {
   test.setTimeout(240_000);
-  await page.goto("/create");
+  await page.goto("/create?step=business");
   await answerBusiness(page, "Salon Erste Stunde");
   const businessId = await answerPlace(page);
   await answerOffer(page);

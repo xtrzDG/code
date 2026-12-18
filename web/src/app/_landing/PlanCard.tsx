@@ -1,6 +1,6 @@
 import { IconCheck } from "@/components/icons";
 import { StaggerItem, TiltCard } from "@/components/siteMotion";
-import { CHANNEL_NAMES } from "@/components/workspace/channelNames";
+import { PLAN_CHANNEL_NAMES } from "@/components/workspace/channelNames";
 import type { Translator } from "@/i18n/translate";
 import { listFormat, numberFormat } from "@/lib/intl/formatters";
 import { CREATE_PATH } from "@/lib/navigation";
@@ -9,14 +9,13 @@ import { planPriceLines, type PlanQuote } from "@/lib/publicSite/prices";
 import { CabinetButtonLink } from "./CabinetLink";
 
 /**
- * One plan: the monthly price it is billed at first (the price book's lari
- * in Georgia, euros elsewhere), then the euros beside a local price or a
- * rounded conversion into the visitor's currency ("≈ $112"), what is
- * included and a call to action. It comes out of the depth with its row
- * and tilts towards the mouse.
+ * Give the price and the two allowances first. The structured list below
+ * includes every channel and price, so repeating the catalog summary
+ * would describe the same offer twice on small screens.
  */
 export function PlanCard({ quote, translator }: { quote: PlanQuote; translator: Translator }) {
   const { t, tp, locale } = translator;
+  const titleId = `pricing-plan-${quote.plan_key}`;
   const prices = planPriceLines(quote, locale);
   const number = numberFormat(locale);
   const features = [
@@ -30,15 +29,14 @@ export function PlanCard({ quote, translator }: { quote: PlanQuote; translator: 
     quote.trial_days > 0 ? tp("billing.plans.trial", quote.trial_days) : null,
   ].filter((feature): feature is string => feature !== null);
   const channels = listFormat(locale, { type: "conjunction" }).format(
-    quote.channels.map((channel) => t(CHANNEL_NAMES[channel])),
+    quote.channels.map((channel) => t(PLAN_CHANNEL_NAMES[channel])),
   );
 
   return (
     <StaggerItem as="li" depth={1} className="flex">
       <TiltCard className="flex w-full flex-col rounded-2xl border border-line bg-surface p-6 shadow-lg">
-        <h3 className="text-base font-semibold tracking-tight text-ink">{quote.name}</h3>
-        <p className="mt-1.5 text-sm text-pretty text-ink-muted lg:min-h-20">{quote.description}</p>
-        <div className="mt-6">
+        <h3 id={titleId} className="text-base font-semibold tracking-tight text-ink">{quote.name}</h3>
+        <div className="mt-3">
           <p className="flex flex-wrap items-baseline gap-x-1.5">
             <span className="text-3xl font-semibold tracking-tight text-ink tabular-nums" data-testid="plan-price">
               {prices.monthly}
@@ -68,8 +66,8 @@ export function PlanCard({ quote, translator }: { quote: PlanQuote; translator: 
         </ul>
         <p className="mt-4 text-xs text-ink-subtle">{t("landing.pricing.channels", { list: channels })}</p>
         <div className="mt-auto pt-6">
-          <CabinetButtonLink href={CREATE_PATH} variant="secondary" fullWidth>
-            {t("landing.pricing.choose", { plan: quote.name })}
+          <CabinetButtonLink href={CREATE_PATH} describedBy={titleId} variant="secondary" className="min-h-11" fullWidth>
+            {t("landing.pricing.startSetup")}
           </CabinetButtonLink>
         </div>
       </TiltCard>

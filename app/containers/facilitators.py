@@ -170,8 +170,7 @@ class FacilitatorsContainer(containers.DeclarativeContainer):
     )
     # Signed, expiring links of notifications (key from ENCRYPTION_KEY).
     staff_link_signer: Singleton[StaffLinkSigner] = Singleton(
-        build_staff_link_signer,
-        settings=config.app_settings,
+        build_staff_link_signer, settings=config.app_settings
     )
     # Handoffs, requests, bookings to each contact and device (quiet hours).
     staff_alert_facilitator: Singleton[StaffAlertFacilitator] = Singleton(
@@ -212,6 +211,7 @@ class FacilitatorsContainer(containers.DeclarativeContainer):
         app_settings=config.app_settings,
         wall_clock=time_provider.microsecond_wall_clock,
         ip_countries=adapters.ip_country_lookup,
+        storage_scope=utilities.storage_scope,
     )
     # A download of a full export: every owner's devices and e-mail or SMS.
     export_download_notice_facilitator: Singleton[ExportDownloadNoticeFacilitator] = (
@@ -272,9 +272,10 @@ class FacilitatorsContainer(containers.DeclarativeContainer):
     )
     # Bookings mirrored to Google Calendar; outside calendars' busy times.
     calendars: CalendarSyncFacilitatorsContainer = Container(  # type: ignore[assignment]
-        CalendarSyncFacilitatorsContainer, adapters=adapters, clients=clients,
-        repositories=repositories, time_provider=time_provider,
-        transformers=transformers, utilities=utilities,
+        CalendarSyncFacilitatorsContainer, staff_alerts=staff_alert_facilitator,
+        manager_notifier=manager_notification_facilitator, repositories=repositories,
+        app_settings=config.app_settings, time_provider=time_provider, clients=clients,
+        transformers=transformers, utilities=utilities, adapters=adapters,
     )  # fmt: skip
     calendar_sync_facilitator = calendars.calendar_sync_facilitator
     calendar_guest_eraser = calendars.google_calendar_guest_eraser
@@ -292,8 +293,7 @@ class FacilitatorsContainer(containers.DeclarativeContainer):
     # Referrals (1150): "Powered by" and invitation links, attribution, earnings.
     referrals: ReferralFacilitatorsContainer = Container(  # type: ignore[assignment]
         ReferralFacilitatorsContainer, config=config, registries=registries,
-        repositories=repositories, time_provider=time_provider,
-        utilities=utilities,
+        repositories=repositories, time_provider=time_provider, utilities=utilities,
     )  # fmt: skip
     referral_links = referrals.referral_links
     referral_attribution = referrals.referral_attribution

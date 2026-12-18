@@ -9,7 +9,7 @@
 import { useState } from "react";
 
 import { IconChat, IconPencil, IconPlus, IconTrash } from "@/components/icons";
-import { Button, Card, ConfirmDialog, EmptyState, ErrorState, LoadingRegion, PageHeader, SkeletonCard, UserSentence, useToast } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorState, LoadingRegion, PageHeader, SkeletonCard, useToast } from "@/components/ui";
 import { AnimatedPresenceList } from "@/components/motion";
 import { useI18n } from "@/i18n/client";
 import { languageName } from "@/lib/format";
@@ -87,7 +87,17 @@ export function QuickRepliesTab() {
   const toast = useToast();
   const state = useQuickReplies();
   const [editing, setEditing] = useState<{ reply: QuickReplyView | null } | null>(null);
-  const [deleting, setDeleting] = useState<QuickReplyView | null>(null);
+  const remove = async (reply: QuickReplyView) => {
+    const { title, shortcut, variants } = reply;
+    if (!(await state.deleteReply(reply)).ok) return;
+    toast.undoable(t("quickReplies.deleted"), () => {
+      // Restore only this reply. A concurrent change with the same shortcut
+      // must cause a conflict, never overwrite somebody else's new reply.
+      void state.saveReply({ title, shortcut, variants }, null).then((result) => {
+        if (!result.ok) toast.show({ tone: "error", title: t("quickReplies.restoreFailed") });
+      });
+    });
+  };
   const replies = state.list.data?.items;
 
   const addButton = (
@@ -127,7 +137,7 @@ export function QuickRepliesTab() {
           getKey={(reply) => reply.id}
           className="grid gap-4 md:grid-cols-2"
           renderItem={(reply) => (
-            <QuickReplyCard reply={reply} onEdit={() => setEditing({ reply })} onDelete={() => setDeleting(reply)} />
+            <QuickReplyCard reply={reply} onEdit={() => setEditing({ reply })} onDelete={() => void remove(reply)} />
           )}
         />
       )}
@@ -140,20 +150,6 @@ export function QuickRepliesTab() {
         onSaved={() => {
           setEditing(null);
           toast.success(t("quickReplies.saved"));
-        }}
-      />
-      <ConfirmDialog
-        open={deleting !== null}
-        title={t("quickReplies.confirmDelete.title")}
-        description={<UserSentence text={t("quickReplies.confirmDelete.description")} values={{ title: deleting?.title ?? "" }} />}
-        confirmLabel={t("quickReplies.confirmDelete.confirm")}
-        onClose={() => setDeleting(null)}
-        onConfirm={async () => {
-          const reply = deleting;
-          setDeleting(null);
-          if (reply && (await state.deleteReply(reply)).ok) {
-            toast.success(t("quickReplies.deleted"));
-          }
         }}
       />
     </>

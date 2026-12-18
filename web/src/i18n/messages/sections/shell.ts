@@ -30,6 +30,30 @@ import { dpaNoticeIt } from "./shell/dpaNotice.it";
 import { liveIt } from "./shell/live.it";
 import { navigationIt } from "./shell/navigation.it";
 import { setupIt } from "./shell/setup.it";
+import { closureEs } from "./shell/closure.es";
+import { accountEs } from "./shell/account.es";
+import { appEs } from "./shell/app.es";
+import { chromeEs } from "./shell/chrome.es";
+import { dpaNoticeEs } from "./shell/dpaNotice.es";
+import { liveEs } from "./shell/live.es";
+import { navigationEs } from "./shell/navigation.es";
+import { setupEs } from "./shell/setup.es";
+import { closureRu } from "./shell/closure.ru";
+import { accountRu } from "./shell/account.ru";
+import { appRu } from "./shell/app.ru";
+import { chromeRu } from "./shell/chrome.ru";
+import { dpaNoticeRu } from "./shell/dpaNotice.ru";
+import { liveRu } from "./shell/live.ru";
+import { navigationRu } from "./shell/navigation.ru";
+import { setupRu } from "./shell/setup.ru";
+import { closureFr } from "./shell/closure.fr";
+import { accountFr } from "./shell/account.fr";
+import { appFr } from "./shell/app.fr";
+import { chromeFr } from "./shell/chrome.fr";
+import { dpaNoticeFr } from "./shell/dpaNotice.fr";
+import { liveFr } from "./shell/live.fr";
+import { navigationFr } from "./shell/navigation.fr";
+import { setupFr } from "./shell/setup.fr";
 
 export const shellEn = {
   navigation: navigationEn,
@@ -51,4 +75,37 @@ export const shellIt: Translation<typeof shellEn> = {
   chrome: chromeIt,
   dpaNotice: dpaNoticeIt,
   closure: closureIt,
+};
+
+export const shellEs: Translation<typeof shellEn> = {
+  navigation: navigationEs,
+  account: accountEs,
+  setup: setupEs,
+  app: appEs,
+  live: liveEs,
+  chrome: chromeEs,
+  dpaNotice: dpaNoticeEs,
+  closure: closureEs,
+};
+
+export const shellRu: Translation<typeof shellEn> = {
+  navigation: navigationRu,
+  account: accountRu,
+  setup: setupRu,
+  app: appRu,
+  live: liveRu,
+  chrome: chromeRu,
+  dpaNotice: dpaNoticeRu,
+  closure: closureRu,
+};
+
+export const shellFr: Translation<typeof shellEn> = {
+  navigation: navigationFr,
+  account: accountFr,
+  setup: setupFr,
+  app: appFr,
+  live: liveFr,
+  chrome: chromeFr,
+  dpaNotice: dpaNoticeFr,
+  closure: closureFr,
 };

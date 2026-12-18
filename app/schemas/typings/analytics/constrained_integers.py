@@ -18,6 +18,12 @@ class BusinessCount(BaseConstrainedTypedInt):
     ge = 0
 
 
+class CampaignVisitCount(BaseConstrainedTypedInt):
+    """Visits of the public site by campaign links (one `ref` code, a period)."""
+
+    ge = 0
+
+
 class MonthlyRecurringAmountMinor(BaseConstrainedTypedInt):
     """
     What a subscription brings in a month, in minor units of its currency:

@@ -16,7 +16,7 @@ import { useBusiness } from "@/components/business/BusinessContext";
 import { CustomerMessageModal } from "@/components/insights/CustomerMessageModal";
 import { AnswerFixDialog } from "@/components/teaching/AnswerFixDialog";
 import { CheckDialog } from "@/components/teaching/CheckDialog";
-import { Card, ConfirmDialog, ErrorState, UserSentence, useToast } from "@/components/ui";
+import { Card, ErrorState, useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { businessPath } from "@/lib/navigation";
@@ -52,7 +52,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const [draft, setDraft] = useState("");
   const [isBooking, setBooking] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
-  const [isResolveOpen, setResolveOpen] = useState(false);
   const [panel, setPanel] = useState<{ isOpen: boolean; tab: PanelTab }>({ isOpen: false, tab: "details" });
   const [openedAt] = useState(() => Date.now());
   const [fixing, setFixing] = useState<string | null>(null);
@@ -143,7 +142,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               isResolving={resolve.isPending}
               phone={conversation.contact_phone_number ?? null}
               canBook={canBook}
-              onResolve={() => setResolveOpen(true)}
+              onResolve={() => { if (openHandoff) void resolve.resolve(openHandoff); }}
               onBook={() => setBooking(true)}
             />
           }
@@ -171,27 +170,6 @@ export function ConversationView({ conversationId }: { conversationId: string })
           />
         }
         notes={<NotesPanel notes={notes} />}
-      />
-
-      <ConfirmDialog
-        open={isResolveOpen}
-        tone="primary"
-        title={t("inboxCard.resolveConfirm.title")}
-        description={
-          conversation.contact_name ? (
-            <UserSentence text={t("inboxCard.resolveConfirm.description")} values={{ name: conversation.contact_name }} />
-          ) : (
-            t("inboxCard.resolveConfirm.description", { name: t("insights.unknownCustomer") })
-          )
-        }
-        confirmLabel={t("inboxCard.resolveConfirm.confirm")}
-        onClose={() => setResolveOpen(false)}
-        onConfirm={() => {
-          setResolveOpen(false);
-          if (openHandoff) {
-            void resolve.resolve(openHandoff);
-          }
-        }}
       />
 
       <BookFromConversation

@@ -1,9 +1,10 @@
 from dependency_injector import containers
-from dependency_injector.providers import DependenciesContainer
+from dependency_injector.providers import DependenciesContainer, Singleton
 
 from app.containers.adapters.document_collection_provider import document_collection
 from app.containers.clients import ClientsContainer
 from app.containers.config import ConfigContainer
+from app.containers.spend_terms_reader import SpendTermsReaderFactory
 from app.containers.time_provider import TimeProviderContainer
 from app.containers.utilities import UtilitiesContainer
 from app.schemas.domain.business_limits import (
@@ -25,6 +26,9 @@ class SpendGuardCollectionsContainer(containers.DeclarativeContainer):
     time_provider: TimeProviderContainer = DependenciesContainer()  # type: ignore[assignment]
     utilities: UtilitiesContainer = DependenciesContainer()  # type: ignore[assignment]
 
+    spend_terms_factory: Singleton[SpendTermsReaderFactory] = Singleton(
+        SpendTermsReaderFactory, clients.postgres_pools, utilities.storage_scope
+    )
     business_limits_collection = document_collection(
         BusinessLimitsDocument,
         "business_limits",

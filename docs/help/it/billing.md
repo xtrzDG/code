@@ -12,11 +12,13 @@ Trovi tutto in **Impostazioni → [Piano e fatturazione](cabinet:settings/billin
 
 ## La prova gratuita
 
-La prova parte da sola quando l'assistente va online, così ogni giorno di prova lo passi con clienti veri. Durante la prova non ti addebitiamo nulla. Qualche giorno prima della fine il pannello ti ricorda di pagare.
+Ogni piano include una prova gratuita di 14 giorni. Di norma la prova inizia quando pubblichi l’assistente. La data di fine è indicata nella sezione di fatturazione.
 
 ## Piani e consumi
 
-Ogni piano include un certo numero di conversazioni e di minuti di chiamata al mese; gli indicatori mostrano quanto hai già usato. I prezzi sono nella valuta del tuo paese. Puoi cambiare piano in qualsiasi momento.
+Small, Medium e Large includono le chiamate, la chat sul tuo sito e su una pagina ospitata, WhatsApp, Telegram, Instagram, Messenger, prenotazioni, promemoria e riepiloghi. Scegli in base ai minuti di chiamate e alle conversazioni in chat che ti servono ogni mese. Gli indicatori mostrano i consumi.
+
+Nella sezione di fatturazione trovi il prezzo per il tuo paese, la valuta e la tariffa per ogni minuto aggiuntivo. La configurazione in autonomia è gratuita. Se scegli il nostro team, paghi una sola volta sia con il piano mensile sia con quello annuale. I numeri di telefono a noleggio hanno un costo mensile separato.
 
 ## Pagamento e fatture
 
@@ -24,7 +26,7 @@ Paghi con carta nella pagina di pagamento sicura. Le fatture compaiono in **Fatt
 
 ## Se un pagamento non va a buon fine
 
-L'assistente continua a funzionare per un periodo di tolleranza, così hai il tempo di pagare; il pannello mostra quanti giorni restano. Poi si mette in pausa finché il pagamento non va a buon fine, e non si perde nulla.
+Hai sette giorni per saldare una fattura insoluta. Nella sezione di fatturazione trovi la scadenza. Dopo quella data, l’assistente raccoglie le richieste per il tuo team fino alla ricezione del pagamento.
 
 ## Disdetta
 

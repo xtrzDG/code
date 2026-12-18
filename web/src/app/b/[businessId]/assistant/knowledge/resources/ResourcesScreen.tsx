@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { api } from "@/api/client";
 import { useIntegrations } from "@/api/integrations";
@@ -50,9 +51,32 @@ export function ResourcesScreen() {
 
   const [resourceEditor, setResourceEditor] = useState<{ key: number; resource: ResourceView | null } | null>(null);
   const [exceptionEditor, setExceptionEditor] = useState<number | null>(null);
+  const addingDayOff = useSearchParams().get("add") === "day-off";
+  const addedDayOff = useRef<string | null>(null);
   const [deleting, setDeleting] = useState<ScheduleExceptionView | null>(null);
   const [calendarOf, setCalendarOf] = useState<CalendarResource | null>(null);
   const integrations = useIntegrations(business.id);
+
+  // From weekly hours the editor opens above an unrelated list of resources.
+  // After the dialog closes, return the owner to the new dated row.
+  useEffect(() => {
+    if (addingDayOff || !addedDayOff.current) return;
+    const row = document.getElementById(addedDayOff.current);
+    if (row) {
+      row.scrollIntoView({ block: "center" });
+      row.focus({ preventScroll: true });
+      addedDayOff.current = null;
+    }
+  }, [addingDayOff, exceptions.data]);
+
+  function closeExceptionEditor() {
+    setExceptionEditor(null);
+    if (addingDayOff) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("add");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }
 
   // The switch moves at once and goes back if the API refuses.
   const toggle = useMutation(
@@ -196,15 +220,16 @@ export function ResourcesScreen() {
         />
       ) : null}
 
-      {exceptionEditor !== null ? (
+      {exceptionEditor !== null || addingDayOff ? (
         <ExceptionEditor
           key={exceptionEditor}
           today={today}
           resources={resourceList.filter((resource) => resource.is_active)}
-          onClose={() => setExceptionEditor(null)}
+          onClose={closeExceptionEditor}
           onSaved={(saved) => {
+            if (addingDayOff) addedDayOff.current = saved.id;
             exceptions.setData((current) => ({ items: [...(current?.items ?? []), saved] }));
-                  setExceptionEditor(null);
+            closeExceptionEditor();
           }}
         />
       ) : null}

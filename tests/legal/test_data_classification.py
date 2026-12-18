@@ -40,6 +40,9 @@ from app.use_cases.maintenance.purge_stale_rows_use_case import (
     MISSED_CALL_RETENTION_SECONDS,
     OTP_CHALLENGE_RETENTION_SECONDS,
 )
+from app.use_cases.telemetry.purge_campaign_visits_use_case import (
+    CAMPAIGN_VISIT_RETENTION_SECONDS,
+)
 from app.use_cases.telemetry.purge_web_vitals_use_case import (
     WEB_VITAL_RETENTION_SECONDS,
 )
@@ -99,6 +102,7 @@ EXPECTED_PERIODS: dict[str, str] = {
     "Idempotency keys": f"{int(IDEMPOTENCY_KEY_LIFETIME) // HOUR} hours",
     "Finished queued jobs": f"{int(FINISHED_JOB_RETENTION_DAYS)} days",
     "Web vitals": f"{WEB_VITAL_RETENTION_SECONDS // DAY} days",
+    "Campaign visits": f"{CAMPAIGN_VISIT_RETENTION_SECONDS // DAY} days",
     "Audit log": f"at least {int(MINIMUM_AUDIT_RETENTION_DAYS)} days",
     "A business that stopped paying": f"{DEFAULT_OFFBOARD_AFTER_DAYS} days",
 }
@@ -119,6 +123,7 @@ DEFINED_BY: dict[str, tuple[str, ...]] = {
     "Idempotency keys": ("IDEMPOTENCY_KEY_LIFETIME",),
     "Finished queued jobs": ("FINISHED_JOB_RETENTION_DAYS",),
     "Web vitals": ("WEB_VITAL_RETENTION_SECONDS",),
+    "Campaign visits": ("CAMPAIGN_VISIT_RETENTION_SECONDS",),
     "Audit log": ("MINIMUM_AUDIT_RETENTION_DAYS",),
     "A business that stopped paying": ("DEFAULT_OFFBOARD_AFTER_DAYS",),
 }

@@ -3,8 +3,9 @@ Deterministic price checks of autotest conversations (pass^k item 1).
 
 A price question about an item must name that item's price (the R9
 evaluation scorer `score_prices`, so both harnesses read amounts the same
-way), and in the scenarios where a price comes up at all every amount of
-money the assistant wrote must be one of the business's own: in its facts
+way; a price of zero is named by a word for free too), and in the
+scenarios where a price comes up at all every amount of money the
+assistant wrote must be one of the business's own: in its facts
 or in a tool result of the conversation (get_price, a stay quote). An
 invented price, a "special" discount price or a converted amount fails.
 """

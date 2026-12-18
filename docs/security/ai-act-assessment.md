@@ -10,7 +10,7 @@ help article "Using the AI assistant responsibly"
 (`docs/help/en/ai-use-guidance.md`, Italian `docs/help/it/ai-use-guidance.md`);
 staff training is `docs/security/ai-literacy.md`.
 
-Reviewed: 2026-11-03. Review with every release that touches the AI
+Reviewed: 2026-12-12. Review with every release that touches the AI
 features (the pull request template's "AI features" item: prompts, tools,
 models, the voice agent, anything that analyses callers or customers) and
 at least once a year. `tests/legal/test_ai_act_assessment.py` fails when
@@ -39,6 +39,22 @@ are presets the platform chose per language
 (`app/registries/localization/voice_profile_registry.py`): owners cannot
 upload or clone a voice.
 
+The December 12 voice configuration changes the conversational model,
+speech preset, turn timing and short spoken replies. The assistant can
+respond politely to what a caller says. It has no classifier for callers'
+emotions, ages or identities. The latency measurements use timing offsets.
+The existing disclosure, identity restrictions and constraints on booking
+tools and transfers still apply. The synthetic test conversations in
+`evals/voice-reception/cases.json` contain no customer recordings. Review the
+provider's model and processing region before enabling the update.
+The owner can also ask for a private draft answer and request an
+outbound demonstration on the owner's verified phone number. This adds
+no customer audience or voice cloning. The separate preview agent must
+identify itself as AI, have no production tools and use no recordings.
+Check its configuration and the owner's request before enabling the line.
+The application requests recording off. Account settings and the audible
+disclosure still need a test by the operator.
+
 ## Article 5: no prohibited practice
 
 | Art. 5(1) | Practice | Here |
@@ -51,6 +67,13 @@ upload or clone a voice.
 | (f) | emotion recognition in the workplace or education | no: no emotion recognition at all, of callers or of staff |
 | (g) | biometric categorisation | no: speech is turned into text to answer; voices are not used to identify or categorise people |
 | (h) | real-time remote biometric identification | not applicable |
+
+The optional document assistant reads facts from owner-supplied files and
+compares two readings. It records decisions and permits corrections.
+It makes no eligibility, credit, employment or tax decisions. A document
+can concern a third party. The pilot requires review of data protection,
+provider terms and how auto-extracted values are identified in exports
+before enabling it. The evaluation uses synthetic material only.
 
 ## Article 6 and Annex III: not high-risk
 
@@ -68,6 +91,13 @@ A change that would revisit this: screening job applicants for a business,
 deciding on a customer's access to a service from their history (refusing
 bookings, setting individual deposits), triaging emergency calls, or any
 analysis of a person's emotions or biometric traits.
+
+The booking check compares stated dates, times and party sizes with the
+proposed slot. A mismatch asks for clarification. A receipt uses stored
+booking details, including any payment still due. Voice instructions
+ask the agent to read the result back. These checks concern a particular
+appointment, without scoring the person or their history. The existing
+AI disclosure and human handoff remain applicable.
 
 ## Article 50: transparency
 
@@ -112,6 +142,12 @@ Businesses receive the deployer guidance for their own staff
 (`docs/help/en/ai-use-guidance.md`): disclosure, limits, checking the
 assistant's answers, human oversight (pausing it, switching tools off,
 taking over a conversation) and what to tell staff and callers.
+
+The review of provider failures covers fallback responses, unavailable
+summaries, handoff and operator notifications. A failure is reported by
+service and cause. It changes neither the purpose of the interaction nor
+the attributes analysed about people. Staff must check the source record
+where an automated summary is unavailable.
 
 ## Sign-off
 

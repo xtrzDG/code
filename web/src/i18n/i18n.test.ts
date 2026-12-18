@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { CABINET_LANGUAGES, LOCALE_DIRECTION, LOCALES, localeDirection, matchLocale, negotiateLocale, resolveLocale } from "./config";
+import {
+  CABINET_LANGUAGES,
+  LOCALE_DIRECTION,
+  LOCALE_NATIVE_NAMES,
+  LOCALES,
+  NEEDS_REVIEW_LOCALES,
+  localeDirection,
+  matchLocale,
+  negotiateLocale,
+  resolveLocale,
+} from "./config";
 import { DICTIONARIES, getMessages } from "./messages";
 import { en } from "./messages/en";
 import { createTranslator, interpolate, lookupMessage, mergeMessages, type MessageTree } from "./translate";
@@ -17,28 +27,48 @@ describe("locale negotiation", () => {
     expect(matchLocale("it")).toBe("it");
     expect(matchLocale("EN_us")).toBe("en");
     expect(matchLocale("IT_ch")).toBe("it");
-    expect(matchLocale("ru-RU")).toBeNull();
-    expect(matchLocale("fr-FR")).toBeNull();
+    expect(matchLocale("es-419")).toBe("es");
+    expect(matchLocale("es-MX")).toBe("es");
+    expect(matchLocale("ru-RU")).toBe("ru");
+    expect(matchLocale("fr-CA")).toBe("fr");
+    expect(matchLocale("FR_be")).toBe("fr");
+    expect(matchLocale("de-DE")).toBeNull();
+    expect(matchLocale("ka")).toBeNull();
     expect(matchLocale(undefined)).toBeNull();
   });
 
+  it("lists the five languages in the switcher's order, each named in itself", () => {
+    expect(LOCALES).toEqual(["en", "es", "ru", "fr", "it"]);
+    expect(CABINET_LANGUAGES).toEqual(["en", "es", "ru", "fr", "it"]);
+    expect(LOCALES.map((locale) => LOCALE_NATIVE_NAMES[locale])).toEqual(["English", "Español", "Русский", "Français", "Italiano"]);
+    // Drafts awaiting a native reviewer: Russian is checked by the owner himself.
+    expect([...NEEDS_REVIEW_LOCALES].sort()).toEqual(["es", "fr", "it", "ru"]);
+  });
+
   it("honours Accept-Language quality values", () => {
-    expect(negotiateLocale("fr-FR,it;q=0.8,en;q=0.5")).toBe("it");
+    expect(negotiateLocale("de-DE,it;q=0.8,en;q=0.5")).toBe("it");
+    expect(negotiateLocale("fr-FR,it;q=0.8,en;q=0.5")).toBe("fr");
     expect(negotiateLocale("en;q=0.4, it;q=0.9")).toBe("it");
-    expect(negotiateLocale("fr, en;q=0.7")).toBe("en");
-    expect(negotiateLocale("fr, de")).toBeNull();
+    expect(negotiateLocale("de, en;q=0.7")).toBe("en");
+    expect(negotiateLocale("de, pl")).toBeNull();
+    expect(negotiateLocale("pt-BR, es;q=0.8, en;q=0.5")).toBe("es");
+    expect(negotiateLocale("uk, ru;q=0.9, en;q=0.8")).toBe("ru");
+    expect(negotiateLocale("fr-CH, fr;q=0.9, it;q=0.8")).toBe("fr");
     expect(negotiateLocale("*")).toBeNull();
   });
 
   it("reads every language left to right (the layout keeps logical classes for a right-to-left one)", () => {
-    expect(LOCALE_DIRECTION).toEqual({ en: "ltr", it: "ltr" });
-    expect(LOCALES.map(localeDirection)).toEqual(["ltr", "ltr"]);
+    expect(LOCALE_DIRECTION).toEqual({ en: "ltr", es: "ltr", ru: "ltr", fr: "ltr", it: "ltr" });
+    expect(LOCALES.map(localeDirection)).toEqual(["ltr", "ltr", "ltr", "ltr", "ltr"]);
   });
 
   it("prefers the cookie, then the browser, then English", () => {
     expect(resolveLocale({ cookieValue: "it", acceptLanguage: "en" })).toBe("it");
     expect(resolveLocale({ cookieValue: "xx", acceptLanguage: "it-IT" })).toBe("it");
     expect(resolveLocale({})).toBe("en");
+    expect(resolveLocale({ cookieValue: "ru", acceptLanguage: "es-ES" })).toBe("ru");
+    expect(resolveLocale({ cookieValue: null, acceptLanguage: "es-ES,en;q=0.5" })).toBe("es");
+    expect(resolveLocale({ acceptLanguage: "fr-FR" })).toBe("fr");
   });
 });
 

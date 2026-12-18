@@ -1,68 +1,47 @@
-"""
-The local price books: what each plan costs in the currencies the platform
-bills in besides the plans' own euros.
+"""Launch prices in fixed local currency, independent of exchange-rate movements.
 
-Every amount is set here by hand, in whole units of its currency and
-rounded the way a price is read in that market (293 lari as the concept
-lists them; $109, 42 900 ֏, ₪399, 55 900 ₸, 429 zł), never converted from
-the euro price with an exchange rate: a rate that moves never changes what
-an owner pays. A business is billed in its own currency only when the book
-has both the monthly price and the done-for-you setup fee of its plan in
-that currency (`select_subscription_currency`); each book also prices the
-further locations of a brand. The lari amounts are the concept's; the
-others are the product's own, at about the euro price.
+The table stores whole units for each subscription, one-time assisted setup and
+additional location. Voice overage is priced in minor units to support fractions.
 """
 
 from app.schemas.constants.billing import PlanKey
 from app.schemas.dto.billing import Money
 from app.schemas.typings.billing.constrained_integers import MoneyAmountMinor
 from app.schemas.typings.localization.constrained_strings import CurrencyCode
+from app.utilities.billing.launch_price_snapshot import (
+    LAUNCH_BOOKS,
+    PLAN_ORDER,
+    LaunchBook,
+)
 
 # Every currency of the books has two minor-unit digits (ISO 4217).
 MINOR_UNITS_PER_MAJOR: int = 100
-
-GEORGIAN_LARI: CurrencyCode = CurrencyCode("GEL")
-US_DOLLAR: CurrencyCode = CurrencyCode("USD")
-ARMENIAN_DRAM: CurrencyCode = CurrencyCode("AMD")
-ISRAELI_SHEKEL: CurrencyCode = CurrencyCode("ILS")
-KAZAKHSTANI_TENGE: CurrencyCode = CurrencyCode("KZT")
-POLISH_ZLOTY: CurrencyCode = CurrencyCode("PLN")
 
 # Whole units of each currency, per plan: (monthly price, done-for-you
 # setup fee, monthly price of each further location of a brand).
 type PlanPrices = tuple[int, int, int]
 
-PRICE_TABLE: dict[CurrencyCode, dict[PlanKey, PlanPrices]] = {
-    GEORGIAN_LARI: {
-        PlanKey.CHAT: (293, 443, 204),
-        PlanKey.VOICE_AND_CHAT: (517, 443, 369),
-        PlanKey.PLUS: (1031, 443, 735),
-    },
-    US_DOLLAR: {
-        PlanKey.CHAT: (109, 169, 79),
-        PlanKey.VOICE_AND_CHAT: (199, 169, 139),
-        PlanKey.PLUS: (389, 169, 279),
-    },
-    ARMENIAN_DRAM: {
-        PlanKey.CHAT: (42_900, 64_900, 29_900),
-        PlanKey.VOICE_AND_CHAT: (75_900, 64_900, 53_900),
-        PlanKey.PLUS: (149_900, 64_900, 106_900),
-    },
-    ISRAELI_SHEKEL: {
-        PlanKey.CHAT: (399, 599, 279),
-        PlanKey.VOICE_AND_CHAT: (699, 599, 499),
-        PlanKey.PLUS: (1399, 599, 999),
-    },
-    KAZAKHSTANI_TENGE: {
-        PlanKey.CHAT: (55_900, 83_900, 38_900),
-        PlanKey.VOICE_AND_CHAT: (97_900, 83_900, 69_900),
-        PlanKey.PLUS: (195_900, 83_900, 139_900),
-    },
-    POLISH_ZLOTY: {
-        PlanKey.CHAT: (429, 649, 299),
-        PlanKey.VOICE_AND_CHAT: (749, 649, 539),
-        PlanKey.PLUS: (1499, 649, 1069),
-    },
+EURO: CurrencyCode = CurrencyCode("EUR")
+
+
+def plan_prices(book: LaunchBook) -> dict[PlanKey, PlanPrices]:
+    return {
+        key: (monthly, book.setup, additional)
+        for key, monthly, additional in zip(
+            PLAN_ORDER, book.monthly, book.additional, strict=True
+        )
+    }
+
+
+EUR_PRICES = plan_prices(LAUNCH_BOOKS["EUR"])
+PRICE_TABLE = {
+    CurrencyCode(code): plan_prices(book)
+    for code, book in LAUNCH_BOOKS.items()
+    if code != "EUR"
+}
+VOICE_OVERAGE_MINOR = {
+    CurrencyCode(code): MoneyAmountMinor(book.overage_minor)
+    for code, book in LAUNCH_BOOKS.items()
 }
 
 MONTHLY_PRICE_COLUMN: int = 0

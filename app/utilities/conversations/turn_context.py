@@ -48,7 +48,13 @@ FIRST_REPLY_NOTE: str = (
     "with the disclosure that you are the AI assistant of the business, so do "
     "not introduce yourself again."
 )
-AFTER_HOURS_NOTE: str = "The business is closed right now (outside opening hours)."
+# Closed now means only that staff answer later: the assistant still answers
+# and helps as its tools and instruction allow (no booking claim here: a
+# version may take requests only, or have bookings paused).
+AFTER_HOURS_NOTE: str = (
+    "The business is closed right now (outside opening hours): this only means "
+    "staff reply later; otherwise you help as usual."
+)
 
 
 @dataclass(frozen=True)

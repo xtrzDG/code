@@ -29,11 +29,11 @@ export const profileEditEn = {
       text: "Where customers find you and how they call you, the languages they write in and your time zone.",
     },
     offer: {
-      title: "Offer",
+      title: "Services",
       text: "What you sell, with prices. Type it in, paste it from a spreadsheet, or bring it from your website or a menu.",
     },
     hours: {
-      title: "Hours and bookings",
+      title: "Schedule",
       text: "When you're open and how bookings work.",
     },
     people: {
@@ -92,6 +92,14 @@ export const profileEditEn = {
     answersLanguageHint: "The language you write the answers in. The assistant translates them for customers.",
   },
   offer: {
+    publish: "Publish changes",
+    priceUntilPublish: "Draft: {draft}. Customers see {customer} until you publish.",
+    basePrice: "Base price",
+    setCurrency: "Set a price in {currency}",
+    newCurrencyHint: "Enter new amounts in {currency}. Until you save, the existing amounts stay in {previous}.",
+    draftNightlyRates: "Draft seasonal nightly rates",
+    currentNightlyRates: "Seasonal nightly rates customers see until you publish",
+    noSeasonalRates: "No seasonal rates",
     kind: "Kind",
     kindOf: "Kind of {name}",
     duration: "Minutes",
@@ -118,6 +126,9 @@ export const profileEditEn = {
     useSuggestedBooking: "Use these rules",
     deposit: "Deposit, {currency}",
     depositHint: "Leave empty when there is none.",
+    appliesFrom: "Applies from {date}",
+    appliesNote: "Saved weekly hours apply to new bookings. A special day or an individual schedule can override them.",
+    addDayOff: "Add a day off",
     resourcesTitle: "What customers book",
     resourcesText: "Tables, rooms or specialists, and how many of each, are kept on their own page.",
     openResources: "Open what customers book",
@@ -126,7 +137,7 @@ export const profileEditEn = {
   },
   people: {
     handoffPhone: "Phone for calls that need a person",
-    handoffPhoneHint: "When a caller asks for a person, the call goes here. Any country and format.",
+    handoffPhoneHint: "Where calls are put through in rare cases, once transfers are on in Settings → Calls. Any country and format.",
     rulesLink: "When the assistant calls a person is set in Rules.",
     openRules: "Open Rules",
   },

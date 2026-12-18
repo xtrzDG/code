@@ -2,14 +2,12 @@
  * Every query key of the cabinet, in one place. A key starts with its
  * section and the business, so a prefix names a whole section:
  *
- *     useQuery(queryKeys.leads.list(businessId, tab, includeTest), ...);
- *     invalidate(queryKeys.leads.all(businessId));   // every leads list of the business
- *
  * Keys hold plain values only (strings, numbers, booleans, null): an
  * optional filter is `null` when unset, never `undefined`.
  */
 
 import { brandQueryKeys } from "./brandQueryKeys";
+import { documentQueryKeys } from "./documentQueryKeys";
 import { closureQueryKeys } from "./closureQueryKeys";
 import { customerQueryKeys } from "./customerQueryKeys";
 import { depositQueryKeys } from "./depositQueryKeys";
@@ -30,6 +28,7 @@ export const queryKeys = {
     detail: (businessId: Id) => ["business", businessId, "detail"] as const,
   },
 
+  documents: documentQueryKeys,
   dashboard: {
     all: (businessId: Id) => ["dashboard", businessId] as const,
     stats: (businessId: Id, from: string, to: string) => ["dashboard", businessId, "stats", from, to] as const,
@@ -40,8 +39,7 @@ export const queryKeys = {
     /** Today's bookings (counts only) and the inbox views of the signed-in member. */
     todayQueue: (businessId: Id, today: string) => ["dashboard", businessId, "todayQueue", today] as const,
     inboxViews: (businessId: Id) => ["dashboard", businessId, "inboxViews"] as const,
-    /** What customers asked about, as the nightly grouping last stored it. */
-    /** What customers ask about, labelled in the cabinet's language. */
+    /** The nightly topic groups, labelled in the cabinet's language. */
     topics: (businessId: Id, language: string) => ["dashboard", businessId, "topics", language] as const,
     /** Bad ratings nobody acted on and questions without an answer (the Overview's list). */
     answersToImprove: (businessId: Id) => ["dashboard", businessId, "answersToImprove"] as const,
@@ -190,6 +188,7 @@ export const queryKeys = {
   },
 
   setup: {
+    firstCall: (businessId: string, itemId: string) => ["setup", businessId, "firstCall", itemId] as const,
     all: (businessId: Id) => ["setup", businessId] as const,
     /** The guided setup: steps, progress, links, milestones and the launch. */
     progress: (businessId: Id, locale: Locale) => ["setup", businessId, "progress", locale] as const,

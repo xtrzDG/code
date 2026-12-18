@@ -40,7 +40,7 @@ export function ExceptionsCard({
       title={t("knowledge.exceptions.title")}
       description={t("knowledge.exceptions.description", { timezone: format.timeZone })}
       actions={
-        <Button size="sm" leadingIcon={<IconPlus className="size-4" aria-hidden />} onClick={onAdd}>
+        <Button variant="secondary" size="sm" leadingIcon={<IconPlus className="size-4" aria-hidden />} onClick={onAdd}>
           {t("knowledge.exceptions.add")}
         </Button>
       }

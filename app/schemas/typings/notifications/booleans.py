@@ -10,4 +10,5 @@ IsLastDeliveryFailed = bool
 IsProviderReady = bool
 IsStaffLinkExpired = bool
 IsUrgentStaffAlert = bool
+OpensDocuments = bool
 # Keep abc order for all non example types, if possible.

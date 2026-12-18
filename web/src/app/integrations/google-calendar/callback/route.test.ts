@@ -44,7 +44,7 @@ describe("GET /integrations/google-calendar/callback", () => {
     const response = await GET(callback("aw_session=tok_owner"));
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe("https://cabinet.example/b/biz_1/assistant/channels?calendar=connected");
+    expect(response.headers.get("location")).toBe("/b/biz_1/assistant/channels?calendar=connected");
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/v1\/integrations\/google-calendar\/complete$/);
     expect(init.method).toBe("POST");
@@ -60,7 +60,7 @@ describe("GET /integrations/google-calendar/callback", () => {
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(response.headers.get("location")).toBe(
-      "https://cabinet.example/login?next=%2Fintegrations%2Fgoogle-calendar%2Fcallback%3Fcode%3Dgood-code%26state%3Ds1",
+      "/login?next=%2Fintegrations%2Fgoogle-calendar%2Fcallback%3Fcode%3Dgood-code%26state%3Ds1",
     );
   });
 
@@ -72,6 +72,6 @@ describe("GET /integrations/google-calendar/callback", () => {
 
     const response = await GET(callback("aw_session=tok_victim"));
 
-    expect(response.headers.get("location")).toBe("https://cabinet.example/businesses?calendar=error&reason=link_expired");
+    expect(response.headers.get("location")).toBe("/businesses?calendar=error&reason=link_expired");
   });
 });

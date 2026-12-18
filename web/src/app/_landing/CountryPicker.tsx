@@ -47,6 +47,7 @@ export function CountryPicker({
         className="w-64 max-w-full"
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
       >
+        {value === null ? <option value="" disabled>{t("common.select")}</option> : null}
         {choices.map((country) => (
           <option key={country.code} value={country.code} disabled={!country.isAvailable}>
             {country.label}

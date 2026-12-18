@@ -41,14 +41,19 @@ def write_catalog(
 ) -> Path:
     """
     English plus every other cabinet language (copies of English unless
-    given); Italian is a file of drafts unless told otherwise.
+    given); Italian is a file of drafts unless told otherwise, and Spanish,
+    Russian and French are files of drafts, as in the shipped catalog.
     """
 
     given: dict[str, dict[str, str]] = texts_by_language or {}
     for language in CABINET_LANGUAGES:
         texts: dict[str, str] = given.get(language.value, dict(ENGLISH_TEXTS))
         status: TextReviewStatus = (
-            italian_status if language.value == "it" else TextReviewStatus.REVIEWED
+            TextReviewStatus.REVIEWED
+            if language.value == "en"
+            else italian_status
+            if language.value == "it"
+            else TextReviewStatus.NEEDS_REVIEW
         )
         write_catalog_file(directory, language.value, texts, review_status=status)
 

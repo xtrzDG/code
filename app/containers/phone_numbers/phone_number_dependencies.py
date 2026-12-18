@@ -7,6 +7,9 @@ from app.contracts.catalog_registries import ExchangeRateRegistryContract
 from app.contracts.facilitators import ManagerNotificationFacilitatorContract
 from app.contracts.invoicing import InvoiceIssuingFacilitatorContract
 from app.contracts.localization_utilities import PhoneNumberParserContract
+from app.contracts.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentRepoContract,
+)
 from app.contracts.phone_numbers import (
     PhoneLineLockRegistryContract,
     PhoneNumberCountryRegistryContract,
@@ -34,9 +37,10 @@ from app.contracts.repositories.business_repositories import (
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
 from app.contracts.repositories.user_repositories import UserRepoContract
 from app.contracts.session_assurance import StepUpGuardContract
-from app.contracts.storage import StorageScopeContract
+from app.contracts.storage import StorageScopeContract, StorageUnitOfWorkContract
 from app.contracts.transformer_contract import TransformerContract
 from app.contracts.use_case_contract import UseCaseContract
+from app.contracts.voice_platform import VoiceAgentLockRegistryContract
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.domain.billing_profiles import InvoiceLineText
 from app.schemas.domain.businesses import BusinessDocument
@@ -45,6 +49,7 @@ from app.schemas.dto.billing_ledger import BillingNotice, InvoiceDescriptionInpu
 from app.schemas.dto.spend_guard import OwnerActionAdmission
 from app.schemas.typings.billing.strings import InvoiceDescription
 from app.schemas.typings.conversations.strings import MessageText
+from app.use_cases.shared.voice_agent_setup import VoiceAgentSetup
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -64,6 +69,7 @@ class PhoneNumberDependencies:
     admit_owner_action: UseCaseContract[OwnerActionAdmission, None]
     check_owner_action_room: UseCaseContract[OwnerActionAdmission, None]
     step_up: StepUpGuardContract
+    purchase_intent_repo: PhoneNumberPurchaseIntentRepoContract
     phone_number_repo: PhoneNumberRepoContract
     phone_number_request_repo: PhoneNumberRequestRepoContract
     channel_repo: ChannelRepoContract
@@ -79,6 +85,8 @@ class PhoneNumberDependencies:
     phone_number_country_registry: PhoneNumberCountryRegistryContract
     exchange_rate_registry: ExchangeRateRegistryContract
     plan_registry: PlanRegistryContract
+    agent_setup: VoiceAgentSetup
+    agent_lock: VoiceAgentLockRegistryContract
     phone_line_lock: PhoneLineLockRegistryContract
     phone_number_parser: PhoneNumberParserContract
     offer_signer: PhoneNumberOfferSignerContract
@@ -92,6 +100,7 @@ class PhoneNumberDependencies:
         InvoiceDescriptionInput, list[InvoiceLineText]
     ]
     billing_notice_transformer: TransformerContract[BillingNotice, MessageText]
+    unit_of_work: StorageUnitOfWorkContract | None
     storage_scope: StorageScopeContract
     app_settings: AppSettings
     wall_clock: WallClock[Microseconds]

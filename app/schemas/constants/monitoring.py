@@ -67,6 +67,7 @@ class PlatformAlertCode(StrEnum):
     INBOUND_BACKLOG = "inbound_backlog"
     OUTBOUND_FAILURES = "outbound_failures"
     LLM_ERRORS = "llm_errors"
+    DOCUMENT_EXTRACTION_UNAVAILABLE = "document_extraction_unavailable"
     HANDOFF_SPIKE = "handoff_spike"
     TOOL_ERRORS = "tool_errors"
     STALE_WORKER = "stale_worker"
@@ -99,6 +100,51 @@ class PlatformAlertCode(StrEnum):
     CANCELLATION_SPIKE = "cancellation_spike"
     WHATSAPP_QUALITY = "whatsapp_quality"
     CAMPAIGN_OPT_OUTS = "campaign_opt_outs"
+
+
+class AdminAlertCodeV1(StrEnum):
+    """Closed set of codes understood by existing /v1/admin/system clients.
+
+    A new monitor must have a separate response field. Never extend the
+    published list in place: older cabinets translate only these values.
+    """
+
+    DEAD_JOBS = PlatformAlertCode.DEAD_JOBS
+    INBOUND_BACKLOG = PlatformAlertCode.INBOUND_BACKLOG
+    OUTBOUND_FAILURES = PlatformAlertCode.OUTBOUND_FAILURES
+    LLM_ERRORS = PlatformAlertCode.LLM_ERRORS
+    HANDOFF_SPIKE = PlatformAlertCode.HANDOFF_SPIKE
+    TOOL_ERRORS = PlatformAlertCode.TOOL_ERRORS
+    STALE_WORKER = PlatformAlertCode.STALE_WORKER
+    OTP_CAP_TRIPS = PlatformAlertCode.OTP_CAP_TRIPS
+    QUALITY_DROP = PlatformAlertCode.QUALITY_DROP
+    SPEND_SPIKE = PlatformAlertCode.SPEND_SPIKE
+    SPEND_BUDGET = PlatformAlertCode.SPEND_BUDGET
+    BACKFILL_STALLED = PlatformAlertCode.BACKFILL_STALLED
+    ANSWER_BUDGET_FAST_BURN = PlatformAlertCode.ANSWER_BUDGET_FAST_BURN
+    ANSWER_BUDGET_SLOW_BURN = PlatformAlertCode.ANSWER_BUDGET_SLOW_BURN
+    API_BUDGET_FAST_BURN = PlatformAlertCode.API_BUDGET_FAST_BURN
+    API_BUDGET_SLOW_BURN = PlatformAlertCode.API_BUDGET_SLOW_BURN
+    WORKER_DOWN = PlatformAlertCode.WORKER_DOWN
+    BULK_PERSONAL_DATA = PlatformAlertCode.BULK_PERSONAL_DATA
+    TENANT_HOPPING = PlatformAlertCode.TENANT_HOPPING
+    FAILED_SIGN_IN_CHECKS = PlatformAlertCode.FAILED_SIGN_IN_CHECKS
+    AUDIT_CHAIN_BROKEN = PlatformAlertCode.AUDIT_CHAIN_BROKEN
+    VOICE_HEALTH = PlatformAlertCode.VOICE_HEALTH
+    SPEND_BUDGET_STOP = PlatformAlertCode.SPEND_BUDGET_STOP
+    MISSED_JOB_RUNS = PlatformAlertCode.MISSED_JOB_RUNS
+    PAYMENT_MISMATCH = PlatformAlertCode.PAYMENT_MISMATCH
+    WEBHOOK_SIGNATURE_FAILURES = PlatformAlertCode.WEBHOOK_SIGNATURE_FAILURES
+    STORAGE_ERRORS = PlatformAlertCode.STORAGE_ERRORS
+    API_LATENCY = PlatformAlertCode.API_LATENCY
+    BACKUP_FAILED = PlatformAlertCode.BACKUP_FAILED
+    TENANT_SMS_VOLUME = PlatformAlertCode.TENANT_SMS_VOLUME
+    OTP_CONVERSION = PlatformAlertCode.OTP_CONVERSION
+    TENANT_PAYMENT_DECLINES = PlatformAlertCode.TENANT_PAYMENT_DECLINES
+    BOOKING_SPIKE = PlatformAlertCode.BOOKING_SPIKE
+    CANCELLATION_SPIKE = PlatformAlertCode.CANCELLATION_SPIKE
+    WHATSAPP_QUALITY = PlatformAlertCode.WHATSAPP_QUALITY
+    CAMPAIGN_OPT_OUTS = PlatformAlertCode.CAMPAIGN_OPT_OUTS
 
 
 class PlatformAlertStatus(StrEnum):
@@ -137,6 +183,10 @@ class PlatformSignal(StrEnum):
 
     LLM_CALL = "llm_call"
     LLM_ERROR = "llm_error"
+    DOCUMENT_EXTRACTION_UNAVAILABLE = "document_extraction_unavailable"
+    OPENAI_ACCOUNT_BLOCKED = "openai_account_blocked"
+    ANTHROPIC_ACCOUNT_BLOCKED = "anthropic_account_blocked"
+    ELEVENLABS_ACCOUNT_BLOCKED = "elevenlabs_account_blocked"
     OTP_CAP_TRIP = "otp_cap_trip"
     VOICE_API_CALL = "voice_api_call"
     VOICE_API_ERROR = "voice_api_error"

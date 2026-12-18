@@ -1,9 +1,10 @@
 # Payment mismatch with Flitt or Stripe
 
 **Alert:** `payment_mismatch` (SEV2): the daily `reconcile_payments` job
-compared the checkout orders written to in the last 7 days (a Stripe
-subscription's order one billing interval more, for its renewals) with
-what the provider says now (Flitt's order status; for a Stripe
+compared the checkout orders written to in the last 7 days, and the card
+setups that started a Stripe subscription (a Stripe subscription's order
+one billing interval more, for its renewals), with what the provider says
+now (Flitt's order status; for a Stripe
 subscription its latest invoice, else the order's invoice or checkout
 session) and found payments that differ in a way that moves money. Every mismatch is also a structured log line
 (`payment_event=payment_reconciliation_mismatch`, with the order, the

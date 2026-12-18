@@ -1,4 +1,5 @@
 import type { CountryListItem, Schema } from "@/api/types";
+import { VolumeBuilder } from "@/components/VolumeBuilder";
 import { Stagger } from "@/components/siteMotion";
 import type { Translator } from "@/i18n/translate";
 import { pricedCountryChoices } from "@/lib/publicSite/countryChoices";
@@ -34,14 +35,14 @@ export function Pricing({
   const quotes = plans?.quotes ?? null;
   const rate = plans?.exchange_rate ?? null;
   return (
-    <Section id="pricing" isLinkTarget title={t("landing.pricing.title")} subtitle={t("landing.pricing.subtitle")} glow="right">
+    <Section id="pricing" isLinkTarget title={t("landing.pricing.title")} subtitle={t("billing.plans.sharedFeatures")} glow="right">
       {countries.length > 0 ? (
         <div className="mb-8">
           <CountryPicker countries={pricedCountryChoices(countries, countryCode)} value={countryCode} action={formAction} />
         </div>
       ) : null}
       {quotes === null ? (
-        <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">{t("landing.pricing.unavailable")}</p>
+        <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">{t(countryCode === null && countries.length > 0 ? "landing.pricing.chooseCountry" : "landing.pricing.unavailable")}</p>
       ) : quotes.length === 0 ? (
         <p className="rounded-2xl border border-line bg-surface p-6 text-sm text-ink-muted">{t("landing.pricing.empty")}</p>
       ) : (
@@ -51,6 +52,7 @@ export function Pricing({
               <PlanCard key={quote.plan_key} quote={quote} translator={translator} />
             ))}
           </Stagger>
+          {plans && plans.volume_rules !== undefined ? <VolumeBuilder rules={plans.volume_rules} /> : null}
           <div className="mt-6 space-y-1 text-xs text-ink-subtle" data-testid="pricing-notes">
             <p>{t("landing.pricing.note")}</p>
             {rate && hasConversion(quotes) ? (

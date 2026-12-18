@@ -7,12 +7,14 @@ next run, as the queue retries it.
 
 from dataclasses import dataclass, field
 
-from typed_time_provider import Microseconds
+from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.billing import (
     PaymentGatewayAdapterContract,
     PaymentOrderRepoContract,
 )
+from app.contracts.repositories.billing_repositories import InvoiceRepoContract
+from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.secret_cipher import SecretCipherAdapterContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.orchestrators.billing.payment_webhook_orchestrator import (
@@ -21,6 +23,7 @@ from app.orchestrators.billing.payment_webhook_orchestrator import (
 from app.schemas.constants.jobs import JobLane
 from app.schemas.dto.invoicing import BillingEmailsQueued
 from app.schemas.dto.jobs import QueuedJobInput
+from app.schemas.dto.payment_modes import PaymentLiveModes
 from app.schemas.dto.payments import PaymentWebhookReceipt, VerifiedPaymentEvent
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.invoicing.constrained_integers import BillingEmailCount
@@ -33,6 +36,17 @@ from app.use_cases.billing.payment_webhook.apply_payment_job_use_case import (
 from app.use_cases.billing.payment_webhook.receive_payment_webhook_use_case import (
     ReceivePaymentWebhookUseCase,
 )
+from tests.analytics.outreach_fakes import RecordingOutreachNotices
+
+
+@dataclass(frozen=True)
+class PaymentRecords:
+    """What the job reads after a payment: the invoices, businesses, modes."""
+
+    invoice_repo: InvoiceRepoContract
+    business_repo: BusinessRepoContract
+    wall_clock: WallClock[Microseconds]
+    live_modes: PaymentLiveModes = PaymentLiveModes(stripe=True, flitt=False)
 
 
 @dataclass(frozen=True)
@@ -98,8 +112,10 @@ class PaymentJobs:
         payment_order_repo: PaymentOrderRepoContract,
         secret_cipher: SecretCipherAdapterContract,
         apply_event: UseCaseContract[VerifiedPaymentEvent, PaymentWebhookReceipt],
+        records: PaymentRecords,
     ) -> None:
         self.queue = RecordingJobQueue()
+        self.outreach_notices = RecordingOutreachNotices()
         self.documents = RecordingDocumentSender()
         self.receive = ReceivePaymentWebhookUseCase(
             payment_gateway=payment_gateway,
@@ -108,7 +124,15 @@ class PaymentJobs:
             secret_cipher=secret_cipher,
         )
         self._applied = RecordingApply(
-            ApplyPaymentJobUseCase(apply_event, secret_cipher)
+            ApplyPaymentJobUseCase(
+                apply_event,
+                secret_cipher,
+                invoice_repo=records.invoice_repo,
+                business_repo=records.business_repo,
+                outreach_notices=self.outreach_notices,
+                live_modes=records.live_modes,
+                wall_clock=records.wall_clock,
+            )
         )
         self.worker = PaymentWebhookOrchestrator(self._applied, self.documents)
         self.failures: list[Exception] = []

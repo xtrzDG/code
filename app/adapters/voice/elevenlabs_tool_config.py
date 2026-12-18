@@ -1,6 +1,7 @@
 """The ElevenLabs webhook tool that forwards one assistant tool to this backend."""
 
 from app.contracts.channel_clients import JsonObject
+from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.dto.conversations import LlmToolDefinition
 from app.utilities.channels.channel_endpoints import (
     build_voice_tool_path,
@@ -18,6 +19,31 @@ LANGUAGE_DESCRIPTION: str = (
     "ru, he or pt-BR."
 )
 REQUEST_BODY_DESCRIPTION: str = "Tool call of the business assistant."
+# No dead air while a slow tool runs: before a tool that checks the
+# schedule, books or sends, the agent always says a few words first in the
+# caller's language ("One sec, let me check the schedule"), the tool runs
+# while it speaks, and a soft typing sound fills a wait that lasts longer.
+# The quick lookups behind almost every answer (the knowledge search, a
+# price) and the other tools (a handoff the platform may hold back, a
+# note, the call's own tools) leave it to the model: forced words there
+# put "one sec" before every answer of the call.
+SPOKEN_FIRST_TOOLS: frozenset[AssistantToolName] = frozenset(
+    {
+        AssistantToolName.CHECK_AVAILABILITY,
+        AssistantToolName.CREATE_BOOKING,
+        AssistantToolName.JOIN_WAITLIST,
+        AssistantToolName.CREATE_LEAD,
+        AssistantToolName.SEND_LINK,
+        AssistantToolName.SEND_PAYMENT_LINK,
+    }
+)
+SPOKEN_FIRST: JsonObject = {
+    "pre_tool_speech": "force",
+    "execution_mode": "immediate",
+    "tool_call_sound": "typing",
+    "tool_call_sound_behavior": "always",
+}
+LEFT_TO_THE_MODEL: JsonObject = {"pre_tool_speech": "auto"}
 
 
 def build_tool_config(
@@ -33,6 +59,7 @@ def build_tool_config(
         "name": tool.name.value,
         "description": str(tool.description),
         "response_timeout_secs": TOOL_RESPONSE_TIMEOUT_SECONDS,
+        **(SPOKEN_FIRST if tool.name in SPOKEN_FIRST_TOOLS else LEFT_TO_THE_MODEL),
         "api_schema": {
             "url": join_public_url(base_url, build_voice_tool_path(tool.name)),
             "method": "POST",

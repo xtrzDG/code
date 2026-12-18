@@ -81,6 +81,9 @@ class FakePhoneNumberProvisioner(PhoneNumberProvisionerAdapterContract):
     assignments: dict[str, VoiceAgentId | None] = field(
         default_factory=dict[str, VoiceAgentId | None]
     )
+    inventory: dict[ProviderPhoneNumberId, PhoneNumberPurchase] = field(
+        default_factory=dict[ProviderPhoneNumberId, PhoneNumberPurchase]
+    )
     releases: list[PhoneNumberRelease] = field(default_factory=list[PhoneNumberRelease])
     taken_numbers: set[str] = field(default_factory=set[str])
     is_import_failing: bool = False
@@ -117,6 +120,16 @@ class FakePhoneNumberProvisioner(PhoneNumberProvisionerAdapterContract):
     ) -> CostMicroUsd | None:
         return self.costs.get((str(country_code), number_type))
 
+    def carrier_account(self) -> TwilioAccountSid:
+        return TwilioAccountSid("AC" + "0" * 32)
+
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        return next(
+            (sid for sid, owned in self.inventory.items() if owned == purchase), None
+        )
+
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProvisionedPhoneNumber:
         if str(purchase.phone_number) in self.taken_numbers:
             raise PhoneNumberUnavailableError("This number is no longer available.")
@@ -127,6 +140,7 @@ class FakePhoneNumberProvisioner(PhoneNumberProvisionerAdapterContract):
             provider_number_id=ProviderPhoneNumberId(f"PN{len(self.bought) + 1:032d}"),
             phone_number=purchase.phone_number,
         )
+        self.inventory[provisioned.provider_number_id] = purchase
         self.bought.append(provisioned)
         return provisioned
 
@@ -178,6 +192,9 @@ class FakePhoneNumberProvisioner(PhoneNumberProvisionerAdapterContract):
                 "Twilio phone numbers request returned HTTP 503."
             )
 
+        purchase = self.inventory.pop(release.provider_number_id, None)
+        if purchase is not None:
+            self.taken_numbers.discard(str(purchase.phone_number))
         self.releases.append(release)
 
 
@@ -198,6 +215,12 @@ class FakeTwilioNumbersClient(TwilioPhoneNumbersClientContract):
     ) -> CostMicroUsd | None:
         self.calls.append(f"price {country_code} {number_type.value}")
         return self.price
+
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        self.calls.append(f"inventory {purchase.phone_number}")
+        return None
 
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProviderPhoneNumberId:
         self.calls.append(f"buy {purchase.phone_number}")

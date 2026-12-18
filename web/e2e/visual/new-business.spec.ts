@@ -108,6 +108,7 @@ test("a new business goes from sign-up to a live assistant, at 1440 px", async (
   await signInContext(context, token);
   await page.goto("/businesses");
   await page.waitForURL(/\/create$/);
+  await page.getByRole("link", { name: en.tunnelBusiness.first.full }).click();
   await answerBusiness(page, BUSINESS_NAME);
   const businessId = await answerPlace(page);
   await answerOffer(page);

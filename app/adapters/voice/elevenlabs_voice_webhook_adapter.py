@@ -4,6 +4,7 @@ import logging
 from typed_time_provider import Microseconds
 
 from app.adapters.voice.elevenlabs_call_analysis import read_call_analysis
+from app.adapters.voice.elevenlabs_call_timings import log_transcript_timings
 from app.adapters.voice.elevenlabs_post_call_reading import (
     items_before_staff,
     read_call_language,
@@ -166,6 +167,13 @@ class ElevenLabsVoiceWebhookAdapter(VoiceWebhookAdapterContract):
             transfer_outcome=transfer_outcome,
             analysis=None if is_staff_part_cut else read_call_analysis(data),
         )
+
+    def log_call_timings(self, body: bytes) -> None:
+        root: JsonObject | None = parse_json_object(body)
+        if root is None or read_text(root, "type") != POST_CALL_TRANSCRIPTION_EVENT:
+            return
+
+        log_transcript_timings(read_object(root, "data") or {})
 
     def parse_call_start_failure(self, body: bytes) -> MissedCallReport | None:
         root: JsonObject | None = parse_json_object(body)

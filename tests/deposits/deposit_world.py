@@ -70,6 +70,7 @@ class DepositWorld(DepositStore):
 
     def mark_deposit_paid(self) -> MarkDepositPaidUseCase:
         return MarkDepositPaidUseCase(
+            busy_times_repo=self.busy_times_repo,
             authorize_business_access=self.authorize(),
             deposit_request_repo=self.deposit_request_repo,
             deposit_settings_repo=self.deposit_settings_repo,

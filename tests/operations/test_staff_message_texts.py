@@ -51,7 +51,7 @@ def test_staff_booking_notifications_in_staff_languages() -> None:
         "Note: Birthday cake"
     )
     # A language outside the cabinet reads English.
-    assert str(new_booking.transform(staff_input("fr"))).startswith(
+    assert str(new_booking.transform(staff_input("de"))).startswith(
         "New booking · Salobie Bia\nTuesday, October 6, 2026, 19:30–21:30"
     )
     assert str(new_booking.transform(staff_input("ka"))).startswith(

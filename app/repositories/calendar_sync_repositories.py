@@ -13,6 +13,7 @@ from app.contracts.calendar_sync import (
     IcalExportFeedRepoContract,
     ResourceCalendarLinkRepoContract,
 )
+from app.contracts.document_store import DocumentCollectionAdapterContract
 from app.repositories.business_scoped_repository import BusinessScopedRepository
 from app.repositories.document_queries import time_range
 from app.schemas.domain.calendar_sync import (
@@ -91,6 +92,17 @@ class CalendarBusyTimesRepository(
         self, business_id: BusinessId
     ) -> list[CalendarBusyTimesDocument]:
         return self._list_in_business(business_id)
+
+    def __init__(
+        self,
+        collection: DocumentCollectionAdapterContract[CalendarBusyTimesDocument],
+        link_repo: ResourceCalendarLinkRepoContract,
+    ) -> None:
+        super().__init__(collection)
+        self._link_repo = link_repo
+
+    def list_links(self, business_id: BusinessId) -> list[ResourceCalendarLinkDocument]:
+        return self._link_repo.list_by_business(business_id)
 
     def store_if_newer(self, busy_times: CalendarBusyTimesDocument) -> bool:
         key: str = str(busy_times.id)

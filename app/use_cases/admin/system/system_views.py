@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from typed_time_provider import Microseconds
 
 from app.schemas.constants.monitoring import (
+    AdminAlertCodeV1,
     MaintenanceRunOutcome,
     PlatformAlertCode,
     PlatformAlertStatus,
@@ -16,9 +17,11 @@ from app.schemas.domain.jobs import WorkerHeartbeatDocument
 from app.schemas.domain.maintenance_runs import MaintenanceRunDocument
 from app.schemas.domain.platform_alerts import PlatformAlertStateDocument
 from app.schemas.dto.admin_system import (
+    AlertStateDetails,
     AlertStateView,
     ChannelIssueView,
     MaintenanceRunView,
+    SystemAlerts,
     WorkerPulseView,
 )
 from app.schemas.dto.platform_alerts import PlatformAlertRule
@@ -113,10 +116,11 @@ def alert_views(
     states: Sequence[PlatformAlertStateDocument],
     rules: Mapping[PlatformAlertCode, PlatformAlertRule],
     now: Microseconds,
-) -> list[AlertStateView]:
+) -> SystemAlerts:
     """Firing alerts first (the worst first), then those resolved within a day."""
 
     shown: list[AlertStateView] = []
+    document_alert: AlertStateDetails | None = None
     for state in states:
         rule: PlatformAlertRule | None = rules.get(state.code)
         is_recent: bool = (
@@ -128,29 +132,32 @@ def alert_views(
         ):
             continue
 
-        shown.append(
-            AlertStateView(
-                code=state.code,
-                status=state.status,
-                severity=rule.severity,
-                summary=rule.summary,
-                figure=state.figure,
-                threshold=state.threshold,
-                unit=state.unit,
-                detail=state.detail,
-                fired_at=state.fired_at,
-                notified_at=state.notified_at,
-                notification_count=state.notification_count,
-                resolved_at=state.resolved_at,
-                runbook=rule.runbook,
-            )
+        details = AlertStateDetails(
+            status=state.status,
+            severity=rule.severity,
+            summary=rule.summary,
+            figure=state.figure,
+            threshold=state.threshold,
+            unit=state.unit,
+            detail=state.detail,
+            fired_at=state.fired_at,
+            notified_at=state.notified_at,
+            notification_count=state.notification_count,
+            resolved_at=state.resolved_at,
+            runbook=rule.runbook,
         )
+        if state.code is PlatformAlertCode.DOCUMENT_EXTRACTION_UNAVAILABLE:
+            document_alert = details
+        else:
+            shown.append(
+                AlertStateView(code=AdminAlertCodeV1(state.code), **dict(details))
+            )
 
-    return sorted(
-        shown,
+    shown.sort(
         key=lambda view: (
             view.status is not PlatformAlertStatus.FIRING,
             SEVERITY_ORDER.index(view.severity.value),
             -int(view.fired_at),
         ),
     )
+    return SystemAlerts(alerts=shown, document_extraction_alert=document_alert)

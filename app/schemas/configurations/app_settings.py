@@ -42,6 +42,9 @@ from app.schemas.typings.messaging.constrained_strings import (
     TwilioMessagingServiceSid,
 )
 from app.schemas.typings.messaging.strings import SmtpUsername
+from app.schemas.typings.meta_connection.constrained_integers import (
+    MetaTokenRefreshDays,
+)
 from app.schemas.typings.meta_connection.constrained_strings import MetaConfigurationId
 from app.schemas.typings.mfa.constrained_integers import StepUpMaxAgeSeconds
 from app.schemas.typings.mfa.strings import TotpIssuerName
@@ -116,6 +119,7 @@ class AppSettings(AppSettingsSections):
     # The model providers whose API key is set (OPENAI_API_KEY,
     # ANTHROPIC_API_KEY): the SDKs read the keys, the settings only this.
     keyed_llm_providers: frozenset[LlmProvider] = frozenset()
+    accounting_verification_model: LlmModelId | None = None
     llm_model_id: LlmModelId
     llm_judge_model_id: LlmModelId
     # Call summaries for staff (LLM_SUMMARY_MODEL_ID); None: the chat model.
@@ -169,7 +173,8 @@ class AppSettings(AppSettingsSections):
     dpa_document_version: DpaDocumentVersion
     platform_admin_emails: list[EmailAddress]
     platform_admin_phone_numbers: list[E164PhoneNumber]
-    # Login codes: one provider per channel, else not offered (.env.example).
+    # Twilio: the account (numbers, voice fallback; SMS only with a sender) and
+    # the login code providers, one per channel, else not offered (.env.example).
     twilio_account_sid: TwilioAccountSid | None = None
     twilio_auth_token: PlatformSecret | None = None
     twilio_sender: SmsSenderId | None = None
@@ -196,6 +201,9 @@ class AppSettings(AppSettingsSections):
     meta_app_secret: PlatformSecret | None = None
     meta_verify_token: PlatformSecret | None = None
     meta_embedded_signup_config_id: MetaConfigurationId | None = None
+    # Days before a WhatsApp Embedded Signup token ends that the platform
+    # asks Meta to renew it (META_TOKEN_REFRESH_DAYS, 1-60).
+    meta_token_refresh_days: MetaTokenRefreshDays = MetaTokenRefreshDays(15)
     whatsapp_system_user_token: PlatformSecret | None = None
     whatsapp_notification_phone_number_id: MetaObjectId | None = None
     whatsapp_notification_template_name: WhatsAppTemplateName | None = None

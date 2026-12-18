@@ -19,6 +19,7 @@ from app.utilities.assembly.instruction_sections import (
     join_sections,
 )
 from app.utilities.assembly.phone_instruction_sections import (
+    PHONE_HANDOFF_RULE,
     build_phone_answer_format_section,
     build_phone_booking_section,
     build_phone_role_section,
@@ -65,11 +66,14 @@ class PhoneInstructionTransformer(
                 parts.timezone_name,
                 has_sister_locations=input_data.business.brand_id is not None,
             ),
-            build_handoff_section(
-                parts.business_handoff_rules,
-                parts.niche_handoff_rules,
-                parts.staff_language_name,
-            ),
+            [
+                *build_handoff_section(
+                    parts.business_handoff_rules,
+                    parts.niche_handoff_rules,
+                    parts.staff_language_name,
+                ),
+                PHONE_HANDOFF_RULE,
+            ],
             build_prohibition_section(
                 parts.owner_forbidden_rules, parts.niche_forbidden_rules
             ),

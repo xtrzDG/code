@@ -20,9 +20,9 @@ class PhoneNumberCityQuery(BaseConstrainedTypedString):
 
 class PhoneNumberLabel(BaseConstrainedTypedString):
     """
-    The name a rented number carries at the carrier (Twilio's FriendlyName,
-    at most 64 characters) and on the voice platform's list, so the platform
-    team recognizes whose line it is: the business's name.
+    A rented number's display label (Twilio's FriendlyName is at most 64
+    characters). The carrier receives its unique receipt id for inventory
+    reconciliation. The voice platform displays the business's name.
     """
 
     min_length = 1

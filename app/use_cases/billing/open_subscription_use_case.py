@@ -14,7 +14,11 @@ from app.schemas.constants.billing import (
     SubscriptionStatus,
 )
 from app.schemas.constants.users import BusinessMemberRole
-from app.schemas.domain.billing import InvoiceDocument, SubscriptionDocument
+from app.schemas.domain.billing import (
+    InvoiceDocument,
+    SubscriptionDocument,
+    VolumePackage,
+)
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.access import BusinessAccessRequest
 from app.schemas.dto.billing import Money
@@ -32,11 +36,13 @@ from app.use_cases.shared.billing_records import (
     list_subscription_invoices,
 )
 from app.use_cases.shared.brand_billing import is_additional_location
+from app.use_cases.shared.custom_volume import resolve_volume
 from app.use_cases.shared.subscription_pricing import (
     price_subscription,
     select_subscription_currency,
 )
 from app.utilities.billing.return_urls import require_allowed_return_url
+from app.utilities.billing.voice_packages import voice_package_at
 
 
 class OpenSubscriptionUseCase(UseCaseContract[SubscribeCommand, SubscriptionOpening]):
@@ -100,9 +106,26 @@ class OpenSubscriptionUseCase(UseCaseContract[SubscribeCommand, SubscriptionOpen
             self._subscription_repo,
             business.id,
         )
+        request = input_data.request
+        currency = (
+            current.currency_code
+            if current
+            else select_subscription_currency(
+                self._plan_registry, request.plan_key, business.currency_code
+            )
+        )
+        package = resolve_volume(
+            self._plan_registry,
+            self._business_repo,
+            business,
+            currency,
+            request.plan_key,
+            request.billing_period,
+            request.custom_volume,
+        )
         is_created: bool = current is None
         if current is None:
-            current = self._open(business, input_data.request, now)
+            current = self._open(business, request, now, currency, package)
         elif current.status is SubscriptionStatus.INCOMPLETE:
             self._redate_unpaid(current, now)
 
@@ -124,12 +147,9 @@ class OpenSubscriptionUseCase(UseCaseContract[SubscribeCommand, SubscriptionOpen
         business: BusinessDocument,
         request: SubscribeRequest,
         now: Microseconds,
+        currency_code: CurrencyCode,
+        package: VolumePackage | None,
     ) -> SubscriptionDocument:
-        currency_code: CurrencyCode = select_subscription_currency(
-            self._plan_registry,
-            request.plan_key,
-            business.currency_code,
-        )
         price: Money = price_subscription(
             self._plan_registry,
             request.plan_key,
@@ -138,10 +158,18 @@ class OpenSubscriptionUseCase(UseCaseContract[SubscribeCommand, SubscriptionOpen
             is_additional_location(self._business_repo, business),
         )
         subscription = SubscriptionDocument(
+            custom_volume=package,
+            voice_package_history=[
+                voice_package_at(
+                    self._plan_registry.get(request.plan_key), now, package
+                )
+            ],
             business_id=business.id,
             plan_key=request.plan_key,
             billing_period=request.billing_period,
-            price_minor=price.amount_minor,
+            price_minor=price.amount_minor
+            if package is None
+            else package.monthly_minor,
             currency_code=price.currency_code,
             status=SubscriptionStatus.INCOMPLETE,
             period_start=now,

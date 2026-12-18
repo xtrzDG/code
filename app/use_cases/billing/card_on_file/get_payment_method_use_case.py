@@ -96,7 +96,7 @@ class GetPaymentMethodUseCase(UseCaseContract[PaymentMethodQuery, PaymentMethodV
             else list_subscription_invoices(self._invoice_repo, subscription)
         )
         now: Microseconds = self._wall_clock.now_unix()
-        can_save: bool = can_save_card(subscription, invoices)
+        can_save: bool = can_save_card(subscription, invoices, now)
         return PaymentMethodView(
             provider=select_card_provider(
                 self._payment_provider_registry, business, subscription

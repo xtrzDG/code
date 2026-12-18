@@ -46,11 +46,12 @@ class TestCallOutcome:
             determine_call_outcome(False, False, True, [], talk, 60)
             is CallOutcome.HANDOFF
         )
+        # A handoff_to_human the platform held back stored no handoff.
         assert (
             determine_call_outcome(
                 False, False, False, [AssistantToolName.HANDOFF_TO_HUMAN], talk, 60
             )
-            is CallOutcome.HANDOFF
+            is CallOutcome.INFORMATION
         )
         assert (
             determine_call_outcome(

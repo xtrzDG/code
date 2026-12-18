@@ -44,7 +44,7 @@ export function OverviewStats({
   hasError: boolean;
   onRetry: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, tp, locale } = useI18n();
   const format = useBusinessFormat();
   const hasActivity = data.conversation_count + data.booking_count + data.lead_count + data.handoff_count > 0;
   const barValue = (count: number, percent: number) =>
@@ -68,6 +68,11 @@ export function OverviewStats({
             ? t("dashboard.periodSince", { date: formatLocalDate(data.date_from, locale, SHORT_DATE) })
             : t("dashboard.periodRange", { range: formatLocalDateRange(data.date_from, data.date_to, locale) })}
         </h2>
+        {data.package ? (
+          <span className="text-xs text-ink-muted">
+            {t("dashboard.usage.periodMinutes", { minutes: tp("dashboard.usage.minutes", data.used_voice_minutes) })}
+          </span>
+        ) : null}
         {hasError ? (
           <Button variant="ghost" size="sm" onClick={onRetry}>
             {t("common.retry")}
@@ -93,11 +98,13 @@ export function OverviewStats({
             </PhoneFold>
           ) : null}
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <PhoneFold name="package" title={t("dashboard.usage.title")}>
-              <PackageCard usage={data.package ?? null} periodVoiceMinutes={data.used_voice_minutes} />
-            </PhoneFold>
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
+          <div className={cn("grid gap-4", !data.package && "lg:grid-cols-3")}>
+            {!data.package && (
+              <PhoneFold name="package" title={t("dashboard.usage.title")}>
+                <PackageCard usage={null} />
+              </PhoneFold>
+            )}
+            <div className={cn("grid gap-4 sm:grid-cols-2", !data.package && "lg:col-span-2")}>
               <PhoneFold name="languages" title={t("dashboard.breakdown.languages")} summary={leading(languages, languageOf)}>
                 <BarList
                   title={t("dashboard.breakdown.languages")}
@@ -142,9 +149,9 @@ export function OverviewStats({
         </>
       ) : (
         // Nothing yet in the period: one card instead of a wall of zeros.
-        <div className="grid gap-4 lg:grid-cols-3">
-          <PackageCard usage={data.package ?? null} periodVoiceMinutes={data.used_voice_minutes} />
-          <Card className="lg:col-span-2" data-stats-empty="">
+        <div className={cn("grid gap-4", !data.package && "lg:grid-cols-3")}>
+          {!data.package && <PackageCard usage={null} />}
+          <Card className={cn(!data.package && "lg:col-span-2")} data-stats-empty="">
             <EmptyState
               illustration={<DayZeroIllustration />}
               title={t(data.is_since_launch ? "dashboard.statsEmptyTitle" : "dashboard.emptyTitle")}

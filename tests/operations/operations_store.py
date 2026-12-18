@@ -38,7 +38,10 @@ from app.repositories.business_repositories import (
     BusinessProfileRepository,
     BusinessRepository,
 )
-from app.repositories.calendar_sync_repositories import CalendarBusyTimesRepository
+from app.repositories.calendar_sync_repositories import (
+    CalendarBusyTimesRepository,
+    ResourceCalendarLinkRepository,
+)
 from app.repositories.campaign_repositories import CampaignMessageRepository
 from app.repositories.conversation_repositories import (
     ContactRepository,
@@ -61,7 +64,10 @@ from app.repositories.waitlist_repositories import (
 from app.schemas.domain.billing import SubscriptionDocument, UsageEventDocument
 from app.schemas.domain.bookings import BookingDocument, LeadDocument
 from app.schemas.domain.businesses import BusinessDocument
-from app.schemas.domain.calendar_sync import CalendarBusyTimesDocument
+from app.schemas.domain.calendar_sync import (
+    CalendarBusyTimesDocument,
+    ResourceCalendarLinkDocument,
+)
 from app.schemas.domain.campaigns import CampaignMessageDocument
 from app.schemas.domain.channels import ChannelDocument
 from app.schemas.domain.compliance import AuditLogEntryDocument
@@ -202,7 +208,10 @@ class OperationsStore:
         self.job_queue = RecordingJobQueue()
         # Times linked calendars made busy (two-way availability, 1160).
         self.busy_times_repo = CalendarBusyTimesRepository(
-            InMemoryDocumentCollectionAdapter(CalendarBusyTimesDocument)
+            InMemoryDocumentCollectionAdapter(CalendarBusyTimesDocument),
+            ResourceCalendarLinkRepository(
+                InMemoryDocumentCollectionAdapter(ResourceCalendarLinkDocument)
+            ),
         )
         self.busy_time_sync = RecordingBusyTimeSync()
         self.growth: GrowthBookingsFacilitatorContract = GrowthBookingsFacilitator(

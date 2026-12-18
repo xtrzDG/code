@@ -1,9 +1,4 @@
-"""
-Rented phone numbers over the billing testbed: the phone line use cases,
-the maintenance job and the monthly rental bills, wired over the same
-in-memory storage, clock and notifier, with a fake carrier and voice
-platform (`provisioner_fakes.py`). Nothing touches the network.
-"""
+"""Phone line use cases over the billing testbed with a fake carrier."""
 
 from typed_time_provider import Microseconds
 
@@ -25,14 +20,19 @@ from app.registries.telephony.phone_number_country_registry import (
     PhoneNumberCountryRegistry,
 )
 from app.repositories.business_repositories import ChannelRepository
+from app.repositories.phone_number_purchase_intent_repository import (
+    PhoneNumberPurchaseIntentRepository,
+)
 from app.repositories.phone_number_repositories import (
-    PhoneNumberRepository,
     PhoneNumberRequestRepository,
 )
 from app.schemas.constants.phone_numbers import PhoneNumberType
 from app.schemas.domain.assistants import AssistantVersionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.channels import ChannelDocument
+from app.schemas.domain.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentDocument,
+)
 from app.schemas.domain.phone_numbers import (
     PhoneNumberDocument,
     PhoneNumberRequestDocument,
@@ -91,7 +91,7 @@ from tests.billing.exchange_rate_fixtures import rate_registry
 from tests.foundation.access_support import AllowStepUp
 from tests.phone_numbers.phone_settings import phone_settings
 from tests.phone_numbers.phone_world_parts import (
-    live_voice_version,
+    publish_phone_version,
     save_card,
     start_trial_with_card,
 )
@@ -109,8 +109,6 @@ FIVE_LARI: Money = Money(
 
 
 class PhoneWorld(BillingTestbed):
-    """Every billing use case plus the phone line's, over one storage."""
-
     def __init__(
         self,
         provisioner: FakePhoneNumberProvisioner | None = None,
@@ -122,8 +120,8 @@ class PhoneWorld(BillingTestbed):
         )
         wall_clock = self.clock.wall_clock
         self.provisioner = provisioner or FakePhoneNumberProvisioner()
-        self.phone_number_repo = PhoneNumberRepository(
-            InMemoryDocumentCollectionAdapter(PhoneNumberDocument)
+        self.purchase_intent_repo = PhoneNumberPurchaseIntentRepository(
+            InMemoryDocumentCollectionAdapter(PhoneNumberPurchaseIntentDocument)
         )
         self.request_repo = PhoneNumberRequestRepository(
             InMemoryDocumentCollectionAdapter(PhoneNumberRequestDocument)
@@ -149,6 +147,8 @@ class PhoneWorld(BillingTestbed):
             self.country_registry,
             self.parser,
             self.assistant_version_repo,
+            self.plan_registry,
+            self.channel_repo,
         )
         self.search = search.SearchPhoneNumbersUseCase(
             self.authorize,
@@ -162,6 +162,7 @@ class PhoneWorld(BillingTestbed):
             wall_clock,
         )
         self.rent = rent.RentPhoneNumberUseCase(
+            purchase_intent_repo=self.purchase_intent_repo,
             authorize_business_access=self.authorize,
             step_up=AllowStepUp(),
             phone_number_repo=self.phone_number_repo,
@@ -200,6 +201,7 @@ class PhoneWorld(BillingTestbed):
             self.phone_number_repo, self.phone_line_lock, wall_clock
         )
         self.maintain = maintain.MaintainPhoneNumbersUseCase(
+            purchase_intent_repo=self.purchase_intent_repo,
             phone_number_repo=self.phone_number_repo,
             phone_number_request_repo=self.request_repo,
             business_repo=self.business_repo,
@@ -288,6 +290,4 @@ class PhoneWorld(BillingTestbed):
     def publish_voice_agent(
         self, business: BusinessDocument, agent_id: str = "agent_0000"
     ) -> AssistantVersionDocument:
-        version = live_voice_version(business, self.clock.now(), agent_id)
-        self.assistant_version_repo.save(version)
-        return version
+        return publish_phone_version(self, business, agent_id)

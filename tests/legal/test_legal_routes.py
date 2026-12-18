@@ -37,17 +37,22 @@ def test_the_sub_processor_list_in_the_language_asked_for() -> None:
     ]
     assert body["subprocessors"][0] == {
         "key": "openai",
-        "name": "OpenAI (EU data residency project)",
+        "name": "OpenAI",
         "purpose": (
             "Language model that writes the assistant's replies, checks them "
             "against the Client's facts, summarises conversations, transcribes "
-            "customers' voice notes and grades the assistant's automatic checks "
-            "and a small sample of real conversations"
+            "customers' voice notes, grades the assistant's automatic checks "
+            "and a small sample of real conversations, and reads the documents "
+            "an owner uploads when the Client uses Documents"
         ),
         "personal_data": (
-            "Messages and voice notes, the Client's knowledge, booking details"
+            "Messages and voice notes, the Client's knowledge, booking details, "
+            "uploaded documents"
         ),
-        "location": "EU (data residency)",
+        "location": (
+            "EU data residency where enabled for the Provider's project; "
+            "otherwise the United States"
+        ),
         "transfer_mechanisms": ["eea_processing", "standard_contractual_clauses"],
         "transfer": "Processed in the EEA; standard contractual clauses (2021)",
         "added_on": "2026-10-01",
@@ -66,15 +71,16 @@ def test_the_sub_processor_list_in_the_language_asked_for() -> None:
         ("stripe-added-2026-11-22", "2026-10-23"),
     ]
     # Italian is a list language, but the entries carry no Italian text
-    # yet, so each cell reads English; Russian and Georgian are no longer
-    # cabinet languages and read the English list.
+    # yet, so each cell reads English; Russian is a cabinet language again
+    # and its entries have Russian texts; Georgian reads the English list.
     assert italian.json()["language"] == "it"
     assert italian.json()["subprocessors"][0]["purpose"].startswith("Language model")
     # The safeguards are worded by the list itself, so Italian has them.
     assert italian.json()["subprocessors"][0]["transfer"] == (
         "Trattamento nel SEE; clausole contrattuali standard (2021)"
     )
-    assert russian.json()["language"] == "en"
+    assert russian.json()["language"] == "ru"
+    assert russian.json()["subprocessors"][0]["purpose"].startswith("Языковая модель")
     assert georgian.json()["language"] == "en"
 
 
@@ -99,7 +105,7 @@ def test_announced_changes_show_when_owners_hear_of_them() -> None:
         (
             "openai-removed-2027-01-01",
             "removed",
-            "OpenAI (EU data residency project)",
+            "OpenAI",
             "2026-12-02",
         ),
     ]
@@ -131,11 +137,13 @@ def test_the_terms_in_force_are_english_whatever_language_is_asked_for() -> None
     assert body["version"] == "2026-10-05"
     # Italian is a cabinet language, but its DPA is still a draft: English.
     assert body["language"] == "en"
-    assert body["available_languages"] == ["en"]
+    assert "en" in body["available_languages"]
+    assert "it" not in body["available_languages"]
     assert body["title"] == "Terms of Service"
     assert body["text"].startswith("# Terms of Service")
     assert body["has_placeholders"] is True
-    assert body["upcoming_version"] is None
+    # The completed version is announced before its day.
+    assert body["upcoming_version"] == "2026-12-14"
     assert privacy.json()["language"] == "en"
     assert privacy.json()["title"] == "Privacy Policy"
     assert cookies.json()["language"] == "en"

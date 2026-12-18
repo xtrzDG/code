@@ -33,7 +33,9 @@ from app.schemas.typings.billing.constrained_integers import CostMicroUsd
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.localization.constrained_strings import (
     CountryCode,
+    E164PhoneNumber,
 )
+from app.schemas.typings.messaging.constrained_strings import TwilioAccountSid
 from app.schemas.typings.platform.constrained_strings import EnvironmentVariableName
 from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.schemas.typings.telephony.constrained_strings import (
@@ -78,6 +80,16 @@ class PhoneNumberProvisionerAdapterContract(AdapterContract, Protocol):
         The carrier's monthly price of the kind in the country (None: it
         sells none there). Raises ExternalServiceError.
         """
+        raise NotImplementedError
+
+    def carrier_account(self) -> TwilioAccountSid:
+        """The configured purchasing account. Raises ExternalServiceError if absent."""
+        raise NotImplementedError
+
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        """The owned SID matching both the exact number and the purchase label."""
         raise NotImplementedError
 
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProvisionedPhoneNumber:
@@ -229,6 +241,12 @@ class PhoneNumberCountryRegistryContract(RegistryContract, Protocol):
 
 
 class PhoneLineLockRegistryContract(RegistryContract, Protocol):
+    def lock_number(
+        self, number: E164PhoneNumber, *, through_commit: bool = False
+    ) -> AbstractContextManager[object]:
+        """Serialize an E.164 across businesses. A claim lasts to the outer commit."""
+        raise NotImplementedError
+
     def lock_for(self, business_id: BusinessId) -> AbstractContextManager[object]:
         """
         Lock serializing the changes of one business's phone line across

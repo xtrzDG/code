@@ -1,16 +1,20 @@
 """The phone instruction: spoken facts, no links, the disclosure in the greeting."""
 
+import pytest
+
 from app.schemas.constants.billing import PlanKey
 from app.transformers.assembly.phone_instruction_transformer import (
     PhoneInstructionTransformer,
 )
 from app.utilities.assembly.assistant_tools import select_assistant_tools
 from app.utilities.assembly.phone_instruction_sections import (
+    NAME_SPELLING_RULE,
     NO_TEXT_PROMISE_RULE,
     PHONE_EXISTING_BOOKING_RULES,
     REPEAT_AND_SLOWER_RULE,
 )
 from tests.assembly.georgian_restaurant_seed import seed_georgian_restaurant
+from tests.assembly.legacy_chat import legacy_chat
 from tests.assembly.test_assistant_instruction import build_instruction_source
 from tests.assembly.testbed import AssemblyTestbed
 
@@ -52,8 +56,11 @@ def test_a_voice_version_gets_its_own_phone_instruction() -> None:
     assert positions == sorted(positions)
 
 
-def test_a_chat_version_has_no_phone_instruction() -> None:
+def test_a_chat_version_has_no_phone_instruction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     testbed = AssemblyTestbed()
+    legacy_chat(testbed, monkeypatch)
     business = seed_georgian_restaurant(testbed, plan_key=PlanKey.CHAT)
 
     version = testbed.assemble(business.id)
@@ -181,3 +188,14 @@ def test_a_caller_may_ask_to_repeat_or_to_speak_slower() -> None:
     assert REPEAT_AND_SLOWER_RULE in answer_format
     assert "asks you to repeat" in REPEAT_AND_SLOWER_RULE
     assert "speak slower" in REPEAT_AND_SLOWER_RULE
+
+
+def test_a_surname_is_spelled_only_when_needed() -> None:
+    prompt = assemble_phone_prompt(AssemblyTestbed())
+    answer_format = prompt.split("# Answer format\n")[1].split("\n\n")[0]
+
+    assert NAME_SPELLING_RULE in answer_format
+    assert "spell it letter by letter" in NAME_SPELLING_RULE
+    assert "exactly as spelled" in NAME_SPELLING_RULE
+    # Spelling is never forced: a first name and the number will do.
+    assert "first name and phone number are enough" in NAME_SPELLING_RULE

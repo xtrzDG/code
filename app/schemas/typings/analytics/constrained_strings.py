@@ -156,4 +156,19 @@ class UtmTerm(BaseConstrainedTypedString):
     pattern = CAMPAIGN_TEXT_PATTERN
 
 
+class VisitorUserAgent(BaseConstrainedTypedString):
+    """
+    The User-Agent header of a campaign visit (printable ASCII, cut to 300
+    characters by the cabinet): the browser, system or bot that opened the
+    link, for the founder's outreach page only.
+
+    Example:
+        user_agent = VisitorUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 ...")
+    """
+
+    min_length = 1
+    max_length = 300
+    pattern = r"^[\x20-\x7e]+$"
+
+
 # Keep abc order for all non example types, if possible.

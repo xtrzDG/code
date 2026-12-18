@@ -49,6 +49,63 @@ import { setupGuideIt } from "./insights/setupGuide.it";
 import { sourcesIt } from "./insights/sources.it";
 import { topicsIt } from "./insights/topics.it";
 import { valueIt } from "./insights/value.it";
+import { bookingCalendarEs } from "./insights/bookingCalendar.es";
+import { bookingsEs } from "./insights/bookings.es";
+import { insightsCommonEs } from "./insights/common.es";
+import { conversationMediaEs } from "./insights/conversationMedia.es";
+import { conversationsEs } from "./insights/conversations.es";
+import { digestChannelsEs } from "./insights/digestChannels.es";
+import { dashboardEs } from "./insights/dashboard.es";
+import { handoffsEs } from "./insights/handoffs.es";
+import { inboxEs } from "./insights/inbox.es";
+import { inboxCardEs } from "./insights/inboxCard.es";
+import { inboxTriageEs } from "./insights/inboxTriage.es";
+import { leadsEs } from "./insights/leads.es";
+import { messageDeliveryEs } from "./insights/messageDelivery.es";
+import { overviewPhoneEs } from "./insights/overviewPhone.es";
+import { reportsEs } from "./insights/reports.es";
+import { setupGuideEs } from "./insights/setupGuide.es";
+import { sourcesEs } from "./insights/sources.es";
+import { topicsEs } from "./insights/topics.es";
+import { valueEs } from "./insights/value.es";
+import { bookingCalendarRu } from "./insights/bookingCalendar.ru";
+import { bookingsRu } from "./insights/bookings.ru";
+import { insightsCommonRu } from "./insights/common.ru";
+import { conversationMediaRu } from "./insights/conversationMedia.ru";
+import { conversationsRu } from "./insights/conversations.ru";
+import { digestChannelsRu } from "./insights/digestChannels.ru";
+import { dashboardRu } from "./insights/dashboard.ru";
+import { handoffsRu } from "./insights/handoffs.ru";
+import { inboxRu } from "./insights/inbox.ru";
+import { inboxCardRu } from "./insights/inboxCard.ru";
+import { inboxTriageRu } from "./insights/inboxTriage.ru";
+import { leadsRu } from "./insights/leads.ru";
+import { messageDeliveryRu } from "./insights/messageDelivery.ru";
+import { overviewPhoneRu } from "./insights/overviewPhone.ru";
+import { reportsRu } from "./insights/reports.ru";
+import { setupGuideRu } from "./insights/setupGuide.ru";
+import { sourcesRu } from "./insights/sources.ru";
+import { topicsRu } from "./insights/topics.ru";
+import { valueRu } from "./insights/value.ru";
+import { bookingCalendarFr } from "./insights/bookingCalendar.fr";
+import { bookingsFr } from "./insights/bookings.fr";
+import { insightsCommonFr } from "./insights/common.fr";
+import { conversationMediaFr } from "./insights/conversationMedia.fr";
+import { conversationsFr } from "./insights/conversations.fr";
+import { digestChannelsFr } from "./insights/digestChannels.fr";
+import { dashboardFr } from "./insights/dashboard.fr";
+import { handoffsFr } from "./insights/handoffs.fr";
+import { inboxFr } from "./insights/inbox.fr";
+import { inboxCardFr } from "./insights/inboxCard.fr";
+import { inboxTriageFr } from "./insights/inboxTriage.fr";
+import { leadsFr } from "./insights/leads.fr";
+import { messageDeliveryFr } from "./insights/messageDelivery.fr";
+import { overviewPhoneFr } from "./insights/overviewPhone.fr";
+import { reportsFr } from "./insights/reports.fr";
+import { setupGuideFr } from "./insights/setupGuide.fr";
+import { sourcesFr } from "./insights/sources.fr";
+import { topicsFr } from "./insights/topics.fr";
+import { valueFr } from "./insights/value.fr";
 
 export const insightsEn = {
   insights: insightsCommonEn,
@@ -92,4 +149,70 @@ export const insightsIt: Translation<typeof insightsEn> = {
   sources: sourcesIt,
   topics: topicsIt,
   digestChannels: digestChannelsIt,
+};
+
+export const insightsEs: Translation<typeof insightsEn> = {
+  insights: insightsCommonEs,
+  dashboard: dashboardEs,
+  conversations: conversationsEs,
+  conversationMedia: conversationMediaEs,
+  messageDelivery: messageDeliveryEs,
+  bookings: bookingsEs,
+  bookingCalendar: bookingCalendarEs,
+  leads: leadsEs,
+  handoffs: handoffsEs,
+  value: valueEs,
+  reports: reportsEs,
+  inbox: inboxEs,
+  inboxCard: inboxCardEs,
+  inboxTriage: inboxTriageEs,
+  overviewPhone: overviewPhoneEs,
+  setupGuide: setupGuideEs,
+  sources: sourcesEs,
+  topics: topicsEs,
+  digestChannels: digestChannelsEs,
+};
+
+export const insightsRu: Translation<typeof insightsEn> = {
+  insights: insightsCommonRu,
+  dashboard: dashboardRu,
+  conversations: conversationsRu,
+  conversationMedia: conversationMediaRu,
+  messageDelivery: messageDeliveryRu,
+  bookings: bookingsRu,
+  bookingCalendar: bookingCalendarRu,
+  leads: leadsRu,
+  handoffs: handoffsRu,
+  value: valueRu,
+  reports: reportsRu,
+  inbox: inboxRu,
+  inboxCard: inboxCardRu,
+  inboxTriage: inboxTriageRu,
+  overviewPhone: overviewPhoneRu,
+  setupGuide: setupGuideRu,
+  sources: sourcesRu,
+  topics: topicsRu,
+  digestChannels: digestChannelsRu,
+};
+
+export const insightsFr: Translation<typeof insightsEn> = {
+  insights: insightsCommonFr,
+  dashboard: dashboardFr,
+  conversations: conversationsFr,
+  conversationMedia: conversationMediaFr,
+  messageDelivery: messageDeliveryFr,
+  bookings: bookingsFr,
+  bookingCalendar: bookingCalendarFr,
+  leads: leadsFr,
+  handoffs: handoffsFr,
+  value: valueFr,
+  reports: reportsFr,
+  inbox: inboxFr,
+  inboxCard: inboxCardFr,
+  inboxTriage: inboxTriageFr,
+  overviewPhone: overviewPhoneFr,
+  setupGuide: setupGuideFr,
+  sources: sourcesFr,
+  topics: topicsFr,
+  digestChannels: digestChannelsFr,
 };
