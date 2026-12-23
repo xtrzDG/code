@@ -8,7 +8,8 @@
  * unreachable API signs nobody out either.
  */
 
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { redirectTo } from "@/server/relativeRedirect";
 
 import { LOCALE_COOKIE, matchLocale } from "@/i18n/config";
 import { HOME_PATH, loginPath, safeNextPath } from "@/lib/navigation";
@@ -41,9 +42,9 @@ export async function GET(request: NextRequest): Promise<Response> {
   if (token && !(await isSessionRejected(token, request))) {
     // The API returns 401 only for a missing or rejected session, so going
     // back to `next` cannot loop here.
-    return NextResponse.redirect(new URL(safeNextPath(next, HOME_PATH), request.url));
+    return redirectTo(safeNextPath(next, HOME_PATH));
   }
-  const response = NextResponse.redirect(new URL(loginPath({ next, reason: "expired" }), request.url));
+  const response = redirectTo(loginPath({ next, reason: "expired" }));
   if (token) {
     clearSessionCookie(response);
   }

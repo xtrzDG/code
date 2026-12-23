@@ -45,6 +45,7 @@ from app.use_cases.conversations.replies.guarded_replies import (
     handed_off_reply,
     rewrite_request,
     rewritten_reply,
+    trimmed_reply,
 )
 from app.use_cases.conversations.replies.reply_review import (
     ReplyReview,
@@ -95,8 +96,10 @@ class GenerateAssistantReplyUseCase(UseCaseContract[PreparedTurn, GeneratedReply
     The final text passes the reply guard (`ReplyReviewer`): invented
     values and links, unsupported policy, availability and booking claims,
     another person's contact details and a quoted team note are sent back
-    once with a request to rewrite; a reply that still has them is replaced
-    by a handoff (PERSONAL_DATA, UNVERIFIED_NUMBERS or UNSUPPORTED_CLAIM).
+    once with a request to rewrite; a rewrite whose only fault is a policy
+    or availability sentence still unbacked is sent without it
+    (`trimmed_reply`), any other is replaced by a handoff (PERSONAL_DATA,
+    UNVERIFIED_NUMBERS or UNSUPPORTED_CLAIM).
     A refusal, a provider error, a spent limit or no answer within the
     round limit are failures too; the engine then passes the conversation
     to a colleague.
@@ -216,7 +219,9 @@ class GenerateAssistantReplyUseCase(UseCaseContract[PreparedTurn, GeneratedReply
 
         second: ReplyReview = self._reviewer.review(turn, progress, rewritten_text)
         if second.reasons:
-            return handed_off_reply(turn, progress, first, second)
+            return trimmed_reply(
+                turn, progress, rewritten_text, first, second
+            ) or handed_off_reply(turn, progress, first, second)
 
         return rewritten_reply(turn, progress, rewritten_text, first, second)
 
@@ -263,6 +268,8 @@ class GenerateAssistantReplyUseCase(UseCaseContract[PreparedTurn, GeneratedReply
                         progress,
                         response.tool_calls,
                         self._tool_call_limit,
+                        response.text,
+                        self._message_repo,
                     )
                 ),
             )

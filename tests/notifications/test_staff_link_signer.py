@@ -13,7 +13,7 @@ from uuid import UUID
 import pytest
 from typed_time_provider import Microseconds
 
-from app.schemas.constants.notifications import StaffLinkTarget
+from app.schemas.constants.notifications import DocumentLinkTarget, StaffLinkTarget
 from app.schemas.dto.notifications.staff_links import StaffLinkClaims
 from app.schemas.typings.bookings.prefixed_id import BookingId, LeadId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
@@ -114,6 +114,33 @@ def test_a_version_1_link_still_opens_until_it_expires() -> None:
         notifications_claims(business_id)
     )
     assert StaffLinkSigner(KEY).read(rotated) is None
+
+
+def test_existing_document_links_keep_their_signed_destination_after_key_rotation() -> (
+    None
+):
+    business_id = BusinessId()
+    previous = payload_of(2, business_id, code=14)
+    previous_token = encoded(previous + signature_of(previous, 16, PREVIOUS_KEY))
+    claims = StaffLinkClaims(
+        business_id=business_id, target=DocumentLinkTarget.DOCUMENTS, expires_at=EXPIRES
+    )
+    signer = StaffLinkSigner(KEY, [PREVIOUS_KEY])
+
+    assert StaffLinkSigner(PREVIOUS_KEY).sign(claims) == previous_token
+    assert signer.read(previous_token) == claims
+    assert signer.read(signer.sign(claims)) == claims
+    assert "documents" not in {target.value for target in StaffLinkTarget}
+
+    overview = payload_of(2, business_id, code=6)
+    assert (
+        signer.read(encoded(previous + signature_of(overview, 16, PREVIOUS_KEY)))
+        is None
+    )
+    assert (
+        signer.read(encoded(overview + signature_of(previous, 16, PREVIOUS_KEY)))
+        is None
+    )
 
 
 def test_no_token_mixes_one_version_with_the_other_s_mac() -> None:

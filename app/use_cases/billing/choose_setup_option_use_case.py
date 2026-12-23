@@ -1,6 +1,7 @@
 from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.facilitators import ManagerNotificationFacilitatorContract
+from app.contracts.registries import PlanRegistryContract
 from app.contracts.repositories.billing_repositories import (
     InvoiceRepoContract,
     OnboardingRequestRepoContract,
@@ -37,7 +38,7 @@ class ChooseSetupOptionUseCase(UseCaseContract[SetupOptionChoice, None]):
     The owner chose how the business is set up for the subscription about
     to be paid:
 
-    - DONE_FOR_YOU: the subscription carries the option (its first monthly
+    - DONE_FOR_YOU: the subscription carries the option (its first service
       invoice brings the plan's setup fee), the business gets one
       onboarding request for the platform team, and every PLATFORM_ADMIN_
       EMAILS address hears about it once through the outbox;
@@ -48,6 +49,7 @@ class ChooseSetupOptionUseCase(UseCaseContract[SetupOptionChoice, None]):
 
     def __init__(
         self,
+        plan_registry: PlanRegistryContract,
         subscription_repo: SubscriptionRepoContract,
         invoice_repo: InvoiceRepoContract,
         onboarding_request_repo: OnboardingRequestRepoContract,
@@ -55,6 +57,7 @@ class ChooseSetupOptionUseCase(UseCaseContract[SetupOptionChoice, None]):
         app_settings: AppSettings,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._plans = plan_registry
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
         self._invoice_repo: InvoiceRepoContract = invoice_repo
         self._onboarding_request_repo: OnboardingRequestRepoContract = (
@@ -131,11 +134,12 @@ class ChooseSetupOptionUseCase(UseCaseContract[SetupOptionChoice, None]):
             return
 
         base: str = str(self._app_settings.cabinet_base_url or "").rstrip("/")
+        plan_name = self._plans.get(subscription.plan_key).names.values[ADMIN_LANGUAGE]
         text = MessageText(
             f"Done-for-you setup requested: {business.name}\n\n"
             f"Country {business.country_code}, niche {business.niche_key.value}, "
-            f"plan {subscription.plan_key.value}. The setup fee comes with the "
-            "first monthly invoice.\n"
+            f"plan {plan_name}. The setup fee comes with the "
+            "first service invoice.\n"
             f"{base}/admin/clients/{business.id}"
         )
         for address in self._app_settings.platform_admin_emails:

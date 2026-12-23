@@ -2,15 +2,17 @@ import type { Schema } from "../src/api/types";
 import { rateSourceKey } from "../src/lib/publicSite/prices";
 import { API_URL } from "./support/env";
 import { expect, test } from "./support/fixtures";
-import { en, it } from "./support/messages";
+import { en, es, fr, it, ru } from "./support/messages";
 
 /**
  * The public site around the cabinet: every page in its language under its
- * own address (/en, /it/for/hotel, /it/privacy) with hreflang alternates,
+ * own address (/en, /es/for/hotel, /it/privacy) with hreflang alternates for
+ * the five languages,
  * structured data and a sitemap; the footer's links all open; the legal
  * texts say they are drafts; prices never show a raw conversion.
  */
-const DICTIONARIES = { en, it } as const;
+const DICTIONARIES = { en, es, ru, fr, it } as const;
+const LANGUAGES = ["en", "es", "ru", "fr", "it"] as const;
 
 test.describe("the public site", () => {
   test("sends the root and a legal page without a language to the reader's", async ({ page }) => {
@@ -22,7 +24,7 @@ test.describe("the public site", () => {
     await expect(page).toHaveURL(/\/en\/privacy$/);
   });
 
-  for (const locale of ["en", "it"] as const) {
+  for (const locale of LANGUAGES) {
     test(`renders a niche page in ${locale} with its alternates and structured data`, async ({ page }) => {
       const t = DICTIONARIES[locale];
       await page.goto(`/${locale}/for/restaurant`);
@@ -31,7 +33,7 @@ test.describe("the public site", () => {
       await expect(page.getByText(t.nichePage.eyebrow)).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/${locale}/for/restaurant$`));
-      for (const alternate of ["it", "en", "x-default"]) {
+      for (const alternate of [...LANGUAGES, "x-default"]) {
         await expect(page.locator(`link[rel="alternate"][hreflang="${alternate}"]`)).toHaveCount(1);
       }
       const structured = await page.locator('script[type="application/ld+json"]').first().textContent();
@@ -44,7 +46,8 @@ test.describe("the public site", () => {
 
   test("answers 404 for an unknown kind of business or language", async ({ request }) => {
     expect((await request.get("/en/for/spaceships")).status()).toBe(404);
-    expect((await request.get("/fr")).status()).toBe(404);
+    expect((await request.get("/de")).status()).toBe(404);
+    expect((await request.get("/fr")).status()).toBe(200);
   });
 
   test("links every footer page to a page that opens", async ({ page, request }) => {
@@ -83,8 +86,11 @@ test.describe("the public site", () => {
 
   test("lists the public pages in the sitemap and points robots to it", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/it/for/restaurant");
-    expect(sitemap).toContain('hreflang="it"');
+    for (const locale of LANGUAGES) {
+      expect(sitemap).toContain(`/${locale}/for/restaurant`);
+      expect(sitemap).toContain(`hreflang="${locale}"`);
+    }
+    expect(sitemap).toContain('hreflang="x-default"');
     // Drafts are not offered to search engines.
     expect(sitemap).not.toContain("/en/terms");
     const robots = await (await request.get("/robots.txt")).text();
@@ -96,17 +102,47 @@ test.describe("the public site", () => {
     await page.goto("/en?country=US");
     const pricing = page.locator("#pricing");
     await pricing.scrollIntoViewIfNeeded();
-    await expect(pricing.getByTestId("plan-price").first()).toHaveText(/^\$\d+$/);
-    await expect(pricing.getByTestId("plan-price-euros").first()).toContainText(/€\d+/);
-    // A price book is never an estimate: no "≈" and no raw conversion. The
-    // only amounts with cents are the annual prices: twelve of the book's
-    // whole monthly prices less the annual discount, as they are billed.
-    const text = await pricing.innerText();
-    expect(text).not.toContain("≈");
-    const linesWithCents = text.split("\n").filter((line) => /\$[\d,]+\.\d{2}/.test(line));
-    expect(linesWithCents.length).toBeGreaterThan(0);
-    for (const line of linesWithCents) {
-      expect(line).toMatch(/a year, \d+% less$/);
+    const tiers = [
+      { name: "Small", price: "$159", euros: "€149", minutes: "780", chats: "1,000", location: "$149" },
+      { name: "Medium", price: "$399", euros: "€369", minutes: "2,600", chats: "2,500", location: "$369" },
+      { name: "Large", price: "$1,249", euros: "€1,149", minutes: "9,000", chats: "5,000", location: "$1,149" },
+    ];
+    await expect(pricing.getByTestId("plan-price")).toHaveCount(tiers.length);
+    await expect(pricing.getByText(en.billing.plans.sharedFeatures, { exact: true })).toBeVisible();
+    for (const tier of tiers) {
+      const card = pricing.getByRole("listitem").filter({ has: page.getByRole("heading", { name: tier.name, exact: true }) });
+      await expect(card.getByTestId("plan-price")).toHaveText(tier.price);
+      await expect(card.getByTestId("plan-price-euros")).toContainText(tier.euros);
+      for (const feature of [
+        en.billing.plans.voiceMinutes.replace("{count}", tier.minutes),
+        en.billing.plans.dialogs.replace("{count}", tier.chats),
+        en.billing.plans.overage.replace("{price}", "$0.35"),
+        en.billing.plans.setupFee.replace("{price}", "$69"),
+        en.billing.plans.additionalLocation.replace("{price}", tier.location),
+        en.billing.plans.trial.other.replace("{count}", "14"),
+      ]) {
+        await expect(card.getByText(feature, { exact: true })).toBeVisible();
+      }
+      const channels = card.getByText(en.billing.plans.webChat, { exact: false });
+      for (const channel of ["phone", "whatsapp", "telegram", "instagram", "messenger"] as const) {
+        await expect(channels).toContainText(en.channels.kinds[channel]);
+      }
+      await expect(channels).toContainText(en.billing.plans.webChat);
+      const start = card.getByRole("link", { name: en.landing.pricing.startSetup, exact: true });
+      await expect(start).toHaveAccessibleDescription(tier.name);
+      await expect(start).toHaveAttribute("href", "/create");
+      expect((await start.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      // The quota list contains the channel names once, without a second catalog blurb.
+      expect((await card.innerText()).split(en.channels.kinds.whatsapp)).toHaveLength(2);
+      // Only annual totals and the explicit extra-minute rate use cents in the USD book.
+      const text = await card.innerText();
+      expect(text).not.toContain("≈");
+      const cents = text.split("\n").filter((line) => /\$[\d,]+\.\d{2}/.test(line));
+      expect(cents).toHaveLength(2);
+      expect(cents).toEqual(expect.arrayContaining([
+        expect.stringMatching(/a year, \d+% less$/),
+        en.billing.plans.overage.replace("{price}", "$0.35"),
+      ]));
     }
   });
 

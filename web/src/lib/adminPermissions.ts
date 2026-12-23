@@ -17,6 +17,7 @@ const ADMIN_PAGE_PERMISSIONS = {
   admin: "view_clients",
   system: "view_operations",
   metrics: "view_metrics",
+  outreach: "view_metrics",
   security: "view_operations",
   team: "manage_admins",
   partners: "view_clients",

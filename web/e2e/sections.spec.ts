@@ -15,7 +15,9 @@ test.describe("lists whose every load is audited", () => {
   ] as const;
   for (const { name, endpoint, page: path } of lists) {
     test(`${name} reloads on return to the tab, never on a timer`, async ({ page, owner }) => {
-      await page.clock.install();
+      // The two minutes skipped below stay within one day of the owner's:
+      // a new "today" reloads the conversation feed, as it should.
+      await page.clock.install({ time: clearOfBerlinMidnight() });
       const loads: string[] = [];
       page.on("request", (request) => {
         if (new URL(request.url()).pathname.endsWith(`/v1/businesses/${owner.businessId}/${endpoint}`)) {
@@ -58,6 +60,13 @@ function justBeforeBerlinMidnight(): { time: Date; today: string; tomorrow: stri
   const today = iso(new Date(Date.UTC(year, month - 1, day)));
   const tomorrow = iso(new Date(Date.UTC(year, month - 1, day + 1)));
   return { time, today, tomorrow };
+}
+
+/** Now, or 10 minutes before Berlin's midnight when that is less than 5 minutes away. */
+function clearOfBerlinMidnight(): Date {
+  const now = Date.now();
+  const midnight = justBeforeBerlinMidnight().time.getTime() + 90_000;
+  return new Date(midnight - now > 5 * 60_000 ? now : midnight - 10 * 60_000);
 }
 
 test("today's bookings move on to the next day at local midnight", async ({ page, owner }) => {

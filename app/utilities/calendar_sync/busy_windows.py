@@ -24,9 +24,12 @@ SECONDS_PER_DAY: int = 24 * 60 * 60
 # two periods is stale, and availability reads it again on the spot.
 SYNC_INTERVAL_SECONDS: int = 5 * 60
 STALE_AFTER_SECONDS: int = 2 * SYNC_INTERVAL_SECONDS
+# Before a customer's booking is confirmed, a source read longer ago than
+# this is read again, so a time taken outside minutes ago is refused.
+FRESH_FOR_BOOKING_SECONDS: int = 60
 # When someone waits for a read (the cabinet's "Sync now", availability
-# shown while the sync job is behind), each source has 2 s; in the
-# background, 10 s.
+# shown while the sync job is behind, a customer's booking about to be
+# confirmed), each source has 2 s; in the background, 10 s.
 ON_DEMAND_READ_SECONDS: BusyTimeFetchSeconds = BusyTimeFetchSeconds(2.0)
 BACKGROUND_READ_SECONDS: BusyTimeFetchSeconds = BusyTimeFetchSeconds(10.0)
 # A booking that began yesterday may still run: the window starts a day back.

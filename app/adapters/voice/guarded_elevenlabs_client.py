@@ -12,6 +12,7 @@ from app.contracts.voice_check_clients import ElevenLabsPlatformClientContract
 from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.constants.monitoring import PlatformSignal
 from app.schemas.dto.call_recordings import RecordingAudio
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.channels.strings import VoicePlatformToolId
@@ -59,12 +60,17 @@ class GuardedElevenLabsClient(ElevenLabsPlatformClientContract):
         self._signal_counter.count(PlatformSignal.VOICE_API_CALL)
         try:
             return call_through_circuit(self._circuit_breaker, self._circuit, call)
-        except ExternalServiceError:
+        except ExternalServiceError as error:
+            if isinstance(error, AiProviderAccountError):
+                self._signal_counter.count(PlatformSignal.ELEVENLABS_ACCOUNT_BLOCKED)
             self._signal_counter.count(PlatformSignal.VOICE_API_ERROR)
             raise
 
     def create_agent(self, agent_config: JsonObject) -> VoiceAgentId:
         return self._counted(lambda: self._inner.create_agent(agent_config))
+
+    def request_outbound_call(self, payload: JsonObject) -> None:
+        self._counted(lambda: self._inner.request_outbound_call(payload))
 
     def get_agent_tool_ids(
         self, agent_id: VoiceAgentId

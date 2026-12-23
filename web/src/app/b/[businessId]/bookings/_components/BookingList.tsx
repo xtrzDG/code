@@ -13,7 +13,7 @@ import { usePartyWording } from "@/components/insights/usePartyWording";
 import { useToday } from "@/components/insights/useToday";
 import { CHANNEL_LABELS } from "@/components/insights/labels";
 import type { BookingView } from "@/components/insights/types";
-import { UserContent } from "@/components/ui";
+import { Badge, UserContent } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { languageName } from "@/lib/format";
 import { conversationPath } from "@/lib/navigation";
@@ -216,7 +216,10 @@ export function BookingDetails({
           {booking.contact_phone_number ? <PhoneLink phone={booking.contact_phone_number} /> : "–"}
         </DetailRow>
         <DetailRow label={t("bookings.details.source")}>
-          <ChannelBadge channel={booking.source_channel} />
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <ChannelBadge channel={booking.source_channel} />
+            {booking.is_added_by_staff ? <Badge tone="neutral">{t("bookingCalendar.block.addedByStaff")}</Badge> : null}
+          </span>
         </DetailRow>
         {booking.language ? (
           <DetailRow label={t("bookings.details.language")}>{languageName(booking.language, locale)}</DetailRow>

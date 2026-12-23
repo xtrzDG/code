@@ -14,6 +14,9 @@ BOOKING_REQUEST_RU: str = (
     "Здравствуйте! Хочу забронировать столик на завтра в 19:00 на двоих. "
     "Меня зовут Нино, телефон +995 555 12 34 56"
 )
+BOOKING_RECEIPT_RU: str = (
+    "Бронь подтверждена · вт, 6 окт. 2026\u202fг. · 19:00 · Гостей: 2"
+)
 WIZARD_STEPS: dict[str, JsonObject] = {
     "niche_and_languages": {
         "answers_language": "ru",

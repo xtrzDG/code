@@ -11,6 +11,7 @@ from typed_time_provider import Microseconds
 from app.schemas.constants.calendar_sync import BusyTimeSource, CalendarSyncProblem
 from app.schemas.domain.calendar_sync import (
     BusySourceStatus,
+    CalendarBusyTimesDocument,
     ResourceCalendarLinkDocument,
 )
 from app.schemas.typings.bookings.constrained_strings import CalendarSyncErrorSummary
@@ -23,11 +24,15 @@ MAX_DETAIL_LENGTH: int = 300
 
 
 class SourceOutcome(NamedTuple):
-    """The read of one source (one feed for iCal) and its new status."""
+    """
+    The read of one source (one feed for iCal), its new status and, when it
+    succeeded, the busy times it read.
+    """
 
     source: BusyTimeSource
     feed_id: IcalImportFeedId | None
     status: BusySourceStatus
+    busy_times: CalendarBusyTimesDocument | None = None
 
 
 def succeeded(at: Microseconds, block_count: int) -> BusySourceStatus:
@@ -112,3 +117,13 @@ def previous_status(
     return next(
         (feed.status for feed in link.ical_imports if feed.feed_id == feed_id), None
     )
+
+
+def unread_sources(outcomes: list[SourceOutcome]) -> list[str]:
+    """The sources a read did not reach ("ical: timeout"), for the log."""
+
+    return [
+        f"{outcome.source.value}: {outcome.status.problem.value}"
+        for outcome in outcomes
+        if outcome.status.problem is not None
+    ]

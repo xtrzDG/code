@@ -7,7 +7,8 @@
  * their Google account to the sender's business.
  */
 
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { redirectTo } from "@/server/relativeRedirect";
 
 import { loginPath } from "@/lib/navigation";
 import { callBackend } from "@/server/backend";
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     return prepared.refusal;
   }
   if (!prepared.token) {
-    return NextResponse.redirect(new URL(loginPath({ next: here }), request.url));
+    return redirectTo(loginPath({ next: here }));
   }
 
   prepared.headers.set("content-type", "application/json");
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest): Promise<Response> {
       timeoutMs: COMPLETION_TIMEOUT_MS,
     });
     if (upstream.status === 401) {
-      const response = NextResponse.redirect(new URL(loginPath({ next: here, reason: "expired" }), request.url));
+      const response = redirectTo(loginPath({ next: here, reason: "expired" }));
       clearSessionCookie(response);
       return response;
     }
@@ -54,5 +55,5 @@ export async function GET(request: NextRequest): Promise<Response> {
   } catch {
     outcome = null;
   }
-  return NextResponse.redirect(new URL(calendarReturnPath(outcome), request.url), 303);
+  return redirectTo(calendarReturnPath(outcome), 303);
 }

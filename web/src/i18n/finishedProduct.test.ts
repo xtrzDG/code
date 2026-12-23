@@ -9,7 +9,10 @@
 import { describe, expect, it } from "vitest";
 
 import { en } from "./messages/en";
+import { es } from "./messages/es";
+import { fr } from "./messages/fr";
 import { it as italian } from "./messages/it";
+import { ru } from "./messages/ru";
 import type { MessageTree } from "./translate";
 
 type Leaf = { path: string; text: string };
@@ -47,6 +50,9 @@ const LEFTOVERS: readonly [string, RegExp][] = [
 describe("owner-visible texts of a finished product", () => {
   it.each([
     ["en", en],
+    ["es", es],
+    ["ru", ru],
+    ["fr", fr],
     ["it", italian],
   ] as const)("carry no test-version leftovers (%s)", (_, tree) => {
     const found = ownerLeaves(tree).flatMap((leaf) =>

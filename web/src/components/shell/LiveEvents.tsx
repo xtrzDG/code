@@ -14,7 +14,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 import { api } from "@/api/client";
 import type { LiveStreamStatus } from "@/api/events";
-import type { LiveEvent } from "@/api/liveEvents";
+import { conversationsIn, type LiveEvent } from "@/api/liveEvents";
 import { queryKeys } from "@/api/queryKeys";
 import { useQuery } from "@/api/useQuery";
 import { useBusiness } from "@/components/business/BusinessContext";
@@ -22,7 +22,7 @@ import { useAutoReload } from "@/components/insights/useAutoReload";
 import { useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { attentionCountsFrom, waitingTotal, type AttentionCounts } from "@/lib/inboxBadges";
-import { businessLocation, inboxPath, isConversationPath } from "@/lib/navigation";
+import { businessLocation, conversationPath, inboxPath, isConversationPath } from "@/lib/navigation";
 import { canOpenPage } from "@/lib/sections";
 
 import { playChime, useChimePreference, useChimeUnlock } from "./chime";
@@ -74,13 +74,14 @@ export function LiveEventsProvider({ enabled, children }: { enabled: boolean; ch
       // The inbox in front of the person counts it already.
       return;
     }
+    const [conversationId] = conversationsIn(event);
     toast.show({
       tone: "info",
       title: t("live.needsPersonTitle"),
       durationMs: 10_000,
       action: {
         label: t("live.needsPersonOpen"),
-        onAction: () => router.push(inboxPath(business.id, "needs_person")),
+        onAction: () => router.push(conversationId ? conversationPath(business.id, conversationId) : inboxPath(business.id, "needs_person")),
       },
     });
   };

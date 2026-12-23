@@ -14,7 +14,7 @@ from app.schemas.dto.localization import LocalizedText
 from app.utilities.localization.localized_texts import build_localized_text
 
 CALL_GREETING: LocalizedText = build_localized_text(
-    en="Hello! This is the AI assistant of {business}.",
+    en="Hi, {business}, this is the AI assistant.",
     ru="Здравствуйте! Это AI-ассистент «{business}».",
     ka="გამარჯობა! ეს არის {business}-ის AI-ასისტენტი.",
     tr="Merhaba! {business} işletmesinin yapay zekâ asistanıyla görüşüyorsunuz.",
@@ -70,7 +70,7 @@ CALL_GREETING: LocalizedText = build_localized_text(
 )
 
 CALL_OPERATOR_HINT: LocalizedText = build_localized_text(
-    en='To talk to a staff member, say "operator".',
+    en='Want a person instead? Just say "operator".',
     ru="Чтобы поговорить с сотрудником, скажите «оператор».",
     ka="თანამშრომელთან სასაუბროდ თქვით „ოპერატორი“.",
     tr='Bir çalışanla görüşmek için "operatör" deyin.',

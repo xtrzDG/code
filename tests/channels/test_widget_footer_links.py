@@ -49,7 +49,16 @@ def build_client(base: str | None = "https://assistant.example/") -> TestClient:
 
 @pytest.mark.parametrize(
     ("language", "locale"),
-    [("it", "it"), ("it-IT", "it"), ("IT_ch", "it"), ("fr", "en"), (None, "en")],
+    [
+        ("it", "it"),
+        ("it-IT", "it"),
+        ("IT_ch", "it"),
+        ("es-MX", "es"),
+        ("ru", "ru"),
+        ("fr-CA", "fr"),
+        ("de", "en"),
+        (None, "en"),
+    ],
 )
 def test_the_statement_opens_in_the_sites_locale(
     language: str | None, locale: str

@@ -126,6 +126,7 @@ class GeneratedReply(ImmutableDTO):
     # The payment lines send_payment_link issued in a turn that failed: the
     # engine puts them under its handoff text, so a held booking still
     # reaches its customer with its link (a reply that passed has them).
+    reservation_lines: list[MessageText] = Field(default_factory=list[MessageText])
     payment_lines: list[MessageText] = Field(default_factory=list[MessageText])
 
 

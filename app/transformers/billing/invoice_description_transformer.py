@@ -36,7 +36,7 @@ class InvoiceDescriptionTransformer(
     other languages read English).
 
     Always the service wording of the concept's tax rule:
-    "Call and message handling service — Voice + chat, monthly,
+    "Call and message handling service — Medium, monthly,
     Oct 1, 2026 – Oct 31, 2026"; the setup fee reads "... — setup", a
     month of a seasonal pause names the pause instead of "monthly". The
     period shows the local calendar days it covers, the last one inclusive;

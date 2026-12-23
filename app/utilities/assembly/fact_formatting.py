@@ -7,6 +7,7 @@ currency code ("18.00 GEL", "1500 JPY") and phone numbers in international
 format. The assistant translates them into the customer's language.
 """
 
+import hashlib
 from collections.abc import Sequence
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -146,6 +147,30 @@ def find_example_mobile_number(country_code: CountryCode) -> E164PhoneNumber | N
     return E164PhoneNumber(
         phonenumbers.format_number(example_number, PhoneNumberFormat.E164)
     )
+
+
+def scenario_customer_number(
+    example: E164PhoneNumber | None, seed: str
+) -> E164PhoneNumber | None:
+    """
+    The AI customer's phone for one autotest scenario: the example number
+    with its last two digits replaced, the same for the same seed (the run
+    and the scenario). Every scenario sharing the example number shared a
+    customer, so a test saw another test's sandbox bookings and handoffs.
+    The example itself when the variant is no valid number of its plan.
+    """
+
+    if example is None:
+        return None
+
+    suffix: int = hashlib.sha256(seed.encode()).digest()[0] % 100
+    variant: str = f"{str(example)[:-2]}{suffix:02d}"
+    try:
+        parsed = phonenumbers.parse(variant)
+    except NumberParseException:
+        return example
+
+    return E164PhoneNumber(variant) if phonenumbers.is_valid_number(parsed) else example
 
 
 def format_minutes(minutes: int) -> str:

@@ -7,6 +7,8 @@ from app.containers.operators.operators_container import OperatorsContainer
 from app.gateways.http.account_deletion_router_assembly import (
     build_account_deletion_routers,
 )
+from app.gateways.http.accounting_mail_router_assembly import accounting_mail_router
+from app.gateways.http.accounting_router_assembly import accounting_router
 from app.gateways.http.admin_client_router_assembly import build_admin_client_routers
 from app.gateways.http.admin_ops_router_assembly import build_admin_ops_routers
 from app.gateways.http.admin_routes import build_admin_router
@@ -150,6 +152,7 @@ def build_application_routers(app_container: AppContainer) -> list[APIRouter]:
             compute_profile_gaps_operator=knowledge.compute_profile_gaps_operator(),
         ),
         build_knowledge_router(
+            idempotent=idempotency_of(operators, current_user),
             current_user=current_user,
             business_access_operator=business_access_operator,
             list_knowledge_items_operator=knowledge.list_knowledge_items_operator(),
@@ -281,4 +284,6 @@ def build_application_routers(app_container: AppContainer) -> list[APIRouter]:
         *build_brand_routers(operators, current_user),
         *build_account_deletion_routers(app_container, current_user),
         *build_niche_text_routers(app_container, current_user),
+        accounting_router(app_container, current_user),
+        accounting_mail_router(app_container),
     ]

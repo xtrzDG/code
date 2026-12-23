@@ -10,6 +10,7 @@ from app.repositories.calendar_sync_repositories import CalendarBusyTimesReposit
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.calendar_sync.booleans import HasLinkedCalendars
 from app.schemas.typings.calendar_sync.constrained_floats import BusyTimeFetchSeconds
+from tests.calendar_sync.broken_calendar_links import BrokenCalendarLinks
 from tests.calendar_sync.calendar_shop import (
     FEED_URL,
     CalendarShop,
@@ -77,14 +78,11 @@ def test_a_failed_refresh_reads_the_busy_times_all_the_same(
 ) -> None:
     """A refresh that raises cannot tell: the stored busy times still block."""
 
-    def broken(*_: object) -> bool:
-        raise RuntimeError("storage hiccup")
-
     with open_calendar_shop() as shop:
         shop.edges.feeds.serve(FEED_URL, calendar_ics(PARTY))
         imported = shop.import_feed()
         facilitator = shop.workshop.container.facilitators.busy_time_sync()
-        monkeypatch.setattr(facilitator, "_refresh_stale", broken)
+        monkeypatch.setattr(facilitator, "_link_repo", BrokenCalendarLinks())
         busy_time_reads.clear()  # the import's own reads are not availability's
         free = shop.free_times()
 

@@ -26,6 +26,7 @@ from app.utilities.assembly.autotest_scenarios import list_applicable_kinds
 from app.utilities.assembly.fact_diff import diff_fact_tables
 from app.utilities.assembly.fact_formatting import compute_local_date
 from app.utilities.assembly.smoke_selection import select_smoke_checks
+from app.utilities.knowledge.offer_prices import checked_item
 
 
 class SelectSmokeChecksUseCase(
@@ -88,6 +89,7 @@ class SelectSmokeChecksUseCase(
         applicable_kinds: list[AutotestScenarioKind] = list_applicable_kinds(
             niche.autotest_kinds, version.tools, version.languages
         )
+        prices = version.offer_prices
         return select_smoke_checks(
             self._version_changes(business, live, version),
             applicable_kinds,
@@ -98,7 +100,7 @@ class SelectSmokeChecksUseCase(
                 for item in load_active_knowledge(
                     self._knowledge_item_repo, self._brand_knowledge_item_repo, business
                 )
-                if item.price_minor is not None
+                if checked_item(item, prices).price_minor is not None
             },
         )
 

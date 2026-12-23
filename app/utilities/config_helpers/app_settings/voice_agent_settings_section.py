@@ -14,10 +14,13 @@ from app.schemas.configurations.voice_agent_settings import (
     DEFAULT_VOICE_TURN_TIMEOUT_SECONDS,
     VoiceAgentSettings,
 )
+from app.schemas.typings.assistants.strings import VoiceAgentId
+from app.schemas.typings.telephony.strings import VoicePlatformPhoneNumberId
 from app.schemas.typings.voice.constrained_floats import VoiceAgentTemperature
 from app.schemas.typings.voice.constrained_integers import VoiceTurnTimeoutSeconds
 from app.schemas.typings.voice.constrained_strings import VoiceAgentLlmId
 from app.utilities.config_helpers.app_settings.environment_variable_readers import (
+    optional_text,
     parse_setting,
     read_boolean,
     read_float,
@@ -39,6 +42,14 @@ def read_voice_agent_settings(
 
     return VoiceAgentSettingsSection(
         voice_agents=VoiceAgentSettings(
+            preview_agent_id=optional_text(
+                environment_variables, "ELEVENLABS_PREVIEW_AGENT_ID", VoiceAgentId
+            ),
+            preview_phone_number_id=optional_text(
+                environment_variables,
+                "ELEVENLABS_PREVIEW_PHONE_NUMBER_ID",
+                VoicePlatformPhoneNumberId,
+            ),
             llm_model=parse_setting(
                 "ELEVENLABS_AGENT_LLM",
                 read_text(

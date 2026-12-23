@@ -1,0 +1,16 @@
+{
+  "country_code": "GE",
+  "created_at": 1790000000000000,
+  "id": "campaign_visit_3f776fd7-c7de-45e7-99f6-587678ae5605",
+  "path": "/c/cafe-batumi",
+  "referral_code": "partner-42",
+  "referrer_host": "www.google.com",
+  "schema_version": "1",
+  "updated_at": 1790000000000000,
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
+  "utm_campaign": "autumn-launch",
+  "utm_content": "hero-button",
+  "utm_medium": "social",
+  "utm_source": "instagram",
+  "utm_term": "ai receptionist"
+}

@@ -2,7 +2,11 @@
 The pre-filter of the claim check: sentences of a reply that state a
 policy or an availability ("Parking is free for guests.", "Мы принимаем
 собак.", "უფასო Wi-Fi გვაქვს."). Questions are not claims. Only these
-sentences go to the verifier model, and only when there are any.
+sentences go to the verifier model, and only when there are any. Nor is
+an offer of the assistant's own next step ("I can check the free times for
+Monday if you'd like.", "Let me look that up."): it states nothing about
+the business (other languages' offers are left to the verifier, which is
+told the same).
 """
 
 import re
@@ -22,6 +26,14 @@ SENTENCE_PATTERN: re.Pattern[str] = re.compile(r"[^.!?؟\n;]+[.!?؟]*")
 WORD_PATTERN: re.Pattern[str] = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")
 QUESTION_MARKS: str = "?؟"
 STEM_MARK: str = "*"
+# Only steps that look something up or pass it on: "I can book you the
+# free massage", "I can confirm parking is free" and "I can see free
+# times" still state something about the business.
+OWN_STEP_OFFER_PATTERN: re.Pattern[str] = re.compile(
+    r"^(?:i can|i could|i'll|i will|i['’]d be happy to|let me|shall i|should i)"
+    r"\s+(?:also\s+)?(?:check|look|ask|pass)\b",
+    re.IGNORECASE,
+)
 MAX_CLAIMS: int = 5
 MAX_CLAIM_LENGTH: int = 300
 MIN_CLAIM_LENGTH: int = 4
@@ -52,7 +64,11 @@ def find_claim_candidates(
     candidates: list[ClaimCandidate] = []
     for match in SENTENCE_PATTERN.finditer(text):
         sentence: str = match.group(0).strip()
-        if len(sentence) < MIN_CLAIM_LENGTH or sentence[-1] in QUESTION_MARKS:
+        if (
+            len(sentence) < MIN_CLAIM_LENGTH
+            or sentence[-1] in QUESTION_MARKS
+            or OWN_STEP_OFFER_PATTERN.match(sentence)
+        ):
             continue
 
         topic: ClaimTopic | None = find_topic(sentence, marker_sets)

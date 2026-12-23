@@ -26,7 +26,7 @@ export const digestChannelsEn = {
   whatsappNumberHint: "With the country code. Choosing WhatsApp is your consent to these messages.",
   whatsappNotReady: "WhatsApp summaries are not available right now.",
   save: "Save",
-  invalidNumber: "Enter the number with its country code, e.g. +39 333 123 4567.",
+  invalidNumber: "Enter the full number, starting with + and its country calling code.",
   refusals: {
     telegramNotAvailable: "Telegram summaries are not available right now.",
     telegramChatNotLinked: "That chat is no longer linked to this business. Choose another or link it again.",

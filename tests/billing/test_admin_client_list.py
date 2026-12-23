@@ -77,7 +77,7 @@ def test_client_list_shows_health_with_critical_clients_first() -> None:
     assert int(georgian.open_unanswered_questions) == 1
     assert int(georgian.tool_errors_last_7_days) == 2
     assert int(georgian.used_voice_minutes) == 200
-    assert int(georgian.included_voice_minutes) == 400
+    assert int(georgian.included_voice_minutes) == 2600
     assert int(georgian.used_dialogs) == 25
     assert georgian.cost.revenue.currency_code == "GEL"
     # Dollar provider costs reach lari through the euro (dated catalog rates).

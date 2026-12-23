@@ -17,6 +17,7 @@ from app.schemas.dto.setup.apply_changes import AppliedVersion
 from app.schemas.dto.voice_checks import VoiceCheckRun
 from app.schemas.exceptions.base_exception import ApplicationError
 from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
+from app.utilities.assembly.fact_formatting import scenario_customer_number
 from app.utilities.assembly.voice_check_runs import split_voice_checks, voice_check_run
 
 
@@ -114,7 +115,9 @@ class RunQueuedAutotestsOrchestrator(OrchestratorContract[QueuedJobInput, JobRep
                         business=plan.business,
                         version=plan.version,
                         scenario=scenario,
-                        customer_phone_number=plan.customer_phone_number,
+                        customer_phone_number=scenario_customer_number(
+                            plan.customer_phone_number, f"{plan.run_id}:{scenario.key}"
+                        ),
                     )
                 )
             )

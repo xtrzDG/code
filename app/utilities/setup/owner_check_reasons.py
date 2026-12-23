@@ -1,12 +1,12 @@
 """
 Why one of the owner's checks did not pass, in the owner's words: what the
-answer had to do, with the words it had to (not) say, in English, Russian
-and Georgian. `{text}` stands for the check's expected text.
+answer had to do, with the words it had to (not) say, in the owner’s
+language. `{text}` stands for the check's expected text.
 """
 
 from app.schemas.constants.assistants import AutotestExpectation
 from app.schemas.dto.localization import LocalizedText
-from app.utilities.knowledge.localized_texts import build_localized_text
+from app.utilities.localization.localized_texts import build_localized_text
 
 TEXT_PLACEHOLDER: str = "{text}"
 
@@ -32,6 +32,20 @@ EXPECTATION_REASONS: dict[AutotestExpectation, LocalizedText] = {
         ka="პასუხს კლიენტის მოთხოვნა უნდა მიეღო, მაგრამ მოთხოვნა არ შეიქმნა.",
     ),
 }
+SEMANTIC_CHECK_INCOMPLETE: LocalizedText = build_localized_text(
+    en="The meaning of the answer could not be checked. Try again in a few minutes.",
+    es=(
+        "No se pudo comprobar el sentido de la respuesta. "
+        "Inténtalo de nuevo en unos minutos."
+    ),
+    fr="Le sens de la réponse n’a pu être vérifié. Réessayez dans quelques minutes.",
+    it=(
+        "Non è stato possibile verificare il significato della risposta. "
+        "Riprova tra qualche minuto."
+    ),
+    ru="Не удалось проверить смысл ответа. Повторите проверку через несколько минут.",
+    ka="პასუხის მნიშვნელობა ვერ შემოწმდა. რამდენიმე წუთში ხელახლა სცადეთ.",
+)
 # The check could not be played to the end (a provider error, no answer).
 CHECK_NOT_PLAYED_REASON: LocalizedText = build_localized_text(
     en="The check could not run to the end. Try again in a few minutes.",

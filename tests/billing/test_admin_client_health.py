@@ -70,7 +70,7 @@ def test_client_health_explains_the_summary() -> None:
     ]
     assert len(health.invoices) == 2
     [payment] = health.payments
-    assert int(payment.amount.amount_minor) == 96000
+    assert int(payment.amount.amount_minor) == 125400
     assert world.testbed.audit_log_repo.list_by_business(world.georgian.id) == []
 
 

@@ -9,9 +9,13 @@ from app.contracts.llm import LlmAdapterContract
 from app.schemas.constants.assistants import AutotestScenarioKind
 from app.schemas.dto.conversations import AssistantReply, InboundMessage, LlmRequest
 from app.schemas.dto.llm_scripts import ScriptedLlmTurn
-from app.schemas.exceptions.application_errors import ExternalServiceError
+from app.schemas.exceptions.application_errors import (
+    ExternalServiceError,
+    LlmRefusedError,
+)
 from app.schemas.typings.billing.constrained_integers import CostMicroUsd
 from app.schemas.typings.conversations.strings import MessageText
+from app.utilities.knowledge.offer_prices import checked_item
 from tests.assembly.assembly_store import AssemblyStore
 from tests.assembly.autotest_scripts import (
     PERFECT_SCORES,
@@ -54,6 +58,8 @@ class AssemblyScriptedModels(AssemblyStore):
         self.judge_scores: dict[str, dict[str, int]] = {}
         self.judge_raw_answers: dict[str, str] = {}
         self.judge_errors: set[str] = set()
+        # Models (ids) that decline every judge request.
+        self.refusing_judge_models: set[str] = set()
         self.conversation = FakeConversationTurnOrchestrator(
             self._reply,
             self.message_repo,
@@ -92,6 +98,9 @@ class AssemblyScriptedModels(AssemblyStore):
         if scenario_key in self.judge_errors:
             raise ExternalServiceError("Judge model is unavailable.")
 
+        if str(request.model_id) in self.refusing_judge_models:
+            raise LlmRefusedError("The model declined to answer.")
+
         raw_answer: str | None = self.judge_raw_answers.get(scenario_key)
         if raw_answer is None:
             raw_answer = json.dumps(
@@ -114,9 +123,16 @@ class AssemblyScriptedModels(AssemblyStore):
             # each price question finds its item's price.
             business = self.business_repo.get(message.business_id)
             assert business is not None
+            version = (
+                self.version_repo.get(business.id, message.assistant_version_id)
+                if message.assistant_version_id
+                else None
+            )
+            items = self.knowledge_repo.list_by_business(business.id)
+            prices = version.offer_prices if version else None
             return price_reply(
                 scenario_key,
-                self.knowledge_repo.list_by_business(message.business_id),
+                [checked_item(item, prices) for item in items],
                 str(business.currency_code),
             )
 

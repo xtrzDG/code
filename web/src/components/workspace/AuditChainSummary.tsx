@@ -87,7 +87,11 @@ export function AuditChainSummary({
               })
             : t(VERDICT_KEYS[verdict])}
         </p>
-        {details.length > 0 ? <p className="text-xs text-ink-subtle">{details.join(" · ")}</p> : null}
+        {details.length > 0 ? (
+          <p className="text-xs text-ink-subtle" data-audit-chain-details>
+            {details.join(" · ")}
+          </p>
+        ) : null}
       </div>
     </div>
   );

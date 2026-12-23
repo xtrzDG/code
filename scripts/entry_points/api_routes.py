@@ -46,6 +46,7 @@ BUSINESS_PREFIX: str = "/v1/businesses/{business_id}"
 BRAND_PREFIX: str = "/v1/brands/{brand_id}"
 # Public operations under these prefixes are providers' callbacks...
 WEBHOOK_PREFIXES: tuple[str, ...] = (
+    "/v1/documents/mail/",
     "/v1/channels/",
     "/v1/voice/",
     "/v1/payments/",

@@ -1,7 +1,10 @@
 """ElevenLabs' refusals as the platform reports them."""
 
+from typing import cast
+
 import httpx
 
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import (
     ExternalServiceError,
     ProviderRateLimitedError,
@@ -11,6 +14,7 @@ from app.utilities.channels.json_values import (
     JsonObject,
     parse_json_object,
     read_object,
+    read_objects,
     read_text,
 )
 from app.utilities.channels.retry_after import read_retry_after_seconds
@@ -38,6 +42,17 @@ def raise_for_error(response: httpx.Response, path: str) -> None:
         f"ElevenLabs {path.split('/')[3]} request returned HTTP "
         f"{status_code}{_detail_suffix(response)}."
     )
+    detail = read_object(parse_json_object(response.content) or {}, "detail") or {}
+    reason = read_text(detail, "status")
+    if status_code == 402 or reason in {
+        "quota_exceeded",
+        "insufficient_credits",
+        "invalid_api_key",
+    }:
+        raise AiProviderAccountError(
+            "ElevenLabs rejected the platform credentials or available credits."
+        )
+
     if status_code == RATE_LIMITED_STATUS_CODE:
         raise ProviderRateLimitedError(
             message,
@@ -62,4 +77,24 @@ def _detail_suffix(response: httpx.Response) -> str:
     if detail_object is not None:
         detail_text = read_text(detail_object, "message") or ""
 
+    # A refused body's validation errors: [{"loc": [...], "msg": "..."}].
+    problems: list[str] = [
+        describe_problem(item) for item in read_objects(body, "detail")
+    ]
+    if problems:
+        detail_text = "; ".join(problem for problem in problems if problem)
+
     return f": {detail_text}" if detail_text else ""
+
+
+def describe_problem(item: JsonObject) -> str:
+    """One validation error: "conversation_config.tts.model_id: <msg>"."""
+
+    location: object = item.get("loc")
+    path: str = (
+        ".".join(str(part) for part in cast(list[object], location) if part != "body")
+        if isinstance(location, list)
+        else ""
+    )
+    message: str = read_text(item, "msg") or read_text(item, "message") or ""
+    return f"{path}: {message}" if path else message

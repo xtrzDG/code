@@ -16,6 +16,17 @@ class RehearsalReply(StrEnum):
     PASSED_ON = "passed_on"
 
 
+# A first price question reads a saved offer. Keep the staging disclosure
+# short; the conversation engine adds its normal AI disclosure separately.
+PRICE_REPLIES: dict[str, str] = {
+    "en": "It costs {price}. (Test reply.)",
+    "es": "Cuesta {price}. (Respuesta de prueba.)",
+    "fr": "Le prix est de {price}. (Réponse de test.)",
+    "it": "Costa {price}. (Risposta di prova.)",
+    "ru": "Стоимость — {price}. (Тестовый ответ.)",
+}
+
+
 ASSISTANT_PHRASES: dict[str, dict[RehearsalReply, str]] = {
     "en": {
         RehearsalReply.ANSWER: (

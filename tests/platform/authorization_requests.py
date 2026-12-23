@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from httpx2 import Response
 
+from tests.platform.authorization_accounting import DOCUMENT_BODIES
 from tests.platform.authorization_billing import BILLING_BODIES
 from tests.platform.authorization_brands import BRAND_BODIES
 from tests.platform.authorization_calendars import CALENDAR_BODIES
@@ -94,6 +95,7 @@ REQUEST_BODIES.update(INBOX_BODIES)
 REQUEST_BODIES.update(PHONE_NUMBER_BODIES)
 REQUEST_BODIES.update(TEACHING_BODIES)
 REQUEST_BODIES.update(BILLING_BODIES)
+REQUEST_BODIES.update(DOCUMENT_BODIES)
 REQUEST_BODIES.update(CUSTOMER_BODIES)
 REQUEST_BODIES.update(CALENDAR_BODIES)
 REQUEST_BODIES.update(INTEGRATION_BODIES)
@@ -104,6 +106,9 @@ REQUEST_BODIES[f"PUT {B}/campaign-settings"] = {"rule_kind": "rebook", "delay_da
 REQUIRED_QUERIES: dict[str, dict[str, str]] = {
     f"GET {B}/availability": {"date": "2026-10-20"},
     f"GET {B}/bookings/grid": {"date": "2026-10-20", "days": "7"},
+    "GET /v1/businesses/{business_id}/documents/{document_id}/crop": {
+        "choice": "first"
+    },
     **CUSTOMER_QUERIES,
     **PHONE_NUMBER_QUERIES,
 }

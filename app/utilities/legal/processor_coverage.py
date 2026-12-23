@@ -93,15 +93,44 @@ def configured_client_module(
     return TRANSCRIPTION_CLIENT_MODULE
 
 
+def stand_in_client_module(
+    flow: ProcessorFlow, settings: AppSettings
+) -> ClientModuleName | None:
+    """
+    Where a flow also goes when its model declines: the automatic checks ask
+    the chat model (LLM_MODEL_ID) in the judge model's place
+    (`stand_in_answers`). None for any other flow, offline, or when the chat
+    model's provider is the one the flow reaches anyway.
+    """
+
+    if flow is not ProcessorFlow.AUTOTEST_JUDGE:
+        return None
+
+    module: ClientModuleName | None = model_client_module(settings.llm_model_id)
+    return None if module == configured_client_module(flow, settings) else module
+
+
 def configure_uses(
     uses: list[ProcessorUse], settings: AppSettings
 ) -> list[ConfiguredProcessorUse]:
-    return [
-        ConfiguredProcessorUse(
-            use=use, client_module=configured_client_module(use.flow, settings)
+    """
+    Where the settings send each flow; a flow with a stand-in model is
+    listed once more with the stand-in's provider (`stand_in_client_module`),
+    so the sub-processor list must cover that route too.
+    """
+
+    configured: list[ConfiguredProcessorUse] = []
+    for use in uses:
+        configured.append(
+            ConfiguredProcessorUse(
+                use=use, client_module=configured_client_module(use.flow, settings)
+            )
         )
-        for use in uses
-    ]
+        stand_in: ClientModuleName | None = stand_in_client_module(use.flow, settings)
+        if stand_in is not None:
+            configured.append(ConfiguredProcessorUse(use=use, client_module=stand_in))
+
+    return configured
 
 
 def find_uncovered_uses(

@@ -25,6 +25,9 @@ from tests.localization.text_catalog.catalog_builders import (
     write_catalog_file,
 )
 
+# The cabinet languages added with English placeholders.
+NEW: tuple[str, ...] = ("es", "ru", "fr")
+
 
 def small_catalog(
     tmp_path: Path,
@@ -52,7 +55,7 @@ def test_a_text_lists_english_first_then_every_language_that_has_it(
 ) -> None:
     text = owner_text("plans.chat.name", small_catalog(tmp_path))
 
-    assert [str(tag) for tag in text.values] == ["en", "it"]
+    assert [str(tag) for tag in text.values] == ["en", "es", "ru", "fr", "it"]
     assert text.values[next(iter(text.values))] == "Chat"
 
 
@@ -80,11 +83,15 @@ def test_a_list_is_shown_only_in_languages_that_have_every_line(
         ),
     )
 
+    # Spanish, Russian and French hold English placeholders in this catalog.
+    placeholders = {language: "Complaint\nLarge group" for language in NEW}
     assert {str(tag): str(value) for tag, value in partial.values.items()} == {
         "en": "Complaint\nLarge group",
+        **placeholders,
     }
     assert {str(tag): str(value) for tag, value in complete.values.items()} == {
         "en": "Complaint\nLarge group",
+        **placeholders,
         "it": "Reclamo\nGruppo numeroso",
     }
     with pytest.raises(TextCatalogError, match="no numbered texts"):
@@ -111,6 +118,7 @@ def test_a_filled_text_keeps_the_placeholders_it_was_not_given(
 
     assert {str(tag): str(value) for tag, value in text.values.items()} == {
         "en": "Da Mario: pay {amount}.",
+        **{language: "Da Mario: pay {amount}." for language in NEW},
         "it": "Da Mario: paga {amount}.",
     }
 

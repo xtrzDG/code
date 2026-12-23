@@ -6,6 +6,9 @@ from app.repositories.call_follow_up_repositories import (
     CallSettingsRepository,
     MissedCallRepository,
 )
+from app.repositories.phone_number_purchase_intent_repository import (
+    PhoneNumberPurchaseIntentRepository,
+)
 from app.repositories.phone_number_repositories import (
     PhoneNumberRepository,
     PhoneNumberRequestRepository,
@@ -29,6 +32,10 @@ class CallRepositoriesContainer(containers.DeclarativeContainer):
     )
     call_settings_repo: Singleton[CallSettingsRepository] = Singleton(
         CallSettingsRepository, collection=call_adapters.call_settings_collection
+    )
+    purchase_intent_repo: Singleton[PhoneNumberPurchaseIntentRepository] = Singleton(
+        PhoneNumberPurchaseIntentRepository,
+        collection=call_adapters.phone_number_purchase_intent_collection,
     )
     phone_number_repo: Singleton[PhoneNumberRepository] = Singleton(
         PhoneNumberRepository, collection=call_adapters.phone_number_collection

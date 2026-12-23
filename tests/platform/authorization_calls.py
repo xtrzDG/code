@@ -26,6 +26,7 @@ PHONE_NUMBER_QUERIES: dict[str, dict[str, str]] = {
 OWNER_ONLY_PHONE_NUMBER_OPERATIONS: frozenset[str] = frozenset(
     {
         f"GET {B}/phone-line/offers",
+        f"POST {B}/phone-line/answer",
         f"POST {B}/phone-line/number",
         f"POST {B}/phone-line/request",
         f"DELETE {B}/phone-line/request",

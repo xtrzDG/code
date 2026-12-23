@@ -172,6 +172,7 @@ export const bookingsEn = {
     nights: "Enter 1 to 365 nights",
     conflict: "This time is no longer free or the booking has changed. Refresh and try again.",
     closed: "The business is closed at that time on {day}: outside opening hours or a holiday.",
+    calendarUnverified: "The linked calendar doesn’t cover the whole booking yet. Check the calendar connection or choose an earlier date.",
     tooSoon: "That time is too soon: bookings need more advance notice.",
     taken: "That time on {day} is already booked. Choose another time or place.",
     partyTooLarge: {

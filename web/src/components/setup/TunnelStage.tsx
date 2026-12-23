@@ -10,7 +10,7 @@
 
 import { AnimatePresence, type Variants } from "motion/react";
 import * as m from "motion/react-m";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
 import { useMotionPreference } from "@/components/motion/MotionPreference";
 import { useHydrated } from "@/lib/csp/clientStyle";
@@ -58,27 +58,47 @@ function depthVariants(reduced: boolean): Variants {
   };
 }
 
-export function TunnelStage({ placeKey, direction, children }: { placeKey: string; direction: Direction; children: ReactNode }) {
+// AnimatePresence retains the old panel and its props during exit.
+// Pass the current step through context so the old controls are inert
+// as soon as the route changes, even before the animation starts.
+const CurrentStep = createContext<string | null>(null);
+
+interface StageProps {
+  placeKey: string;
+  direction: Direction;
+  children: ReactNode;
+}
+
+function StepPanel({ placeKey, direction, children }: StageProps) {
+  const current = useContext(CurrentStep);
   const reduced = useMotionPreference().isCalm;
   // The screen in the server's HTML stands still: motion would write its
   // resting values as a style attribute, which the CSP refuses. From
   // hydration on, every screen moves in and out.
   const hydrated = useHydrated();
   return (
+    <m.div
+      inert={current !== placeKey}
+      custom={direction}
+      variants={hydrated ? depthVariants(reduced) : undefined}
+      initial="enter"
+      animate={hydrated ? "center" : undefined}
+      exit="exit"
+      className="origin-[50%_30%] transform-3d"
+    >
+      {children}
+    </m.div>
+  );
+}
+
+export function TunnelStage(props: StageProps) {
+  return (
     <div className="tunnel-stage relative">
-      <AnimatePresence mode="wait" custom={direction} initial={false}>
-        <m.div
-          key={placeKey}
-          custom={direction}
-          variants={hydrated ? depthVariants(reduced) : undefined}
-          initial="enter"
-          animate={hydrated ? "center" : undefined}
-          exit="exit"
-          className="origin-[50%_30%] transform-3d"
-        >
-          {children}
-        </m.div>
-      </AnimatePresence>
+      <CurrentStep.Provider value={props.placeKey}>
+        <AnimatePresence mode="wait" custom={props.direction} initial={false}>
+          <StepPanel key={props.placeKey} {...props} />
+        </AnimatePresence>
+      </CurrentStep.Provider>
     </div>
   );
 }

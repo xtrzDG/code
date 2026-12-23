@@ -1,5 +1,9 @@
 """The channels testbed's use cases and facilitators, wired over its infrastructure."""
 
+from app.adapters.locks.in_memory_advisory_lock_adapter import (
+    InMemoryAdvisoryLockAdapter,
+)
+from app.registries.locks.phone_line_lock_registry import PhoneLineLockRegistry
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.use_cases.channels.acknowledge_telegram_taps_use_case import (
@@ -93,6 +97,7 @@ class ChannelsUseCases(ChannelsInfrastructure):
             self.settings,
             self.wall_clock,
             StorageScopeContext(),
+            phone_line_lock=PhoneLineLockRegistry(InMemoryAdvisoryLockAdapter()),
             product_events=self.product_events,
             step_up=AllowStepUp(),
         )

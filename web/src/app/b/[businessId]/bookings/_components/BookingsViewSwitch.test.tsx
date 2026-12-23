@@ -18,12 +18,12 @@ function optionsOf(group: string): string[] {
 }
 
 describe("the bookings view switch", () => {
-  it("offers Day for places booked by time and Nights for rooms", () => {
+  it("offers Day and Week for places booked by time and Nights for rooms", () => {
     const view = renderInLocale(
       <BookingsViewSwitch filters={DEFAULT_BOOKING_FILTERS} resources={[resource("a", "night")]} onPhoneView={vi.fn()} onCalendar={vi.fn()} />,
     );
-    expect(optionsOf("Show bookings as")).toEqual(["List", "Week", "Nights"]);
-    expect(optionsOf("What to show")).toEqual(["Today", "All bookings", "Week", "Nights"]);
+    expect(optionsOf("Show bookings as")).toEqual(["List", "Month", "Occupancy", "Nights"]);
+    expect(optionsOf("What to show")).toEqual(["Today", "All bookings", "Month", "Occupancy", "Nights"]);
 
     view.rerender(
       <BookingsViewSwitch
@@ -33,7 +33,7 @@ describe("the bookings view switch", () => {
         onCalendar={vi.fn()}
       />,
     );
-    expect(optionsOf("Show bookings as")).toEqual(["List", "Day", "Week"]);
+    expect(optionsOf("Show bookings as")).toEqual(["List", "Day", "Week", "Month", "Occupancy"]);
   });
 
   it("opens a view, and the list or today's agenda again", async () => {

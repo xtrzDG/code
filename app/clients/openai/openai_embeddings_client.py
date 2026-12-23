@@ -4,6 +4,7 @@ from collections.abc import Callable
 import openai
 from openai.types import CreateEmbeddingResponse
 
+from app.clients.openai.openai_account_errors import check_openai_account
 from app.contracts.embedding_clients import OpenAiEmbeddingsClientContract
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
@@ -57,6 +58,7 @@ class OpenAiEmbeddingsClient(OpenAiEmbeddingsClientContract):
                 model=model, input=texts, encoding_format="float"
             )
         except openai.APIStatusError as error:
+            check_openai_account(error)
             raise ExternalServiceError(
                 f"OpenAI embeddings returned HTTP {error.status_code}."
             ) from error

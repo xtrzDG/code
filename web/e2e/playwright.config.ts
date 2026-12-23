@@ -45,6 +45,7 @@ const skipBuild = process.env.E2E_SKIP_BUILD === "1";
 const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
 /** `npm run e2e:visual`: the visual project, its browser and an API whose clock starts at a fixed moment. */
 const isVisual = process.env.E2E_VISUAL === "1";
+const apiFactory = isVisual ? "create_visual_browser_application" : "create_browser_application";
 
 const E2E_DIRECTORY = path.join(WEB_DIRECTORY, "e2e");
 /** The route tour's spec files run in the Tbilisi project (support/tour.ts). */
@@ -167,7 +168,7 @@ export default defineConfig({
       name: "api",
       // stdout and stderr go to a file the tests read login codes from. The
       // visual run's API starts its wall clock at VISUAL_CLOCK_START.
-      command: `${isVisual ? "uv run python -m scripts.visual_api" : "uv run uvicorn app.main:create_application --factory"} --host 127.0.0.1 --port ${API_PORT} > "${API_LOG_PATH}" 2>&1`,
+      command: `uv run uvicorn tests.e2e.browser_api:${apiFactory} --factory --host 127.0.0.1 --port ${API_PORT} > "${API_LOG_PATH}" 2>&1`,
       cwd: REPOSITORY_ROOT,
       url: `${API_URL}/healthz`,
       env: {

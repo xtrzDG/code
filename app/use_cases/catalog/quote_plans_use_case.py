@@ -21,6 +21,7 @@ from app.schemas.typings.localization.constrained_strings import (
     CurrencyCode,
     LanguageTag,
 )
+from app.use_cases.shared.custom_volume import catalog_volume_rules
 from app.utilities.localization.babel_locales import require_babel_locale
 from app.utilities.money.money_formatting import format_money
 from app.utilities.money.money_math import (
@@ -77,6 +78,9 @@ class QuotePlansUseCase(UseCaseContract[PlanQuoteRequest, PlanQuoteList]):
                 used_exchange_rate = plan_exchange_rate
 
         return PlanQuoteList(
+            volume_rules=catalog_volume_rules(
+                self._plan_registry, country.currency_code
+            ),
             country_code=country.country_code,
             display_language=input_data.display_language,
             local_currency_code=country.currency_code,
@@ -111,11 +115,7 @@ class QuotePlansUseCase(UseCaseContract[PlanQuoteRequest, PlanQuoteList]):
         )
         local_overage_price: QuotedMoney | None = price_locally(
             plan.overage_price_per_minute,
-            (
-                plan.overage_price_per_minute
-                if plan.overage_price_per_minute.currency_code == local_currency_code
-                else None
-            ),
+            self._plan_registry.find_local_overage_price(plan.key, local_currency_code),
             exchange_rate,
             display_language,
         )

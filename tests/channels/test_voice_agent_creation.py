@@ -5,8 +5,9 @@ from typing import Any
 
 import pytest
 
+from app.adapters.voice.elevenlabs_call_prompt import TRANSFER_PRECEDENCE
 from app.schemas.exceptions.application_errors import ExternalServiceError
-from app.schemas.typings.localization.constrained_strings import E164PhoneNumber
+from app.utilities.assembly.instruction_rule_sections import build_handoff_section
 from app.utilities.channels.voice_service import (
     MAX_CONCURRENT_CALLS,
     MAX_DAILY_CALLS,
@@ -17,6 +18,7 @@ from tests.channels.voice_agent_specs import (
     BUSINESS_ID,
     TOOL_SECRET,
     build_spec,
+    fillers_of,
     provisioner,
     voice_of,
 )
@@ -84,12 +86,14 @@ class TestAgentCreation:
                 "overrides": {
                     "agent": {"first_message": "Greeting ru", "language": "ru"},
                     "tts": voice_of("ru"),
+                    "turn": fillers_of("ru"),
                 }
             },
             "en": {
                 "overrides": {
                     "agent": {"first_message": "Greeting en", "language": "en"},
                     "tts": voice_of("en"),
+                    "turn": fillers_of("en"),
                 }
             },
         }
@@ -117,9 +121,11 @@ class TestAgentCreation:
 
         agent = testbed.elevenlabs_transport.requests_to("/agents/create")[0].json()
         assert "language_presets" not in agent["conversation_config"]
-        assert set(
-            agent["conversation_config"]["agent"]["prompt"]["built_in_tools"]
-        ) == {"end_call"}
+        prompt = agent["conversation_config"]["agent"]["prompt"]
+        assert set(prompt["built_in_tools"]) == {"end_call"}
+        # Without the transfer tool the prompt has no transfer rules.
+        assert "# Transfer to staff" not in prompt["prompt"]
+        assert TRANSFER_PRECEDENCE not in prompt["prompt"]
 
     def test_staff_transfer_is_offered_only_with_a_number_and_when_open(
         self,
@@ -129,7 +135,7 @@ class TestAgentCreation:
             "POST", r"^/v1/convai/agents/create$", {"agent_id": "agent_tr"}
         )
         spec = build_spec(tools=[]).model_copy(
-            update={"transfer_phone_number": E164PhoneNumber("+995599000111")}
+            update={"is_staff_transfer_confirmed": True}
         )
 
         provisioner(testbed).upsert_agent(spec)
@@ -145,12 +151,26 @@ class TestAgentCreation:
             "type": "phone_dynamic_variable",
             "phone_number": "transfer_number",
         }
-        assert "+995599000111" not in json.dumps(agent)
         assert "{{is_open_now}}" in destination["condition"]
         assert "{{can_transfer}}" in destination["condition"]
         # The model never sees the staff number itself.
         assert "{{transfer_number}}" not in json.dumps(agent_config["prompt"])
         assert "handoff_to_human" in destination["condition"]
+        # Rare cases only, and the prompt says the same.
+        assert "complaint" in destination["condition"]
+        assert "insists" in destination["condition"]
+        prompt_text = agent_config["prompt"]["prompt"]
+        assert "# Transfer to staff" in prompt_text
+        # The transfer rules say which rule wins over the phone instruction's
+        # handoff rules (a complaint, a request for a person), and when.
+        assert TRANSFER_PRECEDENCE in prompt_text
+        # It names the phone instruction's own handoff section.
+        [heading, *_] = build_handoff_section([], [], "Georgian (ka)")
+        assert heading == "# Handing off to a human"
+        assert "replace the Handing off to a human rules" in TRANSFER_PRECEDENCE
+        assert "transfer instead of calling handoff_to_human" in TRANSFER_PRECEDENCE
+        assert "offer once to help" in TRANSFER_PRECEDENCE
+        assert "whenever either line is not 'yes'" in TRANSFER_PRECEDENCE
         assert agent_config["dynamic_variables"] == {
             "dynamic_variable_placeholders": {
                 "is_open_now": "no",

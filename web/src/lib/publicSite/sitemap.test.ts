@@ -9,6 +9,9 @@ describe("sitemap", () => {
     expect(sitemapEntries("https://app.example.com", publicPageRests([], true)).map((entry) => entry.url)).toEqual(
       expect.arrayContaining([
         "https://app.example.com/en/cookies",
+        "https://app.example.com/es/cookies",
+        "https://app.example.com/ru/cookies",
+        "https://app.example.com/fr/cookies",
         "https://app.example.com/it/cookies",
         "https://app.example.com/en/accessibility",
         "https://app.example.com/it/accessibility",
@@ -21,15 +24,29 @@ describe("sitemap", () => {
 
     expect(entries.map((entry) => entry.url)).toEqual([
       "https://app.example.com/en",
+      "https://app.example.com/es",
+      "https://app.example.com/ru",
+      "https://app.example.com/fr",
       "https://app.example.com/it",
       "https://app.example.com/en/for/hotel",
+      "https://app.example.com/es/for/hotel",
+      "https://app.example.com/ru/for/hotel",
+      "https://app.example.com/fr/for/hotel",
       "https://app.example.com/it/for/hotel",
     ]);
-    expect(entries[3]?.alternates.languages).toEqual({
+    const hotel = {
       en: "https://app.example.com/en/for/hotel",
+      es: "https://app.example.com/es/for/hotel",
+      ru: "https://app.example.com/ru/for/hotel",
+      fr: "https://app.example.com/fr/for/hotel",
       it: "https://app.example.com/it/for/hotel",
-    });
+      "x-default": "https://app.example.com/en/for/hotel",
+    };
+    for (const entry of entries.slice(5)) {
+      expect(entry.alternates.languages).toEqual(hotel);
+    }
+    expect(entries[2]?.alternates.languages["x-default"]).toBe("https://app.example.com/");
     expect(entries[0]?.priority).toBe(1);
-    expect(entries[2]?.priority).toBe(0.8);
+    expect(entries[5]?.priority).toBe(0.8);
   });
 });

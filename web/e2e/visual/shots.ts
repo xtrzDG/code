@@ -30,6 +30,8 @@ const SETTLED_MS = 300;
 const FRAME_RUN_MS = 48;
 /** Runs of frames after which a page that still moves fails: with reduced motion nothing moves for long. */
 const FRAME_RUNS = 10;
+/** How long a page's live pill may take to (re)connect: a busy runner opens the events stream late. */
+const LIVE_CONNECT_MS = 15_000;
 
 export type Theme = "dark" | "light";
 export type Locale = "it" | "en";
@@ -89,6 +91,26 @@ export async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
+  await liveConnected(page);
+}
+
+/**
+ * Until the page's live pill (LiveStatus, `data-live-status`) is no longer
+ * connecting: on a busy runner the events stream opens after the data, and
+ * a picture taken then shows "Connecting…" or "Reconnecting…" where the
+ * baseline shows "Live". A pill that stays down fails here, by name.
+ */
+async function liveConnected(page: Page): Promise<void> {
+  const pill = page.locator("[data-live-status]:visible").first();
+  if ((await pill.count()) === 0) {
+    return;
+  }
+  await expect
+    .poll(async () => pill.getAttribute("data-live-status"), {
+      message: `${page.url()}: the live pill connects`,
+      timeout: LIVE_CONNECT_MS,
+    })
+    .not.toMatch(/^(connecting|reconnecting)$/);
 }
 
 /** Every inline style with a transform: what a script that moves things itself (motion, its markers) writes. */

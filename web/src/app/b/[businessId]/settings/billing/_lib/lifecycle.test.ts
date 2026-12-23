@@ -111,6 +111,14 @@ describe("the pause card", () => {
     expect(pauseCardState(overview(), undefined)).toEqual({ kind: "hidden" });
   });
 
+  it("keeps unavailable seasonal pauses off the trial screen without hiding an existing schedule", () => {
+    const unavailable = lifecycle({ is_available: false, unavailable_reason: "not_active" });
+    expect(pauseCardState(overview({ status: "trialing" }), unavailable)).toEqual({ kind: "hidden" });
+    const scheduled = overview({ status: "trialing", pause_starts_at: NOW + 20 * DAY, pause_until: NOW + 50 * DAY });
+    expect(pauseCardState(scheduled, unavailable).kind).toBe("scheduled");
+    expect(pauseCardState(overview({ status: "past_due" }), unavailable).kind).toBe("unavailable");
+  });
+
   it("offers a pause from the end of the paid period", () => {
     const state = pauseCardState(overview(), lifecycle());
     expect(state.kind).toBe("available");

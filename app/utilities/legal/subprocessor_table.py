@@ -28,13 +28,35 @@ TABLE_BLOCK: re.Pattern[str] = re.compile(
     re.DOTALL,
 )
 
+ENGLISH_HEADERS: tuple[str, str, str, str, str] = (
+    "Sub-processor",
+    "Purpose",
+    "Personal data",
+    "Location",
+    "Transfer mechanism",
+)
 HEADERS: dict[str, tuple[str, str, str, str, str]] = {
-    "en": (
-        "Sub-processor",
-        "Purpose",
-        "Personal data",
-        "Location",
-        "Transfer mechanism",
+    "en": ENGLISH_HEADERS,
+    "es": (
+        "Subencargado",
+        "Finalidad",
+        "Datos personales",
+        "Ubicación",
+        "Mecanismo de transferencia",
+    ),
+    "ru": (
+        "Субобработчик",
+        "Цель",
+        "Персональные данные",
+        "Местонахождение",
+        "Механизм передачи",
+    ),
+    "fr": (
+        "Sous-traitant ultérieur",
+        "Finalité",
+        "Données personnelles",
+        "Localisation",
+        "Mécanisme de transfert",
     ),
     "it": (
         "Sub-responsabile",
@@ -46,19 +68,61 @@ HEADERS: dict[str, tuple[str, str, str, str, str]] = {
 }
 # The safeguards in the table's languages (GDPR Art. 44-46; DPA 7.2). "To
 # be confirmed" keeps its brackets: a field the lawyer still fills in.
+ENGLISH_TRANSFER_LABELS: dict[TransferMechanism, str] = {
+    TransferMechanism.EEA_PROCESSING: "processed in the EEA",
+    TransferMechanism.ADEQUACY_DECISION: "adequacy decision",
+    TransferMechanism.DATA_PRIVACY_FRAMEWORK: "EU-US Data Privacy Framework",
+    TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES: (
+        "standard contractual clauses (2021)"
+    ),
+    TransferMechanism.BINDING_CORPORATE_RULES: "binding corporate rules",
+    TransferMechanism.NONE_OFFERED: (
+        "none offered: only when the Client turns the channel on"
+    ),
+    TransferMechanism.TO_BE_CONFIRMED: "[to be confirmed in the contract]",
+}
 TRANSFER_LABELS: dict[str, dict[TransferMechanism, str]] = {
-    "en": {
-        TransferMechanism.EEA_PROCESSING: "processed in the EEA",
-        TransferMechanism.ADEQUACY_DECISION: "adequacy decision",
+    "en": ENGLISH_TRANSFER_LABELS,
+    "es": {
+        TransferMechanism.EEA_PROCESSING: "tratamiento en el EEE",
+        TransferMechanism.ADEQUACY_DECISION: "decisión de adecuación",
         TransferMechanism.DATA_PRIVACY_FRAMEWORK: "EU-US Data Privacy Framework",
         TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES: (
-            "standard contractual clauses (2021)"
+            "cláusulas contractuales tipo (2021)"
         ),
-        TransferMechanism.BINDING_CORPORATE_RULES: "binding corporate rules",
+        TransferMechanism.BINDING_CORPORATE_RULES: "normas corporativas vinculantes",
         TransferMechanism.NONE_OFFERED: (
-            "none offered: only when the Client turns the channel on"
+            "ninguna garantía ofrecida: solo si el Cliente activa el canal"
         ),
-        TransferMechanism.TO_BE_CONFIRMED: "[to be confirmed in the contract]",
+        TransferMechanism.TO_BE_CONFIRMED: "[pendiente de confirmar en el contrato]",
+    },
+    "ru": {
+        TransferMechanism.EEA_PROCESSING: "обработка в ЕЭЗ",
+        TransferMechanism.ADEQUACY_DECISION: "решение об адекватности",
+        TransferMechanism.DATA_PRIVACY_FRAMEWORK: "EU-US Data Privacy Framework",
+        TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES: (
+            "стандартные договорные условия (2021)"
+        ),
+        TransferMechanism.BINDING_CORPORATE_RULES: "обязательные корпоративные правила",
+        TransferMechanism.NONE_OFFERED: (
+            "гарантии не предоставляются: только если Клиент включает канал"
+        ),
+        TransferMechanism.TO_BE_CONFIRMED: "[будет уточнено в договоре]",
+    },
+    "fr": {
+        TransferMechanism.EEA_PROCESSING: "traitement dans l'EEE",
+        TransferMechanism.ADEQUACY_DECISION: "décision d'adéquation",
+        TransferMechanism.DATA_PRIVACY_FRAMEWORK: "EU-US Data Privacy Framework",
+        TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES: (
+            "clauses contractuelles types (2021)"
+        ),
+        TransferMechanism.BINDING_CORPORATE_RULES: (
+            "règles d'entreprise contraignantes"
+        ),
+        TransferMechanism.NONE_OFFERED: (
+            "aucune garantie proposée\u00a0: uniquement si le Client active le canal"
+        ),
+        TransferMechanism.TO_BE_CONFIRMED: "[à confirmer dans le contrat]",
     },
     "it": {
         TransferMechanism.EEA_PROCESSING: "trattamento nel SEE",
@@ -75,14 +139,26 @@ TRANSFER_LABELS: dict[str, dict[TransferMechanism, str]] = {
     },
 }
 # "(from 2026-12-01)": an announced addition; "(until ...)": its last day.
-FROM_LABEL: dict[str, str] = {"en": "from {day}", "it": "dal {day}"}
-UNTIL_LABEL: dict[str, str] = {"en": "until {day}", "it": "fino al {day}"}
+FROM_LABEL: dict[str, str] = {
+    "en": "from {day}",
+    "es": "desde el {day}",
+    "ru": "с {day}",
+    "fr": "à partir du {day}",
+    "it": "dal {day}",
+}
+UNTIL_LABEL: dict[str, str] = {
+    "en": "until {day}",
+    "es": "hasta el {day}",
+    "ru": "по {day}",
+    "fr": "jusqu'au {day}",
+    "it": "fino al {day}",
+}
 FALLBACK_LANGUAGE: str = "en"
 _RESOLVER: LocalizedTextResolver = LocalizedTextResolver()
 
 
 def table_language(language: LanguageTag) -> LanguageTag:
-    """The language the list is written in for a request: en or it."""
+    """The language the list is written in: a cabinet language, else en."""
 
     base: str = base_language_code(language)
     return LanguageTag(base if base in HEADERS else FALLBACK_LANGUAGE)
@@ -91,7 +167,7 @@ def table_language(language: LanguageTag) -> LanguageTag:
 def render_subprocessor_table(
     entries: list[SubprocessorEntry], language: LanguageTag
 ) -> str:
-    """The Markdown table in a language (the header in en or it)."""
+    """The Markdown table in a language (the header in a cabinet language, else en)."""
 
     written_in: str = str(table_language(language))
     header: tuple[str, str, str, str, str] = HEADERS[written_in]

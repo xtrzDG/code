@@ -25,6 +25,9 @@ test("a business being set up sees the guide and goes back into the tunnel", asy
   // The steps of the setup, then the four after the launch, waiting: the owner's second factor last.
   await expect(card.getByRole("listitem")).toHaveCount(11);
   await expect(card.getByText(en.setupGuide.afterLaunchHint)).toBeVisible();
+  const primary = page.locator("main").locator("a.bg-accent-solid:visible, button.bg-accent-solid:visible");
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toHaveText(en.setupGuide.continueSetup);
   // The status card gave way to the guide.
   await expect(page.getByText(en.dashboard.status.onboarding.title)).toHaveCount(0);
   await expect(page.getByText(en.dashboard.status.testing.title)).toHaveCount(0);

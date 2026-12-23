@@ -15,11 +15,15 @@ from app.schemas.dto.billing_ledger import PackageUsageTotals
 from app.schemas.dto.operations.dashboard import DashboardPackageUsage
 from app.use_cases.shared.billing_records import find_current_subscription
 from app.use_cases.shared.package_usage import (
-    compute_overage_minutes,
     compute_usage_percent,
     summarize_package_usage,
 )
 from app.utilities.billing.billing_periods import find_usage_window
+from app.utilities.billing.voice_packages import (
+    effective_plan,
+    voice_overage_in_window,
+    voice_package_history,
+)
 
 
 def build_dashboard_package_usage(
@@ -40,14 +44,21 @@ def build_dashboard_package_usage(
     if subscription is None or subscription.status is SubscriptionStatus.INCOMPLETE:
         return None
 
-    plan: PlanDefinition = plan_registry.get(subscription.plan_key)
+    plan: PlanDefinition = effective_plan(
+        subscription, plan_registry, wall_clock.now_unix()
+    )
     window_start, window_end = find_usage_window(
         subscription, wall_clock.now_unix(), business.timezone
     )
+    events = usage_event_repo.list_by_business_between(
+        business.id, window_start, window_end
+    )
     totals: PackageUsageTotals = summarize_package_usage(
-        usage_event_repo.list_by_business_between(
-            business.id, window_start, window_end
-        ),
+        events, window_start, window_end
+    )
+    overage_minutes = voice_overage_in_window(
+        events,
+        voice_package_history(subscription, plan_registry),
         window_start,
         window_end,
     )
@@ -59,9 +70,7 @@ def build_dashboard_package_usage(
         voice_usage_percent=compute_usage_percent(
             int(totals.used_voice_minutes), int(plan.included_voice_minutes)
         ),
-        overage_voice_minutes=compute_overage_minutes(
-            totals.used_voice_minutes, int(plan.included_voice_minutes)
-        ),
+        overage_voice_minutes=overage_minutes,
         used_dialogs=totals.used_dialogs,
         included_dialogs=plan.included_dialogs,
         dialog_usage_percent=compute_usage_percent(

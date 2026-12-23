@@ -415,6 +415,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/documents/precision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Precision */
+        get: operations["documents_document_precision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/feature-flags": {
         parameters: {
             query?: never;
@@ -647,6 +664,23 @@ export interface paths {
         };
         /** List Niche Template Versions */
         get: operations["admin_list_niche_template_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/outreach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Admin Outreach */
+        get: operations["outreach_get_admin_outreach"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3136,6 +3170,282 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/businesses/{business_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["documents_list_documents"];
+        put?: never;
+        /** Upload Document */
+        post: operations["documents_upload_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents Availability */
+        get: operations["documents_documents_availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/books/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly Book */
+        get: operations["documents_monthly_book"];
+        put?: never;
+        /** Change Monthly Book */
+        post: operations["documents_change_monthly_book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/books/{month}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Monthly Book */
+        get: operations["documents_export_monthly_book"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/exports/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Documents Csv */
+        get: operations["documents_export_documents_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/exports/zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Documents Zip */
+        get: operations["documents_export_documents_zip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Spend */
+        get: operations["documents_document_spend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Document Settings */
+        get: operations["documents_get_document_settings"];
+        /** Update Document Settings */
+        put: operations["documents_update_document_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/weekly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weekly Documents */
+        get: operations["documents_weekly_documents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Review Document */
+        put: operations["documents_review_document"];
+        post?: never;
+        /** Delete Document */
+        delete: operations["documents_delete_document"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Document */
+        post: operations["documents_answer_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}/crop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Crop */
+        get: operations["documents_document_crop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document History */
+        get: operations["documents_document_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Original */
+        get: operations["documents_download_original"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Document Extraction */
+        post: operations["documents_retry_document_extraction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/documents/{document_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo Document */
+        post: operations["documents_undo_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/businesses/{business_id}/dpa": {
         parameters: {
             query?: never;
@@ -3765,6 +4075,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/businesses/{business_id}/phone-line/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enable Phone Answering */
+        post: operations["phone_numbers_enable_phone_answering"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/businesses/{business_id}/phone-line/number": {
         parameters: {
             query?: never;
@@ -4350,6 +4677,24 @@ export interface paths {
         get: operations["setup_get_setup"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{business_id}/setup/first-call/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read First Call */
+        get: operations["setup_read_first_call"];
+        put?: never;
+        /** Request First Call */
+        post: operations["setup_request_first_call"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5076,6 +5421,23 @@ export interface paths {
         put?: never;
         /** Receive Telegram Webhook */
         post: operations["channels_receive_telegram_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/documents/mail/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive Document Mail */
+        post: operations["documents_receive_document_mail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6079,6 +6441,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/site/campaign-visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Campaign Visit */
+        post: operations["outreach_record_campaign_visit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/support/contacts": {
         parameters: {
             query?: never;
@@ -6378,6 +6757,105 @@ export interface components {
             totp_last_used_at?: number | null;
             totp_status?: components["schemas"]["TotpFactorStatus"] | null;
         };
+        /** AccountingAvailability */
+        AccountingAvailability: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** AccountingDocumentView */
+        AccountingDocumentView: {
+            /**
+             * Can Retry
+             * @default false
+             */
+            can_retry: boolean;
+            /**
+             * Can Undo
+             * @default false
+             */
+            can_undo: boolean;
+            /** Created At */
+            created_at: number;
+            /** Duplicate Of */
+            duplicate_of?: string | null;
+            fields: components["schemas"]["AccountingFields"];
+            /** Id */
+            id: string;
+            /** Include In Spend */
+            include_in_spend: boolean;
+            kind: components["schemas"]["AccountingKind"];
+            media_type: components["schemas"]["AccountingMediaType"];
+            question?: components["schemas"]["DocumentQuestion"] | null;
+            state: components["schemas"]["DocumentReviewState"];
+            /** Updated At */
+            updated_at: number;
+        };
+        /**
+         * AccountingFields
+         * @description Source facts, each optional. Currency amounts use the currency's minor units.
+         */
+        AccountingFields: {
+            /** Amount Minor */
+            amount_minor?: number | null;
+            category?: components["schemas"]["ExpenseCategory"] | null;
+            /** Currency */
+            currency?: string | null;
+            /** Document Date */
+            document_date?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+            /** Subtotal Minor */
+            subtotal_minor?: number | null;
+            /** Tax Id */
+            tax_id?: string | null;
+            /** Tax Minor */
+            tax_minor?: number | null;
+            /** Vendor */
+            vendor?: string | null;
+        };
+        /** AccountingHistory */
+        AccountingHistory: {
+            /** Items */
+            items: components["schemas"]["HistoryItem"][];
+        };
+        /**
+         * AccountingKind
+         * @enum {string}
+         */
+        AccountingKind: "receipt" | "invoice" | "contract" | "permit" | "unknown";
+        /**
+         * AccountingMediaType
+         * @enum {string}
+         */
+        AccountingMediaType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+        /** AccountingMonthView */
+        AccountingMonthView: {
+            /** Excluded */
+            excluded: number;
+            /** Included */
+            included: number;
+            /** Month */
+            month: string;
+            /** Spend */
+            spend: components["schemas"]["AccountingSpend"][];
+        };
+        /** AccountingPage */
+        AccountingPage: {
+            /** Items */
+            items: components["schemas"]["AccountingDocumentView"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** AccountingSpend */
+        AccountingSpend: {
+            /** Amount Minor */
+            amount_minor: number;
+            category: components["schemas"]["ExpenseCategory"] | null;
+            /** Currency */
+            currency: string;
+        };
         /**
          * ActivationEventKind
          * @description A milestone on the way from sign-up to the first customers, recorded
@@ -6431,6 +6909,15 @@ export interface components {
             /** Occurred At */
             occurred_at: number;
         };
+        /**
+         * AdminAlertCodeV1
+         * @description Closed set of codes understood by existing /v1/admin/system clients.
+         *
+         *     A new monitor must have a separate response field. Never extend the
+         *     published list in place: older cabinets translate only these values.
+         * @enum {string}
+         */
+        AdminAlertCodeV1: "dead_jobs" | "inbound_backlog" | "outbound_failures" | "llm_errors" | "handoff_spike" | "tool_errors" | "stale_worker" | "otp_cap_trips" | "quality_drop" | "spend_spike" | "spend_budget" | "backfill_stalled" | "answer_budget_fast_burn" | "answer_budget_slow_burn" | "api_budget_fast_burn" | "api_budget_slow_burn" | "worker_down" | "bulk_personal_data" | "tenant_hopping" | "failed_sign_in_checks" | "audit_chain_broken" | "voice_health" | "spend_budget_stop" | "missed_job_runs" | "payment_mismatch" | "webhook_signature_failures" | "storage_errors" | "api_latency" | "backup_failed" | "tenant_sms_volume" | "otp_conversion" | "tenant_payment_declines" | "booking_spike" | "cancellation_spike" | "whatsapp_quality" | "campaign_opt_outs";
         /**
          * AdminClientPage
          * @description One page of clients; `next_cursor` is None on the last page.
@@ -6586,6 +7073,27 @@ export interface components {
             web_vitals: components["schemas"]["WebVitalView"][];
         };
         /**
+         * AdminOutreachView
+         * @description GET /v1/admin/outreach: visits by `ref` code (`referrals`) and the 50
+         *     newest visits (`latest`), the owners who signed up and the invoices
+         *     paid in the last 30 days (100 newest each), and Stripe's mode now
+         *     (`stripe_mode`: live, test or not configured, from the configured
+         *     secret key's prefix; the key itself is never in the answer).
+         */
+        AdminOutreachView: {
+            /** Generated At */
+            generated_at: number;
+            /** Latest */
+            latest: components["schemas"]["OutreachVisitView"][];
+            /** Owners */
+            owners: components["schemas"]["OutreachSignupView"][];
+            /** Payments */
+            payments: components["schemas"]["OutreachPaymentView"][];
+            /** Referrals */
+            referrals: components["schemas"]["OutreachReferralSummary"][];
+            stripe_mode: components["schemas"]["PaymentProviderMode"];
+        };
+        /**
          * AdminPaymentView
          * @description A checkout at the payment provider and how it ended.
          */
@@ -6627,6 +7135,7 @@ export interface components {
             database_bytes?: number | null;
             /** Dead Jobs */
             dead_jobs: components["schemas"]["DeadJobTally"][];
+            document_extraction_alert?: components["schemas"]["AlertStateDetails"] | null;
             /** Expiring Credentials */
             expiring_credentials: components["schemas"]["ChannelIssueView"][];
             /** Is Backup Overdue */
@@ -6641,11 +7150,38 @@ export interface components {
             workers: components["schemas"]["WorkerPulseView"][];
         };
         /**
-         * AlertStateView
+         * AlertStateDetails
          * @description A platform alert that fires now, or whose last episode ended within a day.
          */
+        AlertStateDetails: {
+            /** Detail */
+            detail: string;
+            /** Figure */
+            figure: number;
+            /** Fired At */
+            fired_at: number;
+            /** Notification Count */
+            notification_count: number;
+            /** Notified At */
+            notified_at?: number | null;
+            /** Resolved At */
+            resolved_at?: number | null;
+            /** Runbook */
+            runbook: string;
+            severity: components["schemas"]["IncidentSeverity"];
+            status: components["schemas"]["PlatformAlertStatus"];
+            /** Summary */
+            summary: string;
+            /** Threshold */
+            threshold: number;
+            unit: components["schemas"]["AlertUnit"];
+        };
+        /**
+         * AlertStateView
+         * @description An alert from the original, closed vocabulary of the v1 dashboard.
+         */
         AlertStateView: {
-            code: components["schemas"]["PlatformAlertCode"];
+            code: components["schemas"]["AdminAlertCodeV1"];
             /** Detail */
             detail: string;
             /** Figure */
@@ -6836,6 +7372,13 @@ export interface components {
             measured_hours: number;
             /** Target Ms */
             target_ms: number;
+        };
+        /** AnswerOption */
+        AnswerOption: {
+            /** Key */
+            key: string;
+            /** Value */
+            value: string;
         };
         /**
          * AnswerToImproveKind
@@ -7722,9 +8265,11 @@ export interface components {
             invoices?: components["schemas"]["InvoiceView"][];
             /** Is Trial Available */
             is_trial_available: boolean;
+            next_number_rental?: components["schemas"]["RentalChargeEstimate"] | null;
             service_mode: components["schemas"]["ServiceMode"];
             subscription?: components["schemas"]["SubscriptionView"] | null;
             usage?: components["schemas"]["PackageUsageView"] | null;
+            volume_rules?: components["schemas"]["VolumeRules"] | null;
         };
         /**
          * BillingPeriod
@@ -7756,6 +8301,139 @@ export interface components {
             /** Tax Rate Basis Points */
             tax_rate_basis_points: number;
             tax_treatment: components["schemas"]["TaxTreatment"];
+        };
+        /**
+         * BookAction
+         * @enum {string}
+         */
+        BookAction: "add" | "import" | "void" | "restore" | "match" | "unmatch" | "close" | "reopen" | "balance" | "erase_link";
+        /** BookBalance */
+        BookBalance: {
+            /** Closing Minor */
+            closing_minor: number;
+            /** Currency */
+            currency: string;
+            /** Opening Minor */
+            opening_minor: number;
+        };
+        /** BookEntry */
+        BookEntry: {
+            /** Amount Minor */
+            amount_minor: number;
+            category?: components["schemas"]["ExpenseCategory"] | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Description */
+            description: string;
+            /** Document Id */
+            document_id?: string | null;
+            /** Id */
+            id?: string;
+            kind: components["schemas"]["BookKind"];
+            source: components["schemas"]["BookOrigin"];
+            /**
+             * Voided
+             * @default false
+             */
+            voided: boolean;
+        };
+        /** BookEvent */
+        BookEvent: {
+            action: components["schemas"]["BookAction"];
+            /** Actor Id */
+            actor_id?: string | null;
+            /** At */
+            at: number;
+            balance?: components["schemas"]["BookBalance"] | null;
+            /** Count */
+            count: number;
+            /** Entry Ids */
+            entry_ids?: string[];
+            /** Revision */
+            revision: number;
+        };
+        /**
+         * BookKind
+         * @enum {string}
+         */
+        BookKind: "income" | "expense" | "refund" | "reimbursement" | "transfer_in" | "transfer_out";
+        /**
+         * BookOrigin
+         * @enum {string}
+         */
+        BookOrigin: "manual" | "document" | "statement";
+        /** BookSource */
+        BookSource: {
+            /** Amount Minor */
+            amount_minor: number;
+            category: components["schemas"]["ExpenseCategory"] | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Document Id */
+            document_id: string;
+            /** Due Date */
+            due_date: string | null;
+            /** Entry Id */
+            entry_id: string | null;
+            kind: components["schemas"]["AccountingKind"];
+            /** Overdue */
+            overdue: boolean;
+            /** Vendor */
+            vendor: string | null;
+        };
+        /** BookTotal */
+        BookTotal: {
+            /** Closing Minor */
+            closing_minor: number | null;
+            /** Currency */
+            currency: string;
+            /** Difference Minor */
+            difference_minor: number | null;
+            /** Expense Minor */
+            expense_minor: number;
+            /** Income Minor */
+            income_minor: number;
+            /** Movement Minor */
+            movement_minor: number;
+            /** Net Minor */
+            net_minor: number;
+            /** Opening Minor */
+            opening_minor: number | null;
+            /** Unpaid Minor */
+            unpaid_minor: number;
+        };
+        /** BookView */
+        BookView: {
+            /** Closed */
+            closed: boolean;
+            /** Documents */
+            documents: components["schemas"]["BookSource"][];
+            /** Entries */
+            entries: components["schemas"]["BookEntry"][];
+            /** History */
+            history: components["schemas"]["BookEvent"][];
+            /** Month */
+            month: string;
+            /** Purge After */
+            purge_after?: number | null;
+            /** Revision */
+            revision: number;
+            /** Skipped Duplicates */
+            skipped_duplicates: number;
+            /** Stale */
+            stale: boolean;
+            /** Totals */
+            totals: components["schemas"]["BookTotal"][];
         };
         /**
          * BookableOfferView
@@ -7854,6 +8532,10 @@ export interface components {
          *     `manage_link_generation` is signed inside every manage link of the
          *     booking: staff revoking the links sent so far draw a new one, and only
          *     links of the current generation open (0 until the first revocation).
+         *
+         *     `is_added_by_staff` marks a booking staff added in the cabinet (its
+         *     `source_channel` is where the customer reached them); False for the
+         *     assistant's, a guest's and the public API's.
          */
         BookingDocument: {
             booking_system_booking?: components["schemas"]["BookingSystemBookingRef"] | null;
@@ -7879,6 +8561,11 @@ export interface components {
             /** Id */
             id?: string;
             /**
+             * Is Added By Staff
+             * @default false
+             */
+            is_added_by_staff: boolean;
+            /**
              * Is Sandbox
              * @default false
              */
@@ -7902,7 +8589,7 @@ export interface components {
             resource_id: string;
             /**
              * Schema Version
-             * @default 7
+             * @default 8
              */
             schema_version: string;
             /** Service Item Id */
@@ -8109,9 +8796,9 @@ export interface components {
         /**
          * BookingStatus
          * @description Lifecycle of a booking. PENDING_DEPOSIT: the place is held while the
-         *     customer pays a deposit (W19, written once the release gate
-         *     `booking_deposits` opens; until then such a booking is PENDING with a
-         *     deposit that waits).
+         *     customer pays a deposit (W19; written since the release gate
+         *     `booking_deposits` opened, before that such a booking was PENDING with
+         *     a deposit that waits).
          * @enum {string}
          */
         BookingStatus: "pending" | "pending_deposit" | "confirmed" | "cancelled" | "no_show" | "completed";
@@ -8208,10 +8895,13 @@ export interface components {
          *     conversation it was made in; `language`: the customer's language for
          *     texts about it; `reminder_sent_at`: when their reminder went out. A
          *     booking of a service, package or room type names it with its value
-         *     (`value_minor` in `currency_code`); `deposit`: the deposit asked for.
-         *     `is_health_note_withheld`: health notes hidden from this viewer (PRIV-10).
+         *     (`value_minor` in `currency_code`) and its place's `buffer_minutes`
+         *     after it; `deposit`: the deposit asked for; `is_added_by_staff`: added
+         *     in the cabinet. `is_health_note_withheld`: health notes hidden (PRIV-10).
          */
         BookingView: {
+            /** Buffer Minutes */
+            buffer_minutes?: number | null;
             /** Business Id */
             business_id: string;
             /** Contact Id */
@@ -8235,6 +8925,11 @@ export interface components {
             end_time?: string | null;
             /** Id */
             id: string;
+            /**
+             * Is Added By Staff
+             * @default false
+             */
+            is_added_by_staff: boolean;
             /**
              * Is Health Note Withheld
              * @default false
@@ -9112,6 +9807,9 @@ export interface components {
          *     venue's phone to the assistant's number (concept section 6).
          *
          *     Texts are in the display language when available, else in English.
+         *     `is_carrier_choice_needed`: the country's carriers take different codes
+         *     (the United States), so the owner opens their own carrier first and the
+         *     top-level `codes` are the standard codes for carriers not listed.
          */
         CallForwardingInstructions: {
             /** Assistant Phone Number */
@@ -9128,10 +9826,26 @@ export interface components {
             country_code: string;
             /** Display Language */
             display_language: string;
+            /**
+             * Is Carrier Choice Needed
+             * @default false
+             */
+            is_carrier_choice_needed: boolean;
             /** Notes */
             notes?: string[];
             /** Steps */
             steps: string[];
+        };
+        /**
+         * CallForwardingStarCode
+         * @description A ready-to-dial North American star code (Verizon's *71 and *73).
+         */
+        CallForwardingStarCode: {
+            condition: components["schemas"]["StarCodeCondition"];
+            /** Description */
+            description: string;
+            /** Dial Code */
+            dial_code: string;
         };
         /**
          * CallGuardVerdict
@@ -9154,13 +9868,27 @@ export interface components {
         /**
          * CallSettingsView
          * @description The settings with what they rely on: whether the business's WhatsApp
-         *     number is connected, whether the platform can send SMS, and the
-         *     text-back in each language of the business; whether calls are
+         *     number is connected, whether its text-backs can go by SMS
+         *     (`is_sms_available`, and else why not: `sms_unavailable_reason`), and
+         *     the text-back in each language of the business; whether calls are
          *     recorded, and the staff number transfers go to (None: no allowed staff
-         *     number) with the owner's confirmation of the staff notice (who
-         *     confirmed it, when).
+         *     number) with the owner's switch of transfers, which is also the
+         *     confirmation of the staff notice (who turned it on, when).
+         *     `handoff_phone_number` is the profile's own staff number for transfers
+         *     (the cabinet edits it next to the switch; without it a manager's mobile
+         *     is used). `is_sms_fallback_enabled` is the owner's stored choice, kept
+         *     as it is while SMS is unavailable.
+         *
+         *     `sms_unavailable_reason`: `business_registration_required` where
+         *     carriers accept the business's texts only from a sender registered for
+         *     it (the US), which the platform does not offer yet, whatever SMS the
+         *     platform sends; else `no_sender` while the platform's SMS number waits
+         *     for the phone carriers' approval, `not_configured` without an SMS
+         *     provider.
          */
         CallSettingsView: {
+            /** Handoff Phone Number */
+            handoff_phone_number?: string | null;
             /**
              * Is Recording Enabled
              * @default false
@@ -9181,6 +9909,7 @@ export interface components {
             is_text_back_enabled: boolean;
             /** Is Whatsapp Connected */
             is_whatsapp_connected: boolean;
+            sms_unavailable_reason?: components["schemas"]["SmsUnavailableReason"] | null;
             /** Staff Transfer Confirmed At */
             staff_transfer_confirmed_at?: number | null;
             /** Staff Transfer Confirmed By */
@@ -9426,6 +10155,14 @@ export interface components {
             status: components["schemas"]["CampaignMessageStatus"];
         };
         /**
+         * CampaignVisitReceipt
+         * @description The kept visit (its id).
+         */
+        CampaignVisitReceipt: {
+            /** Id */
+            id: string;
+        };
+        /**
          * CancellationOfferView
          * @description What the dialog offers for one reason (None: nothing to offer).
          */
@@ -9444,7 +10181,7 @@ export interface components {
         /**
          * CardSetupSessionView
          * @description The provider's page that saves the card: Flitt's verification page or
-         *     Stripe's checkout (a first card) or billing portal (a new one).
+         *     Stripe's checkout (for a first card and for a new one alike).
          *     `payment_order_id` names the order a saved card reports back to.
          */
         CardSetupSessionView: {
@@ -9456,7 +10193,8 @@ export interface components {
         };
         /**
          * CarrierForwardingInstructions
-         * @description Ready-to-dial codes of one named mobile carrier.
+         * @description Ready-to-dial codes of one named mobile carrier: GSM codes (`codes`)
+         *     and star codes (`star_codes`), either of them possibly empty.
          */
         CarrierForwardingInstructions: {
             /** Carrier Name */
@@ -9465,6 +10203,8 @@ export interface components {
             codes: components["schemas"]["CallForwardingCode"][];
             /** Note */
             note?: string | null;
+            /** Star Codes */
+            star_codes?: components["schemas"]["CallForwardingStarCode"][];
         };
         /**
          * ChannelCount
@@ -11189,7 +11929,8 @@ export interface components {
          * @description Everything that changes when a business is in another country.
          *
          *     Built for every country from phonenumbers and CLDR data, then refined by
-         *     curated overrides (emergency numbers, launch languages, recording rules).
+         *     curated overrides (emergency numbers, launch languages, recording rules,
+         *     whether carriers want an SMS sender registered per business).
          */
         CountryProfile: {
             /** Calling Code */
@@ -11217,6 +11958,8 @@ export interface components {
             otp_delivery_channels: components["schemas"]["OtpDeliveryChannel"][];
             /** @default notice */
             recording_consent_rule: components["schemas"]["RecordingConsentRule"];
+            /** @default not_required */
+            sms_sender_registration: components["schemas"]["SmsSenderRegistration"];
             /** Timezones */
             timezones: string[];
         };
@@ -11676,6 +12419,11 @@ export interface components {
             name: string;
         };
         /**
+         * DecisionAction
+         * @enum {string}
+         */
+        DecisionAction: "uploaded" | "retry_started" | "extraction_unavailable" | "auto_accepted" | "question" | "unreadable" | "answered" | "corrected" | "undone" | "superseded" | "duplicate";
+        /**
          * DeliveryFailureReason
          * @description Why the last send attempt of an outbox message failed, in words a
          *     business owner can act on (the cabinet says it next to the message):
@@ -11937,6 +12685,62 @@ export interface components {
             username?: string | null;
         };
         /**
+         * DisputedField
+         * @enum {string}
+         */
+        DisputedField: "total" | "subtotal" | "tax" | "currency" | "document_date" | "due_date" | "expiry_date" | "duplicate";
+        /** DocumentPrecision */
+        DocumentPrecision: {
+            /** Accepted Documents */
+            accepted_documents: number;
+            /** Audited Fields */
+            audited_fields: number;
+            /** Correct Fields */
+            correct_fields: number;
+            /** Precision */
+            precision: number | null;
+            /** Target */
+            target: number;
+        };
+        /** DocumentQuestion */
+        DocumentQuestion: {
+            field: components["schemas"]["DisputedField"];
+            /** Has Crop */
+            has_crop: boolean;
+            /** Options */
+            options: components["schemas"]["AnswerOption"][];
+        };
+        /**
+         * DocumentReviewState
+         * @enum {string}
+         */
+        DocumentReviewState: "uploading" | "extraction_unavailable" | "auto_accepted" | "needs_one_answer" | "unreadable" | "duplicate" | "superseded" | "reviewed" | "deleting";
+        /** DocumentSettings */
+        DocumentSettings: {
+            /** Forwarding Email */
+            forwarding_email?: string | null;
+            /** Strict */
+            strict: boolean;
+            /** Strict Until */
+            strict_until: number | null;
+        };
+        /** DocumentWeek */
+        DocumentWeek: {
+            /** Processed */
+            processed: number;
+            /** Questions */
+            questions: number;
+            /**
+             * Retryable
+             * @default 0
+             */
+            retryable: number;
+            /** Unreadable */
+            unreadable: number;
+            /** Verified */
+            verified: number;
+        };
+        /**
          * DpaAcceptanceView
          * @description Who accepted which version of the agreement, and when.
          */
@@ -12104,6 +12908,11 @@ export interface components {
          * @enum {string}
          */
         ExchangeRateSource: "nbg" | "ecb" | "planning";
+        /**
+         * ExpenseCategory
+         * @enum {string}
+         */
+        ExpenseCategory: "supplies" | "rent" | "utilities" | "transport" | "services" | "fees" | "other";
         /**
          * ExportDownloadLinkView
          * @description The one-time download path (relative to the API) and when it stops
@@ -12379,6 +13188,16 @@ export interface components {
             text: string;
             /** Title */
             title: string;
+        };
+        /** FirstAnswerCallView */
+        FirstAnswerCallView: {
+            /** Is Available */
+            is_available: boolean;
+            /**
+             * Is Requested
+             * @default false
+             */
+            is_requested: boolean;
         };
         /**
          * FunnelStep
@@ -12843,6 +13662,14 @@ export interface components {
             articles: components["schemas"]["HelpArticleCard"][];
             topic: components["schemas"]["HelpTopic"];
         };
+        /** HistoryItem */
+        HistoryItem: {
+            action: components["schemas"]["DecisionAction"];
+            /** At */
+            at: number;
+            /** Fields */
+            fields: string[];
+        };
         /**
          * HostedChatPhoneCalls
          * @description How the business's AI phone assistant treats calls, for its privacy
@@ -12879,7 +13706,7 @@ export interface components {
          *     and a booking button when it takes bookings (`booking_url`: the
          *     owner's own booking page, else the button starts a booking in the
          *     chat). `powered_by_url` is the platform's "Powered by" link with the
-         *     business's referral code (None when a Plus owner switched it off).
+         *     business's referral code (None when the owner switched it off).
          *     `phone_calls` is set when the business's AI assistant answers its phone
          *     (its live version has voice and its number is connected).
          */
@@ -13160,8 +13987,9 @@ export interface components {
          * InboundEventKind
          * @description What a webhook brought into the inbox, and so which job processes it.
          *     COMMENT_TRIGGER is an Instagram comment that named one of the owner's
-         *     keywords: it gets one private reply (written only once its release gate
-         *     opens, app/utilities/storage/release_gates.py).
+         *     keywords: it gets one private reply (written only while its release
+         *     gate is open, as it is from this release:
+         *     app/utilities/storage/release_gates.py).
          * @enum {string}
          */
         InboundEventKind: "customer_message" | "platform_bot_update" | "voice_post_call" | "comment_trigger";
@@ -13647,8 +14475,8 @@ export interface components {
          *     worker (WORKER_LANE_CONCURRENCY), so a long autotest run never holds up
          *     a customer message or a notification. OPS carries the platform alerts
          *     on a thread of their own, so the alerts of a provider outage never wait
-         *     behind the sends that outage holds up (behind the release gate
-         *     `ops_lane` until the next release: until then they use OUTBOUND).
+         *     behind the sends that outage holds up (since the release gate
+         *     `ops_lane` opened; before that they used OUTBOUND).
          * @enum {string}
          */
         JobLane: "inbound" | "outbound" | "default" | "autotests" | "ops";
@@ -13787,6 +14615,7 @@ export interface components {
             kind: components["schemas"]["KnowledgeItemKind"];
             /** Languages */
             languages?: string[];
+            pending_price?: components["schemas"]["PendingOfferPriceView"] | null;
             /** Performer Resource Ids */
             performer_resource_ids?: string[];
             /** Price Minor */
@@ -14287,6 +15116,7 @@ export interface components {
             local_currency_code: string;
             /** Quotes */
             quotes: components["schemas"]["PlanQuote"][];
+            volume_rules?: components["schemas"]["VolumeRules"] | null;
         };
         /**
          * LocationSharedItemView
@@ -15185,7 +16015,8 @@ export interface components {
          *     assistant answered, the caller hung up without a word) and
          *     TRANSFER_UNANSWERED (the caller asked for a person and nobody picked up)
          *     and CALLBACK_REQUESTED (the caller asked to be called back and the call
-         *     left staff nothing to act on; written once its release gate opens).
+         *     left staff nothing to act on; written since its release gate opened,
+         *     such a call was TRANSFER_UNANSWERED before).
          * @enum {string}
          */
         MissedCallReason: "no_answer" | "busy" | "abandoned" | "line_failed" | "not_started" | "no_speech" | "transfer_unanswered" | "callback_requested";
@@ -15521,6 +16352,11 @@ export interface components {
          *     this server has no provider for its channel (then notifications fail
          *     in production and are only logged elsewhere); `delivery` is None until
          *     a first notification.
+         *
+         *     `sms_unavailable_reason`, for an SMS contact only (None for every
+         *     other channel, and while the platform sends SMS): why the platform
+         *     sends no SMS, `no_sender` while its SMS number waits for the phone
+         *     carriers' approval, else `not_configured`.
          */
         NotificationContactView: {
             /** Address */
@@ -15536,6 +16372,7 @@ export interface components {
             preferences: components["schemas"]["StaffNotificationPreferences"];
             /** Provider Ready */
             provider_ready: boolean;
+            sms_unavailable_reason?: components["schemas"]["SmsUnavailableReason"] | null;
             /** Telegram Username */
             telegram_username?: string | null;
         };
@@ -15777,7 +16614,7 @@ export interface components {
          *     confirmation of a booking the assistant made or moved in a chat, with
          *     its manage link (BOOKING_CONFIRMATION), and the private reply to an
          *     Instagram comment that named one of the owner's keywords
-         *     (COMMENT_REPLY, behind its release gate like COMMENT_TRIGGER).
+         *     (COMMENT_REPLY, behind the same release gate as COMMENT_TRIGGER).
          * @enum {string}
          */
         OutboundMessageKind: "customer_reply" | "staff_notification" | "staff_reply" | "booking_reminder" | "call_confirmation" | "call_links" | "text_back" | "booking_confirmation" | "comment_reply";
@@ -15802,6 +16639,92 @@ export interface components {
             language_code: string;
             /** Name */
             name: string;
+        };
+        /**
+         * OutreachPaymentView
+         * @description A paid invoice: when, whose, how much, its status now, and whether it
+         *     was paid in the provider's live mode (None: not recorded, e.g. paid
+         *     before this was kept or by hand).
+         */
+        OutreachPaymentView: {
+            amount: components["schemas"]["Money"];
+            /** Business Id */
+            business_id: string;
+            /** Business Name */
+            business_name?: string | null;
+            /** Invoice Id */
+            invoice_id: string;
+            /** Is Live Mode */
+            is_live_mode?: boolean | null;
+            /** Paid At */
+            paid_at: number;
+            status: components["schemas"]["InvoiceStatus"];
+        };
+        /**
+         * OutreachReferralSummary
+         * @description The visits of one `ref` code (None: links with utm_* only) in the
+         *     last 7 and 30 days, the newest, and the countries most of the last 30
+         *     days came from (`countries`: at most three, most first).
+         */
+        OutreachReferralSummary: {
+            /** Countries */
+            countries?: string[];
+            /** Last Visit At */
+            last_visit_at?: number | null;
+            /** Referral Code */
+            referral_code?: string | null;
+            /** Visits 30 Days */
+            visits_30_days: number;
+            /** Visits 7 Days */
+            visits_7_days: number;
+        };
+        /**
+         * OutreachSignupView
+         * @description An owner who signed up: when, how to reach them (the sign-in e-mail
+         *     or phone), the businesses they created since, and the link they came
+         *     by (from `signup_attribution`).
+         */
+        OutreachSignupView: {
+            /** Business Names */
+            business_names?: string[];
+            /** Email */
+            email?: string | null;
+            /** Phone Number */
+            phone_number?: string | null;
+            /** Referral Code */
+            referral_code?: string | null;
+            /** Signed Up At */
+            signed_up_at: number;
+            /** User Id */
+            user_id: string;
+            /** Utm Campaign */
+            utm_campaign?: string | null;
+            /** Utm Source */
+            utm_source?: string | null;
+        };
+        /**
+         * OutreachVisitView
+         * @description One campaign visit of the public site (`created_at`: when).
+         */
+        OutreachVisitView: {
+            /** Country Code */
+            country_code?: string | null;
+            /** Created At */
+            created_at: number;
+            /** Path */
+            path: string;
+            /** Referral Code */
+            referral_code?: string | null;
+            /** Referrer Host */
+            referrer_host?: string | null;
+            /** User Agent */
+            user_agent?: string | null;
+            /** Utm Campaign */
+            utm_campaign?: string | null;
+            /** Utm Medium */
+            utm_medium?: string | null;
+            /** Utm Source */
+            utm_source?: string | null;
         };
         /**
          * OwnerCheckAskedView
@@ -15854,9 +16777,9 @@ export interface components {
          * PackageUsageView
          * @description Use of the plan package in the current billing period.
          *
-         *     Percents are empty for a package of zero (the Chat plan has no minutes).
-         *     Overage is priced in the subscription currency when an official rate
-         *     allows it (then marked estimated), otherwise in the plan currency.
+         *     Percents are empty for a package of zero (historical plans may have no minutes).
+         *     Overage uses the explicit subscription-currency price. For historical terms
+         *     and currencies outside the book, a converted rate is marked estimated.
          */
         PackageUsageView: {
             /** Dialog Usage Percent */
@@ -16243,10 +17166,14 @@ export interface components {
          * PaymentMethodView
          * @description The card on file of a business. `provider` charges it (the one its
          *     country is served by when no card is saved yet); `can_save_card` is
-         *     True when a card can be saved or replaced now (a trial or a paid
-         *     subscription without an unpaid bill: an unpaid bill is paid instead,
-         *     which saves the card too); `is_trial_card_prompt_due` asks for a card
-         *     from day 10 of a trial that has none.
+         *     True when a card can be saved or replaced now: a trial or a paid
+         *     subscription without an unpaid bill (an unpaid bill is paid instead,
+         *     which saves the card too), not from an hour before its next automatic
+         *     charge until that charge is booked, not while a seasonal pause is
+         *     scheduled or runs, and not while it is past due at Stripe or with no
+         *     charges running (Flitt's retries of a declined charge take a new card);
+         *     `is_trial_card_prompt_due` asks for a card from day 10 of a trial that
+         *     has none.
          */
         PaymentMethodView: {
             /** Can Save Card */
@@ -16302,11 +17229,19 @@ export interface components {
          * PaymentProvider
          * @description Payment service that charges owners: Flitt (concept: auto-debit) in
          *     Georgia and Armenia, Stripe in the EU, the US and Israel
-         *     (`PaymentProviderRegistry`). STRIPE is stored only once the
-         *     `stripe_payments` release gate opens.
+         *     (`PaymentProviderRegistry`). STRIPE is stored only while the
+         *     `stripe_payments` release gate is open, as it is from this release.
          * @enum {string}
          */
         PaymentProvider: "flitt" | "stripe";
+        /**
+         * PaymentProviderMode
+         * @description Whether a payment provider runs with live credentials (real money),
+         *     test ones, or none (NOT_CONFIGURED), told from the configured secret
+         *     key's prefix; never the key itself.
+         * @enum {string}
+         */
+        PaymentProviderMode: "live" | "test" | "not_configured";
         /**
          * PaymentReconciliationView
          * @description The latest reconciliation (today's, else yesterday's; None fields when
@@ -16545,6 +17480,20 @@ export interface components {
             version_number: number;
         };
         /**
+         * PendingOfferPriceView
+         * @description The base price customers still get while an edit is pending. A changed
+         *     seasonal schedule includes its published rates and currency. An empty
+         *     list means there were no seasonal rates; null means they did not change.
+         */
+        PendingOfferPriceView: {
+            /** Customer Currency Code */
+            customer_currency_code?: string | null;
+            /** Customer Price */
+            customer_price?: string | null;
+            /** Customer Seasonal Rates */
+            customer_seasonal_rates?: components["schemas"]["SeasonalNightlyRate"][] | null;
+        };
+        /**
          * PendingOwnerCheckView
          * @description One of the owner's checks the live version was not checked against:
          *     the next "Apply changes" asks it before customers get anything. ADDED
@@ -16565,6 +17514,12 @@ export interface components {
             question: string;
         };
         /**
+         * PhoneAnswerAction
+         * @description The next owner action for a held line; absent once it answers or is released.
+         * @enum {string}
+         */
+        PhoneAnswerAction: "enable" | "publish" | "billing" | "reconnect";
+        /**
          * PhoneLineView
          * @description The phone card: the rented number (None: the business rents none, its
          *     line is its own or not connected yet), an open request (None: none),
@@ -16574,6 +17529,7 @@ export interface components {
          *     it), and the country the card starts with (the business's).
          */
         PhoneLineView: {
+            answer_action?: components["schemas"]["PhoneAnswerAction"] | null;
             /** Are Numbers Self Serve */
             are_numbers_self_serve: boolean;
             /** Business Id */
@@ -16775,6 +17731,7 @@ export interface components {
             local_currency_code: string;
             /** Quotes */
             quotes: components["schemas"]["PlanQuote"][];
+            volume_rules?: components["schemas"]["VolumeRules"] | null;
         };
         /**
          * PlatformAdminPermission
@@ -16838,69 +17795,6 @@ export interface components {
             /** User Id */
             user_id?: string | null;
         };
-        /**
-         * PlatformAlertCode
-         * @description What the platform alerts job watches (ops/alerts/*.yaml has each rule's
-         *     threshold, window and runbook).
-         *
-         *     DEAD_JOBS: queued jobs ran out of attempts. INBOUND_BACKLOG: a customer
-         *     message waits for a worker. OUTBOUND_FAILURES: replies and staff
-         *     notifications fail for good. LLM_ERRORS: model calls fail. HANDOFF_SPIKE:
-         *     far more conversations go to people than usual. TOOL_ERRORS: assistant
-         *     tools fail. STALE_WORKER: a worker of the current release stopped
-         *     beating. OTP_CAP_TRIPS: a platform cap refused login codes.
-         *     QUALITY_DROP: the judge's scores of real conversations fell against the
-         *     week before (production quality). SPEND_SPIKE: today's provider spend
-         *     is far above the daily mean of the week before. SPEND_BUDGET: today's
-         *     provider spend passed 80 % of the platform's daily budget.
-         *     BACKFILL_STALLED: a post-deploy data task has not finished within a
-         *     day of becoming due (docs/operations/deploys.md).
-         *     ANSWER_BUDGET_FAST_BURN, ANSWER_BUDGET_SLOW_BURN: the error budget of
-         *     "answered within 60 s" burns 14.4 times too fast over 1 h and 5 min, or
-         *     6 times over 6 h and 30 min; API_BUDGET_FAST_BURN, API_BUDGET_SLOW_BURN
-         *     the same for API availability (docs/operations/slo.md).
-         *     WORKER_DOWN: no background worker wrote its pulse for five minutes,
-         *     seen from outside the workers too (the API's pipeline watchdog and
-         *     GET /healthz/pipeline): customers' messages are not answered.
-         *     BULK_PERSONAL_DATA: one business exported or erased personal data more
-         *     than 20 times in an hour. TENANT_HOPPING: one platform admin entered or
-         *     changed more than 10 businesses in an hour. FAILED_SIGN_IN_CHECKS: more
-         *     than 50 wrong sign-in codes in an hour for one destination (a phone, an
-         *     e-mail address, a person's second factor). AUDIT_CHAIN_BROKEN: the
-         *     daily check found an audit hash chain broken (an entry changed,
-         *     removed or put in). VOICE_HEALTH: calls of the voice platform's API
-         *     fail, or its finished-call reports stopped while the 7 days before
-         *     expect calls at this time of day. SPEND_BUDGET_STOP: today's provider
-         *     spend reached the share of the daily budget where every assistant
-         *     stops calling the model (PLATFORM_DAILY_SPEND_STOP_PERCENT).
-         *     MISSED_JOB_RUNS: a periodic job has not succeeded within its interval
-         *     and grace (its heartbeat in `periodic_job_heartbeats`, not Sentry).
-         *     PAYMENT_MISMATCH: the daily reconciliation found payments whose status
-         *     at Flitt or Stripe differs from the platform's record.
-         *     WEBHOOK_SIGNATURE_FAILURES: a burst of webhook deliveries refused as
-         *     unsigned, badly signed or stale (a secret out of step, or probing).
-         *     STORAGE_ERRORS: the database or the object storage failed requests and
-         *     jobs. API_LATENCY: too many API requests took longer than 2 s.
-         *     BACKUP_FAILED: the last off-site backup failed, or none succeeded for
-         *     26 hours. TENANT_SMS_VOLUME: a business passed its hourly SMS volume
-         *     (an alert at 60, refused from 200: SMS pumping through a tenant).
-         *     OTP_CONVERSION: most login codes of the last hour were never used
-         *     (SMS pumping through sign-in). TENANT_PAYMENT_DECLINES: the payments
-         *     of one business were declined 5 times within two hours (card testing
-         *     through the platform's payment pages; from 10 its new payment pages
-         *     are refused).
-         *     BOOKING_SPIKE, CANCELLATION_SPIKE: one business got more new bookings,
-         *     or more cancellations, in an hour than its hourly cap of either (fake
-         *     bookings holding every slot, or a mass cancellation). WHATSAPP_QUALITY:
-         *     Meta flagged or downgraded a business's WhatsApp number, lowered a
-         *     template's quality, paused or disabled a template, or moved one into
-         *     the marketing category (the number risks a restriction).
-         *     CAMPAIGN_OPT_OUTS: a business's campaign was held for review because
-         *     too many of the customers it wrote to asked for no more messages
-         *     (ABUSE-05).
-         * @enum {string}
-         */
-        PlatformAlertCode: "dead_jobs" | "inbound_backlog" | "outbound_failures" | "llm_errors" | "handoff_spike" | "tool_errors" | "stale_worker" | "otp_cap_trips" | "quality_drop" | "spend_spike" | "spend_budget" | "backfill_stalled" | "answer_budget_fast_burn" | "answer_budget_slow_burn" | "api_budget_fast_burn" | "api_budget_slow_burn" | "worker_down" | "bulk_personal_data" | "tenant_hopping" | "failed_sign_in_checks" | "audit_chain_broken" | "voice_health" | "spend_budget_stop" | "missed_job_runs" | "payment_mismatch" | "webhook_signature_failures" | "storage_errors" | "api_latency" | "backup_failed" | "tenant_sms_volume" | "otp_conversion" | "tenant_payment_declines" | "booking_spike" | "cancellation_spike" | "whatsapp_quality" | "campaign_opt_outs";
         /**
          * PlatformAlertStatus
          * @description Whether a platform alert fires right now or its last episode is over.
@@ -17071,7 +17965,7 @@ export interface components {
         /**
          * PoweredByView
          * @description The "Powered by" link of the chat, the hosted page and the table card:
-         *     whether it is shown, whether the plan lets the owner remove it (Plus),
+         *     whether it is shown, whether the plan lets the owner remove it,
          *     the owner's choice and the link itself (None while it is not shown).
          */
         PoweredByView: {
@@ -17801,6 +18695,15 @@ export interface components {
             rewarded: number;
         };
         /**
+         * RentalChargeEstimate
+         * @description Next billable rental month. The amount awaits an unavailable exchange rate.
+         */
+        RentalChargeEstimate: {
+            amount?: components["schemas"]["QuotedMoney"] | null;
+            /** Starts At */
+            starts_at: number;
+        };
+        /**
          * RentedPhoneNumberView
          * @description The number the platform rents for the business: where it is from, what
          *     it costs a month (fixed when it was taken), ACTIVE or RELEASING (being
@@ -18462,13 +19365,13 @@ export interface components {
          *     assistant from the owner's own phone (PHONE_TEST), a second channel
          *     where customers write (SECOND_CHANNEL), and the link or QR code where
          *     customers see it (SHARE), and for an owner a second factor that
-         *     protects the customers' data (PROTECT_DATA). PROTECT_DATA is new in
-         *     this release and never stored (a closed release gate): the owner puts
+         *     protects the customers' data (PROTECT_DATA). Storage takes PROTECT_DATA
+         *     among the skipped steps (its release gate is open), but the owner puts
          *     it away with the reminder banner (security_nudges), not as a skip.
          *
-         *     The steps after the launch are new in this release: a skip of one is
-         *     stored apart (`SetupStateDocument.skipped_after_launch`), which the
-         *     release before ignores.
+         *     A skip of a step after the launch is stored apart
+         *     (`SetupStateDocument.skipped_after_launch`), which a release before
+         *     those steps ignores.
          * @enum {string}
          */
         SetupStepCode: "business" | "offer" | "hours_and_bookings" | "staff_contact" | "channels" | "test" | "launch" | "phone_test" | "second_channel" | "share" | "protect_data";
@@ -18577,7 +19480,7 @@ export interface components {
          *     `hosted_chat_url`: None until CABINET_BASE_URL is set) and a link per
          *     channel that is switched on, hosted page first. `source` is the tag the
          *     links carry; `powered_by_url` is the "Powered by" link the printed table
-         *     card carries (None when a Plus owner switched it off).
+         *     card carries (None when the owner switched it off).
          */
         ShareLinksView: {
             /** Business Id */
@@ -18639,6 +19542,24 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /**
+         * SmsSenderRegistration
+         * @description Whether the carriers of a country accept a business's text messages
+         *     only from a sender registered for that business (US A2P 10DLC: under
+         *     Twilio's ISV model a brand and a campaign per business). The platform
+         *     registers no sender per business yet, so a business of a PER_BUSINESS
+         *     country texts none of its callers by SMS, and no text-back goes by SMS
+         *     to a number of such a country. Country profiles only: never stored.
+         * @enum {string}
+         */
+        SmsSenderRegistration: "not_required" | "per_business";
+        /**
+         * SmsUnavailableReason
+         * @description Why a text cannot go by SMS, for the cabinet to say so. Views only:
+         *     never stored.
+         * @enum {string}
+         */
+        SmsUnavailableReason: "no_sender" | "not_configured" | "business_registration_required";
         /**
          * SourceRowView
          * @description Owners from one acquisition source: sign-ups, live and paying today. A
@@ -18748,6 +19669,11 @@ export interface components {
             is_expired: boolean;
             /** Lead Id */
             lead_id?: string | null;
+            /**
+             * Opens Documents
+             * @default false
+             */
+            opens_documents: boolean;
             target: components["schemas"]["StaffLinkTarget"];
             /** Value Report Id */
             value_report_id?: string | null;
@@ -18824,6 +19750,16 @@ export interface components {
             /** Window Closes At */
             window_closes_at?: number | null;
         };
+        /**
+         * StarCodeCondition
+         * @description When a North American star code forwards a call to the assistant.
+         *
+         *     Verizon's *71 has one code for unanswered and busy calls; like the GSM
+         *     codes, star codes never forward every call. CANCEL_ALL switches
+         *     forwarding off.
+         * @enum {string}
+         */
+        StarCodeCondition: "no_answer_or_busy" | "cancel_all";
         /**
          * StarterAnswersApplied
          * @description What applying changed: the sections filled, the ones left as the owner
@@ -18949,8 +19885,8 @@ export interface components {
          *     website chat and hosted chat page (CHAT), WhatsApp, Instagram and
          *     Messenger (META), Telegram, phone calls (VOICE), the owner cabinet
          *     with its sign-in (CABINET) and payments (PAYMENTS: deposits, payment
-         *     links and subscriptions through Flitt and Stripe, REL-06; stored
-         *     behind the `status_payments` release gate).
+         *     links and subscriptions through Flitt and Stripe, REL-06; stored since
+         *     the `status_payments` release gate opened).
          * @enum {string}
          */
         StatusComponent: "chat" | "meta" | "telegram" | "voice" | "cabinet" | "payments";
@@ -19141,8 +20077,8 @@ export interface components {
          *     PAUSED: a seasonal pause between `pause_starts_at` and `pause_until`;
          *     the assistant only takes requests, the channels stay connected and
          *     the pause costs a share of the price (R14). Written only with
-         *     SUBSCRIPTION_PAUSE_ENABLED, by a release after the one that taught
-         *     every reader the value: the release gate `subscription_pause`
+         *     SUBSCRIPTION_PAUSE_ENABLED and while the release gate
+         *     `subscription_pause` is open, as it is from this release
          *     (docs/operations/deploys.md).
          * @enum {string}
          */
@@ -19157,6 +20093,7 @@ export interface components {
          */
         SubscriptionView: {
             billing_period: components["schemas"]["BillingPeriod"];
+            custom_volume?: components["schemas"]["VolumeChoice"] | null;
             /** Grace Until */
             grace_until?: number | null;
             /** Has Auto Debit */
@@ -19964,6 +20901,59 @@ export interface components {
             score: number;
         };
         /**
+         * VolumeChoice
+         * @description Desired monthly package and both displayed rates in the quote currency.
+         */
+        VolumeChoice: {
+            /** Dialogs */
+            dialogs: number;
+            /** Expected Overage Minor */
+            expected_overage_minor: number;
+            expected_price: components["schemas"]["Money"];
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * VolumeFloor
+         * @description A package cannot undercut a fixed plan that it completely covers.
+         */
+        VolumeFloor: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Dialogs */
+            dialogs: number;
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * VolumeRules
+         * @description Integer quote coefficients for offline, instant previews in the cabinet.
+         */
+        VolumeRules: {
+            /** Currency Code */
+            currency_code: string;
+            /** Dialog Units */
+            dialog_units: number;
+            /** Floors */
+            floors: components["schemas"]["VolumeFloor"][];
+            /** Max Dialogs */
+            max_dialogs: number;
+            /** Max Minutes */
+            max_minutes: number;
+            /** Minimum Usd */
+            minimum_usd: number;
+            /** Minor Per Usd */
+            minor_per_usd: number;
+            /** Minute Units */
+            minute_units: number;
+            /** Monthly Units */
+            monthly_units: number;
+            /** Overage Minor */
+            overage_minor: number;
+            /** Units Per Usd */
+            units_per_usd: number;
+        };
+        /**
          * WaitlistEndReason
          * @description Why a waitlist entry ended without a booking: the customer said no to
          *     the place they were offered, did not answer within the hold, the day
@@ -20558,7 +21548,7 @@ export interface components {
          *     default one for it; None without CABINET_BASE_URL), linked from the
          *     footer; `contact_links` are the other channels, offered on the hosted
          *     chat page. `powered_by_url` is the footer's "Powered by" link with the
-         *     business's referral code (None when a Plus owner switched it off).
+         *     business's referral code (None when the owner switched it off).
          *     `attachments` says which photos and voice notes the visitor may send
          *     and how large or long they may be. `business_phone_number` is the
          *     business's public phone (its profile), offered when the chat cannot
@@ -20607,6 +21597,8 @@ export interface components {
          */
         WidgetGreetingView: {
             direction: components["schemas"]["TextDirection"];
+            /** Disclosure */
+            disclosure?: string | null;
             /** Language */
             language: string;
             /** Text */
@@ -23373,6 +24365,91 @@ export interface operations {
             };
         };
     };
+    documents_document_precision: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentPrecision"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     admin_list_admin_feature_flags: {
         parameters: {
             query?: never;
@@ -24824,6 +25901,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NicheTextHistoryView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    outreach_get_admin_outreach: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOutreachView"];
                 };
             };
             /** @description Sign-in required: the bearer token is missing, invalid or expired. */
@@ -33698,6 +34860,24 @@ export interface operations {
                      * @enum {string}
                      */
                     billing_period: "monthly" | "annual";
+                    custom_volume?: {
+                        /** Dialogs */
+                        dialogs: number;
+                        /** Expected Overage Minor */
+                        expected_overage_minor: number;
+                        /**
+                         * Money
+                         * @description Amount in minor units of an ISO 4217 currency.
+                         */
+                        expected_price: {
+                            /** Amount Minor */
+                            amount_minor: number;
+                            /** Currency Code */
+                            currency_code: string;
+                        };
+                        /** Minutes */
+                        minutes: number;
+                    } | null;
                     /**
                      * PlanKey
                      * @description Subscription plan of one assistant ("employee").
@@ -34174,6 +35354,24 @@ export interface operations {
                      * @enum {string}
                      */
                     billing_period?: "monthly" | "annual";
+                    custom_volume?: {
+                        /** Dialogs */
+                        dialogs: number;
+                        /** Expected Overage Minor */
+                        expected_overage_minor: number;
+                        /**
+                         * Money
+                         * @description Amount in minor units of an ISO 4217 currency.
+                         */
+                        expected_price: {
+                            /** Amount Minor */
+                            amount_minor: number;
+                            /** Currency Code */
+                            currency_code: string;
+                        };
+                        /** Minutes */
+                        minutes: number;
+                    } | null;
                     /**
                      * PlanKey
                      * @description Subscription plan of one assistant ("employee").
@@ -34292,6 +35490,24 @@ export interface operations {
                      * @enum {string}
                      */
                     billing_period?: "monthly" | "annual";
+                    custom_volume?: {
+                        /** Dialogs */
+                        dialogs: number;
+                        /** Expected Overage Minor */
+                        expected_overage_minor: number;
+                        /**
+                         * Money
+                         * @description Amount in minor units of an ISO 4217 currency.
+                         */
+                        expected_price: {
+                            /** Amount Minor */
+                            amount_minor: number;
+                            /** Currency Code */
+                            currency_code: string;
+                        };
+                        /** Minutes */
+                        minutes: number;
+                    } | null;
                     plan_key?: ("chat" | "voice_and_chat" | "plus") | null;
                 };
             };
@@ -35088,9 +36304,9 @@ export interface operations {
                     /**
                      * BookingStatus
                      * @description Lifecycle of a booking. PENDING_DEPOSIT: the place is held while the
-                     *     customer pays a deposit (W19, written once the release gate
-                     *     `booking_deposits` opens; until then such a booking is PENDING with a
-                     *     deposit that waits).
+                     *     customer pays a deposit (W19; written since the release gate
+                     *     `booking_deposits` opened, before that such a booking was PENDING with
+                     *     a deposit that waits).
                      * @enum {string}
                      */
                     status: "pending" | "pending_deposit" | "confirmed" | "cancelled" | "no_show" | "completed";
@@ -41793,6 +43009,1900 @@ export interface operations {
             };
         };
     };
+    documents_list_documents: {
+        parameters: {
+            query?: {
+                limit?: string | null;
+                cursor?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingPage"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_upload_document: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Data Base64 */
+                    data_base64: string;
+                    /**
+                     * AccountingKind
+                     * @default unknown
+                     * @enum {string}
+                     */
+                    kind?: "receipt" | "invoice" | "contract" | "permit" | "unknown";
+                    /**
+                     * AccountingMediaType
+                     * @enum {string}
+                     */
+                    media_type: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+                    /** Replaces Document Id */
+                    replaces_document_id?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDocumentView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_documents_availability: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingAvailability"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_monthly_book: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_change_monthly_book: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * BookAction
+                     * @enum {string}
+                     */
+                    action: "add" | "import" | "void" | "restore" | "match" | "unmatch" | "close" | "reopen" | "balance" | "erase_link";
+                    /** Closing Minor */
+                    closing_minor?: number | null;
+                    /** Currency */
+                    currency?: string | null;
+                    /** Document Id */
+                    document_id?: string | null;
+                    /** Entry Id */
+                    entry_id?: string | null;
+                    /** Expected Revision */
+                    expected_revision: number;
+                    /** Opening Minor */
+                    opening_minor?: number | null;
+                    /** Rows */
+                    rows?: {
+                        /** Amount Minor */
+                        amount_minor: number;
+                        category?: ("supplies" | "rent" | "utilities" | "transport" | "services" | "fees" | "other") | null;
+                        /** Currency */
+                        currency: string;
+                        /**
+                         * Date
+                         * Format: date
+                         */
+                        date: string;
+                        /** Description */
+                        description: string;
+                        /** Document Id */
+                        document_id?: string | null;
+                        /**
+                         * BookKind
+                         * @enum {string}
+                         */
+                        kind: "income" | "expense" | "refund" | "reimbursement" | "transfer_in" | "transfer_out";
+                        /** Reference */
+                        reference?: string | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_export_monthly_book: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_export_documents_csv: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_export_documents_zip: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_document_spend: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingMonthView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_get_document_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSettings"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_update_document_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Strict */
+                    strict: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSettings"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_weekly_documents: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWeek"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_review_document: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Expected Updated At */
+                    expected_updated_at: number;
+                    /**
+                     * AccountingFields
+                     * @description Source facts, each optional. Currency amounts use the currency's minor units.
+                     */
+                    fields: {
+                        /** Amount Minor */
+                        amount_minor?: number | null;
+                        category?: ("supplies" | "rent" | "utilities" | "transport" | "services" | "fees" | "other") | null;
+                        /** Currency */
+                        currency?: string | null;
+                        /** Document Date */
+                        document_date?: string | null;
+                        /** Due Date */
+                        due_date?: string | null;
+                        /** Expiry Date */
+                        expiry_date?: string | null;
+                        /** Subtotal Minor */
+                        subtotal_minor?: number | null;
+                        /** Tax Id */
+                        tax_id?: string | null;
+                        /** Tax Minor */
+                        tax_minor?: number | null;
+                        /** Vendor */
+                        vendor?: string | null;
+                    };
+                    /** Include In Spend */
+                    include_in_spend: boolean;
+                    kind?: ("receipt" | "invoice" | "contract" | "permit" | "unknown") | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDocumentView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_delete_document: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_answer_document: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Choice */
+                    choice: string;
+                    /** Expected Updated At */
+                    expected_updated_at: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDocumentView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_document_crop: {
+        parameters: {
+            query: {
+                choice: string;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_document_history: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingHistory"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_download_original: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Private attachment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "image/webp": string;
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_retry_document_extraction: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Expected Updated At */
+                    expected_updated_at: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDocumentView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_undo_document: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Expected Updated At */
+                    expected_updated_at: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountingDocumentView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     compliance_get_dpa_status: {
         parameters: {
             query?: never;
@@ -42344,7 +45454,9 @@ export interface operations {
     };
     operations_post_handoff_reopen: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_resolved_at?: number | null;
+            };
             header?: {
                 authorization?: string | null;
             };
@@ -43507,6 +46619,8 @@ export interface operations {
                 language?: string | null;
             };
             header?: {
+                /** @description Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key. */
+                "Idempotency-Key"?: string | null;
                 authorization?: string | null;
             };
             path: {
@@ -45860,6 +48974,97 @@ export interface operations {
                 language?: string | null;
             };
             header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneLineView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    phone_numbers_enable_phone_answering: {
+        parameters: {
+            query?: {
+                language?: string | null;
+            };
+            header?: {
+                /** @description Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key. */
+                "Idempotency-Key"?: string | null;
                 authorization?: string | null;
             };
             path: {
@@ -50739,6 +53944,188 @@ export interface operations {
             };
         };
     };
+    setup_read_first_call: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstAnswerCallView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setup_request_first_call: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key. */
+                "Idempotency-Key"?: string | null;
+                authorization?: string | null;
+            };
+            path: {
+                business_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirstAnswerCallView"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     setup_dismiss_guide: {
         parameters: {
             query?: never;
@@ -52075,6 +55462,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description Optional. A value you choose once per action (a UUID is best, at most 255 visible ASCII characters) and send again on every retry of it. A retry gets the first answer back (with `Idempotent-Replayed: true`) instead of creating a second one; the same key with a different body is refused with 409 `idempotency_key_reused`, and a retry while the first request still runs with 409 `in_progress`. Keys are kept for 24 hours per user; a refused or failed request frees its key. */
+                "Idempotency-Key"?: string | null;
                 authorization?: string | null;
             };
             path: {
@@ -55143,6 +58532,107 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ChannelWebhookOutcome"];
                 };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    documents_receive_document_mail: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Documents-Signature"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Data Base64 */
+                    data_base64: string;
+                    /** Delivery Id */
+                    delivery_id: string;
+                    /**
+                     * AccountingMediaType
+                     * @enum {string}
+                     */
+                    media_type: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+                    /** Recipient */
+                    recipient: string;
+                    /** Verified Sender */
+                    verified_sender: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Sign-in required: the bearer token is missing, invalid or expired. */
             401: {
@@ -60975,6 +64465,114 @@ export interface operations {
             };
         };
     };
+    outreach_record_campaign_visit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Country Code */
+                    country_code?: string | null;
+                    /** Path */
+                    path: string;
+                    /** Referral Code */
+                    referral_code?: string | null;
+                    /** Referrer Host */
+                    referrer_host?: string | null;
+                    /** User Agent */
+                    user_agent?: string | null;
+                    /** Utm Campaign */
+                    utm_campaign?: string | null;
+                    /** Utm Content */
+                    utm_content?: string | null;
+                    /** Utm Medium */
+                    utm_medium?: string | null;
+                    /** Utm Source */
+                    utm_source?: string | null;
+                    /** Utm Term */
+                    utm_term?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignVisitReceipt"];
+                };
+            };
+            /** @description Sign-in required: the bearer token is missing, invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Signed in, but not allowed: staff on an owner-only action, or a country or plan that does not allow it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not found, or not visible to the caller: another business and its data are reported as not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflicts with the current state (stale revision, slot taken). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description The request is invalid: a missing or malformed parameter, header or body (`reasons` name the fields), or a broken business rule. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many requests; Retry-After, when present, says when to retry. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description A provider (model, messaging, payments, telephony) failed. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     help_get_support_contacts: {
         parameters: {
             query?: never;
@@ -62103,7 +65701,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Server-Sent Events of one visitor: `stream.ready`, then `typing_started` when a worker starts writing the visitor's answer and `answer_ready` when it (or a staff message) is stored: `message_id`, `author`, `direction` and, for a model reply the reply guard passed as CLEAN, its `text` (otherwise the widget polls GET .../messages, which replaces any draft with the stored text). `stream.resync` asks for one poll; a heartbeat comment every 20 s; the stream ends after 15 minutes and the browser reconnects with the same ticket. */
+            /** @description Server-Sent Events of one visitor: `stream.ready`, then `typing_started` when a worker starts writing the visitor's answer and `answer_ready` when it (or a staff message) is stored: `message_id`, `author`, `direction` and, for a model reply the reply guard passed as CLEAN, its `text` and its stored `language` when known. Without text the widget polls GET .../messages, which replaces any draft with the stored text. `stream.resync` asks for one poll; a heartbeat comment every 20 s; the stream ends after 15 minutes and the browser reconnects with the same ticket. */
             200: {
                 headers: {
                     [name: string]: unknown;

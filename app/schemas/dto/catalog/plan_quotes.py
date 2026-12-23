@@ -6,6 +6,7 @@ from pydantic import Field, computed_field
 from app.schemas.constants.billing import ExchangeRateSource, PlanKey, SetupOption
 from app.schemas.constants.channels import ChannelKind
 from app.schemas.dto.billing import Money
+from app.schemas.dto.custom_volume import VolumeRules
 from app.schemas.typings.billing.booleans import (
     IsDerivedExchangeRate,
     IsExchangeRateStale,
@@ -148,3 +149,4 @@ class PlanQuoteList(ImmutableDTO):
     local_currency_code: CurrencyCode
     exchange_rate: ExchangeRateQuote | None = None
     quotes: list[PlanQuote]
+    volume_rules: VolumeRules | None = None

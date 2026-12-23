@@ -39,7 +39,7 @@ export function TrialCardPrompt({
       </p>
       {canManage ? (
         <div className="mt-3">
-          <Button size="sm" onClick={onSave} isLoading={isOpening} loadingText={t("billingCard.opening")}>
+          <Button size="sm" variant="secondary" onClick={onSave} isLoading={isOpening} loadingText={t("billingCard.opening")}>
             {t("billingCard.save")}
           </Button>
         </div>

@@ -41,6 +41,9 @@ from app.use_cases.billing.payment_webhook.apply_payment_event_use_case import (
 from app.use_cases.billing.payment_webhook.apply_payment_status_use_case import (
     ApplyPaymentStatusUseCase,
 )
+from app.use_cases.billing.payment_webhook.check_checkout_schedule_use_case import (
+    CheckCheckoutScheduleUseCase,
+)
 from app.use_cases.billing.start_checkout_use_case import StartCheckoutUseCase
 from app.utilities.localization.localized_text_resolver import LocalizedTextResolver
 from app.utilities.notifications.staff_link_signer import StaffLinkSigner
@@ -96,6 +99,12 @@ def build_payment_parts(
         referral_earnings=world.referral_earnings,
         payment_retry_repo=world.payment_retry_repo,
         payment_order_repo=world.payment_order_repo,
+        check_checkout_schedule=CheckCheckoutScheduleUseCase(
+            invoice_repo=world.invoice_repo,
+            invoice_issuing=world.invoicing.invoice_issuing,
+            subscription_event_repo=world.subscription_event_repo,
+            closure_repo=world.business_closure_repo,
+        ),
     )
     decline_signals = CountedSignals()
     payment_declines = PaymentDeclineWatchFacilitator(
@@ -116,6 +125,8 @@ def build_payment_parts(
         wall_clock=wall_clock,
         product_events=product_events,
         payment_declines=payment_declines,
+        invoice_issuing=world.invoicing.invoice_issuing,
+        invoice_repo=world.invoice_repo,
     )
     dunning_notices = DunningNoticeFacilitator(
         user_repo=world.user_repo,

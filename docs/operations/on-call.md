@@ -9,8 +9,8 @@ contacts in `docs/operations/contacts.md`.
 
 ## Hours (Europe/Rome)
 
-All times are Italian time (Europe/Rome, CET in winter, CEST in summer),
-the time zone of the first market. Restaurants, salons and hotels work
+All times in this rota use Europe/Rome (CET in winter, CEST in summer).
+Customer bookings follow each business’s configured time zone. Restaurants, salons and hotels work
 evenings and weekends, so the day of the rota does too.
 
 | Severity | First answer | When |

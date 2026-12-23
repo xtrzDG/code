@@ -3,8 +3,8 @@
 /**
  * The bar above a page on phones: the mark, the business and where you
  * are, which is also the page's title (its own header steps aside there):
- * a dot beside it says whether the page is live, and an (i) opens what the
- * page is for (PhonePageInfo), and a "?" its help article. The language and theme moved to the account
+ * a dot beside it says whether the page is live, and a single button opens both the
+ * current page details and its guide. The language and theme moved to the account
  * panel ("More"), so the bar stays calm; a search button opens the
  * command palette, `action` adds one button at its end (the account, when
  * there is no tab bar), and `ring` the setup guide's progress before the
@@ -49,7 +49,7 @@ export function PhoneTopBar({
       data-yields={yields ? "" : undefined}
       className="sticky top-0 z-20 border-b border-line bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:hidden"
     >
-      <div className="flex h-14 items-center gap-3 px-4">
+      <div className="flex h-14 items-center gap-1.5 px-3">
         <Brand href={HOME_PATH} hideName />
         <div className="min-w-0 flex-1 leading-tight">
           {context ? <p className="truncate text-xs text-ink-subtle">{context}</p> : null}
@@ -61,9 +61,8 @@ export function PhoneTopBar({
           ) : null}
         </div>
         {ring}
-        {help}
-        <PageInfoButton title={title} />
-        <CommandPaletteButton className="-mx-1.5" />
+        {help ?? <PageInfoButton title={title} />}
+        <CommandPaletteButton />
         {action}
       </div>
     </header>

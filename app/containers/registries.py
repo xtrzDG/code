@@ -1,5 +1,5 @@
 from dependency_injector import containers
-from dependency_injector.providers import DependenciesContainer, Singleton
+from dependency_injector.providers import Callable, DependenciesContainer, Singleton
 
 from app.containers.adapters.adapters_container import AdaptersContainer
 from app.containers.config import ConfigContainer
@@ -7,6 +7,7 @@ from app.containers.repositories import RepositoriesContainer
 from app.containers.time_provider import TimeProviderContainer
 from app.registries.access.platform_admin_registry import PlatformAdminRegistry
 from app.registries.billing.exchange_rate_registry import ExchangeRateRegistry
+from app.registries.billing.payment_provider_registry import PaymentProviderRegistry
 from app.registries.billing.plan_registry import PlanRegistry
 from app.registries.billing.tax_policy_registry import TaxPolicyRegistry
 from app.registries.demo.demo_dataset_registry import DemoDatasetRegistry
@@ -31,7 +32,10 @@ from app.registries.localization.voice_profile_registry import VoiceProfileRegis
 from app.registries.locks.billing_credit_lock_registry import (
     BillingCreditLockRegistry,
 )
-from app.registries.locks.business_lock_registry import BusinessLockRegistry
+from app.registries.locks.business_lock_registry import (
+    OFFER_PRICE_LOCK_PURPOSE,
+    BusinessLockRegistry,
+)
 from app.registries.locks.customer_message_lock_registry import (
     CustomerMessageLockRegistry,
 )
@@ -43,6 +47,7 @@ from app.registries.locks.payment_notification_lock_registry import (
     PaymentNotificationLockRegistry,
 )
 from app.registries.locks.phone_line_lock_registry import PhoneLineLockRegistry
+from app.registries.locks.plan_change_lock_registry import PlanChangeLockRegistry
 from app.registries.locks.platform_alert_lock_registry import (
     PlatformAlertLockRegistry,
 )
@@ -72,6 +77,8 @@ from app.registries.turns.turn_slot_registry import (
     build_customer_turn_slots,
     build_test_chat_slots,
 )
+from app.schemas.dto.payment_modes import PaymentLiveModes
+from app.utilities.config_helpers.payment_modes import payment_live_modes
 
 
 class RegistriesContainer(containers.DeclarativeContainer):
@@ -81,6 +88,10 @@ class RegistriesContainer(containers.DeclarativeContainer):
     time_provider: TimeProviderContainer = DependenciesContainer()  # type: ignore[assignment]
 
     language_registry: Singleton[LanguageRegistry] = Singleton(LanguageRegistry)
+    # Whether Stripe's and Flitt's configured credentials are live or test.
+    payment_live_modes: Callable[PaymentLiveModes] = Callable(
+        payment_live_modes, config.app_settings
+    )
     # The voice of the phone assistant in each language (R16-VOICE-TUNING).
     voice_profile_registry: Singleton[VoiceProfileRegistry] = Singleton(
         VoiceProfileRegistry
@@ -144,6 +155,11 @@ class RegistriesContainer(containers.DeclarativeContainer):
     tax_policy_registry: Singleton[TaxPolicyRegistry] = Singleton(
         TaxPolicyRegistry, seller=config.app_settings.provided.seller
     )
+    # Who charges a business by its country (Flitt or Stripe): the invoice
+    # names the holder of the account that receives the money.
+    payment_provider_registry: Singleton[PaymentProviderRegistry] = Singleton(
+        PaymentProviderRegistry, payment_settings=config.app_settings.provided.payments
+    )
     call_forwarding_guide_registry: Singleton[CallForwardingGuideRegistry] = Singleton(
         CallForwardingGuideRegistry
     )
@@ -178,9 +194,17 @@ class RegistriesContainer(containers.DeclarativeContainer):
     business_lock_registry: Singleton[BusinessLockRegistry] = Singleton(
         BusinessLockRegistry, advisory_locks=adapters.advisory_locks
     )
+    offer_price_locks: Singleton[BusinessLockRegistry] = Singleton(
+        BusinessLockRegistry,
+        advisory_locks=adapters.advisory_locks,
+        purpose=OFFER_PRICE_LOCK_PURPOSE,
+    )
     # One per business around the use of its credit (R13).
     billing_credit_lock_registry: Singleton[BillingCreditLockRegistry] = Singleton(
         BillingCreditLockRegistry, advisory_locks=adapters.advisory_locks
+    )
+    plan_change_lock_registry: Singleton[PlanChangeLockRegistry] = Singleton(
+        PlanChangeLockRegistry, advisory_locks=adapters.advisory_locks
     )
     # One per payment order around applying a provider notification.
     payment_notification_lock_registry: Singleton[PaymentNotificationLockRegistry] = (

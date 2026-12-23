@@ -90,13 +90,30 @@
         continue;
       }
       if (String(greeting.language).toLowerCase() === String(tag).toLowerCase()) {
-        return { text: greeting.text, direction: greeting.direction };
+        return greeting;
       }
       if (!base && baseLanguage(greeting.language) === baseLanguage(tag)) {
-        base = { text: greeting.text, direction: greeting.direction };
+        base = greeting;
       }
     }
     return base;
+  }
+
+  // The stream or poll identifies the saved opening reply and its language.
+  // History, speech and every later answer keep the complete text.
+  function visibleReplyText(item, greeting, openingReply, businessName) {
+    if (!openingReply || !openingReply.language || item.id !== openingReply.id || item.role !== "assistant" ||
+        !greeting || greeting.language !== openingReply.language) {
+      return item.text;
+    }
+    var line = greeting.disclosure;
+    if (typeof line !== "string" || !line || /[\r\n]/.test(line) ||
+        typeof businessName !== "string" || !businessName || line.indexOf(businessName) < 0 ||
+        greeting.text.indexOf(line) !== 0 || item.text.indexOf(line + "\n") !== 0) {
+      return item.text;
+    }
+    var body = item.text.slice(line.length + 1);
+    return body.trim() ? body : item.text;
   }
 
   // The business's starter questions in the interface language (exact tag,

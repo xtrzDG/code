@@ -18,6 +18,8 @@ from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.bookings.strings import BookingNote
 from tests.operations.calendar_world import CalendarWorld
 
+GUEST_PHONE: str = "+995 555 12 34 56"
+
 
 def eraser(calendar: CalendarWorld) -> GoogleCalendarGuestEraser:
     return GoogleCalendarGuestEraser(
@@ -75,6 +77,7 @@ def test_an_upcoming_event_loses_the_guest_and_a_past_one_is_deleted() -> None:
     before = str(event_of(calendar, upcoming))
     assert "Nino" in before
     assert "Birthday" in before
+    assert GUEST_PHONE in before
     assert len(calendar.google.events) == 2
     erase_guest(calendar, [upcoming, past])
 
@@ -83,7 +86,9 @@ def test_an_upcoming_event_loses_the_guest_and_a_past_one_is_deleted() -> None:
     assert int(changed) == 2
     after = str(event_of(calendar, upcoming))
     assert "Nino" not in after
-    assert "555" not in after
+    # The guest's phone as the event writes it, not any "555" a random
+    # event or booking id holds.
+    assert GUEST_PHONE not in after
     assert "Birthday" not in after
     assert calendar.link_repo.find_by_booking(calendar.business.id, past.id) is None
     assert len(calendar.google.events) == 1

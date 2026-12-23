@@ -140,6 +140,8 @@ class BusinessUseCasesContainer(CoreUseCasesContainer):
     )
     setup: SetupUseCasesContainer = Container(  # type: ignore[assignment]
         SetupUseCasesContainer,
+        check_business_spend=CoreUseCasesContainer.spend_guard.check_business_spend_use_case,
+        first_answer_caller=CoreUseCasesContainer.adapters.first_answer_caller,
         facilitators=CoreUseCasesContainer.facilitators,
         config=CoreUseCasesContainer.config,
         registries=CoreUseCasesContainer.registries,
@@ -175,6 +177,7 @@ class BusinessUseCasesContainer(CoreUseCasesContainer):
     # Numbers rented for businesses' phone lines (1213), a typed root (ADR
     # 0010) whose use cases the call orchestrators and the channels call.
     phone_number_root: Singleton[PhoneNumberRoot] = phone_number_root_provider(
+        voice_agent_sources=voice.voice_agent_sources,
         adapters=CoreUseCasesContainer.adapters,
         config=CoreUseCasesContainer.config,
         facilitators=CoreUseCasesContainer.facilitators,

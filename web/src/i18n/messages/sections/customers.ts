@@ -19,6 +19,15 @@ import { segmentsEn } from "./customers/segments.en";
 import { customersIt } from "./customers/customers.it";
 import { paletteIt } from "./customers/palette.it";
 import { segmentsIt } from "./customers/segments.it";
+import { customersEs } from "./customers/customers.es";
+import { paletteEs } from "./customers/palette.es";
+import { segmentsEs } from "./customers/segments.es";
+import { customersRu } from "./customers/customers.ru";
+import { paletteRu } from "./customers/palette.ru";
+import { segmentsRu } from "./customers/segments.ru";
+import { customersFr } from "./customers/customers.fr";
+import { paletteFr } from "./customers/palette.fr";
+import { segmentsFr } from "./customers/segments.fr";
 
 export const customersSectionEn = {
   customers: customersEn,
@@ -30,4 +39,22 @@ export const customersSectionIt: Translation<typeof customersSectionEn> = {
   customers: customersIt,
   segments: segmentsIt,
   palette: paletteIt,
+};
+
+export const customersSectionEs: Translation<typeof customersSectionEn> = {
+  customers: customersEs,
+  segments: segmentsEs,
+  palette: paletteEs,
+};
+
+export const customersSectionRu: Translation<typeof customersSectionEn> = {
+  customers: customersRu,
+  segments: segmentsRu,
+  palette: paletteRu,
+};
+
+export const customersSectionFr: Translation<typeof customersSectionEn> = {
+  customers: customersFr,
+  segments: segmentsFr,
+  palette: paletteFr,
 };

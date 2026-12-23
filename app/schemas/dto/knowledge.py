@@ -3,7 +3,7 @@ from pydantic import Field
 
 from app.schemas.constants.businesses import BusinessLinkKind
 from app.schemas.constants.knowledge import KnowledgeItemKind
-from app.schemas.domain.knowledge import SeasonalNightlyRate
+from app.schemas.domain.knowledge import OfferPrice, SeasonalNightlyRate
 from app.schemas.dto.bookable_offers import StayQuote
 from app.schemas.typings.billing.constrained_integers import MoneyAmountMinor
 from app.schemas.typings.bookings.constrained_integers import NightCount
@@ -34,6 +34,7 @@ class KnowledgeSearchRequest(ImmutableDTO):
 
     business_id: BusinessId
     query: KnowledgeSearchQuery
+    offer_prices: dict[KnowledgeItemId, OfferPrice] | None = None
     language: LanguageTag
     limit: KnowledgeSearchLimit = KnowledgeSearchLimit(5)
 
@@ -74,6 +75,7 @@ class PriceLookupQuery(ImmutableDTO):
 
     business_id: BusinessId
     item_name: KnowledgeTitle
+    offer_prices: dict[KnowledgeItemId, OfferPrice] | None = None
     language: LanguageTag
     check_in: LocalDate | None = None
     nights: NightCount | None = None

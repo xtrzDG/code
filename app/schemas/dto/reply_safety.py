@@ -33,6 +33,11 @@ class ClaimCheckRequest(ImmutableDTO):
 
     claims: list[ClaimCandidate]
     evidence: list[ReplyEvidenceText] = Field(default_factory=list[ReplyEvidenceText])
+    # What the customer wrote (and the customer values the evidence leaves
+    # out): it backs only the customer's own details read back to them.
+    customer_details: list[ReplyEvidenceText] = Field(
+        default_factory=list[ReplyEvidenceText]
+    )
     language: LanguageTag
 
 

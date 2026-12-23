@@ -86,7 +86,8 @@ def test_the_current_version_generates_its_section_9() -> None:
         if file_version(path)[0] == DEFAULT_DPA_DOCUMENT_VERSION
     ]
 
-    assert {file_version(path)[1] for path in current} == {"en"}
+    # The binding English text, and any courtesy translation beside it.
+    assert "en" in {file_version(path)[1] for path in current}
     for path in current:
         assert SECTION_START_MARKER in path.read_text(encoding="utf-8"), path.name
 

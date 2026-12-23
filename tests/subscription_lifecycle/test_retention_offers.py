@@ -69,16 +69,16 @@ def test_offers_name_their_terms_in_the_subscription_currency() -> None:
     downgrade = by_reason[CancellationReason.TOO_EXPENSIVE]
     assert downgrade is not None and downgrade.plan_key is PlanKey.CHAT
     assert downgrade.plan_price is not None
-    assert int(downgrade.plan_price.money.amount_minor) == 29300
+    assert int(downgrade.plan_price.money.amount_minor) == 42900
     pause = by_reason[CancellationReason.SEASONAL_BREAK]
     assert pause is not None and pause.pause_months == 4
-    # 15% of 517.00 GEL a month.
+    # 15% of 1069.00 GEL a month.
     assert pause.pause_price is not None
-    assert int(pause.pause_price.money.amount_minor) == 7755
+    assert int(pause.pause_price.money.amount_minor) == 16035
     credit = by_reason[CancellationReason.ANSWER_QUALITY]
     assert credit is not None and credit.credit is not None
     # Half a month of the plan, once.
-    assert int(credit.credit.money.amount_minor) == 25850
+    assert int(credit.credit.money.amount_minor) == 53450
     assert str(credit.credit.money.currency_code) == "GEL"
 
 

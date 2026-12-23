@@ -1,0 +1,35 @@
+/** `insightsCommon.*` in Russian (draft awaiting a native speaker's review). */
+
+import type { Translation } from "../../../translate";
+import type { insightsCommonEn } from "./common.en";
+
+export const insightsCommonRu: Translation<typeof insightsCommonEn> = {
+  loadingMore: "Загружаем…",
+  showMore: "Показать ещё",
+  includeTest: "Учитывать тестовые действия",
+  includeTestHint: "Из тестового чата и проверок",
+  testBadge: "Тест",
+  afterHours: "В нерабочее время",
+  unknownCustomer: "Клиент без имени",
+  callPhone: "Позвонить: {phone}",
+  openConversation: "Открыть разговор",
+  noMatchesTitle: "Ничего не подходит под фильтры",
+  noMatchesDescription: "Измените или сбросьте фильтры, чтобы увидеть больше.",
+  copy: "Скопировать",
+  copied: "Скопировано в буфер обмена",
+  copyFailed: "Не удалось скопировать. Выделите текст и скопируйте вручную.",
+  customerMessage: {
+    title: "Сообщение для клиента",
+    description: "Отсюда помощник сам этот текст не отправит. Отправьте его клиенту в том канале, где вы общаетесь.",
+  },
+  channels: {
+    phone: "Телефон",
+    whatsapp: "WhatsApp",
+    instagram: "Instagram",
+    messenger: "Messenger",
+    telegram: "Telegram",
+    web_chat: "Чат на сайте",
+    viber: "Viber",
+    owner_test: "Тестовый чат",
+  },
+};

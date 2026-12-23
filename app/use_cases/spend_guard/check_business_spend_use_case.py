@@ -16,6 +16,7 @@ from app.contracts.repositories.spend_guard_repositories import (
 )
 from app.contracts.repositories.user_repositories import UserRepoContract
 from app.contracts.spend_guard import SpendLimitNoticeFacilitatorContract
+from app.contracts.spend_terms_reads import SpendTermsReadAdapterContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.configurations.spend_guard_settings import SpendGuardSettings
 from app.schemas.constants.compliance import AuditAction
@@ -39,6 +40,7 @@ from app.schemas.typings.compliance.strings import (
 from app.schemas.typings.spend.constrained_integers import DailySpendLimitMicroUsd
 from app.schemas.typings.spend.prefixed_id import SpendLimitMarkId
 from app.use_cases.shared.owner_contacts import owner_contacts
+from app.use_cases.spend_guard.business_spend_terms import read_business_spend_terms
 from app.use_cases.spend_guard.monthly_spend_limit import (
     business_month_start,
     monthly_hard_limit,
@@ -83,21 +85,13 @@ class CheckBusinessSpendUseCase(UseCaseContract[SpendCheckRequest, SpendVerdict]
     after day stops at it until its month ends, marked, audited and told
     once like the daily one.
 
-    First of all the platform's own brakes (`read_platform_brake`): while a
-    platform admin paused every assistant, or the platform's provider
-    spend of the UTC day reached its daily budget stop, every business is
-    at HARD_LIMIT: its turns go to the team (the customer hears, in their
-    language, that a colleague takes over) and its
-    calls to the forwarding number. Nothing is marked, audited or told per
-    business (the platform alerts tell the team about the stop; the pause
-    is audited where it is set). Then the owner's own pause (Settings →
-    General, AI-10): while it holds, the business is at HARD_LIMIT the
-    same way, until the owner resumes it.
+    Platform budget stops, platform and owner pauses always take priority.
     """
 
     def __init__(
         self,
         business_limits_repo: BusinessLimitsRepoContract,
+        spend_terms_reads: SpendTermsReadAdapterContract,
         spend_limit_mark_repo: SpendLimitMarkRepoContract,
         usage_spend_repo: UsageSpendRepoContract,
         user_repo: UserRepoContract,
@@ -110,6 +104,7 @@ class CheckBusinessSpendUseCase(UseCaseContract[SpendCheckRequest, SpendVerdict]
         assistant_settings_repo: AssistantSettingsRepoContract,
     ) -> None:
         self._limits_repo: BusinessLimitsRepoContract = business_limits_repo
+        self._terms_reads = spend_terms_reads
         self._marks: SpendLimitMarkRepoContract = spend_limit_mark_repo
         self._usage: UsageSpendRepoContract = usage_spend_repo
         self._user_repo: UserRepoContract = user_repo
@@ -126,11 +121,18 @@ class CheckBusinessSpendUseCase(UseCaseContract[SpendCheckRequest, SpendVerdict]
     def run(self, input_data: SpendCheckRequest) -> SpendVerdict:
         business: BusinessDocument = input_data.business
         day, day_started_at = business_day(input_data.now, business.timezone)
+        configured, cost = read_business_spend_terms(
+            business,
+            input_data.now,
+            self._limits_repo,
+            self._terms_reads,
+        )
         limits: SpendLimits = resolve_spend_limits(
-            self._limits_repo.get_or_default(business.id),
+            configured,
             business.plan_key,
             self._settings,
             self._exchange_rates,
+            cost,
         )
         brake: PlatformBrakeReading = read_platform_brake(
             self._pause_repo, self._spend_gauge, self._settings, input_data.now

@@ -67,7 +67,9 @@ def build_booking_view(
             if service is None or service.id != booking.service_item_id
             else service.title
         ),
+        buffer_minutes=booking.buffer_minutes,
         value_minor=booking.value_minor,
         currency_code=booking.currency_code,
         deposit=deposit_row_view(booking.deposit),
+        is_added_by_staff=booking.is_added_by_staff,
     )

@@ -30,9 +30,9 @@ def test_owner_starts_the_trial_and_reads_the_billing_page() -> None:
     body: dict[str, Any] = page.json()
     assert body["display_language"] == "it"
     assert body["currency_code"] == "GEL"
-    assert body["subscription"]["plan_name"] == "Voce + chat"
-    assert body["subscription"]["price"]["text"] == "517,00\xa0GEL"
-    assert body["usage"]["included_voice_minutes"] == 400
+    assert body["subscription"]["plan_name"] == "Piano Medium"
+    assert body["subscription"]["price"]["text"] == "1.069,00\xa0GEL"
+    assert body["usage"]["included_voice_minutes"] == 2600
     assert body["is_trial_available"] is False
 
 
@@ -100,12 +100,12 @@ def test_owner_changes_the_plan_and_cancels() -> None:
 
     assert changed.status_code == 200
     assert changed.json()["subscription"]["price"]["money"] == {
-        "amount_minor": 1051620,
+        "amount_minor": 3415980,
         "currency_code": "GEL",
     }
     assert cancelled.status_code == 200
     assert cancelled.json()["subscription"]["status"] == "cancelled"
-    assert cancelled.json()["subscription"]["plan_name"] == "Plus"
+    assert cancelled.json()["subscription"]["plan_name"] == "Large"
 
 
 def test_checkout_returns_the_payment_page() -> None:
@@ -124,7 +124,7 @@ def test_checkout_returns_the_payment_page() -> None:
 
     assert response.status_code == 201
     assert response.json()["checkout_url"] == CHECKOUT_URL
-    assert response.json()["amount"]["text"] == "960,00\xa0₾"
+    assert response.json()["amount"]["text"] == "1\xa0254,00\xa0₾"
     assert refused.status_code == 422
 
 

@@ -6,6 +6,7 @@ from app.contracts.repositories.brand_repositories import BrandRepoContract
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
 from app.contracts.repositories.conversation_repositories import ContactRepoContract
 from app.contracts.use_case_contract import UseCaseContract
+from app.schemas.constants.bookings import BookingStatus
 from app.schemas.domain.bookings import BookingDocument
 from app.schemas.domain.contacts import ContactDocument
 from app.schemas.domain.resources import ResourceDocument
@@ -33,6 +34,10 @@ from app.use_cases.shared.operations_support import (
     update_contact_details,
 )
 from app.utilities.scheduling.availability import BLOCKING_BOOKING_STATUSES
+from app.utilities.scheduling.held_booking_calendar import (
+    HELD_STATUSES,
+    verify_held_calendar,
+)
 from app.utilities.scheduling.resource_selection import select_resources
 
 
@@ -79,13 +84,13 @@ class UpdateBookingUseCase(UseCaseContract[UpdateBookingCommand, BookingView]):
         ):
             raise ValidationFailedError("The customer's name cannot be empty.")
 
-        inputs: SchedulingInputs = self._transition.scheduling_inputs(
-            input_data.business_id
-        )
         now: Microseconds = self._transition.now()
         with self._transition.locked_booking(
             input_data.business_id, input_data.booking_id
         ) as booking:
+            inputs: SchedulingInputs = self._transition.scheduling_inputs(
+                input_data.business_id
+            )
             held_before: FreedPlace | None = held_place_of(booking)
             if input_data.notes is not None:
                 refuse_hidden_note_change(
@@ -95,6 +100,11 @@ class UpdateBookingUseCase(UseCaseContract[UpdateBookingCommand, BookingView]):
                     input_data.actor_id,
                 )
             is_changed: bool = self._apply_placement(booking, input_data, inputs, now)
+            if (
+                input_data.status is BookingStatus.CONFIRMED
+                and booking.status in HELD_STATUSES
+            ):
+                verify_held_calendar(booking, inputs.blocked_times, inputs.zone)
             is_changed = apply_notes_change(booking, input_data.notes) or is_changed
             is_changed = (
                 apply_status_change(

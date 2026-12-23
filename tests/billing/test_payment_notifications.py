@@ -95,7 +95,7 @@ def test_approved_amount_must_match_the_order() -> None:
 
     with pytest.raises(ValidationFailedError):
         world.testbed.deliver_flitt_callback(
-            world.testbed.callback_parameters(order, "approved", amount=51700)
+            world.testbed.callback_parameters(order, "approved", amount=106900)
         )
 
     with pytest.raises(ValidationFailedError):
@@ -182,6 +182,7 @@ def test_a_second_payment_for_paid_bills_keeps_them_paid() -> None:
     world = build_trial()
     first = checkout(world)
     second = checkout(world)
+    world.testbed.clock.advance(hours=1)
     pay(world, first, payment_id=1)
 
     receipt = world.testbed.deliver_flitt_callback(

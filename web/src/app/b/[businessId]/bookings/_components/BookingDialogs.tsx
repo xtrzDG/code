@@ -6,7 +6,8 @@ import { useBusiness } from "@/components/business/BusinessContext";
 import { CustomerName } from "@/components/insights/common";
 import { ConfirmDialog } from "@/components/ui";
 import { CustomerMessageModal } from "@/components/insights/CustomerMessageModal";
-import { Modal, UserSentence, useToast } from "@/components/ui";
+import type { BookingResult } from "@/components/insights/types";
+import { Modal, Sheet, UserSentence, useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 
 import type { BookingsPage } from "../_lib/useBookingsPage";
@@ -14,13 +15,17 @@ import { BookingDetailActions } from "./BookingDetailActions";
 import { BookingEditForm } from "./BookingEditForm";
 import { BookingForm } from "./BookingForm";
 import { BookingDetails, useBookingWhen } from "./BookingList";
+import { BookingPanelActions } from "./BookingPanelActions";
 import { CustomerLanguageSelect } from "./CustomerLanguageSelect";
+import { QuickBookingForm } from "./QuickBookingForm";
 import { RescheduleForm } from "./RescheduleForm";
 
 /**
  * The bookings page's dialogs: a new booking, a booking's details with its
  * actions, editing, moving, cancelling (in the customer's language), a
- * no-show, and the text to send the customer afterwards.
+ * no-show, and the text to send the customer afterwards. Over the calendar
+ * a booking's details and a booking started on a free slot open in a side
+ * panel (a bottom sheet on phones), so the grid stays in sight.
  */
 export function BookingDialogs({ page }: { page: BookingsPage }) {
   const { t } = useI18n();
@@ -41,6 +46,25 @@ export function BookingDialogs({ page }: { page: BookingsPage }) {
       t(key, { name: t("insights.unknownCustomer"), when: whenText })
     );
   };
+  const onCreated = (result: BookingResult) => {
+    page.bookings.reload();
+    queryCache.invalidate(queryKeys.bookings.grids(business.id));
+    toast.success(t("bookings.created"));
+    setDialog({ kind: "message", title: t("bookings.created"), text: result.confirmation_text });
+  };
+  const inPanel = page.filters.calendar !== null;
+  const details = dialogBooking ? (
+    <BookingDetails
+      booking={dialogBooking}
+      isStay={isStay(dialogBooking)}
+      onDepositPaid={(paid) => {
+        replaceBooking(paid);
+        setDialog({ kind: "details", booking: paid });
+      }}
+    />
+  ) : null;
+  const detailsTitle = dialogBooking ? <CustomerName name={dialogBooking.contact_name} /> : t("bookings.details.title");
+  const detailsFooter = dialogBooking ? <BookingDetailActions booking={dialogBooking} page={page} /> : undefined;
 
   return (
     <>
@@ -56,33 +80,36 @@ export function BookingDialogs({ page }: { page: BookingsPage }) {
           defaultDate={defaultDate}
           initialValues={dialog.kind === "create" ? dialog.initial : undefined}
           onCancel={close}
-          onCreated={(result) => {
-            page.bookings.reload();
-            queryCache.invalidate(queryKeys.bookings.grids(business.id));
-            toast.success(t("bookings.created"));
-            setDialog({ kind: "message", title: t("bookings.created"), text: result.confirmation_text });
-          }}
+          onCreated={onCreated}
         />
       </Modal>
 
-      <Modal
-        open={dialog.kind === "details"}
-        onClose={closeIf("details")}
-        title={dialogBooking ? <CustomerName name={dialogBooking.contact_name} /> : t("bookings.details.title")}
-        size="md"
-        footer={dialogBooking ? <BookingDetailActions booking={dialogBooking} page={page} /> : undefined}
-      >
-        {dialogBooking ? (
-          <BookingDetails
-            booking={dialogBooking}
-            isStay={isStay(dialogBooking)}
-            onDepositPaid={(paid) => {
-              replaceBooking(paid);
-              setDialog({ kind: "details", booking: paid });
-            }}
+      <Sheet open={dialog.kind === "quick"} onClose={closeIf("quick")} title={t("bookingCalendar.quick.title")}>
+        {dialog.kind === "quick" ? (
+          <QuickBookingForm
+            resources={resources}
+            initialValues={dialog.initial}
+            onCancel={close}
+            onCreated={onCreated}
+            onMore={(values) => setDialog({ kind: "create", initial: values })}
           />
         ) : null}
-      </Modal>
+      </Sheet>
+
+      {inPanel ? (
+        <Sheet open={dialog.kind === "details"} onClose={closeIf("details")} title={detailsTitle} footer={detailsFooter}>
+          {dialogBooking ? (
+            <div className="space-y-4">
+              <BookingPanelActions booking={dialogBooking} page={page} />
+              {details}
+            </div>
+          ) : null}
+        </Sheet>
+      ) : (
+        <Modal open={dialog.kind === "details"} onClose={closeIf("details")} title={detailsTitle} size="md" footer={detailsFooter}>
+          {details}
+        </Modal>
+      )}
 
       <Modal
         open={dialog.kind === "edit"}

@@ -41,6 +41,12 @@ ASSEMBLY_SCENARIOS: tuple[dict[str, str], ...] = (
         "ELEVENLABS_API_BASE_URL": "https://api.elevenlabs.io",
         "ELEVENLABS_ALLOW_NON_EU_REGION": "true",
     },
+    {
+        "STRIPE_SELLER_LEGAL_NAME": "Danila Goncharov",
+        "STRIPE_SELLER_ADDRESS": "Via Esempio 1, Roma",
+        "STRIPE_SELLER_COUNTRY_CODE": "IT",
+        "STRIPE_SELLER_TIME_ZONE": "Europe/Rome",
+    },
 )
 
 

@@ -209,6 +209,12 @@ class ScriptedTwilioNumbers(Scripted):
         del country_code, number_type
         return self._answer(CostMicroUsd(1_150_000))
 
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        del purchase
+        return self._answer(NUMBER)
+
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProviderPhoneNumberId:
         del purchase
         return self._answer(NUMBER)

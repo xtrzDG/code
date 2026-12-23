@@ -60,6 +60,20 @@ def test_staff_book_a_service_with_its_length_buffer_and_value() -> None:
         3000,
         "GEL",
     )
+    assert (view.buffer_minutes, view.is_added_by_staff) == (None, False)
+
+
+def test_a_booking_shows_its_buffer_and_that_staff_added_it() -> None:
+    salon = Salon()
+    command = manual(salon, salon.haircut.id, resource_id=salon.levan.id)
+
+    staff = command.model_copy(update={"is_added_by_staff": True})
+    result = salon.world.create_manual_booking().run(staff)
+
+    assert (result.booking.buffer_minutes, result.booking.is_added_by_staff) == (
+        15,
+        True,
+    )
 
 
 def test_staff_may_book_a_service_longer_than_usual() -> None:

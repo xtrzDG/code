@@ -4,27 +4,31 @@
  * never pay for it; at most a few distinct errors per page are sent.
  */
 
-import { TUNNEL_PATH, TUNNEL_PLACEHOLDER_DSN } from "./options";
+import type { BrowserOptions } from "@sentry/nextjs";
+
+import { NO_PERSONAL_DATA, TUNNEL_PATH, TUNNEL_PLACEHOLDER_DSN } from "./options";
 import { scrubEvent } from "./scrub";
 
 export const MAX_CLIENT_REPORTS = 5;
 
+type SentryIntegration = Extract<NonNullable<BrowserOptions["integrations"]>, unknown[]>[number];
+
 /** The part of @sentry/nextjs (browser) the reporter uses. */
 export interface BrowserSentry {
-  init(options: Record<string, unknown>): unknown;
+  init(options: BrowserOptions): unknown;
   captureException(error: unknown): unknown;
-  dedupeIntegration(): unknown;
-  linkedErrorsIntegration(): unknown;
+  dedupeIntegration(): SentryIntegration;
+  linkedErrorsIntegration(): SentryIntegration;
 }
 
-function browserOptions(sentry: BrowserSentry, environment: string): Record<string, unknown> {
+function browserOptions(sentry: BrowserSentry, environment: string): BrowserOptions {
   return {
     dsn: TUNNEL_PLACEHOLDER_DSN,
     tunnel: TUNNEL_PATH,
     environment,
-    sendDefaultPii: false,
+    dataCollection: NO_PERSONAL_DATA,
     // Only what is reported here: no global handlers (they would report
-    // twice), no breadcrumbs of what owners click and type.
+    // twice), no breadcrumbs of what owners click and type, no traces.
     defaultIntegrations: false,
     integrations: [sentry.dedupeIntegration(), sentry.linkedErrorsIntegration()],
     beforeSend: scrubEvent,

@@ -30,6 +30,7 @@ from tests.calls.call_steps import (
     connect_whatsapp,
     failed_start_payload,
     missed_calls,
+    save_call_handoff,
     save_call_settings,
     staff_texts,
     whatsapp_templates,
@@ -140,10 +141,12 @@ class TestSilentCallers:
         assert whatsapp_templates(setup) == []
 
 
-def callback_payload(tool_names: tuple[str, ...] = ()) -> dict[str, Any]:
+def callback_payload(
+    conversation_id: str = "conv_callback", tool_names: tuple[str, ...] = ()
+) -> dict[str, Any]:
     """The voice platform's evaluation read that the caller wants a call back."""
 
-    payload = post_call_payload("conv_callback", tool_names=tool_names)
+    payload = post_call_payload(conversation_id, tool_names=tool_names)
     payload["data"]["analysis"] = {
         "call_successful": "success",
         "transcript_summary": "Wants a call back.",
@@ -165,15 +168,27 @@ class TestCallbacks:
         process_call(setup, callback_payload())
 
         [missed] = missed_calls(setup)
-        assert missed.reason is MissedCallReason.TRANSFER_UNANSWERED
+        assert missed.reason is MissedCallReason.CALLBACK_REQUESTED
         assert missed.status is TextBackStatus.SENT
 
     def test_a_callback_with_a_handoff_is_left_to_the_handoff(self) -> None:
         setup = texting_setup()
+        save_call_handoff(setup)
+
+        process_call(setup, callback_payload("conv_1", ("handoff_to_human",)))
+
+        assert missed_calls(setup) == []
+
+    def test_a_callback_whose_handoff_was_held_back_is_texted_back(self) -> None:
+        # The agent called handoff_to_human, the platform held it back and
+        # no handoff was stored: nobody holds the request, so it is a
+        # missed call like any other callback.
+        setup = texting_setup()
 
         process_call(setup, callback_payload(tool_names=("handoff_to_human",)))
 
-        assert missed_calls(setup) == []
+        [missed] = missed_calls(setup)
+        assert missed.reason is MissedCallReason.CALLBACK_REQUESTED
 
     def test_a_callback_after_a_connected_transfer_is_no_missed_call(self) -> None:
         setup = texting_setup()
@@ -186,17 +201,18 @@ class TestCallbacks:
         assert missed_calls(setup) == []
         assert whatsapp_templates(setup) == []
 
-    def test_a_callback_keeps_the_old_reason_until_its_gate_opens(self) -> None:
-        open_gate = ReleaseGate(
+    def test_a_callback_has_its_own_reason_now_its_gate_is_open(self) -> None:
+        closed_gate = ReleaseGate(
             name=CALLBACK_REQUESTED_GATE,
             collection_name=DocumentCollectionName("missed_calls"),
             path=StoredEnumPath("reason"),
             values=[GatedEnumValue("callback_requested")],
-            is_open=True,
+            is_open=False,
         )
 
-        assert callback_reason() is MissedCallReason.TRANSFER_UNANSWERED
-        assert callback_reason([open_gate]) is MissedCallReason.CALLBACK_REQUESTED
+        assert callback_reason() is MissedCallReason.CALLBACK_REQUESTED
+        # Behind a closed gate (the release before) it was the old reason.
+        assert callback_reason([closed_gate]) is MissedCallReason.TRANSFER_UNANSWERED
 
 
 class TestTransfers:

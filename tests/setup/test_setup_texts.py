@@ -24,7 +24,14 @@ from app.utilities.setup.setup_texts import (
     STEP_TITLES,
 )
 
-DRAFT_LANGUAGES: frozenset[CabinetLanguage] = frozenset({CabinetLanguage.ITALIAN})
+DRAFT_LANGUAGES: frozenset[CabinetLanguage] = frozenset(
+    {
+        CabinetLanguage.SPANISH,
+        CabinetLanguage.RUSSIAN,
+        CabinetLanguage.FRENCH,
+        CabinetLanguage.ITALIAN,
+    }
+)
 
 
 def setup_texts() -> dict[str, LocalizedText]:
@@ -66,7 +73,7 @@ def test_every_setup_key_exists_in_every_catalog_file() -> None:
         assert missing == set(), language
 
 
-def test_italian_is_a_draft_and_english_reviewed() -> None:
+def test_the_translations_are_drafts_and_english_reviewed() -> None:
     registry = TextCatalogRegistry()
 
     for key in setup_keys():

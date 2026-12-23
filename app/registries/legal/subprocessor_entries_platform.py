@@ -16,9 +16,11 @@ from app.schemas.typings.legal.constrained_strings import SubprocessorChangeDate
 
 # Stripe charging owners in the EU, the US and Israel is a new
 # sub-processor: announced to owners on this day (the
-# send_subprocessor_notices job), in force 30 days later. Until then the
-# `stripe_payments` release gate stays closed and those owners pay through
-# Flitt (docs/LAUNCH.md 4.7.2).
+# send_subprocessor_notices job), in force 30 days later. The
+# `stripe_payments` release gate is open from the release after
+# launch-2026-11-05, so that release is deployed only from STRIPE_FROM on,
+# once the Stripe account can charge (docs/LAUNCH.md 4.7.2); until then
+# those owners are routed to Flitt.
 STRIPE_ANNOUNCED_ON: SubprocessorChangeDate = SubprocessorChangeDate("2026-10-23")
 STRIPE_FROM: SubprocessorChangeDate = SubprocessorChangeDate("2026-11-22")
 
@@ -37,9 +39,9 @@ PLATFORM_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "კლიენტის (და არა მისი მომხმარებლების) გადახდის მონაცემები",
         ),
         location=texts(
-            "[Georgia, to be confirmed]",
-            "[Грузия, уточнить]",
-            "[საქართველო, დასაზუსტებელია]",
+            "Georgia",
+            "Грузия",
+            "საქართველო",
         ),
         client_modules=modules("flitt"),
         transfer_mechanisms=[TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES],
@@ -59,9 +61,12 @@ PLATFORM_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "კლიენტის (და არა მისი მომხმარებლების) გადახდის მონაცემები",
         ),
         location=texts(
-            "[Stripe Payments Europe, Ireland; to be confirmed]",
-            "[Stripe Payments Europe, Ирландия; уточнить]",
-            "[Stripe Payments Europe, ირლანდია; დასაზუსტებელია]",
+            "Stripe Payments Europe, Limited, Ireland (EU); onward transfers "
+            "under Stripe's terms",
+            "Stripe Payments Europe, Limited, Ирландия (ЕС); дальнейшая передача "
+            "на условиях Stripe",
+            "Stripe Payments Europe, Limited, ირლანდია (ევროკავშირი); შემდგომი "
+            "გადაცემა Stripe-ის პირობებით",
         ),
         client_modules=modules("stripe"),
         transfer_mechanisms=[
@@ -136,9 +141,10 @@ PLATFORM_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "ჯავშნების დრო, მომხმარებლების სახელები და კომენტარები",
         ),
         location=texts(
-            "[Google Ireland, to be confirmed]",
-            "[Google Ireland, уточнить]",
-            "[Google Ireland, დასაზუსტებელია]",
+            "Google Ireland Limited (EU); onward transfers under Google's terms",
+            "Google Ireland Limited (ЕС); дальнейшая передача на условиях Google",
+            "Google Ireland Limited (ევროკავშირი); შემდგომი გადაცემა Google-ის "
+            "პირობებით",
         ),
         client_modules=modules("google"),
         transfer_mechanisms=[
@@ -179,29 +185,45 @@ PLATFORM_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
     SubprocessorEntry(
         key=key("object_storage"),
         name=texts(
-            "EU object storage ([provider to be named], S3-compatible)",
-            "Объектное хранилище в ЕС ([назвать поставщика], совместимое с S3)",
-            "ობიექტური საცავი ევროკავშირში ([მომწოდებელი დასასახელებელია], "
-            "S3-თან თავსებადი)",
+            "S3-compatible object storage (Cloudflare R2; a separate provider "
+            "for backups)",
+            "Объектное хранилище, совместимое с S3 (Cloudflare R2; для резервных "
+            "копий — отдельный поставщик)",
+            "S3-თან თავსებადი ობიექტური საცავი (Cloudflare R2; სარეზერვო "
+            "ასლებისთვის — ცალკე მომწოდებელი)",
         ),
         purpose=texts(
-            "Call recordings, each encrypted with a key of its business; "
-            "encrypted database backups (another provider)",
-            "Записи звонков, каждая зашифрована ключом своего бизнеса; "
-            "зашифрованные резервные копии базы данных (у другого поставщика)",
-            "ზარების ჩანაწერები, თითოეული დაშიფრულია თავისი ბიზნესის გასაღებით; "
-            "მონაცემთა ბაზის დაშიფრული სარეზერვო ასლები (სხვა მომწოდებელთან)",
+            "Call recordings, uploaded documents and data exports, each "
+            "encrypted with a key of its business; encrypted database backups "
+            "(another provider)",
+            "Записи звонков, загруженные документы и выгрузки данных, каждая "
+            "запись зашифрована ключом своего бизнеса; зашифрованные резервные "
+            "копии базы данных (у другого поставщика)",
+            "ზარების ჩანაწერები, ატვირთული დოკუმენტები და მონაცემთა ექსპორტები, "
+            "თითოეული დაშიფრულია თავისი ბიზნესის გასაღებით; მონაცემთა ბაზის "
+            "დაშიფრული სარეზერვო ასლები (სხვა მომწოდებელთან)",
         ),
         personal_data=texts(
-            "Call audio; in backups, all data of the service, encrypted",
-            "Аудио звонков; в резервных копиях — все данные сервиса в "
-            "зашифрованном виде",
-            "ზარების აუდიო; სარეზერვო ასლებში — სერვისის ყველა მონაცემი "
-            "დაშიფრული სახით",
+            "Call audio, documents and exports, encrypted; in backups, all data "
+            "of the service, encrypted",
+            "Аудио звонков, документы и выгрузки в зашифрованном виде; в "
+            "резервных копиях — все данные сервиса в зашифрованном виде",
+            "ზარების აუდიო, დოკუმენტები და ექსპორტები დაშიფრული სახით; "
+            "სარეზერვო ასლებში — სერვისის ყველა მონაცემი დაშიფრული სახით",
         ),
-        location=texts("EU", "ЕС", "ევროკავშირი"),
+        location=texts(
+            "EU jurisdiction where the provider offers it; otherwise under the "
+            "standard contractual clauses",
+            "Юрисдикция ЕС, где поставщик её предлагает; иначе на стандартных "
+            "договорных условиях",
+            "ევროკავშირის იურისდიქცია, სადაც მომწოდებელი მას გვთავაზობს; სხვა "
+            "შემთხვევაში სტანდარტული სახელშეკრულებო პირობებით",
+        ),
         client_modules=modules("object_storage"),
-        transfer_mechanisms=[TransferMechanism.EEA_PROCESSING],
+        transfer_mechanisms=[
+            TransferMechanism.EEA_PROCESSING,
+            TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES,
+        ],
         added_on=ORIGINAL_LIST_DATE,
     ),
 )

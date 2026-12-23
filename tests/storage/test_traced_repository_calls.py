@@ -82,8 +82,7 @@ def database_spans(exporter: InMemorySpanExporter) -> list[ReadableSpan]:
     return [
         span
         for span in exporter.get_finished_spans()
-        if span.attributes is not None
-        and span.attributes.get("db.system") == "postgresql"
+        if span.attributes.get("db.system") == "postgresql"
     ]
 
 

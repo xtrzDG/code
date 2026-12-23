@@ -39,6 +39,9 @@ from app.schemas.typings.conversations.constrained_integers import (
     ContactMessageLimit,
     InjectionFlagLimit,
 )
+from app.use_cases.conversations.hold_back_phone_handoff_use_case import (
+    HoldBackPhoneHandoffUseCase,
+)
 from app.use_cases.conversations.memory.recall_customer_memory_use_case import (
     RecallCustomerMemoryUseCase,
 )
@@ -198,6 +201,9 @@ def build_brain_orchestrators(
             wall_clock=wall_clock,
         ),
         run_assistant_tool=tools.run_tool,
+        hold_back_phone_handoff=HoldBackPhoneHandoffUseCase(
+            message_repo=repos.message_repo
+        ),
         record_voice_tool_call=RecordVoiceToolCallUseCase(
             message_repo=repos.message_repo,
             wall_clock=wall_clock,

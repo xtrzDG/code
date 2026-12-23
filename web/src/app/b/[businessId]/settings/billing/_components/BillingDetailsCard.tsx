@@ -202,6 +202,7 @@ function BillingDetailsForm({ stored, state }: { stored: BillingProfileView; sta
       <InlineError error={save.error} />
       <div className="flex justify-end">
         <Button
+          variant="secondary"
           type="submit"
           disabled={isSameBillingDetails(form, stored)}
           isLoading={save.isPending}

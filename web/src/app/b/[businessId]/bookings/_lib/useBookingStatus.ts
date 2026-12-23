@@ -12,6 +12,7 @@ import type { BookingPage, BookingStatus, BookingView } from "@/components/insig
 import { useToast, type ToastTitle } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 
+import { BOOKING_REFUSAL_MESSAGES } from "./bookingRefusals";
 import { UNDO_REFUSAL_MESSAGES } from "./bookingUndo";
 
 type BookingList = PagedData<BookingView, BookingPage>;
@@ -58,6 +59,7 @@ export function useBookingStatus(showDetails: (booking: BookingView) => void) {
       }),
     {
       errorMessages: { conflict: "bookings.errors.conflict" },
+      reasonMessages: BOOKING_REFUSAL_MESSAGES,
       optimistic: (booking, status) => {
         showDetails({ ...booking, status });
         return replaceInLists(business.id, { ...booking, status });

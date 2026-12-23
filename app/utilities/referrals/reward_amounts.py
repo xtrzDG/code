@@ -33,6 +33,11 @@ def month_of_service(
     """One month of the business's plan before tax, in the currency it pays."""
 
     if subscription is not None:
+        if subscription.custom_volume is not None:
+            return Money(
+                amount_minor=subscription.custom_volume.monthly_minor,
+                currency_code=subscription.currency_code,
+            )
         price: Money | None = plan_registry.find_local_monthly_price(
             subscription.plan_key, subscription.currency_code
         )

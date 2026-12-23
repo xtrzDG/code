@@ -2,7 +2,10 @@ from datetime import date
 
 from typed_time_provider import Microseconds, WallClock
 
-from app.contracts.calendar_sync import CalendarBusyTimesRepoContract
+from app.contracts.calendar_sync import (
+    BusyTimeSyncFacilitatorContract,
+    CalendarBusyTimesRepoContract,
+)
 from app.contracts.growth import GrowthBookingsFacilitatorContract
 from app.contracts.live_events import EventPublisherFacilitatorContract
 from app.contracts.localization_utilities import PhoneNumberParserContract
@@ -24,7 +27,6 @@ from app.contracts.repositories.knowledge_repositories import (
 )
 from app.contracts.transformer_contract import TransformerContract
 from app.contracts.use_case_contract import UseCaseContract
-from app.schemas.constants.bookings import BookingUnit
 from app.schemas.constants.live_events import LiveEventKind
 from app.schemas.constants.notifications import StaffBookingChange
 from app.schemas.domain.bookings import BookingDocument
@@ -43,11 +45,6 @@ from app.schemas.dto.operations.message_texts import (
     BookingMessageInput,
     BookingStaffNotificationInput,
 )
-from app.schemas.exceptions.application_errors import (
-    ConflictError,
-    NotFoundError,
-    ValidationFailedError,
-)
 from app.schemas.typings.bookings.constrained_integers import (
     BookingEndsAtUnixSeconds,
     BookingStartsAtUnixSeconds,
@@ -65,7 +62,6 @@ from app.use_cases.bookings.booking_requesters import (
 from app.use_cases.bookings.booking_results import confirmed_change
 from app.use_cases.bookings.booking_support import (
     SchedulingInputs,
-    find_resource,
     find_target_booking,
     load_scheduling_inputs,
     notify_staff_about_booking,
@@ -77,9 +73,16 @@ from app.use_cases.bookings.booking_versions import (
 )
 from app.use_cases.bookings.bookings_in_play import HeldPlaces, bookings_not_over_on
 from app.use_cases.bookings.freed_places import held_place_of, notice_if_freed
+from app.use_cases.bookings.fresh_busy_times import (
+    refresh_calendars,
+    with_current_busy_times,
+)
 from app.use_cases.bookings.moved_placements import dropped_place, place_moved_booking
-from app.use_cases.bookings.reschedule_candidates import booked_offer, reprice_stay
-from app.utilities.scheduling.availability import BLOCKING_BOOKING_STATUSES
+from app.use_cases.bookings.reschedule_candidates import (
+    booked_offer,
+    movable_resource,
+    reprice_stay,
+)
 from app.utilities.scheduling.booking_views import build_booking_view
 from app.utilities.scheduling.placement import Placement
 from app.utilities.scheduling.resource_selection import min_notice_seconds
@@ -108,7 +111,9 @@ class RescheduleBookingUseCase(
     cancellation policy. Places held for other waiting customers count as
     taken, and the place the booking leaves goes to the waitlist. Who asks
     decides the authority (`requester_of`, as for cancelling); a
-    customer cannot move a booking past the horizon (`booking_limits`).
+    customer cannot move a booking past the horizon (`booking_limits`), and
+    the business's linked calendars are read again for a customer first
+    unless read in the last minute (`fresh_busy_times`).
     """
 
     def __init__(
@@ -134,8 +139,10 @@ class RescheduleBookingUseCase(
         live_events: EventPublisherFacilitatorContract,
         growth: GrowthBookingsFacilitatorContract,
         busy_times_repo: CalendarBusyTimesRepoContract,
+        busy_time_sync: BusyTimeSyncFacilitatorContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._busy_time_sync: BusyTimeSyncFacilitatorContract = busy_time_sync
         self._growth: GrowthBookingsFacilitatorContract = growth
         self._busy_times_repo: CalendarBusyTimesRepoContract = busy_times_repo
         self._business_repo: BusinessRepoContract = business_repo
@@ -171,7 +178,6 @@ class RescheduleBookingUseCase(
             self._resource_repo,
             self._schedule_exception_repo,
             input_data.business_id,
-            self._busy_times_repo,
         )
         is_customer_request: bool = isinstance(requester, CustomerRequester)
         old_date: date | None = (
@@ -187,8 +193,10 @@ class RescheduleBookingUseCase(
         now_seconds: int = microseconds_to_seconds(int(now))
         if is_customer_request:
             refuse_beyond_horizon(new_date, inputs.zone, now_seconds)
+            refresh_calendars(inputs, self._busy_time_sync, None)
 
         with self._lock_registry.lock_for(input_data.business_id):
+            inputs = with_current_busy_times(inputs, self._busy_times_repo)
             booking: BookingDocument = find_target_booking(
                 self._booking_repo,
                 self._contact_repo,
@@ -205,22 +213,9 @@ class RescheduleBookingUseCase(
             refuse_moved_booking(
                 booking, inputs.zone, input_data.expected_date, input_data.expected_time
             )
-            if booking.status not in BLOCKING_BOOKING_STATUSES:
-                raise ConflictError(
-                    f"The booking is {booking.status} and can no longer be moved."
-                )
-
-            current: ResourceDocument | None = find_resource(
-                inputs.resources, booking.resource_id
+            current: ResourceDocument = movable_resource(
+                inputs.resources, booking, input_data.new_time
             )
-            if current is None:
-                raise NotFoundError(f"Resource {booking.resource_id} was not found.")
-
-            if current.booking_unit is BookingUnit.TIME_SLOT and (
-                input_data.new_time is None
-            ):
-                raise ValidationFailedError("A new time is required to move a booking.")
-
             before = held_place_of(booking)
             offer: KnowledgeItemDocument | None = booked_offer(booking, items)
             nights: int = stay_night_count(booking, inputs.zone)

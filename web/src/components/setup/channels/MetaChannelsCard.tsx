@@ -17,6 +17,7 @@ import { sectionQueries } from "@/api/sectionQueries";
 import { useMutation } from "@/api/useMutation";
 import { useQuery } from "@/api/useQuery";
 import { CHANNEL_NAMES } from "@/app/b/[businessId]/assistant/channels/_components/channelMeta";
+import { useWhatsAppTestFocus, WhatsAppTestMessage } from "@/app/b/[businessId]/assistant/channels/_components/WhatsAppTestMessage";
 import { ConnectChannelModal } from "@/app/b/[businessId]/assistant/channels/_components/ConnectChannelModal";
 import {
   channelPathName,
@@ -26,7 +27,7 @@ import {
   type ConnectableChannel,
 } from "@/app/b/[businessId]/assistant/channels/_lib/channels";
 import type { ConnectChannelBody } from "@/app/b/[businessId]/assistant/channels/_lib/connectForm";
-import { offersFacebook, type MetaChannel } from "@/app/b/[businessId]/assistant/channels/_lib/metaSignIn";
+import { offersFacebook, reopenForWhatsApp, type MetaChannel } from "@/app/b/[businessId]/assistant/channels/_lib/metaSignIn";
 import { useResumeFacebook } from "@/app/b/[businessId]/assistant/channels/_lib/useResumeFacebook";
 import { IconFacebook, IconWhatsApp } from "@/components/icons";
 import { Badge, Button } from "@/components/ui";
@@ -45,6 +46,7 @@ export function MetaChannelsCard({ businessId }: { businessId: string }) {
     api.GET("/v1/businesses/{business_id}/channels/meta/sign-in", { params: { path: { business_id: businessId } } }),
   );
   const offered = CHANNELS.filter((kind) => offersFacebook(options.data, kind));
+  const testFocus = useWhatsAppTestFocus();
   const [connecting, setConnecting] = useState<MetaChannel | null>(null);
   const [connectError, setConnectError] = useState<ApiError | null>(null);
   const resumable = (kind: MetaChannel) => (offered.includes(kind) ? kind : null);
@@ -100,9 +102,10 @@ export function MetaChannelsCard({ businessId }: { businessId: string }) {
             return (
               <li key={kind}>
                 {isChannelOn(findChannel(channels.data, kind)) ? (
-                  <Badge tone="success">{`${name}: ${t("metaConnect.tunnel.connected")}`}</Badge>
+                  <><Badge tone="success">{`${name}: ${t("metaConnect.tunnel.connected")}`}</Badge>
+                    {kind === "whatsapp" ? <WhatsAppTestMessage businessId={businessId} onShown={testFocus.onShown} /> : null}</>
                 ) : (
-                  <Button size="sm" variant="secondary" onClick={() => setConnecting(kind)}>
+                  <Button size="sm" variant="secondary" onClick={() => { if (!reopenForWhatsApp(kind)) setConnecting(kind); }}>
                     {t("metaConnect.tunnel.connect", { channel: name })}
                   </Button>
                 )}
@@ -120,6 +123,7 @@ export function MetaChannelsCard({ businessId }: { businessId: string }) {
         errorOverrides={CONNECT_ERRORS}
         onClose={() => setConnecting(null)}
         onSubmit={submitManual}
+        onWhatsAppConnected={testFocus.request}
       />
     </section>
   );

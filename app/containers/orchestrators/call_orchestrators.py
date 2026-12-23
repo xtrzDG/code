@@ -99,6 +99,9 @@ class CallOrchestratorsContainer(containers.DeclarativeContainer):
     )
 
     # --- The phone line's rented number (1213).
+    enable_phone_answering_orchestrator = use_case_orchestrator(
+        Factory(PhoneNumbers.enable_phone_answering, phone_numbers)
+    )
     get_phone_line_orchestrator = use_case_orchestrator(
         Factory(PhoneNumbers.get_phone_line, phone_numbers)
     )

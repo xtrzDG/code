@@ -15,6 +15,10 @@ from app.schemas.dto.platform_alerts import AlertObservation, PlatformAlertRule
 from app.schemas.dto.platform_health import ActivityWindow
 from app.schemas.typings.monitoring.constrained_integers import AlertFigure
 from app.schemas.typings.monitoring.strings import AlertDetailText
+from app.use_cases.admin.alerts.ai_account_checks import (
+    VOICE_ACCOUNT,
+    include_account_blocks,
+)
 
 MICROSECONDS_PER_MINUTE: int = 60 * 1_000_000
 DAY_MINUTES: int = 24 * 60
@@ -62,7 +66,7 @@ class VoiceHealthAlertCheck:
         is_silent: bool = received == 0 and fewest_before >= max(
             1, int(rule.volume_floor)
         )
-        return AlertObservation(
+        observation = AlertObservation(
             code=rule.code,
             figure=AlertFigure(failed),
             threshold=rule.threshold,
@@ -77,6 +81,8 @@ class VoiceHealthAlertCheck:
             ),
             is_firing=failed > int(rule.threshold) or is_silent,
         )
+
+        return include_account_blocks(observation, self._signals, now, VOICE_ACCOUNT)
 
     def _reports(self, now: Microseconds, days_ago: int) -> int:
         until: int = int(now) + 1 - days_ago * DAY_MINUTES * MICROSECONDS_PER_MINUTE

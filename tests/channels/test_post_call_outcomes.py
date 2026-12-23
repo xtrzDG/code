@@ -191,6 +191,15 @@ class TestPostCallWebhook:
             == "unanswered_question"
         )
 
+    def test_a_held_back_handoff_is_no_handoff(self) -> None:
+        # The agent called handoff_to_human, the platform held it back and
+        # no handoff was stored: the call is not counted as one.
+        setup = build_voice_setup()
+
+        body = process_call(setup, post_call_payload(tool_names=("handoff_to_human",)))
+
+        assert body["outcome"] == "information"
+
     def test_information_and_abandoned_calls(self) -> None:
         setup = build_voice_setup()
 

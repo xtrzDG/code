@@ -67,7 +67,8 @@ class AddIcalImportUseCase(UseCaseContract[AddIcalImportCommand, ResourceCalenda
             due_now(link, now)
             return link
 
-        self._changes.change(resource, add_feed, now)
+        with self._changes.lock_registry.lock_for(resource.business_id):
+            self._changes.change(resource, add_feed, now)
         self._changes.audit(resource, input_data.actor_id, AuditAction.CREATE, now)
         return self._changes.synced_view(resource)
 

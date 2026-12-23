@@ -32,18 +32,32 @@ export interface OfferRow {
   body: string;
   price: string;
   duration: string;
+  /** Prices acknowledged by the server, in the item's stored currency. */
+  sourcePrice?: Pick<KnowledgeItemDetails, "price_minor" | "currency_code" | "seasonal_rates">;
+  /** Explicitly re-entered seasonal prices when replacing a legacy currency. */
+  replacementRates?: NonNullable<KnowledgeItemDetails["seasonal_rates"]>;
   /** Fields of the item the API does not show in this step, kept on save. */
   kept: Pick<KnowledgeItemDetails, "tags" | "attributes" | "languages" | "is_active">;
   /** Snapshot of the last saved values; a row differs from it when edited. */
   baseline: string | null;
 }
 
-function offerSnapshot(row: Pick<OfferRow, "kind" | "title" | "body" | "price" | "duration">): string {
+export function offerSnapshot(row: Pick<OfferRow, "kind" | "title" | "body" | "price" | "duration">): string {
   return JSON.stringify([row.kind, row.title.trim(), row.body.trim(), row.price.trim(), row.duration.trim()]);
 }
 
+export function offerCurrency(row: OfferRow, businessCurrency: string): string {
+  return row.replacementRates ? businessCurrency : row.sourcePrice?.currency_code ?? businessCurrency;
+}
+
+function sourcePriceOf(item: KnowledgeItemDetails): NonNullable<OfferRow["sourcePrice"]> {
+  return { price_minor: item.price_minor ?? null, currency_code: item.currency_code ?? null, seasonal_rates: item.seasonal_rates ?? [] };
+}
+
 export function offerRowFromItem(item: KnowledgeItemDetails, currency: string): OfferRow {
+  const itemCurrency = item.currency_code ?? currency;
   const row: OfferRow = {
+    sourcePrice: sourcePriceOf(item),
     key: item.id,
     id: item.id,
     kind: item.kind,
@@ -52,7 +66,7 @@ export function offerRowFromItem(item: KnowledgeItemDetails, currency: string): 
     price:
       item.price_minor === null || item.price_minor === undefined
         ? ""
-        : decimalInputValue(minorToMajor(item.price_minor, currency), currencyFractionDigits(currency)),
+        : decimalInputValue(minorToMajor(item.price_minor, itemCurrency), currencyFractionDigits(itemCurrency)),
     duration: item.duration_minutes ? String(item.duration_minutes) : "",
     kept: {
       tags: item.tags ?? [],
@@ -99,7 +113,7 @@ export function validateOfferRow(row: OfferRow, currency: string): OfferRowError
   if (row.title.trim() === "") {
     errors.title = "validation.required";
   }
-  const priceProblem = row.price.trim() === "" ? null : moneyInputProblem(row.price, currency);
+  const priceProblem = row.price.trim() === "" ? null : moneyInputProblem(row.price, offerCurrency(row, currency));
   if (priceProblem) {
     errors.price = MONEY_INPUT_MESSAGES[priceProblem];
   }
@@ -122,6 +136,7 @@ export interface KnowledgeItemUpsert {
   title: string;
   body?: string | null;
   price_minor?: number | null;
+  currency_code?: string;
   duration_minutes?: number | null;
   tags?: string[];
   attributes?: { key: string; value: string }[];
@@ -134,13 +149,15 @@ export function offerItemsPayload(rows: readonly OfferRow[], currency: string): 
   return rows
     .filter((row) => row.title.trim() !== "" && isOfferRowChanged(row))
     .map((row) => {
-      const price = parseDecimalInput(row.price, currency);
+      const itemCurrency = offerCurrency(row, currency);
+      const price = parseDecimalInput(row.price, itemCurrency);
       return {
         ...(row.id ? { id: row.id } : {}),
         kind: row.kind,
         title: row.title.trim(),
         body: row.body.trim() || null,
-        price_minor: price === null ? null : majorToMinor(price, currency),
+        price_minor: price === null ? null : majorToMinor(price, itemCurrency),
+        ...(row.sourcePrice?.currency_code && itemCurrency !== currency ? { currency_code: itemCurrency } : {}),
         duration_minutes: row.duration.trim() ? Number(row.duration.trim()) : null,
         tags: row.kept.tags,
         attributes: row.kept.attributes,
@@ -164,6 +181,6 @@ export function markOfferRowsSaved(rows: readonly OfferRow[], saved: readonly Kn
         (row.id !== null && item.id === row.id) ||
         (item.kind === row.kind && item.title.trim().toLocaleLowerCase() === row.title.trim().toLocaleLowerCase()),
     );
-    return match ? { ...row, id: match.id, baseline: offerSnapshot(row) } : row;
+    return match ? { ...row, id: match.id, sourcePrice: sourcePriceOf(match), baseline: offerSnapshot(row) } : row;
   });
 }

@@ -21,6 +21,21 @@ import { tunnelBusinessIt } from "./setup/tunnelBusiness.it";
 import { tunnelLaunchIt } from "./setup/tunnelLaunch.it";
 import { tunnelOfferIt } from "./setup/tunnelOffer.it";
 import { tunnelTeamIt } from "./setup/tunnelTeam.it";
+import { tunnelEs } from "./setup/tunnel.es";
+import { tunnelBusinessEs } from "./setup/tunnelBusiness.es";
+import { tunnelLaunchEs } from "./setup/tunnelLaunch.es";
+import { tunnelOfferEs } from "./setup/tunnelOffer.es";
+import { tunnelTeamEs } from "./setup/tunnelTeam.es";
+import { tunnelRu } from "./setup/tunnel.ru";
+import { tunnelBusinessRu } from "./setup/tunnelBusiness.ru";
+import { tunnelLaunchRu } from "./setup/tunnelLaunch.ru";
+import { tunnelOfferRu } from "./setup/tunnelOffer.ru";
+import { tunnelTeamRu } from "./setup/tunnelTeam.ru";
+import { tunnelFr } from "./setup/tunnel.fr";
+import { tunnelBusinessFr } from "./setup/tunnelBusiness.fr";
+import { tunnelLaunchFr } from "./setup/tunnelLaunch.fr";
+import { tunnelOfferFr } from "./setup/tunnelOffer.fr";
+import { tunnelTeamFr } from "./setup/tunnelTeam.fr";
 
 export const setupFlowEn = {
   tunnel: tunnelEn,
@@ -36,4 +51,28 @@ export const setupFlowIt: Translation<typeof setupFlowEn> = {
   tunnelOffer: tunnelOfferIt,
   tunnelTeam: tunnelTeamIt,
   tunnelLaunch: tunnelLaunchIt,
+};
+
+export const setupFlowEs: Translation<typeof setupFlowEn> = {
+  tunnel: tunnelEs,
+  tunnelBusiness: tunnelBusinessEs,
+  tunnelOffer: tunnelOfferEs,
+  tunnelTeam: tunnelTeamEs,
+  tunnelLaunch: tunnelLaunchEs,
+};
+
+export const setupFlowRu: Translation<typeof setupFlowEn> = {
+  tunnel: tunnelRu,
+  tunnelBusiness: tunnelBusinessRu,
+  tunnelOffer: tunnelOfferRu,
+  tunnelTeam: tunnelTeamRu,
+  tunnelLaunch: tunnelLaunchRu,
+};
+
+export const setupFlowFr: Translation<typeof setupFlowEn> = {
+  tunnel: tunnelFr,
+  tunnelBusiness: tunnelBusinessFr,
+  tunnelOffer: tunnelOfferFr,
+  tunnelTeam: tunnelTeamFr,
+  tunnelLaunch: tunnelLaunchFr,
 };

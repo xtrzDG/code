@@ -17,11 +17,7 @@ export const quickRepliesIt: Translation<typeof quickRepliesEn> = {
   editLabel: "Modifica la risposta rapida “{title}”",
   delete: "Elimina",
   deleteLabel: "Elimina la risposta rapida “{title}”",
-  confirmDelete: {
-    title: "Eliminare questa risposta rapida?",
-    description: "“{title}” scompare dalla selezione per tutto il team.",
-    confirm: "Elimina",
-  },
+  restoreFailed: "Impossibile ripristinare la risposta. Controlla se la scorciatoia è già in uso.",
   deleted: "Risposta rapida eliminata",
   saved: "Risposta rapida salvata",
   editor: {

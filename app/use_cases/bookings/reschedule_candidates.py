@@ -12,15 +12,53 @@ from app.schemas.domain.bookings import BookingDocument
 from app.schemas.domain.knowledge import KnowledgeItemDocument
 from app.schemas.domain.resources import ResourceDocument
 from app.schemas.dto.bookable_offers import BookingPrice
+from app.schemas.exceptions.application_errors import (
+    ConflictError,
+    NotFoundError,
+    ValidationFailedError,
+)
 from app.schemas.typings.bookings.constrained_integers import (
     BookingDurationMinutes,
     NightCount,
 )
+from app.schemas.typings.bookings.constrained_strings import LocalTimeOfDay
 from app.schemas.typings.localization.constrained_strings import CurrencyCode
+from app.use_cases.bookings.booking_support import find_resource
 from app.utilities.bookings.bookable_offers import is_bookable_item, performers_of
 from app.utilities.bookings.booking_values import price_booking
+from app.utilities.scheduling.availability import BLOCKING_BOOKING_STATUSES
 from app.utilities.scheduling.resource_selection import seating_resources
 from app.utilities.scheduling.zoned_time import SECONDS_PER_MINUTE
+
+
+def movable_resource(
+    resources: list[ResourceDocument],
+    booking: BookingDocument,
+    new_time: LocalTimeOfDay | None,
+) -> ResourceDocument:
+    """
+    The resource of a booking that may move: one still holding its place,
+    whose resource still exists; a time slot moves only to a new time.
+
+    Raises:
+        ConflictError: the booking no longer holds its place.
+        NotFoundError: the resource is gone.
+        ValidationFailedError: a time slot without a new time.
+    """
+
+    if booking.status not in BLOCKING_BOOKING_STATUSES:
+        raise ConflictError(
+            f"The booking is {booking.status} and can no longer be moved."
+        )
+
+    current: ResourceDocument | None = find_resource(resources, booking.resource_id)
+    if current is None:
+        raise NotFoundError(f"Resource {booking.resource_id} was not found.")
+
+    if current.booking_unit is BookingUnit.TIME_SLOT and new_time is None:
+        raise ValidationFailedError("A new time is required to move a booking.")
+
+    return current
 
 
 def booked_offer(

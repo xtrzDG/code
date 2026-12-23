@@ -12,27 +12,6 @@ import { REGION_NAMES } from "./displayNames.generated";
 
 export { countryFlag, isCountryAvailable } from "./countryBasics";
 
-/** The first market: the default when nothing hints at the user's country. */
-const FALLBACK_COUNTRY_CODE = "IT";
-
-/** Countries whose people usually set a region-less browser language. */
-const COUNTRY_OF_LANGUAGE: Record<string, string> = {
-  ka: "GE",
-  hy: "AM",
-  az: "AZ",
-  tr: "TR",
-  he: "IL",
-  uk: "UA",
-  kk: "KZ",
-  ro: "RO",
-  pl: "PL",
-  de: "DE",
-  fr: "FR",
-  it: "IT",
-  es: "ES",
-  ja: "JP",
-};
-
 /**
  * A country's name in the interface language: countryName("GE", "ka") ->
  * "საქართველო". The interface languages read the backend's CLDR table, so
@@ -84,38 +63,18 @@ export function filterCountries(countries: readonly CountryListItem[], query: st
   );
 }
 
-/**
- * The user's likely country from the browser languages ("ka-GE", "en-US",
- * "ka"), limited to `available` codes; else `fallback` when available, else
- * the first available code.
- */
-export function guessCountryCode(
-  languages: readonly string[],
-  available: readonly string[],
-  fallback: string = FALLBACK_COUNTRY_CODE,
-): string | null {
+/** A supported, explicit region in a browser language tag. Language alone is ambiguous. */
+export function guessCountryCode(languages: readonly string[], available: readonly string[]): string | null {
   const allowed = new Set(available.map((code) => code.toUpperCase()));
   for (const tag of languages) {
-    const region = tag
-      .split(/[-_]/)
-      .slice(1)
-      .find((part) => /^[A-Za-z]{2}$/.test(part))
-      ?.toUpperCase();
-    if (region && allowed.has(region)) {
-      return region;
+    try {
+      const region = new Intl.Locale(tag.replaceAll("_", "-")).region;
+      if (region && allowed.has(region)) return region;
+    } catch {
+      // Skip malformed browser or request-header tags and check the next preference.
     }
   }
-  for (const tag of languages) {
-    const language = tag.split(/[-_]/)[0]?.toLowerCase() ?? "";
-    const country = COUNTRY_OF_LANGUAGE[language];
-    if (country && allowed.has(country)) {
-      return country;
-    }
-  }
-  if (allowed.has(fallback.toUpperCase())) {
-    return fallback.toUpperCase();
-  }
-  return available[0]?.toUpperCase() ?? null;
+  return null;
 }
 
 /**
@@ -133,7 +92,7 @@ export function pickInitialTimezone(
 
 /** "+995 …" or "00995 …": the number carries its country code. */
 export function hasInternationalPrefix(rawPhoneNumber: string): boolean {
-  const trimmed = rawPhoneNumber.trim();
+  const trimmed = toAsciiDigits(rawPhoneNumber).trim();
   return trimmed.startsWith("+") || trimmed.startsWith("00");
 }
 

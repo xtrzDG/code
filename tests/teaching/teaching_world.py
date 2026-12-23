@@ -57,6 +57,7 @@ from app.utilities.conversations.language_detector import LanguageDetector
 from app.utilities.localization.localized_text_resolver import LocalizedTextResolver
 from tests.brain.brain_world import BrainWorld, build_world
 from tests.brain.scripted_turns import scripted
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 
 
 @dataclass
@@ -149,6 +150,8 @@ def build_teaching_world(*turns: ScriptedLlmTurn) -> TeachingWorld:
             wall_clock=wall_clock,
         ),
         correct=CorrectAnswerUseCase(
+            business_repo=brain.business_repo,
+            offer_price_locks=in_memory_offer_price_locks(),
             authorize_business_access=brain.authorize,
             conversation_repo=brain.conversation_repo,
             conversation_review_repo=brain.conversation_repo,

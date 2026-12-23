@@ -259,3 +259,22 @@ def sum_invoice_amounts(invoices: list[InvoiceDocument]) -> Money:
         ),
         currency_code=invoices[0].currency_code,
     )
+
+
+def void_superseded_invoices(
+    invoice_repo: InvoiceRepoContract,
+    subscription: SubscriptionDocument,
+    now: Microseconds,
+    *,
+    price_changed: bool,
+) -> None:
+    """Void only replaced service periods.
+    Metered usage remains payable regardless of the new subscription price.
+    """
+    for invoice in list_open_invoices(
+        list_subscription_invoices(invoice_repo, subscription)
+    ):
+        if price_changed and invoice.kind is InvoiceKind.SERVICE_PERIOD:
+            invoice.status = InvoiceStatus.VOID
+            invoice.updated_at = now
+            invoice_repo.save(invoice)

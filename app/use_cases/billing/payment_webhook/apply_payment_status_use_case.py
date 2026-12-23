@@ -17,20 +17,18 @@ from app.contracts.repositories.user_repositories import UserRepoContract
 from app.contracts.transformer_contract import TransformerContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.constants.billing import InvoiceStatus, SubscriptionStatus
-from app.schemas.constants.payments import (
-    PaymentRetryOutcome,
-    PaymentStatus,
-    PaymentWebhookOutcome,
-)
+from app.schemas.constants.payments import PaymentStatus, PaymentWebhookOutcome
 from app.schemas.domain.billing import InvoiceDocument
 from app.schemas.dto.billing import Money
 from app.schemas.dto.billing_ledger import BillingNotice, DueInvoicesRequest
-from app.schemas.dto.payment_webhooks import PaymentStatusChange
+from app.schemas.dto.payment_webhooks import CheckoutScheduleQuery, PaymentStatusChange
+from app.schemas.typings.billing.booleans import IsCheckoutScheduleCurrent
 from app.schemas.typings.conversations.strings import MessageText
 from app.use_cases.billing.grace_periods import start_grace_period
 from app.use_cases.billing.owner_notifications import notify_business_owners
 from app.use_cases.billing.payment_webhook.card_on_file_recording import (
     is_card_setup_verification,
+    record_verification_status,
 )
 from app.use_cases.billing.payment_webhook.checkout_payment_settlement import (
     decline_checkout_payment,
@@ -52,7 +50,7 @@ from app.use_cases.billing.payment_webhook.payment_order_rules import (
 )
 from app.use_cases.billing.payment_webhook.payment_retry_settlement import (
     find_retried_invoice,
-    record_retry_outcome,
+    record_declined_retry,
     settle_retry_approval,
 )
 from app.use_cases.shared.service_mode_restoration import restore_full_service
@@ -69,17 +67,18 @@ class ApplyPaymentStatusUseCase(
 
     - approved, first payment of a checkout: its invoices become PAID and
       the card's automatic charges replace those of an earlier checkout (one
-      schedule ever runs). The subscription becomes ACTIVE for the paid
-      period that has started (a trial paid ahead stays in trial until it
-      ends; a cancelled one is resumed), grace ends and the assistant
-      serves in full. Money that settles no bill is marked for refund.
+      schedule ever runs), or stop at once when its page no longer fits
+      (`is_checkout_schedule_current`). The subscription becomes ACTIVE for
+      the paid period that has started (a trial paid ahead stays in trial
+      until it ends; a cancelled one is resumed), grace ends and the
+      assistant serves in full. Money that settles no bill is marked for
+      refund.
     - approved, later automatic charge of the current schedule: the next
       period is invoiced as PAID (for what was charged); a retry of a
       declined charge pays the invoice it retried (and records the
       retry's answer); a retry whose invoice is already paid is marked
-      for refund (REFUND_DUE). Either way the paid
-      period becomes current once it starts and what the paid invoices
-      earn a referral is recorded.
+      for refund (REFUND_DUE). Either way the paid period becomes current
+      once it starts and what the paid invoices earn a referral is recorded.
     - an automatic charge of any other schedule (replaced, stopped, or of a
       cancelled subscription) is never booked as service: its schedule is
       stopped and an approved charge is marked for refund (REFUND_DUE).
@@ -89,8 +88,8 @@ class ApplyPaymentStatusUseCase(
       until now + the plan's grace days. Owners are told either way. A
       declined retry changes no bill (its row records the decline): the
       dunning job tells the owners.
-    - a card setup's own verification only records its status: the card it
-      saved settled the setup already.
+    - a card setup's own verification only records its status until the
+      card it saved settles the setup (a refused setup stays EXPIRED).
     - expired, created, processing, reversed: recorded on the payment order
       only (a reversal is handled by the platform admin).
     """
@@ -110,6 +109,9 @@ class ApplyPaymentStatusUseCase(
         referral_earnings: ReferralEarningsFacilitatorContract,
         payment_retry_repo: PaymentRetryRepoContract,
         payment_order_repo: PaymentOrderRepoContract,
+        check_checkout_schedule: UseCaseContract[
+            CheckoutScheduleQuery, IsCheckoutScheduleCurrent
+        ],
     ) -> None:
         self._payment_gateway: PaymentGatewayAdapterContract = payment_gateway
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
@@ -130,14 +132,15 @@ class ApplyPaymentStatusUseCase(
         self._referral_earnings: ReferralEarningsFacilitatorContract = referral_earnings
         self._payment_retry_repo: PaymentRetryRepoContract = payment_retry_repo
         self._payment_order_repo: PaymentOrderRepoContract = payment_order_repo
+        self._check_checkout_schedule: UseCaseContract[
+            CheckoutScheduleQuery, IsCheckoutScheduleCurrent
+        ] = check_checkout_schedule
 
     def run(self, input_data: PaymentStatusChange) -> PaymentWebhookOutcome:
         notification = input_data.notification
         payment_order = input_data.payment_order
         if is_card_setup_verification(notification, payment_order):
-            if payment_order.status not in FINAL_ORDER_STATUSES:
-                payment_order.status = notification.status
-
+            record_verification_status(notification, payment_order)
             return PaymentWebhookOutcome.IGNORED
 
         match notification.status:
@@ -155,7 +158,14 @@ class ApplyPaymentStatusUseCase(
                     return PaymentWebhookOutcome.IGNORED
 
                 if notification.is_retry and payment_order.is_initial_payment_settled:
-                    self._record_declined_retry(input_data)
+                    record_declined_retry(
+                        self._payment_retry_repo,
+                        self._invoice_repo,
+                        payment_order,
+                        input_data.subscription,
+                        notification,
+                        self._wall_clock.now_unix(),
+                    )
                     return PaymentWebhookOutcome.IGNORED
 
                 self._apply_decline(input_data)
@@ -216,6 +226,13 @@ class ApplyPaymentStatusUseCase(
                 subscription,
                 notification.payment_reference,
                 now,
+                is_schedule_current=self._check_checkout_schedule.run(
+                    CheckoutScheduleQuery(
+                        payment_order=payment_order,
+                        subscription=subscription,
+                        business=business,
+                    )
+                ),
                 card=notification.card,
             )
             paid = paid_order_invoices(self._invoice_repo, payment_order)
@@ -232,24 +249,6 @@ class ApplyPaymentStatusUseCase(
             restore_full_service(self._business_repo, business, now)
 
         return outcome
-
-    def _record_declined_retry(self, change: PaymentStatusChange) -> None:
-        """A declined retry changes no bill; its row says it was declined."""
-
-        record_retry_outcome(
-            self._payment_retry_repo,
-            change.payment_order,
-            find_retried_invoice(
-                self._payment_retry_repo,
-                self._invoice_repo,
-                change.payment_order,
-                change.subscription,
-                change.notification,
-            ),
-            change.notification,
-            PaymentRetryOutcome.DECLINED,
-            self._wall_clock.now_unix(),
-        )
 
     def _apply_decline(self, change: PaymentStatusChange) -> None:
         notification, payment_order = change.notification, change.payment_order

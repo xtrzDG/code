@@ -37,6 +37,7 @@ export const PUBLIC_CLIENT_TEXTS: readonly string[] = [
   "passkeys.signIn.waiting",
   "passkeys.stepUp",
   "publicDemo",
+  "publicPricing.volume",
   "roi",
   "shell",
   "theme",

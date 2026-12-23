@@ -1,8 +1,9 @@
 """
 The breach notice an owner gets (DPA section 12.1), in the owner's cabinet
-language (Italian or English; others read English). The frame is
-the platform's; the five texts are what the team wrote for the incident in
-that language, else in English. Times are in the business's time zone.
+language (English, Spanish, Russian, French or Italian; others read
+English). The frame is the platform's; the five texts are what the team
+wrote for the incident in that language, else in English. Times are in
+the business's time zone.
 """
 
 from dataclasses import dataclass
@@ -36,24 +37,88 @@ class NoticeFrame:
     closing: str
 
 
+ENGLISH_FRAME: NoticeFrame = NoticeFrame(
+    subject="Personal data breach notice: {business}",
+    intro=(
+        "Under section 12.1 of the data processing agreement we inform you "
+        "of a personal data breach affecting your business's data in "
+        "Assistant Workshop."
+    ),
+    incident="Incident: {title} (reference {reference})",
+    timeline="It began {started}; we became aware of it {detected}.",
+    nature="What happened: {text}",
+    subjects="People concerned: {text}, about {count}",
+    records="Records concerned: {text}, about {count}",
+    consequences="Likely consequences: {text}",
+    measures="Measures taken or proposed: {text}",
+    closing=(
+        "We will keep you informed and, where required, help you notify "
+        "the supervisory authority and the people concerned (section 12.2)."
+    ),
+)
+
 NOTICE_FRAMES: dict[str, NoticeFrame] = {
-    "en": NoticeFrame(
-        subject="Personal data breach notice: {business}",
+    "en": ENGLISH_FRAME,
+    "es": NoticeFrame(
+        subject="Aviso de violación de datos personales: {business}",
         intro=(
-            "Under section 12.1 of the data processing agreement we inform you "
-            "of a personal data breach affecting your business's data in "
-            "Assistant Workshop."
+            "Conforme a la sección 12.1 del acuerdo de tratamiento de datos (DPA) "
+            "te informamos de una violación de datos personales que afecta a los "
+            "datos de tu negocio en Assistant Workshop."
         ),
-        incident="Incident: {title} (reference {reference})",
-        timeline="It began {started}; we became aware of it {detected}.",
-        nature="What happened: {text}",
-        subjects="People concerned: {text}, about {count}",
-        records="Records concerned: {text}, about {count}",
-        consequences="Likely consequences: {text}",
-        measures="Measures taken or proposed: {text}",
+        incident="Incidente: {title} (referencia {reference})",
+        timeline="Comenzó el {started}; tuvimos conocimiento de él el {detected}.",
+        nature="Qué ocurrió: {text}",
+        subjects="Personas afectadas: {text}, aproximadamente {count}",
+        records="Registros afectados: {text}, aproximadamente {count}",
+        consequences="Consecuencias probables: {text}",
+        measures="Medidas adoptadas o propuestas: {text}",
         closing=(
-            "We will keep you informed and, where required, help you notify "
-            "the supervisory authority and the people concerned (section 12.2)."
+            "Te mantendremos informado y, cuando sea necesario, te ayudaremos a "
+            "notificar a la autoridad de control y a las personas afectadas "
+            "(sección 12.2)."
+        ),
+    ),
+    "ru": NoticeFrame(
+        subject="Уведомление об утечке персональных данных: {business}",
+        intro=(
+            "В соответствии с пунктом 12.1 соглашения об обработке данных (DPA) "
+            "сообщаем вам об утечке персональных данных, затронувшей данные "
+            "вашего заведения в Assistant Workshop."
+        ),
+        incident="Инцидент: {title} (номер {reference})",
+        timeline="Инцидент начался {started}; нам стало о нём известно {detected}.",
+        nature="Что произошло: {text}",
+        subjects="Затронутые лица: {text}, около {count}",
+        records="Затронутые записи: {text}, около {count}",
+        consequences="Вероятные последствия: {text}",
+        measures="Принятые или предлагаемые меры: {text}",
+        closing=(
+            "Мы будем держать вас в курсе и при необходимости поможем уведомить "
+            "надзорный орган и затронутых лиц (пункт 12.2)."
+        ),
+    ),
+    "fr": NoticeFrame(
+        subject="Notification de violation de données personnelles\u00a0: {business}",
+        intro=(
+            "Conformément à la section 12.1 de l'accord de traitement des données "
+            "(DPA), nous vous informons d'une violation de données personnelles "
+            "concernant les données de votre établissement dans Assistant Workshop."
+        ),
+        incident="Incident\u00a0: {title} (référence {reference})",
+        timeline=(
+            "L'incident a commencé le {started}\u00a0; nous en avons eu "
+            "connaissance le {detected}."
+        ),
+        nature="Ce qui s'est passé\u00a0: {text}",
+        subjects="Personnes concernées\u00a0: {text}, environ {count}",
+        records="Enregistrements concernés\u00a0: {text}, environ {count}",
+        consequences="Conséquences probables\u00a0: {text}",
+        measures="Mesures prises ou envisagées\u00a0: {text}",
+        closing=(
+            "Nous vous tiendrons informé et, si nécessaire, nous vous aiderons à "
+            "notifier l'autorité de contrôle et les personnes concernées "
+            "(section 12.2)."
         ),
     ),
     "it": NoticeFrame(

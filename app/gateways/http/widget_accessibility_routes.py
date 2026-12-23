@@ -17,7 +17,7 @@ from app.schemas.typings.platform.constrained_strings import CabinetBaseUrl
 WIDGET_ACCESSIBILITY_PATH: str = "/widget/accessibility"
 # The public site's locales (web/src/i18n/config.ts LOCALES); the first is
 # its fallback.
-PUBLIC_SITE_LOCALES: tuple[str, ...] = ("en", "it")
+PUBLIC_SITE_LOCALES: tuple[str, ...] = ("en", "es", "ru", "fr", "it")
 # The statement's path in each locale: the redirect only ever takes one of
 # these constants, never text from the request.
 STATEMENT_PATHS: dict[str, str] = {
@@ -29,7 +29,7 @@ MAX_LANGUAGE_LENGTH: int = 35
 
 
 def public_site_locale(language: str | None) -> str:
-    """The site's locale of a language tag ("it-IT" -> "it", "fr" -> "en")."""
+    """The site's locale of a language tag ("it-IT" -> "it", "de" -> "en")."""
 
     if language is None or len(language) > MAX_LANGUAGE_LENGTH:
         return PUBLIC_SITE_LOCALES[0]

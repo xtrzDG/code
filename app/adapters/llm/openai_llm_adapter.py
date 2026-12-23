@@ -1,4 +1,5 @@
 import json
+import re
 from collections.abc import Sequence
 
 from openai.types.responses import (
@@ -51,6 +52,11 @@ REASONING_EFFORTS: dict[LlmEffort, str] = {
     LlmEffort.MEDIUM: "medium",
     LlmEffort.HIGH: "high",
 }
+# GPT-5.1 and later (GPT-5.4 mini and nano among them) have no "minimal"
+# effort and answer it with HTTP 400; their lowest is "none". The first
+# GPT-5 models (gpt-5, gpt-5-mini, gpt-5-nano) take "minimal".
+LATER_GPT_5_MODEL: re.Pattern[str] = re.compile(r"^gpt-5\.\d")
+LOWEST_LATER_GPT_5_EFFORT: str = "none"
 MAX_OUTPUT_TOKENS_REASON: str = "max_output_tokens"
 CONTENT_FILTER_REASON: str = "content_filter"
 MESSAGE_SEPARATOR: str = "\n\n"
@@ -93,7 +99,9 @@ class OpenAiLlmAdapter(LlmAdapterContract):
             instructions=str(request.system_prompt),
             input_items=build_openai_input_items(request.transcript),
             tools=[build_openai_function_tool(tool) for tool in request.tools],
-            reasoning_effort=REASONING_EFFORTS[request.effort],
+            reasoning_effort=openai_reasoning_effort(
+                str(request.model_id), request.effort
+            ),
             max_output_tokens=int(request.max_output_tokens),
             timeout_seconds=call_timeout_seconds(request),
             max_retries=call_max_retries(request),
@@ -186,3 +194,11 @@ def parse_openai_response(response: Response) -> LlmResponse:
             0 if response.usage is None else response.usage.output_tokens
         ),
     )
+
+
+def openai_reasoning_effort(model_id: str, effort: LlmEffort) -> str:
+    """The `reasoning.effort` an OpenAI model accepts for `effort`."""
+
+    if effort is LlmEffort.MINIMAL and LATER_GPT_5_MODEL.match(model_id) is not None:
+        return LOWEST_LATER_GPT_5_EFFORT
+    return REASONING_EFFORTS[effort]

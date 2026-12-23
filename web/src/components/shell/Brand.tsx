@@ -23,7 +23,7 @@ export function Brand({
 }) {
   const { t } = useI18n();
   return (
-    <Link href={href} className={cn("flex min-w-0 items-center gap-2.5 rounded-md", className)} title={hideName ? t("common.appName") : undefined}>
+    <Link href={href} className={cn("flex min-h-11 min-w-11 items-center gap-2.5 rounded-md", className)} title={hideName ? t("common.appName") : undefined}>
       <span
         className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent-solid text-on-accent shadow-[0_6px_18px_-6px_var(--accent-solid)]"
         aria-hidden

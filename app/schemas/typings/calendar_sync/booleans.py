@@ -4,6 +4,7 @@ Example:
     is_exported: IsIcalExportOn = True
 """
 
+AreBusyTimesReadAgain = bool
 HasLinkedCalendars = bool
 IsGoogleCalendarListReadable = bool
 IsIcalExportOn = bool
