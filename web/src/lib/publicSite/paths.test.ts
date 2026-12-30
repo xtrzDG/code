@@ -29,8 +29,14 @@ describe("public site paths", () => {
     expect(pathLocale("/en")).toBe("en");
     expect(pathLocale("/login")).toBeNull();
     expect(pathLocale("/")).toBeNull();
-    // A language the site no longer has is not a public path.
-    expect(pathLocale("/ru/for/hotel")).toBeNull();
+    expect(pathLocale("/es/for/hotel")).toBe("es");
+    expect(pathLocale("/ru/privacy")).toBe("ru");
+    expect(pathLocale("/fr")).toBe("fr");
+    // A language the site does not have is not a public path.
+    expect(pathLocale("/de/for/hotel")).toBeNull();
+    expect(pathLocale("/ka")).toBeNull();
+    expect(switchPathLocale("/ru/for/hotel", "fr")).toBe("/fr/for/hotel");
+    expect(switchPathLocale("/es/privacy", "ru")).toBe("/ru/privacy");
     expect(switchPathLocale("/it/for/hotel", "en")).toBe("/en/for/hotel");
     expect(switchPathLocale("/en", "it")).toBe("/it");
     expect(switchPathLocale("/businesses", "it")).toBe("/businesses");
@@ -42,16 +48,23 @@ describe("public site paths", () => {
     expect(localizedRedirectPath("/cookies", "it")).toBe("/it/cookies");
     expect(localizedRedirectPath("/accessibility", "en")).toBe("/en/accessibility");
     expect(localizedRedirectPath("/accessibility/", "it")).toBe("/it/accessibility");
+    expect(localizedRedirectPath("/privacy", "es")).toBe("/es/privacy");
+    expect(localizedRedirectPath("/dpa", "ru")).toBe("/ru/dpa");
+    expect(localizedRedirectPath("/terms", "fr")).toBe("/fr/terms");
     expect(localizedRedirectPath("/login", "en")).toBeNull();
     expect(localizedRedirectPath("/", "en")).toBeNull();
   });
 
   it("links every language of a page with an x-default", () => {
-    expect(languageAlternates("")).toEqual({ en: "/en", it: "/it", "x-default": "/" });
+    expect(languageAlternates("")).toEqual({ en: "/en", es: "/es", ru: "/ru", fr: "/fr", it: "/it", "x-default": "/" });
     expect(languageAlternates("/for/hotel")).toEqual({
       en: "/en/for/hotel",
+      es: "/es/for/hotel",
+      ru: "/ru/for/hotel",
+      fr: "/fr/for/hotel",
       it: "/it/for/hotel",
       "x-default": "/en/for/hotel",
     });
+    expect(Object.keys(languageAlternates("/privacy"))).toEqual(["en", "es", "ru", "fr", "it", "x-default"]);
   });
 });

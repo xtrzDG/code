@@ -57,7 +57,17 @@ def find_price(system_prompt: str, customer_text: str) -> str | None:
     if quoted is None:
         return None
 
-    title: str = f": {quoted.group(1)}: "
+    # A name may itself contain quotation marks (a 12" pizza). Prefer the
+    # entire quoted name if it exists, then try the first quoted item as usual.
+    whole = customer_text[quoted.start() + 1 : customer_text.rfind('"')]
+    for name in dict.fromkeys((whole, quoted.group(1))):
+        if (price := price_of_title(system_prompt, name)) is not None:
+            return price
+    return None
+
+
+def price_of_title(system_prompt: str, name: str) -> str | None:
+    title: str = f": {name}: "
     for line in system_prompt.splitlines():
         start: int = line.find(title)
         if not line.startswith("- ") or start == -1:

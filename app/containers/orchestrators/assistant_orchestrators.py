@@ -1,5 +1,6 @@
 from dependency_injector import containers
-from dependency_injector.providers import DependenciesContainer, Factory
+from dependency_injector.providers import DependenciesContainer, Dependency, Factory
+from typed_time_provider import Microseconds, WallClock
 
 from app.containers.adapters.adapters_container import AdaptersContainer
 from app.containers.config import ConfigContainer
@@ -63,6 +64,9 @@ class AssistantOrchestratorsContainer(containers.DeclarativeContainer):
         DependenciesContainer()  # type: ignore[assignment]
     )
 
+    # The AI customer and the judge of a test conversation read its date.
+    wall_clock: Dependency[WallClock[Microseconds]] = Dependency(instance_of=WallClock)
+
     # --- Autotests: AI customer and judge share the traced LLM adapter.
     run_autotest_scenario_use_case: Factory[
         UseCaseContract[AutotestScenarioRun, AutotestScenarioResult]
@@ -73,6 +77,7 @@ class AssistantOrchestratorsContainer(containers.DeclarativeContainer):
         judge_llm_adapter=adapters.llm_adapter,
         message_repo=repositories.message_repo,
         app_settings=config.app_settings,
+        wall_clock=wall_clock,
     )
     run_autotests_orchestrator: Factory[
         OrchestratorContract[RunAutotestsCommand, AutotestRunView]

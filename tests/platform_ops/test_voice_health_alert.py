@@ -6,6 +6,9 @@ import pytest
 from typed_time_provider import Microseconds
 
 from app.adapters.voice.guarded_elevenlabs_client import GuardedElevenLabsClient
+from app.clients.elevenlabs.unconfigured_elevenlabs_client import (
+    UnconfiguredElevenLabsClient,
+)
 from app.facilitators.resilience.circuit_breaker_facilitator import (
     CircuitBreakerFacilitator,
 )
@@ -20,6 +23,7 @@ from app.schemas.constants.resilience import OutboundProvider
 from app.schemas.domain.inbound_events import InboundEventDocument
 from app.schemas.dto.jobs import JobTick
 from app.schemas.dto.platform_alerts import AlertObservation
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import (
     ExternalServiceError,
     NotFoundError,
@@ -172,3 +176,18 @@ class TestCountingClient:
         assert int(world.signals.read(PlatformSignal.VOICE_API_CALL, now).current) == 3
         # A refusal that is not the platform's failure is not an outage.
         assert int(world.signals.read(PlatformSignal.VOICE_API_ERROR, now).current) == 1
+
+
+def test_one_elevenlabs_account_refusal_pages_at_low_volume() -> None:
+    world = OpsWorld()
+    client = GuardedElevenLabsClient(
+        UnconfiguredElevenLabsClient(),
+        world.signals,
+        CircuitBreakerFacilitator(Ticks().clock()),
+        provider_circuit(OutboundProvider.ELEVENLABS),
+    )
+    with pytest.raises(AiProviderAccountError):
+        client.create_agent({})
+    alert = observe(world)
+    assert alert.is_firing
+    assert "ElevenLabs" in alert.detail

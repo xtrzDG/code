@@ -145,5 +145,6 @@ class NotificationUseCasesContainer(containers.DeclarativeContainer):
         authorize_business_access=authorize,
         link_signer=facilitators.staff_link_signer,
         booking_repo=repositories.booking_repo,
+        flags=repositories.feature_flag_gate,
         wall_clock=time_provider.microsecond_wall_clock,
     )

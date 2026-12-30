@@ -8,12 +8,13 @@ import { InlineError } from "@/components/ui/InlineError";
 import { useI18n } from "@/i18n/client";
 import { countryFlag } from "@/lib/countries";
 
-import { buildBrandInvite, type BrandLocationView, type InviteForm, type InviteProblem } from "../_lib/brands";
+import { buildBrandInvite, sharedLocationCountry, type BrandLocationView, type InviteForm, type InviteProblem } from "../_lib/brands";
 import { useBrandTeam } from "../_lib/useBrands";
 import { RoleFields } from "./RoleFields";
 
-const PROBLEMS: Record<InviteProblem, "brands.team.errors.required" | "settings.team.errors.email" | "brands.team.errors.locations"> = {
+const PROBLEMS: Record<InviteProblem, "brands.team.errors.required" | "settings.team.errors.email" | "brands.team.errors.locations" | "auth.phoneWithCountry"> = {
   required: "brands.team.errors.required",
+  country: "auth.phoneWithCountry",
   email: "settings.team.errors.email",
   locations: "brands.team.errors.locations",
 };
@@ -46,7 +47,7 @@ function InviteFormBody({ onClose, brandId, locations }: { onClose: () => void; 
   const [form, setForm] = useState<InviteForm>({
     method: "phone",
     phone: "",
-    countryHint: locations[0]?.country_code ?? "IT",
+    countryHint: sharedLocationCountry(locations),
     email: "",
     displayName: "",
     role: "regional_manager",
@@ -88,7 +89,8 @@ function InviteFormBody({ onClose, brandId, locations }: { onClose: () => void; 
           <Field label={t("settings.team.country")}>
             {(control) => (
               <Select {...control} value={form.countryHint} onChange={(event) => update({ countryHint: event.target.value })}>
-                {!countries.data ? <option value={form.countryHint}>{form.countryHint}</option> : null}
+                <option value="">{t("common.select")}</option>
+                {!countries.data && form.countryHint ? <option value={form.countryHint}>{form.countryHint}</option> : null}
                 {countries.data?.countries.map((country) => (
                   <option key={country.country_code} value={country.country_code}>
                     {`${countryFlag(country.country_code)} ${country.display_name} (+${country.calling_code})`}

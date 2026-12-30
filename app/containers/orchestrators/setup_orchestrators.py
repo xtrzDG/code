@@ -17,6 +17,10 @@ class SetupOrchestratorsContainer(containers.DeclarativeContainer):
     launch_use_cases: LaunchUseCasesContainer = DependenciesContainer()  # type: ignore[assignment]
     guide_use_cases: GuideUseCasesContainer = DependenciesContainer()  # type: ignore[assignment]
 
+    first_answer_call_orchestrator = use_case_orchestrator(
+        setup_use_cases.first_answer_call_use_case
+    )
+
     get_setup_progress_orchestrator = use_case_orchestrator(
         setup_use_cases.get_setup_progress_use_case
     )

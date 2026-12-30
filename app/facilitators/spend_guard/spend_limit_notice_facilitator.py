@@ -1,23 +1,14 @@
-import hashlib
-import logging
-
 from app.contracts.facilitators import ManagerNotificationFacilitatorContract
 from app.contracts.jobs import JobQueueFacilitatorContract
 from app.contracts.localization_utilities import LocalizedTextResolverContract
 from app.contracts.spend_guard import SpendLimitNoticeFacilitatorContract
 from app.schemas.configurations.platform_alert_settings import PlatformAlertSettings
-from app.schemas.constants.handoffs import ManagerContactChannel
 from app.schemas.domain.businesses import ManagerContact
 from app.schemas.dto.deliveries import StaffNotification
-from app.schemas.dto.platform_alerts import PlatformAlertDelivery
 from app.schemas.dto.spend_guard import SpendLimitPassing
-from app.schemas.exceptions.base_exception import ApplicationError
 from app.schemas.typings.conversations.strings import MessageText
-from app.schemas.typings.handoffs.strings import ManagerContactAddress
 from app.schemas.typings.monitoring.strings import PlatformAlertMessage
-from app.schemas.typings.platform.constrained_strings import JobName, JobSerialKey
-from app.schemas.typings.platform.strings import JobPayloadJson
-from app.utilities.jobs.platform_alert_lane import platform_alert_lane
+from app.utilities.jobs.platform_team_alerts import queue_team_message
 from app.utilities.spend.spend_notice_texts import (
     MONTHLY_HARD_LIMIT_OWNER_NOTICE,
     MONTHLY_HARD_LIMIT_TEAM_NOTICE,
@@ -25,11 +16,6 @@ from app.utilities.spend.spend_notice_texts import (
     TEAM_NOTICES,
     fill_notice,
 )
-
-logger: logging.Logger = logging.getLogger(__name__)
-# The platform alerts' job (`SendPlatformAlertUseCase`): one message to
-# one recipient of the team, retried with backoff by the job queue.
-SEND_PLATFORM_ALERT_JOB: JobName = JobName("send_platform_alert")
 
 
 class SpendLimitNoticeFacilitator(SpendLimitNoticeFacilitatorContract):
@@ -86,40 +72,8 @@ class SpendLimitNoticeFacilitator(SpendLimitNoticeFacilitatorContract):
         if team_notice is None:
             return
 
-        message = PlatformAlertMessage(fill_notice(team_notice, passing))
-        for channel, address in self._team_recipients():
-            try:
-                self._job_queue.enqueue(
-                    SEND_PLATFORM_ALERT_JOB,
-                    JobPayloadJson(
-                        PlatformAlertDelivery(
-                            channel=channel,
-                            address=ManagerContactAddress(address),
-                            text=message,
-                        ).model_dump_json()
-                    ),
-                    None,
-                    lane=platform_alert_lane(),
-                    serial_key=team_serial_key(channel, address),
-                )
-            except ApplicationError:
-                logger.exception("A spend limit notice for the team was not queued.")
-
-    def _team_recipients(self) -> list[tuple[ManagerContactChannel, str]]:
-        return [
-            (ManagerContactChannel.TELEGRAM, str(chat_id))
-            for chat_id in self._alert_settings.telegram_chat_ids
-        ] + [
-            (ManagerContactChannel.EMAIL, str(email))
-            for email in self._alert_settings.emails
-        ]
-
-
-def team_serial_key(channel: ManagerContactChannel, address: str) -> JobSerialKey:
-    """
-    The same serial key as the platform alerts' (a digest of the address,
-    not it), so one recipient's alerts and spend notices go out in order.
-    """
-
-    digest: str = hashlib.sha256(f"{channel.value}:{address}".encode()).hexdigest()
-    return JobSerialKey(f"platform_alert:{digest[:16]}")
+        queue_team_message(
+            self._job_queue,
+            self._alert_settings,
+            PlatformAlertMessage(fill_notice(team_notice, passing)),
+        )

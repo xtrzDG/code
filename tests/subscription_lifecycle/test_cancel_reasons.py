@@ -154,7 +154,7 @@ def test_the_lifecycle_routes_offer_pause_and_resume() -> None:
     body = lifecycle.json()
     assert body["pause"]["is_available"] is True
     assert body["pause"]["max_months"] == 4
-    assert body["pause"]["monthly_price"]["text"] == "77,55\xa0GEL"
+    assert body["pause"]["monthly_price"]["text"] == "160,35\xa0GEL"
     seasonal = next(o for o in body["offers"] if o["reason"] == "seasonal_break")
     assert seasonal["offer"]["kind"] == "pause"
 

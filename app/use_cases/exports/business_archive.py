@@ -16,11 +16,13 @@ the business's history.
 
 import zipfile
 from dataclasses import dataclass
+from itertools import chain
 from typing import IO
 from zoneinfo import ZoneInfo
 
 from typed_time_provider import Microseconds
 
+from app.contracts.accounting_books import AccountingBookRepoContract
 from app.contracts.localization_utilities import (
     LocalizedTextResolverContract,
     PhoneNumberParserContract,
@@ -71,6 +73,7 @@ from app.use_cases.exports.configuration_archive import ConfigurationArchive
 from app.use_cases.exports.growth_archive import growth_pages
 from app.use_cases.exports.people_rows import AuditRows, ContactRows, ConversationRows
 from app.use_cases.exports.recording_archive import RecordingArchive
+from app.use_cases.shared.book_pages import book_pages
 from app.use_cases.shared.document_pages import pages_in_write_order
 from app.utilities.privacy.csv_cells import moment_cell
 from app.utilities.privacy.csv_columns import CSV_COLUMNS
@@ -78,6 +81,7 @@ from app.utilities.scheduling.zoned_time import load_time_zone
 
 # The archive's layout; a change of it is a new number (README, the docs).
 ARCHIVE_FORMAT: int = 2
+BOOKS_ARCHIVE_FORMAT: int = 3
 README: str = """Full export of {business}, made {made_at} ({timezone}).
 Archive format {archive_format}.
 
@@ -124,6 +128,7 @@ class BusinessArchiveBuilder:
     campaign_message_repo: CampaignMessageRepoContract | None = None
     configuration: ConfigurationArchive | None = None
     recordings: RecordingArchive | None = None
+    accounting_books: AccountingBookRepoContract | None = None
 
     def write(
         self,
@@ -142,13 +147,31 @@ class BusinessArchiveBuilder:
         zone: ZoneInfo = load_time_zone(business.timezone)
         records: int = 0
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            books = (
+                book_pages(self.accounting_books, business.id)
+                if self.accounting_books
+                else iter(())
+            )
+            first_books = next(books, None)
+            if first_books:
+                with archive.open(
+                    "accounting_books.json", "w", force_zip64=True
+                ) as stream:
+                    records += write_json_array(stream, chain((first_books,), books))
             archive.writestr(
                 "README.txt",
                 README.format(
                     business=business.name,
                     made_at=str(moment_cell(now, zone)),
                     timezone=business.timezone,
-                    archive_format=ARCHIVE_FORMAT,
+                    archive_format=BOOKS_ARCHIVE_FORMAT
+                    if first_books
+                    else ARCHIVE_FORMAT,
+                )
+                + (
+                    "accounting_books.json contains the monthly cash journals.\n"
+                    if first_books
+                    else ""
                 ),
             )
             for name, pages in self._collections(business).items():

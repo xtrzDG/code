@@ -9,28 +9,37 @@ from app.contracts.repositories.assistant_repositories import (
 )
 from app.schemas.configurations.phone_number_settings import PhoneNumberSettings
 from app.schemas.constants.assistants import AssistantVersionStatus
+from app.schemas.domain.assistants import AssistantVersionDocument
+from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.billing import Money
 from app.schemas.dto.catalog.plan_quotes import ExchangeRateQuote
 from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.billing.constrained_integers import CostMicroUsd
-from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.localization.constrained_strings import CurrencyCode
 from app.utilities.telephony.rental_prices import CARRIER_CURRENCY, price_rental
 
 
+def published_voice_version(
+    versions: AssistantVersionRepoContract, business: BusinessDocument
+) -> AssistantVersionDocument | None:
+    """The business selects the version used by incoming calls and phone routing."""
+    if business.published_assistant_version_id is None:
+        return None
+    version = versions.get(business.id, business.published_assistant_version_id)
+    if (
+        version is None
+        or version.status is not AssistantVersionStatus.PUBLISHED
+        or not version.is_voice_enabled
+    ):
+        return None
+    return version
+
+
 def find_answering_agent(
-    assistant_version_repo: AssistantVersionRepoContract, business_id: BusinessId
+    versions: AssistantVersionRepoContract, business: BusinessDocument
 ) -> VoiceAgentId | None:
-    """
-    The voice agent of the business's published version: the one that
-    answers its calls (None: not live, or live without voice).
-    """
-
-    for version in assistant_version_repo.list_by_business(business_id):
-        if version.status is AssistantVersionStatus.PUBLISHED:
-            return version.voice_agent_id
-
-    return None
+    version = published_voice_version(versions, business)
+    return version.voice_agent_id if version else None
 
 
 def quote_owner_price(

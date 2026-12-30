@@ -12,7 +12,9 @@
  * {"mfa_required": true, "mfa_challenge", "is_new_user"}, finished by
  * POST /api/auth/mfa/verify. Where the visitor first came from (the
  * `aw_attr` cookie, kept only with their consent) goes along as
- * `signup_attribution`.
+ * `signup_attribution`; without the cookie, the campaign link the sign-in
+ * page was opened with (the body's `link_attribution`: `ref`, utm_*, `src`)
+ * does instead.
  */
 
 import { NextResponse, type NextRequest } from "next/server";

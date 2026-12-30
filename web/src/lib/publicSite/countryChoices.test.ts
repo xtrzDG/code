@@ -38,7 +38,11 @@ describe("the price picker's countries in the page itself", () => {
   const restricted = { ...COUNTRY, country_code: "XK", display_name: "Kosovo", onboarding_status: "restricted" as const };
 
   it("are those with prices of their own that can be chosen", () => {
-    expect(pricedCountryChoices([COUNTRY, japan, restricted], null).map((choice) => choice.code)).toEqual(["GE"]);
+    expect(pricedCountryChoices([COUNTRY, japan, restricted], "GE").map((choice) => choice.code)).toEqual(["GE"]);
+  });
+
+  it("lists countries without local prices on a first visit with no regional hint", () => {
+    expect(pricedCountryChoices([COUNTRY, japan, restricted], null)).toEqual(countryChoices([COUNTRY, japan, restricted]));
   });
 
   it("keep the country shown, priced or not", () => {

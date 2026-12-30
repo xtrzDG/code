@@ -4,6 +4,7 @@ import {
   attentionCount,
   backupState,
   byteSize,
+  dashboardAlerts,
   drillState,
   durationParts,
   groupAlerts,
@@ -104,6 +105,18 @@ function system(overrides: Partial<AdminSystem> = {}): AdminSystem {
 }
 
 describe("groupAlerts", () => {
+  it("adds document outages once without hiding an ordinary model outage on either server version", () => {
+    const legacy = system({ alerts: [alert({ code: "llm_errors", severity: "sev1" })] });
+    expect(dashboardAlerts(legacy)).toEqual(legacy.alerts);
+    const summary = system({ ...legacy, document_extraction_alert: alert({ severity: "sev2" }) });
+    expect(attentionCount(summary)).toBe(2);
+    expect(groupAlerts(dashboardAlerts(summary)).firing.map((item) => item.code)).toEqual([
+      "llm_errors",
+      "document_extraction_unavailable",
+    ]);
+    expect(legacy.alerts).toHaveLength(1);
+  });
+
   it("puts the most severe firing alert first, then the longest firing", () => {
     const groups = groupAlerts([
       alert({ code: "tool_errors", severity: "sev3", fired_at: NOW - 9_000 * SECOND }),

@@ -87,7 +87,7 @@ class BusinessDocument(BaseDocument):
     an owner accepted last (None until the first acceptance; businesses that
     accepted before version 5 are answered by their acceptance records).
     Version 6: `referred_by`, the code its owner signed up by (None: nobody
-    referred it, as for every older row), and `hides_powered_by`, the Plus
+    referred it, as for every older row), and `hides_powered_by`, the owner’s
     owner's choice to leave the "Powered by" link off the chat and the
     table card (False, so older rows read as they are).
     Version 7: `brand_id`, the brand (chain of locations) the business is a

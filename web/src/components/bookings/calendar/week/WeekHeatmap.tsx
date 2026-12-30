@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 import { formatDateSpan } from "../_lib/calendarDates";
-import type { CalendarGrid, CalendarView, GridPlace } from "../_lib/calendarTypes";
+import { dayViewOf, type CalendarGrid, type CalendarView, type GridPlace } from "../_lib/calendarTypes";
 import { dayLoad, loadLevel, placeDayShare, type LoadLevel } from "../_lib/weekLoad";
 import { HeatCell, HeatLegend } from "./HeatCell";
 
@@ -37,7 +37,7 @@ export function WeekHeatmap({
   const tableRef = useRef<HTMLTableElement>(null);
   const [active, setActive] = useState({ row: 0, column: 0 });
   const rows: HeatRow[] = [{ key: "all", place: null }, ...grid.places.map((place) => ({ key: place.id, place }))];
-  const onlyRooms = grid.places.length > 0 && grid.places.every((place) => place.booking_unit === "night");
+  const onlyRooms = dayViewOf(grid.places) === "nights";
   const forward = localeDirection(locale) === "rtl" ? "ArrowLeft" : "ArrowRight";
 
   const focusCell = (row: number, column: number) => {

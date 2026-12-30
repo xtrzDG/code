@@ -11,11 +11,12 @@ type PhoneChoice = PhoneBookingsView | CalendarView;
 type DesktopChoice = "list" | CalendarView;
 
 /**
- * How bookings are shown: the list, one day by place, the week's load, and
- * for places booked by the night the rooms by night. A phone keeps its
- * front-desk agenda first (Today | All | Day | Week…); a large screen opens
- * on the list (List | Day | Week…). Day shows when something is booked by
- * time, Nights when something is booked by the night.
+ * How bookings are shown: the list, one day by place, the week by the
+ * hour, the month, the week's occupancy, and for places booked by the night
+ * the rooms by night. A phone keeps its front-desk agenda first (Today |
+ * All | Day | Week…); a large screen opens on the list (List | Day |
+ * Week…). Day and Week show when something is booked by time, Nights when
+ * something is booked by the night.
  */
 export function BookingsViewSwitch({
   filters,
@@ -34,7 +35,9 @@ export function BookingsViewSwitch({
   const hasNights = active.some((resource) => resource.booking_unit === "night");
   const calendarOptions = [
     ...(hasSlots || filters.calendar === "day" ? [{ value: "day" as const, label: t("bookingCalendar.views.day") }] : []),
-    { value: "week" as const, label: t("bookingCalendar.views.week") },
+    ...(hasSlots || filters.calendar === "week" ? [{ value: "week" as const, label: t("bookingCalendar.views.week") }] : []),
+    { value: "month" as const, label: t("bookingCalendar.views.month") },
+    { value: "occupancy" as const, label: t("bookingCalendar.views.occupancy") },
     ...(hasNights || filters.calendar === "nights" ? [{ value: "nights" as const, label: t("bookingCalendar.views.nights") }] : []),
   ];
   return (

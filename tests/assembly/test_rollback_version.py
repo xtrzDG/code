@@ -6,12 +6,15 @@ import pytest
 
 from app.schemas.constants.assistants import AssistantVersionStatus
 from app.schemas.constants.billing import SubscriptionStatus
+from app.schemas.domain.knowledge import OfferPrice
 from app.schemas.exceptions.application_errors import (
     AccessDeniedError,
     ConflictError,
     NotFoundError,
 )
 from app.schemas.typings.assistants.prefixed_id import AssistantVersionId
+from app.schemas.typings.billing.constrained_integers import MoneyAmountMinor
+from app.schemas.typings.knowledge.strings import KnowledgeTitle
 from tests.assembly.international_business_seeds import seed_online_shop
 from tests.assembly.publish_helpers import (
     only_subscription,
@@ -82,4 +85,69 @@ def test_rollback_is_refused_once_the_service_is_no_longer_paid() -> None:
     assert testbed.business(business.id).published_assistant_version_id == second.id
     assert testbed.version(business.id, first.id).status is (
         AssistantVersionStatus.ARCHIVED
+    )
+
+
+@pytest.mark.parametrize("already_archived", [False, True])
+def test_legacy_price_restores_on_rollback_and_a_newer_edit_survives(
+    already_archived: bool,
+) -> None:
+    testbed = AssemblyTestbed()
+    business = seed_online_shop(testbed)
+    [seed_item] = testbed.knowledge_repo.list_by_business(business.id)
+    seed_item.created_at = testbed.wall_clock.now_unix()
+    testbed.knowledge_repo.save(seed_item)
+    first = ready_version(testbed, business)
+    testbed.publish(business.id, first.id)
+    legacy = testbed.version(business.id, first.id)
+    legacy.offer_prices = None
+    testbed.version_repo.save(legacy)
+    [item] = testbed.knowledge_repo.list_by_business(business.id)
+    old_price = item.price_minor
+    checked = OfferPrice(
+        amount_minor=MoneyAmountMinor(4200), currency_code=business.currency_code
+    )
+    later = OfferPrice(
+        amount_minor=MoneyAmountMinor(4900), currency_code=business.currency_code
+    )
+    item.draft_price = checked
+    testbed.knowledge_repo.save(item)
+    second = ready_version(testbed, business)
+    testbed.advance(60)
+    item.draft_price = later
+    testbed.knowledge_repo.save(item)
+    testbed.publish(business.id, second.id)
+    [promoted] = testbed.knowledge_repo.list_by_business(business.id)
+    assert promoted.price_minor == 4200 and promoted.draft_price == later
+    if already_archived:
+        legacy = testbed.version(business.id, first.id)
+        legacy.offer_prices = None
+        testbed.version_repo.save(legacy)
+    rollback(testbed, business, first.id)
+    [restored] = testbed.knowledge_repo.list_by_business(business.id)
+    assert restored.price_minor == old_price and restored.draft_price == later
+
+
+def test_legacy_archive_does_not_assign_a_guessed_price_to_a_renamed_offer() -> None:
+    testbed = AssemblyTestbed()
+    business = seed_online_shop(testbed)
+    [item] = testbed.knowledge_repo.list_by_business(business.id)
+    item.created_at = testbed.wall_clock.now_unix()
+    testbed.knowledge_repo.save(item)
+    first = ready_version(testbed, business)
+    testbed.publish(business.id, first.id)
+    item.title = KnowledgeTitle("Another package")
+    testbed.knowledge_repo.save(item)
+    second = ready_version(testbed, business)
+    testbed.publish(business.id, second.id)
+    legacy = testbed.version(business.id, first.id)
+    legacy.offer_prices = None
+    testbed.version_repo.save(legacy)
+
+    rollback(testbed, business, first.id)
+
+    [restored] = testbed.knowledge_repo.list_by_business(business.id)
+    assert restored.price_minor is None
+    assert restored.draft_price == OfferPrice(
+        amount_minor=item.price_minor, currency_code=item.currency_code
     )

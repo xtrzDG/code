@@ -57,6 +57,7 @@ from app.use_cases.voice.remove_voice_agent_use_case import RemoveVoiceAgentUseC
 from app.utilities.localization.localized_text_resolver import LocalizedTextResolver
 from tests.analytics.recording_product_events import RecordingProductEvents
 from tests.assembly.assembly_autotest_wiring import AssemblyAutotestWiring
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 from tests.live_events.recording_event_publisher import RecordingEventPublisher
 
 
@@ -71,6 +72,8 @@ class AssemblyPublishWiring(AssemblyAutotestWiring):
         authorize = self.authorize
         details_transformer = self.details_transformer
         check_readiness = self.check_readiness_use_case = CheckGoLiveReadinessUseCase(
+            channel_repo=self.channel_repo,
+            assistant_version_repo=self.version_repo,
             subscription_repo=self.subscription_repo,
             dpa_acceptance_repo=self.dpa_repo,
             business_profile_repo=self.profile_repo,
@@ -95,7 +98,10 @@ class AssemblyPublishWiring(AssemblyAutotestWiring):
             product_events=self.product_events,
         )
         self.voice_agent_locks = VoiceAgentLockRegistry(InMemoryAdvisoryLockAdapter())
+        self.offer_price_locks = in_memory_offer_price_locks()
         activate = self.activate_use_case = ActivateAssistantVersionUseCase(
+            offer_price_locks=self.offer_price_locks,
+            knowledge_item_repo=self.knowledge_repo,
             check_go_live_readiness=check_readiness,
             remove_voice_agent=RemoveVoiceAgentUseCase(
                 self.version_repo,

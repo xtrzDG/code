@@ -4,6 +4,9 @@ import type { Translation } from "../../../translate";
 import type { metaConnectEn } from "./metaConnect.en";
 
 export const metaConnectIt: Translation<typeof metaConnectEn> = {
+  testMessage: "Invia un messaggio di prova",
+  testHint: "Invia il messaggio dal tuo WhatsApp e verifica la risposta nella stessa chat.",
+  testMissingNumber: "Ricollega WhatsApp per ottenere il numero pubblico da provare.",
   continue: "Continua con Facebook",
   intro: {
     whatsapp:

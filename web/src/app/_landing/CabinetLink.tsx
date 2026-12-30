@@ -13,6 +13,7 @@ import { buttonClasses, type ButtonSize, type ButtonVariant } from "@/components
 
 export function CabinetButtonLink({
   href,
+  describedBy,
   variant,
   size,
   fullWidth,
@@ -21,6 +22,7 @@ export function CabinetButtonLink({
   children,
 }: {
   href: string;
+  describedBy?: string;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
@@ -29,7 +31,7 @@ export function CabinetButtonLink({
   children: ReactNode;
 }) {
   return (
-    <a href={href} className={buttonClasses({ variant, size, fullWidth, className })}>
+    <a href={href} aria-describedby={describedBy} className={buttonClasses({ variant, size, fullWidth, className })}>
       <span>{children}</span>
       {trailingIcon}
     </a>

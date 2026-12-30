@@ -88,6 +88,11 @@ def test_the_caller_is_told_the_language_its_number_and_the_hours() -> None:
     assert "- Monday: 12:00-23:00" in brief
     assert "Menu" not in brief
     assert "Book a table for 2 people" in brief
+    assert "give a compliment" in brief
+    condition = str(build_condition(planned))
+    assert "at most two short sentences" in condition
+    assert "without inventing facts or taking action" in condition
+    assert "successful tool result" in condition
 
 
 def test_the_quick_check_calls_in_the_default_language_only() -> None:

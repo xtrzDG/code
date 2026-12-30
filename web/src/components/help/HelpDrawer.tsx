@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { IconArrowLeft, IconChevronRight } from "@/components/icons";
@@ -17,12 +18,14 @@ import { useHelpArticle, type HelpArticle } from "./useHelp";
 export function HelpDrawer({
   slug,
   canGoBack,
+  details,
   onOpen,
   onBack,
   onClose,
 }: {
   slug: string | null;
   canGoBack: boolean;
+  details?: ReactNode;
   onOpen: (slug: string) => void;
   onBack: () => void;
   onClose: () => void;
@@ -52,6 +55,7 @@ export function HelpDrawer({
         ) : null
       }
     >
+      {details}
       {article.error && !data ? (
         <ErrorState error={article.error} onRetry={article.reload} />
       ) : !data ? (

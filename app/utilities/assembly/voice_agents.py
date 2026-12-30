@@ -63,7 +63,29 @@ def find_existing_voice_agent_id(
 #   until the owner publishes again: no revision brings it.
 # 6: send_call_transcript on every agent (ACC-03): a caller who asks for
 #   the call in writing gets its transcript texted after the call.
-VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(6)
+# 7: no dead air and a warmer voice after the first real calls: words said
+#   before every tool that looks up, books or sends (`pre_tool_speech`),
+#   a typing sound while it runs, fillers in the caller's language after
+#   two seconds, the model's thinking off, a livelier and slightly faster
+#   voice, and the Current call block's leave to confirm the booking made
+#   in the call. The phone instruction's tone and handoff rules come with
+#   the owner's next publish, as in 5.
+# 8: the transfer to staff only where the owner turned transfers on, and
+#   only in rare cases (a complaint, an urgent matter, a caller who still
+#   insists after the agent tried to help), with its rules in the agent's
+#   prompt; the greeting's short offer of at most two other languages, and
+#   a Spanish voice with its fillers. The phone instruction's rule about
+#   spelling a surname comes with the owner's next publish, as in 5.
+# 9: quicker turn detection and a single early filler, French Flash voice,
+# short receptionist guidance (including already-published instructions).
+# 10: no forced words before the knowledge search and a price lookup, so
+# the agent stops saying "one sec" before every answer; they stay forced
+# before checking the schedule, booking and sending. The phone
+# instruction's narrower rule comes with the owner's next publish, as in 5.
+# 11: the filler waits 1.5 seconds instead of 0.8, so an ordinary answer
+# no longer starts with "One sec…". The phone instruction's small-talk
+# example comes with the owner's next publish, as in 5.
+VOICE_AGENT_REVISION: VoiceAgentRevision = VoiceAgentRevision(11)
 
 
 def needs_voice_agent_resync(version: AssistantVersionDocument) -> bool:

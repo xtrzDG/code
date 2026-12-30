@@ -1,6 +1,7 @@
 """
-The legal texts in docs/legal: every document in every published language
-(English today) with the same sections, its version in the file name and in the
+The legal texts in docs/legal: every document in English (the binding text)
+and in any courtesy translation into a cabinet language, with the same
+sections, its version in the file name and in the
 text, and every field still in square brackets tracked as a launch blocker
 in docs/LAUNCH.md until a lawyer has filled it.
 """
@@ -15,11 +16,15 @@ from app.registries.legal.legal_document_registry import (
     DEFAULT_LEGAL_DOCUMENTS_DIRECTORY,
 )
 from app.registries.legal.legal_text_registry import PLACEHOLDER_PATTERN
+from app.schemas.constants.localization import CABINET_LANGUAGES
 
 LEGAL_FILE: re.Pattern[str] = re.compile(
     r"^(?P<document>[a-z]+-[0-9]{4}-[0-9]{2}-[0-9]{2})\.(?P<language>[a-z]{2})\.md$"
 )
-LANGUAGES: set[str] = {"en"}
+# English binds; a version may have courtesy translations into the cabinet's
+# other languages (docs/legal/README.md).
+BINDING_LANGUAGE: str = "en"
+LANGUAGES: set[str] = {language.value for language in CABINET_LANGUAGES}
 LAUNCH_GUIDE: Path = DEFAULT_LEGAL_DOCUMENTS_DIRECTORY.parents[0] / "LAUNCH.md"
 
 
@@ -47,7 +52,8 @@ def test_every_document_has_the_same_sections_in_every_language(
 ) -> None:
     translations = DOCUMENTS[document]
 
-    assert set(translations) == LANGUAGES
+    assert BINDING_LANGUAGE in translations
+    assert set(translations) <= LANGUAGES
     shapes = {
         language: (
             len(re.findall(r"^## ", text, re.MULTILINE)),

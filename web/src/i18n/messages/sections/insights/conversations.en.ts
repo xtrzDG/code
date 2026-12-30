@@ -30,6 +30,7 @@ export const conversationsEn = {
     playError: "The recording could not be loaded: the voice service is not responding. Try again in a minute.",
     playRetry: "Try again",
     summary: "Summary",
+    summaryUnavailable: "No AI summary is available. You can read the call transcript.",
     transcript: "Call transcript",
     noTranscript: "No transcript for this call.",
     guard: {

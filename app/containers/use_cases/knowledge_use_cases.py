@@ -196,6 +196,7 @@ class KnowledgeUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[CreateKnowledgeItemCommand, KnowledgeItemDetails]
     ] = Factory(
         CreateKnowledgeItemUseCase,
+        offer_price_locks=registries.offer_price_locks,
         business_repo=repositories.business_repo,
         knowledge_item_repo=repositories.knowledge_item_repo,
         resource_repo=repositories.resource_repo,
@@ -226,6 +227,7 @@ class KnowledgeUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[UpdateKnowledgeItemCommand, KnowledgeItemDetails]
     ] = Factory(
         UpdateKnowledgeItemUseCase,
+        offer_price_locks=registries.offer_price_locks,
         business_repo=repositories.business_repo,
         knowledge_item_repo=repositories.knowledge_item_repo,
         resource_repo=repositories.resource_repo,
@@ -247,6 +249,7 @@ class KnowledgeUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[UpsertKnowledgeItemsCommand, KnowledgeItemList]
     ] = Factory(
         UpsertKnowledgeItemsUseCase,
+        offer_price_locks=registries.offer_price_locks,
         business_repo=repositories.business_repo,
         knowledge_item_repo=repositories.knowledge_item_repo,
         resource_repo=repositories.resource_repo,

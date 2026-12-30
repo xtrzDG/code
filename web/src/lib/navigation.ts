@@ -39,6 +39,7 @@ export const BUSINESS_PAGES = [
   "settings/deposits",
   "settings/integrations",
   "settings/billing",
+  "settings/documents",
   "settings/privacy",
   "settings/audit",
 ] as const;
@@ -54,6 +55,8 @@ export const ADMIN_PATH = "/admin";
 export const ADMIN_SECURITY_PATH = "/admin/security";
 /** The founder's growth metrics: funnel, MRR, cohorts, Web Vitals. */
 export const ADMIN_METRICS_PATH = "/admin/metrics";
+/** The founder's outreach: visits from campaign links, new owners, payments. */
+export const ADMIN_OUTREACH_PATH = "/admin/outreach";
 /** The platform's health: alerts, workers, queues, dead letters, channels, storage, incidents. */
 export const ADMIN_SYSTEM_PATH = "/admin/system";
 /** The platform admin team: who may open the admin pages, with which role. */

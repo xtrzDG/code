@@ -13,15 +13,20 @@ from urllib.parse import urlencode
 from app.schemas.constants.calls import MissedCallReason, MissedCallSource
 from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.deliveries import OutboundMessageKind
-from app.schemas.constants.handoffs import ManagerContactChannel
+from app.schemas.constants.handoffs import HandoffReason, ManagerContactChannel
 from app.schemas.domain.businesses import ManagerContact
 from app.schemas.domain.call_settings import CallSettingsDocument
+from app.schemas.domain.handoffs import HandoffDocument
 from app.schemas.domain.missed_calls import MissedCallDocument
 from app.schemas.domain.outbound_messages import OutboundMessageDocument
 from app.schemas.dto.calls.missed_calls import MissedCallReport
 from app.schemas.typings.channels.constrained_strings import WhatsAppTemplateName
 from app.schemas.typings.conversations.strings import ProviderCallId
-from app.schemas.typings.handoffs.strings import ManagerContactAddress, ManagerName
+from app.schemas.typings.handoffs.strings import (
+    HandoffSummary,
+    ManagerContactAddress,
+    ManagerName,
+)
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.schemas.typings.localization.strings import RawPhoneNumberInput
 from app.utilities.calls.call_follow_up_keys import call_settings_id_of
@@ -58,6 +63,20 @@ def save_call_settings(
     )
     setup.testbed.call_settings_repo.save(settings)
     return settings
+
+
+def save_call_handoff(setup: VoiceSetup) -> None:
+    """A handoff the agent stored in the call's conversation ("conv_1")."""
+
+    setup.testbed.handoff_repo.save(
+        HandoffDocument(
+            business_id=setup.business.id,
+            conversation_id=setup.conversation.id,
+            contact_id=setup.contact.id,
+            reason=HandoffReason.CUSTOMER_REQUEST,
+            summary=HandoffSummary("Wants a call back."),
+        )
+    )
 
 
 def connect_whatsapp(setup: VoiceSetup) -> None:

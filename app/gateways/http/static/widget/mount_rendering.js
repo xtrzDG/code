@@ -86,7 +86,8 @@
           }
           return;
         }
-        var row = messageRow(item.role, item.text, item.direction, item.role === "staff" ? text("staff") : "");
+        var messageText = visibleReplyText(item, greeting, openingReply, config.business_name);
+        var row = messageRow(item.role, messageText, item.direction, item.role === "staff" ? text("staff") : "");
         if (item.attachments && item.attachments.length) {
           appendFiles(row, item);
         }

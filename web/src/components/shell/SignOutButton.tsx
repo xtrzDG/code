@@ -11,7 +11,7 @@ import { IconLogout } from "../icons";
 import { signOut } from "./signOut";
 
 const DEFAULT_LOOK =
-  "inline-flex h-8 items-center gap-2 rounded-lg px-2.5 text-sm text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink";
 
 /**
  * Ends the session (POST /api/auth/logout), forgets what it left in this

@@ -118,6 +118,9 @@ def answer_telegram(request: httpx.Request) -> JsonObject:
 
 def answer_elevenlabs(request: httpx.Request) -> JsonObject:
     path: str = request.url.path
+    if request.method == "POST" and path == "/v1/convai/twilio/outbound-call":
+        return {"success": True}
+
     if request.method == "POST" and path == "/v1/convai/tools":
         return {"id": f"tool_{hashlib.sha256(request.content).hexdigest()[:12]}"}
 

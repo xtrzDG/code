@@ -228,7 +228,10 @@ def test_a_changed_archive_is_refused_before_restoring(work: Path) -> None:
     take_backup(bucket, work, "2026-10-03T01:07:00")
     key = "workshop/2026/10/20261003T010700Z.pgdump.age"
     original: bytes = bucket.objects[key]
-    bucket.objects[key] = original[:-1] + b"!"
+    # A fixed replacement can match the encrypted tail. Always flip one bit.
+    damaged = original[:-1] + bytes([original[-1] ^ 1])
+    assert len(damaged) == len(original) and damaged != original
+    bucket.objects[key] = damaged
     scratch = FakeScratchDatabase(facts())
 
     with pytest.raises(BackupArchiveCorruptError, match="SHA-256 .* differs"):
@@ -241,7 +244,7 @@ def test_a_changed_archive_is_refused_before_restoring(work: Path) -> None:
     # Archive and manifest both rewritten: the archive itself does not open.
     manifest_key = key.replace(".pgdump.age", ".manifest.json")
     manifest = BackupManifest.model_validate_json(bucket.objects[manifest_key])
-    bucket.objects[key] = original[:-1] + b"!"
+    bucket.objects[key] = damaged
     digest = hashlib.sha256(bucket.objects[key]).hexdigest()
     bucket.objects[manifest_key] = (
         manifest.model_copy(update={"archive_checksum": BackupChecksum(digest)})

@@ -1,5 +1,7 @@
+from typing import cast
+
 from dependency_injector import containers
-from dependency_injector.providers import DependenciesContainer, Factory
+from dependency_injector.providers import DependenciesContainer, Dependency, Factory
 
 from app.containers.config import ConfigContainer
 from app.containers.facilitators import FacilitatorsContainer
@@ -11,11 +13,16 @@ from app.containers.use_cases.apply_use_cases import ApplyUseCasesContainer
 from app.containers.use_cases.assistant_use_cases import AssistantUseCasesContainer
 from app.containers.use_cases.launch_use_cases import LaunchUseCasesContainer
 from app.containers.utilities import UtilitiesContainer
+from app.contracts.first_answer_call import FirstAnswerCallerContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.domain.setup import SetupStateDocument
 from app.schemas.dto.conversation_feed.owner_test_chat import OwnerTestChatCommand
 from app.schemas.dto.profiles.business_profile import BusinessProfileView
 from app.schemas.dto.security_nudges import SecurityNudgeSource, SecurityNudgeView
+from app.schemas.dto.setup.first_answer_call import (
+    FirstAnswerCallCommand,
+    FirstAnswerCallView,
+)
 from app.schemas.dto.setup.profile_patch import PatchProfileCommand
 from app.schemas.dto.setup.setup_guide import GuideProgressCheck
 from app.schemas.dto.setup.setup_progress import (
@@ -32,12 +39,14 @@ from app.schemas.dto.setup.starter_answers import (
     StarterAnswersQuery,
     StarterAnswersView,
 )
+from app.schemas.dto.spend_guard import SpendCheckRequest, SpendVerdict
 from app.use_cases.setup.apply_starter_answers_use_case import (
     ApplyStarterAnswersUseCase,
 )
 from app.use_cases.setup.celebrate_milestone_use_case import (
     CelebrateMilestoneUseCase,
 )
+from app.use_cases.setup.first_answer_call_use_case import FirstAnswerCallUseCase
 from app.use_cases.setup.get_setup_progress_use_case import GetSetupProgressUseCase
 from app.use_cases.setup.get_starter_answers_use_case import (
     GetStarterAnswersUseCase,
@@ -75,6 +84,23 @@ class SetupUseCasesContainer(containers.DeclarativeContainer):
     assistant_use_cases: AssistantUseCasesContainer = DependenciesContainer()  # type: ignore[assignment]
     apply_use_cases: ApplyUseCasesContainer = DependenciesContainer()  # type: ignore[assignment]
     launch_use_cases: LaunchUseCasesContainer = DependenciesContainer()  # type: ignore[assignment]
+
+    check_business_spend = cast(
+        Dependency[UseCaseContract[SpendCheckRequest, SpendVerdict]], Dependency()
+    )
+    first_answer_caller = cast(Dependency[FirstAnswerCallerContract], Dependency())
+    first_answer_call_use_case: Factory[
+        UseCaseContract[FirstAnswerCallCommand, FirstAnswerCallView]
+    ] = Factory(
+        FirstAnswerCallUseCase,
+        authorize_business_access=account_use_cases.authorize_business_access_use_case,
+        user_repo=repositories.user_repo,
+        knowledge_item_repo=repositories.knowledge_item_repo,
+        caller=first_answer_caller,
+        check_business_spend=check_business_spend,
+        rate_limits=registries.request_rate_limit_registry,
+        wall_clock=time_provider.microsecond_wall_clock,
+    )
 
     get_starter_answers_use_case: Factory[
         UseCaseContract[StarterAnswersQuery, StarterAnswersView]

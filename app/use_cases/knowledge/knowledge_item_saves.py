@@ -8,6 +8,7 @@ change's entry in the business's audit log.
 from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.jobs import JobQueueFacilitatorContract
+from app.contracts.operations import BusinessLockRegistryContract
 from app.contracts.registries import NicheTemplateRegistryContract
 from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
@@ -31,6 +32,7 @@ class KnowledgeItemWrites:
 
     def __init__(
         self,
+        offer_price_locks: BusinessLockRegistryContract,
         business_repo: BusinessRepoContract,
         knowledge_item_repo: KnowledgeItemRepoContract,
         resource_repo: ResourceRepoContract,
@@ -39,6 +41,7 @@ class KnowledgeItemWrites:
         job_queue: JobQueueFacilitatorContract,
         audit_log_repo: AuditLogRepoContract,
     ) -> None:
+        self._offer_price_locks = offer_price_locks
         self._business_repo: BusinessRepoContract = business_repo
         self._knowledge_item_repo: KnowledgeItemRepoContract = knowledge_item_repo
         self._resource_repo: ResourceRepoContract = resource_repo
@@ -73,6 +76,10 @@ class KnowledgeItemWrites:
         )
         check_item_performers([item], resources)
         self._knowledge_item_repo.save(item)
+        self._after_save(item, action)
+        return resources
+
+    def _after_save(self, item: KnowledgeItemDocument, action: AuditAction) -> None:
         queue_knowledge_index(self._job_queue, item.business_id)
         audit_knowledge_change(
             self._audit_log_repo,
@@ -82,4 +89,3 @@ class KnowledgeItemWrites:
             item.updated_by,
             item.updated_at,
         )
-        return resources

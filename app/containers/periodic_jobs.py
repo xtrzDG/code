@@ -10,9 +10,12 @@ from app.containers.account_deletion.account_deletion_operator_factories import 
 )
 from app.containers.billing_jobs import billing_job_specs
 from app.containers.closure_periodic_jobs import closure_periodic_job_specs
+from app.containers.growth_analytics_jobs import growth_analytics_job_specs
 from app.containers.operators.operators_container import OperatorsContainer
 from app.containers.voice_periodic_jobs import voice_periodic_job_specs
+from app.contracts.jobs import PeriodicJobOperator
 from app.gateways.worker.background_worker import PeriodicJobSpec
+from app.gateways.worker.periodic.accounting import maintain_documents_job
 from app.gateways.worker.periodic.activation_follow_up import (
     notice_milestones_job,
     send_activation_nudges_job,
@@ -23,6 +26,7 @@ from app.gateways.worker.periodic.business_closure_jobs import (
 from app.gateways.worker.periodic.calendar_sync import sync_calendars_job
 from app.gateways.worker.periodic.channel_credentials import (
     check_channel_credentials_job,
+    refresh_whatsapp_tokens_job,
 )
 from app.gateways.worker.periodic.critical_clients_digest import (
     critical_clients_digest_job,
@@ -32,10 +36,6 @@ from app.gateways.worker.periodic.end_expired_support_access import (
 )
 from app.gateways.worker.periodic.group_conversation_topics import (
     group_conversation_topics_job,
-)
-from app.gateways.worker.periodic.growth_analytics import (
-    purge_web_vitals_job,
-    reconcile_product_events_job,
 )
 from app.gateways.worker.periodic.growth_jobs import (
     expire_waitlist_offers_job,
@@ -106,12 +106,10 @@ PURGE_FINISHED_JOBS_JOB: JobName = JobName("purge_finished_jobs")
 def periodic_job_specs(
     operators: OperatorsContainer,
     account_deletions: Provider[AccountDeletionOperatorFactories],
+    accounting_maintenance: Provider[PeriodicJobOperator],
 ) -> List:
     """The periodic jobs, each run by its operator."""
 
-    # Periodic jobs in the order they run within a tick, each once per
-    # period (day or interval) across workers; the billing jobs keep the
-    # order `billing_jobs.py` explains.
     return List(
         Factory(
             PeriodicJobSpec,
@@ -193,14 +191,8 @@ def periodic_job_specs(
             refresh_exchange_rates_job,
             operator=operators.billing.refresh_exchange_rates_operator,
         ),
-        # Growth analytics: Web Vitals kept 90 days; missing steps derived.
-        Factory(
-            purge_web_vitals_job, operator=operators.analytics.purge_web_vitals_operator
-        ),
-        Factory(
-            reconcile_product_events_job,
-            operator=operators.analytics.reconcile_product_events_operator,
-        ),
+        # Growth analytics: Web Vitals and campaign visits kept 90 days, etc.
+        *growth_analytics_job_specs(operators),
         # Activation: milestones announced, nudges to stuck owners.
         Factory(
             notice_milestones_job, operator=operators.setup.notice_milestones_operator
@@ -217,6 +209,10 @@ def periodic_job_specs(
         Factory(
             check_channel_credentials_job,
             operator=operators.platform_ops.check_channel_credentials_operator,
+        ),
+        Factory(  # Embedded Signup's WhatsApp tokens renewed before they end.
+            refresh_whatsapp_tokens_job,
+            operator=operators.channels.refresh_whatsapp_tokens_operator,
         ),
         # Clients that newly turned critical, once a day to the team's chats.
         Factory(
@@ -286,6 +282,7 @@ def periodic_job_specs(
         ),
         *voice_periodic_job_specs(operators),
         *closure_periodic_job_specs(account_deletions),
+        Factory(maintain_documents_job, operator=accounting_maintenance),
         # Erased customers erased again after a restore (the batch worker).
         Factory(
             reapply_contact_erasures_job,

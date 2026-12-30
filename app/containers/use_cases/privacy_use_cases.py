@@ -116,6 +116,7 @@ class PrivacyUseCasesContainer(containers.DeclarativeContainer):
     # --- The full export: a ZIP the worker writes, one-time download links.
     business_archive_builder: Factory[BusinessArchiveBuilder] = Factory(
         BusinessArchiveBuilder,
+        accounting_books=repositories.accounting_book_repo,
         contact_repo=repositories.contact_repo,
         conversation_repo=repositories.conversation_repo,
         message_repo=repositories.message_repo,

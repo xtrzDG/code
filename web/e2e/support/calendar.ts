@@ -48,11 +48,11 @@ export interface CalendarBooking {
   resource_name: string;
 }
 
-/** A booking added by hand: an hour at `time`, or a stay of `nights` from `date`. */
+/** A booking added by hand: an hour at `time` (with a phone when given), or a stay of `nights` from `date`. */
 export async function bookByHand(
   request: APIRequestContext,
   owner: { token: string; businessId: string },
-  booking: { name: string; date: string; resourceId: string; time?: string; nights?: number },
+  booking: { name: string; date: string; resourceId: string; time?: string; nights?: number; phone?: string },
 ): Promise<CalendarBooking> {
   const response = await request.post(`${API_URL}/v1/businesses/${owner.businessId}/bookings`, {
     data: {
@@ -62,11 +62,21 @@ export async function bookByHand(
       party_size: 1,
       resource_id: booking.resourceId,
       source_channel: "phone",
+      ...(booking.phone ? { contact_phone_number: booking.phone } : {}),
     },
     headers: headersOf(owner.token),
   });
   expect(response.status(), await response.text()).toBe(201);
   return ((await response.json()) as { booking: CalendarBooking }).booking;
+}
+
+/** Cancels a booking as staff would (in English). */
+export async function cancelBooking(request: APIRequestContext, owner: { token: string; businessId: string }, bookingId: string) {
+  const response = await request.post(`${API_URL}/v1/businesses/${owner.businessId}/bookings/${bookingId}/cancel`, {
+    params: { language: "en" },
+    headers: headersOf(owner.token),
+  });
+  expect(response.status(), await response.text()).toBe(200);
 }
 
 /** The booking as the API has it now (from its date's list). */

@@ -1,5 +1,5 @@
 from base_pydantic_schemas import BaseDocument, PersistentDocument, SchemaVersion
-from pydantic import Field
+from pydantic import Field, field_validator
 from typed_time_provider import Microseconds
 
 from app.schemas.constants.assistants import (
@@ -15,6 +15,7 @@ from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.conversations import MessageAuthor
 from app.schemas.constants.niches import NicheKey
 from app.schemas.domain.autotest_cases import OwnerCheckSnapshot
+from app.schemas.domain.knowledge import OfferPrice
 from app.schemas.typings.assistants.booleans import (
     IsAutotestRunPassed,
     IsFullAutotestCoverage,
@@ -51,6 +52,7 @@ from app.schemas.typings.businesses.booleans import IsVoiceEnabled
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.schemas.typings.conversations.prefixed_id import ConversationId, MessageId
 from app.schemas.typings.conversations.strings import MessageText
+from app.schemas.typings.knowledge.prefixed_id import KnowledgeItemId
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.schemas.typings.profiles.booleans import IsImportedFact
 from app.schemas.typings.profiles.constrained_strings import FactKey
@@ -89,6 +91,13 @@ class AutotestVerdict(PersistentDocument):
     finished_at: Microseconds
 
 
+class CheckedOfferPrice(PersistentDocument):
+    """The tariff of one catalog item in this version."""
+
+    item_id: KnowledgeItemId
+    price: OfferPrice
+
+
 class AssistantVersionDocument(BaseDocument):
     """
     Immutable result of assembling the profile with a niche template
@@ -115,7 +124,10 @@ class AssistantVersionDocument(BaseDocument):
     #    once its release gate is open (a new value, no upcaster).
     # 11: the tool send_call_transcript once its release gate is open (a
     #    new value, no upcaster; ACC-03).
-    schema_version: SchemaVersion = SchemaVersion("11")
+    # 12: the exact offer prices checked with this version, including price removals.
+    # 13: room price snapshots include their complete seasonal schedule.
+    schema_version: SchemaVersion = SchemaVersion("13")
+    offer_price_entries: list[CheckedOfferPrice] | None = None
     id: AssistantVersionId = Field(default_factory=AssistantVersionId)
     business_id: BusinessId
     version_number: AssistantVersionNumber
@@ -141,6 +153,33 @@ class AssistantVersionDocument(BaseDocument):
     autotest_verdict: AutotestVerdict | None = None
     published_at: Microseconds | None = None
     discarded_at: Microseconds | None = None
+
+    @field_validator("offer_price_entries")
+    @classmethod
+    def distinct_offer_prices(
+        cls, entries: list[CheckedOfferPrice] | None
+    ) -> list[CheckedOfferPrice] | None:
+        if entries and len({entry.item_id for entry in entries}) != len(entries):
+            raise ValueError("A checked catalog item must occur only once.")
+        return entries
+
+    @property
+    def offer_prices(self) -> dict[KnowledgeItemId, OfferPrice] | None:
+        """The checked tariff indexed by item for a conversation or publication."""
+        if self.offer_price_entries is None:
+            return None
+        return {entry.item_id: entry.price for entry in self.offer_price_entries}
+
+    @offer_prices.setter
+    def offer_prices(self, prices: dict[KnowledgeItemId, OfferPrice] | None) -> None:
+        self.offer_price_entries = (
+            [
+                CheckedOfferPrice(item_id=item_id, price=price)
+                for item_id, price in prices.items()
+            ]
+            if prices is not None
+            else None
+        )
 
 
 class AutotestTranscriptLine(PersistentDocument):

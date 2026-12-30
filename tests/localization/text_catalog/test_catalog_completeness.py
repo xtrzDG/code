@@ -27,7 +27,14 @@ WEB_LIST_PATTERN: re.Pattern[str] = re.compile(
 # Texts the code fills before it shows them, so their English never appears
 # as it is written in the catalog.
 FILLED_TEMPLATES: frozenset[str] = frozenset({"forwarding.carrier_unconfirmed"})
-DRAFT_LANGUAGES: frozenset[CabinetLanguage] = frozenset({CabinetLanguage.ITALIAN})
+DRAFT_LANGUAGES: frozenset[CabinetLanguage] = frozenset(
+    {
+        CabinetLanguage.SPANISH,
+        CabinetLanguage.RUSSIAN,
+        CabinetLanguage.FRENCH,
+        CabinetLanguage.ITALIAN,
+    }
+)
 
 
 def test_every_cabinet_language_has_every_text() -> None:
@@ -41,7 +48,7 @@ def test_every_cabinet_language_has_every_text() -> None:
     assert missing == {language.value: [] for language in CABINET_LANGUAGES}
 
 
-def test_italian_is_a_draft_and_english_reviewed() -> None:
+def test_the_translations_are_drafts_and_english_reviewed() -> None:
     statuses = {
         language: catalog_file.review_status
         for language, catalog_file in OWNER_TEXT_CATALOG.files.items()
@@ -94,3 +101,15 @@ def test_the_backend_has_texts_for_every_language_the_cabinet_offers() -> None:
     assert "LOCALES" in lists
     for name, languages in lists.items():
         assert languages <= backend, f"web {name} has {languages - backend}"
+
+
+def test_the_cabinet_languages_keep_the_web_order() -> None:
+    source: str = WEB_LOCALE_CONFIG.read_text(encoding="utf-8")
+    web_order: list[str] = [
+        re.findall(r'"([a-z]{2,3})"', values)
+        for name, values in WEB_LIST_PATTERN.findall(source)
+        if name == "LOCALES"
+    ][0]
+
+    assert [language.value for language in CABINET_LANGUAGES] == web_order
+    assert web_order == ["en", "es", "ru", "fr", "it"]

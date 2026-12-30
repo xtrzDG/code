@@ -97,11 +97,11 @@ def test_package_of_the_billing_window_without_prices() -> None:
 
     assert package is not None
     assert (package.period_start, package.period_end) == (start, end)
-    assert (package.used_voice_minutes, package.included_voice_minutes) == (350, 400)
-    assert package.voice_usage_percent == 87
+    assert (package.used_voice_minutes, package.included_voice_minutes) == (350, 2600)
+    assert package.voice_usage_percent == 13
     assert package.overage_voice_minutes == 0
-    assert (package.used_dialogs, package.included_dialogs) == (300, 1500)
-    assert package.dialog_usage_percent == 20
+    assert (package.used_dialogs, package.included_dialogs) == (300, 2500)
+    assert package.dialog_usage_percent == 12
 
 
 def test_no_package_while_the_subscription_waits_for_its_first_payment() -> None:

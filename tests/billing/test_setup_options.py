@@ -30,7 +30,7 @@ def test_a_self_serve_subscription_bills_only_the_first_month() -> None:
     assert subscription.status is SubscriptionStatus.INCOMPLETE
     assert subscription.setup_option is SetupOption.SELF_SERVE
     assert kinds(world) == [InvoiceKind.SERVICE_PERIOD]
-    assert session.amount.text == "293,00\xa0₾"
+    assert session.amount.text == "429,00\xa0₾"
     assert (
         world.testbed.onboarding_request_repo.get_by_business(world.business.id) is None
     )
@@ -46,7 +46,7 @@ def test_done_for_you_bills_the_setup_fee_and_asks_the_team_once() -> None:
         "service_period",
         "setup_fee",
     ]
-    assert session.amount.text == "736,00\xa0₾"
+    assert session.amount.text == "614,00\xa0₾"
     request = world.testbed.onboarding_request_repo.get_by_business(world.business.id)
     assert request is not None
     assert request.status is OnboardingRequestStatus.OPEN
@@ -66,7 +66,7 @@ def test_switching_back_to_self_serve_voids_the_unpaid_setup_fee() -> None:
         if invoice.kind is InvoiceKind.SETUP_FEE
     ]
     assert [fee.status for fee in fees] == [InvoiceStatus.VOID]
-    assert session.amount.text == "293,00\xa0₾"
+    assert session.amount.text == "429,00\xa0₾"
     subscription = world.testbed.subscription(world.business.id)
     assert subscription.setup_option is SetupOption.SELF_SERVE
 
@@ -78,7 +78,7 @@ def test_a_trial_that_started_at_go_live_pays_no_setup_fee() -> None:
 
     invoices = world.testbed.invoices(world.business.id)
     assert [invoice.kind for invoice in invoices] == [InvoiceKind.SERVICE_PERIOD]
-    assert session.amount.text == "517,00\xa0₾"
+    assert session.amount.text == "1\xa0069,00\xa0₾"
 
 
 def test_a_paid_setup_fee_keeps_the_business_done_for_you() -> None:
@@ -106,6 +106,7 @@ def test_the_platform_admins_hear_about_a_done_for_you_request_once() -> None:
         update={"platform_admin_emails": [EmailAddress("team@example.com")]}
     )
     choose = ChooseSetupOptionUseCase(
+        plan_registry=world.testbed.plan_registry,
         subscription_repo=world.testbed.subscription_repo,
         invoice_repo=world.testbed.invoice_repo,
         onboarding_request_repo=world.testbed.onboarding_request_repo,
@@ -129,6 +130,9 @@ def test_the_platform_admins_hear_about_a_done_for_you_request_once() -> None:
         if str(contact.address) == "team@example.com"
     ]
     assert len(to_team) == 1
+    assert (
+        "plan Small. The setup fee comes with the first service invoice." in to_team[0]
+    )
     assert str(to_team[0]).startswith("Done-for-you setup requested: ")
     assert f"/admin/clients/{world.business.id}" in str(to_team[0])
 

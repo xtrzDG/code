@@ -10,6 +10,7 @@ import json
 import types
 import typing
 import uuid
+from datetime import date
 from enum import Enum
 
 from annotated_types import MinLen
@@ -110,6 +111,9 @@ def sample_of_type(annotation: type, path: str) -> JsonValue:
 
     if issubclass(annotation, Enum):
         return next(iter(annotation)).value
+
+    if annotation is date:
+        return "2026-12-12"
 
     if annotation is bool:
         return True

@@ -1,10 +1,11 @@
 """
 Country policies: emergency numbers, login channels, consent, restrictions, currency
-dates.
+dates, SMS senders registered per business.
 """
 
 import pytest
 
+from app.registries.localization import country_registry
 from app.registries.localization.country_registry import CountryRegistry
 from app.schemas.constants.localization import (
     CountryOnboardingStatus,
@@ -12,6 +13,7 @@ from app.schemas.constants.localization import (
     LocalNumberProvisioning,
     OtpDeliveryChannel,
     RecordingConsentRule,
+    SmsSenderRegistration,
 )
 from app.schemas.typings.localization.constrained_strings import CountryCode
 from tests.localization.builders import (
@@ -19,7 +21,7 @@ from tests.localization.builders import (
     build_wall_clock,
     get_language_registry,
 )
-from tests.localization.country_registry_helpers import get_profile
+from tests.localization.country_registry_helpers import REGISTRY, get_profile
 
 
 @pytest.mark.parametrize(
@@ -90,6 +92,19 @@ def test_recording_consent_and_local_numbers() -> None:
     )
 
 
+def test_only_us_carriers_want_an_sms_sender_registered_per_business() -> None:
+    """A2P 10DLC: a business's texts to US numbers need its own registration."""
+
+    registrations: dict[str, SmsSenderRegistration] = {
+        str(profile.country_code): profile.sms_sender_registration
+        for profile in REGISTRY.list_all()
+    }
+
+    assert registrations.pop("US") is SmsSenderRegistration.PER_BUSINESS
+    assert set(registrations.values()) == {SmsSenderRegistration.NOT_REQUIRED}
+    assert "CA" in registrations and "IT" in registrations
+
+
 def test_restricted_countries_cannot_onboard_or_buy_numbers() -> None:
     for country_code in ("CU", "IR", "KP", "SY"):
         profile = get_profile(country_code)
@@ -112,6 +127,35 @@ def test_restrictions_and_data_region_come_from_the_constructor() -> None:
         CountryOnboardingStatus.SUPPORTED
     )
     assert registry.get(CountryCode("GE")).data_region is DataRegion.US
+
+
+def test_an_explicit_country_pilot_respects_restrictions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        country_registry,
+        "PILOT_COUNTRIES",
+        frozenset({CountryCode("NZ"), CountryCode("IR")}),
+    )
+    registry = CountryRegistry(
+        language_registry=get_language_registry(),
+        wall_clock=build_wall_clock(),
+        default_data_region=DataRegion.EU,
+        restricted_country_codes=[CountryCode("IR")],
+    )
+
+    assert (
+        registry.get(CountryCode("NZ")).onboarding_status
+        is CountryOnboardingStatus.PILOT
+    )
+    assert (
+        registry.get(CountryCode("IR")).onboarding_status
+        is CountryOnboardingStatus.RESTRICTED
+    )
+    assert (
+        registry.get(CountryCode("IT")).onboarding_status
+        is CountryOnboardingStatus.SUPPORTED
+    )
 
 
 def test_currency_depends_on_the_clock_date() -> None:

@@ -45,6 +45,9 @@ class CallOperatorsContainer(containers.DeclarativeContainer):
     list_text_backs_operator = pipeline_operator(
         call_pipelines.list_text_backs_pipeline, storage_scope
     )
+    enable_phone_answering_operator = pipeline_operator(
+        call_pipelines.enable_phone_answering_pipeline, storage_scope
+    )
     get_phone_line_operator = pipeline_operator(
         call_pipelines.get_phone_line_pipeline, storage_scope
     )

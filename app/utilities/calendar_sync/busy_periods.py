@@ -2,12 +2,19 @@
 
 from collections.abc import Sequence
 
-from app.schemas.domain.calendar_sync import CalendarBusyTimesDocument
+from app.schemas.constants.calendar_sync import BusyTimeSource
+from app.schemas.domain.calendar_sync import (
+    CalendarBusyTimesDocument,
+    ResourceCalendarLinkDocument,
+)
 from app.schemas.dto.calendar_sync.busy_reads import BusyPeriod, BusyWindow
+from app.schemas.typings.bookings.prefixed_id import ResourceId
 from app.schemas.typings.calendar_sync.constrained_integers import (
     BusyEndsAtUnixSeconds,
     BusyStartsAtUnixSeconds,
 )
+from app.schemas.typings.calendar_sync.prefixed_id import CalendarBusyTimesId
+from app.utilities.calendar_sync.calendar_sync_keys import busy_times_id_of
 from app.utilities.scheduling.overlap import BlockedTime
 
 
@@ -77,11 +84,48 @@ def subtract_periods(
 
 def blocked_times_of(
     busy_times: Sequence[CalendarBusyTimesDocument],
+    links: Sequence[ResourceCalendarLinkDocument],
+    *,
+    preview: bool = False,
 ) -> tuple[BlockedTime, ...]:
-    """The cached busy times of a business as the placements read them."""
+    """Offer only times covered by every linked source of this resource.
 
-    return tuple(
+    Keep the open-ended limits local to scheduling. They are neither real
+    events to export nor conflicts to report to the owner.
+    """
+
+    read_sources = {document.id for document in busy_times}
+    limits: dict[ResourceId, int] = {}
+    for document in busy_times:
+        end = int(document.covers_until)
+        limits[document.resource_id] = min(limits.get(document.resource_id, end), end)
+    for link in links:
+        if any(source not in read_sources for source in linked_sources(link, preview)):
+            limits[link.resource_id] = 0
+
+    events = tuple(
         BlockedTime(document.resource_id, int(block.starts_at), int(block.ends_at))
         for document in busy_times
         for block in document.blocks
     )
+    return events + tuple(
+        BlockedTime(resource_id, end, None) for resource_id, end in limits.items()
+    )
+
+
+def linked_sources(
+    link: ResourceCalendarLinkDocument, preview: bool
+) -> list[CalendarBusyTimesId]:
+    """A failed first iCal import still permits browsing, never a commitment."""
+
+    resource = link.resource_id
+    sources = [
+        busy_times_id_of(resource, BusyTimeSource.ICAL, feed.feed_id)
+        for feed in link.ical_imports
+        if not preview or feed.status.problem is None
+    ]
+    if link.google_status is not None:
+        sources.append(busy_times_id_of(resource, BusyTimeSource.GOOGLE))
+    if link.booking_system is not None:
+        sources.append(busy_times_id_of(resource, BusyTimeSource.BOOKING_SYSTEM))
+    return sources

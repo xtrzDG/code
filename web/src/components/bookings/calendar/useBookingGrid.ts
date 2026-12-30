@@ -8,8 +8,8 @@ import { useBusiness } from "@/components/business/BusinessContext";
 /**
  * One window of the calendar (GET …/bookings/grid): `days` local days from
  * `from` with every place, its hours and load, and (unless `withBookings`
- * is false: the week's heatmap) the bookings in it. The previous window
- * stays on screen, dimmed, while the next one loads.
+ * is false: the week's heatmap) the bookings in it. Keep cached data for this exact window,
+ * never data belonging to another set of dates or filters.
  */
 export function useBookingGrid(window: { from: string; days: number }, options: { includeTest: boolean; withBookings: boolean }) {
   const { business } = useBusiness();
@@ -29,6 +29,5 @@ export function useBookingGrid(window: { from: string; days: number }, options: 
           },
         },
       }),
-    { keepPreviousData: true },
   );
 }

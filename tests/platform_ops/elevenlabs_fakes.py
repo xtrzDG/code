@@ -29,6 +29,9 @@ class ScriptedElevenLabsClient(ElevenLabsPlatformClientContract):
         self._next()
         return VoiceAgentId("agent_1")
 
+    def request_outbound_call(self, payload: JsonObject) -> None:
+        self._next()
+
     def get_agent_tool_ids(
         self, agent_id: VoiceAgentId
     ) -> list[VoicePlatformToolId] | None:

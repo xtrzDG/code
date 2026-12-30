@@ -26,6 +26,14 @@ class PaymentStatusChange(ImmutableDTO):
     business: BusinessDocument
 
 
+class CheckoutScheduleQuery(ImmutableDTO):
+    """A checkout's order whose first payment arrived, with what it pays for."""
+
+    payment_order: PaymentOrderDocument
+    subscription: SubscriptionDocument
+    business: BusinessDocument
+
+
 class QueuedPaymentNotification(ImmutableDTO):
     """
     The payload of the job `apply_payment_notification`: the payment order

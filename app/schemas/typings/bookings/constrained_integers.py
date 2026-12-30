@@ -98,6 +98,16 @@ class CalendarTokenLifetimeSeconds(BaseConstrainedTypedInt):
     ge = 0
 
 
+class ConversationBookingCap(BaseConstrainedTypedInt):
+    """
+    The most upcoming bookings the assistant keeps in one conversation;
+    more go to a colleague.
+    """
+
+    ge = 1
+    le = 100
+
+
 class GridBookingCount(BaseConstrainedTypedInt):
     """How many bookings (not cancelled) a place has on one day of the calendar."""
 

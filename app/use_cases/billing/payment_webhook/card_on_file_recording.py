@@ -9,18 +9,31 @@ from app.contracts.billing import (
     PaymentOrderRepoContract,
 )
 from app.contracts.secret_cipher import SecretCipherAdapterContract
-from app.schemas.constants.payments import PaymentOrderPurpose, PaymentStatus
-from app.schemas.domain.billing import SubscriptionDocument
+from app.schemas.constants.payments import (
+    PaymentOrderPurpose,
+    PaymentStatus,
+    PaymentWebhookOutcome,
+)
+from app.schemas.domain.billing import InvoiceDocument, SubscriptionDocument
 from app.schemas.domain.payment_methods import PaymentMethodSummary
 from app.schemas.domain.payments import PaymentOrderDocument
+from app.schemas.dto.billing import Money
 from app.schemas.dto.payments import PaymentMethodNotice, PaymentNotification
 from app.schemas.typings.billing.strings import PaymentNotificationKey
 from app.schemas.typings.channels.strings import ChannelSecret
+from app.use_cases.billing.card_on_file.card_on_file_views import takes_card_setup
 from app.use_cases.billing.payment_webhook.checkout_payment_settlement import (
     replace_charge_schedule,
 )
 from app.use_cases.billing.payment_webhook.payment_order_rules import (
+    FINAL_ORDER_STATUSES,
     build_order_reference,
+    stop_stray_schedule,
+)
+from app.use_cases.billing.payment_webhook.payment_page_fit import (
+    has_current_terms,
+    is_period_paid_since,
+    is_schedule_adopted,
 )
 
 CARD_NOTICE_SUFFIX: str = "card"
@@ -62,6 +75,58 @@ def is_pending_card_setup(payment_order: PaymentOrderDocument) -> bool:
     )
 
 
+def apply_card_setup(
+    payment_gateway: PaymentGatewayAdapterContract,
+    payment_order_repo: PaymentOrderRepoContract,
+    payment_order: PaymentOrderDocument,
+    subscription: SubscriptionDocument,
+    invoices: list[InvoiceDocument],
+    recurring: Money,
+) -> PaymentWebhookOutcome:
+    """
+    A card setup saved its card: its charges take over (APPLIED) when its
+    page still fits the subscription or they already did (a repeated
+    attempt), else they stop at once (IGNORED).
+    """
+
+    if not (
+        is_schedule_adopted(payment_order, subscription)
+        or is_card_setup_current(payment_order, subscription, invoices, recurring)
+    ):
+        refuse_card_setup(payment_gateway, payment_order)
+        return PaymentWebhookOutcome.IGNORED
+
+    settle_card_setup(payment_gateway, payment_order_repo, payment_order, subscription)
+    return PaymentWebhookOutcome.APPLIED
+
+
+def is_card_setup_current(
+    payment_order: PaymentOrderDocument,
+    subscription: SubscriptionDocument,
+    invoices: list[InvoiceDocument],
+    recurring: Money,
+) -> bool:
+    """
+    Whether a card setup's page still fits the subscription when its card
+    arrives (the page stays open for hours, and its notice can come late):
+    the subscription still takes a card setup (`takes_card_setup`: not
+    cancelled, paused or with a pause scheduled, nor past due at Stripe or
+    with no charges running),
+    no service period billed since the page opened was paid (a renewal of
+    the earlier charges, a month paid ahead in the trial: the new card's
+    first charge would pay it again; a declined period that Flitt's retries
+    pay was billed before and moves nothing), and its price with tax and
+    billing period are still those the page's charges were set up for
+    (`has_current_terms`).
+    """
+
+    return (
+        takes_card_setup(subscription)
+        and not is_period_paid_since(invoices, payment_order.created_at)
+        and has_current_terms(payment_order, subscription, recurring)
+    )
+
+
 def settle_card_setup(
     payment_gateway: PaymentGatewayAdapterContract,
     payment_order_repo: PaymentOrderRepoContract,
@@ -71,7 +136,7 @@ def settle_card_setup(
     """
     A card setup saved its card: its automatic charges become the
     subscription's (those of an earlier checkout stop). Nothing is paid,
-    so no invoice changes; a cancelled subscription stays cancelled.
+    so no invoice changes.
     """
 
     replace_charge_schedule(
@@ -79,6 +144,22 @@ def settle_card_setup(
     )
     payment_order.is_initial_payment_settled = True
     payment_order.status = PaymentStatus.APPROVED
+
+
+def refuse_card_setup(
+    payment_gateway: PaymentGatewayAdapterContract,
+    payment_order: PaymentOrderDocument,
+) -> None:
+    """
+    A card setup that no longer fits (`is_card_setup_current`): the
+    automatic charges its page started stop at once and its card is not
+    kept, so the subscription's own charges, if any, run on. A later
+    charge of the stopped schedule is a stray one (refunded).
+    """
+
+    stop_stray_schedule(payment_gateway, payment_order)
+    payment_order.is_initial_payment_settled = True
+    payment_order.status = PaymentStatus.EXPIRED
 
 
 def is_card_setup_verification(
@@ -95,6 +176,22 @@ def is_card_setup_verification(
         and not notification.is_retry
         and str(notification.order_reference) == str(payment_order.id)
     )
+
+
+def record_verification_status(
+    notification: PaymentNotification, payment_order: PaymentOrderDocument
+) -> None:
+    """
+    The card setup's own verification records its status until the card
+    it saved settles the setup (APPROVED, or EXPIRED when its page no
+    longer fit: a refused setup stays refused).
+    """
+
+    if (
+        not payment_order.is_initial_payment_settled
+        and payment_order.status not in FINAL_ORDER_STATUSES
+    ):
+        payment_order.status = notification.status
 
 
 def keep_current_card(

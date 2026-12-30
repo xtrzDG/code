@@ -36,6 +36,7 @@ from app.utilities.knowledge.offer_checks import (
     check_performers_allowed,
     check_seasonal_rates,
 )
+from app.utilities.knowledge.offer_prices import stage_price
 from app.utilities.knowledge.search_text import fold_words
 
 MAX_UPSERT_ITEMS: int = 500
@@ -201,6 +202,8 @@ def upsert_knowledge_items(
                 now=now,
             )
         )
+        if business.published_assistant_version_id is not None:
+            saved = stage_price(saved, target)
         working_items[str(saved.id)] = saved
         if str(saved.id) not in saved_ids:
             saved_ids.append(str(saved.id))

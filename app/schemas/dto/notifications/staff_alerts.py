@@ -14,9 +14,9 @@ from app.schemas.constants.handoffs import (
     ManagerContactChannel,
 )
 from app.schemas.constants.notifications import (
+    SignedLinkTarget,
     StaffAlertEvent,
     StaffBookingChange,
-    StaffLinkTarget,
     StaffTextStyle,
 )
 from app.schemas.constants.users import BusinessMemberRole
@@ -73,7 +73,7 @@ class StaffAlert(ImmutableDTO):
 
     business_id: BusinessId
     event: StaffAlertEvent | None = None
-    target: StaffLinkTarget
+    target: SignedLinkTarget
     conversation_id: ConversationId | None = None
     lead_id: LeadId | None = None
     booking_id: BookingId | None = None

@@ -168,19 +168,11 @@ def items_to_unlink(
 ) -> list[KnowledgeItemDocument]:
     """
     The items that still name the resource as a performer although its new
-    services (and room type) leave them out, with that link removed.
+    services (and room type) leave them out.
     """
 
     return [
-        item.model_copy(
-            update={
-                "performer_resource_ids": [
-                    performer
-                    for performer in item.performer_resource_ids
-                    if performer != resource.id
-                ]
-            }
-        )
+        item
         for item in items
         if resource.id in item.performer_resource_ids
         and item.id not in resource.serves_item_ids

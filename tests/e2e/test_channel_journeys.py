@@ -8,6 +8,7 @@ from app.utilities.channels.webhook_signatures import derive_telegram_webhook_se
 from tests.e2e.harness import Workshop
 from tests.e2e.harness_settings import E2E_ENVIRONMENT
 from tests.e2e.journeys import (
+    BOOKING_RECEIPT_RU,
     BOOKING_REQUEST_RU,
     BUSINESS_BOT_TOKEN,
     WIDGET_SESSION,
@@ -73,7 +74,7 @@ def test_telegram_customer_books_and_the_worker_sends_the_reminder(
         if body["chat_id"] == "9001"
     ]
     assert len(customer_replies) == 1  # the redelivered update is not answered
-    assert customer_replies[0]["text"].endswith("Ваш столик забронирован на 19:00.")
+    assert customer_replies[0]["text"].endswith(BOOKING_RECEIPT_RU)
     bookings = client.get(
         f"{restaurant.base}/bookings", headers=restaurant.headers
     ).json()["items"]

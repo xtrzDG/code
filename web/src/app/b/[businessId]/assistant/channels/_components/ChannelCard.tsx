@@ -19,10 +19,12 @@ import {
   type ChannelView,
   type ConnectableChannel,
 } from "../_lib/channels";
+import { usePhoneLine } from "../_lib/usePhoneLine";
 import { isMetaChannel } from "../_lib/metaSignIn";
 import { useResumeFacebook } from "../_lib/useResumeFacebook";
 import { ChannelHealthPanel } from "./ChannelHealthPanel";
 import { CHANNEL_ACCOUNT_LABELS, CHANNEL_BLURBS, CHANNEL_ICONS, CHANNEL_NAMES, CHANNEL_STATE_LABELS } from "./channelMeta";
+import { WhatsAppTestMessage } from "./WhatsAppTestMessage";
 import { CommentRepliesEditor } from "./CommentRepliesEditor";
 
 /**
@@ -42,6 +44,7 @@ export function ChannelCard({
   onConnect,
   onDisconnect,
   onFix,
+  onTestShown,
   children,
 }: {
   kind: ConnectableChannel;
@@ -54,6 +57,7 @@ export function ChannelCard({
   onDisconnect: (kind: ConnectableChannel) => void;
   /** The fix a problem's button asks for (connect again, or the WhatsApp templates). */
   onFix: (kind: ConnectableChannel, fix: ChannelFix) => void;
+  onTestShown?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useI18n();
@@ -72,7 +76,7 @@ export function ChannelCard({
 
   return (
     // Depth under the mouse (TiltCard), level again while a field in it is being edited.
-    <TiltCard maxDegrees={TILT_DEGREES.subtle} className="h-full rounded-2xl">
+    <TiltCard maxDegrees={TILT_DEGREES.subtle} className="h-full min-w-0 rounded-2xl">
       <section
         aria-labelledby={headingId}
         className={cn(
@@ -95,7 +99,8 @@ export function ChannelCard({
               <h3 id={headingId} className="text-base font-semibold text-ink">
                 {name}
               </h3>
-              <Badge tone={CHANNEL_STATE_TONES[state]}>{t(CHANNEL_STATE_LABELS[state])}</Badge>
+              {kind === "phone" && state === "connected" ? <ConnectedPhoneBadge businessId={business.id} account={channel?.account_id} /> :
+                <Badge tone={CHANNEL_STATE_TONES[state]}>{t(CHANNEL_STATE_LABELS[state])}</Badge>}
               {!isInPlan ? <Badge tone="warning">{t("channels.notInPlan")}</Badge> : null}
             </div>
             <p className="mt-1 text-sm text-ink-muted">{t(CHANNEL_BLURBS[kind])}</p>
@@ -129,6 +134,7 @@ export function ChannelCard({
           </Alert>
         ) : null}
 
+        {kind === "whatsapp" && isOn && canManage ? <WhatsAppTestMessage businessId={business.id} onShown={onTestShown} /> : null}
         {children}
         {kind === "instagram" && channel && isOn ? (
           // Starts again from the saved settings whenever they change.
@@ -138,7 +144,7 @@ export function ChannelCard({
         {canManage ? (
           <div className="mt-auto flex flex-wrap gap-2 pt-5">
             <Button
-              variant={isOn ? "secondary" : "primary"}
+              variant="secondary"
               size="sm"
               onClick={() => onConnect(kind)}
               isLoading={isBusy && !isOn}
@@ -163,4 +169,12 @@ export function ChannelCard({
       </section>
     </TiltCard>
   );
+}
+
+/** A rented line already explains whether it actually answers. Keep the badge for a business’s own line. */
+function ConnectedPhoneBadge({ businessId, account }: { businessId: string; account?: string | null }) {
+  const { t } = useI18n();
+  const line = usePhoneLine(businessId);
+  if (account && line.data?.rented_number?.phone_number === account) return null;
+  return <Badge tone="success">{t(CHANNEL_STATE_LABELS.connected)}</Badge>;
 }

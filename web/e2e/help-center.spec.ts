@@ -55,6 +55,10 @@ test("a page's ? opens its guide in a drawer, and the inbox tip shows only once"
 
 test("the help center finds articles for anyone, signed in or not", async ({ page, consoleErrors }) => {
   await page.goto("/help");
+  const contact = page.getByTestId("operator-notice").getByRole("link");
+  await expect(contact).toBeVisible();
+  const target = await contact.boundingBox();
+  expect(Math.min(target?.width ?? 0, target?.height ?? 0)).toBeGreaterThanOrEqual(44);
   await expect(page.getByRole("heading", { level: 1, name: help.title })).toBeVisible();
   await expect(page.getByRole("heading", { name: help.topics.channels })).toBeVisible();
 

@@ -1,3 +1,6 @@
+# One explicit OpenAI/Anthropic account or credit refusal also fires the alert,
+# even with a healthy fallback and below the rate-volume floor. The detail names
+# the provider. Direct menu, speech-to-text and embedding calls count here too.
 # The language model fails: of the model calls of the last 15 to 30
 # minutes (the signal window filling now and the one before), more than
 # 5% failed at the provider (outages, timeouts, rate limits; refusals are

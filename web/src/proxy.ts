@@ -26,12 +26,16 @@
  *    public site's cookie banner (`aw_consent`); without consent the
  *    cookie is never set and one already there is dropped
  *    (server/attributionCookie.ts);
+ *  - a public page in a language opened by a campaign link (`ref`, utm_*)
+ *    is reported to the founder's outreach page without a cookie, and the
+ *    link's values go with the visitor to the sign-in page, so the sign-up
+ *    keeps its `ref` code without the cookie too (server/campaignVisit.ts);
  *  - a public page in a language (/ka, /ru/for/hotel) is rendered in it,
  *    and a first-time visitor's cabinet starts in it too; a legal page
  *    without a language (/privacy) goes to the reader's (lib/publicSite).
  */
 
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 
 import { LOCALE_COOKIE, matchLocale, negotiateLocale, resolveLocale, DEFAULT_LOCALE } from "@/i18n/config";
 import { isMetaSignInPage } from "@/lib/metaSignInPages";
@@ -41,6 +45,7 @@ import { PATH_LOCALE_HEADER, localizedRedirectPath, pathLocale } from "@/lib/pub
 import { isBookingPagePath } from "@/lib/bookingPage/paths";
 import { PATHNAME_HEADER, buildUpstreamHeaders, callBackend, sanitizeRequestId } from "@/server/backend";
 import { rememberFirstVisit } from "@/server/attributionCookie";
+import { campaignVisitOf, navigationCampaign, reportCampaignVisit, withLinkCampaign } from "@/server/campaignVisit";
 import { isCookieSecure, localeCookieOptions } from "@/server/cookieSecurity";
 import {
   NONCE_HEADER,
@@ -74,10 +79,16 @@ async function accountLocale(token: string): Promise<string | null> {
   }
 }
 
-export async function proxy(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest, event?: NextFetchEvent): Promise<NextResponse> {
   const response = await route(request);
   migrateLegacySessionCookie(request, response);
   rememberFirstVisit(request, response);
+  const visit = campaignVisitOf(request, response.status);
+  if (visit) {
+    // Sent beside the page, never before it (at most 800 ms, failures dropped).
+    const report = reportCampaignVisit(visit, request.headers);
+    event?.waitUntil(report);
+  }
   return response;
 }
 
@@ -99,7 +110,15 @@ async function route(request: NextRequest): Promise<NextResponse> {
   }
 
   if (!token && isProtectedPath(pathname)) {
-    return NextResponse.redirect(new URL(loginPath({ next: `${pathname}${search}` }), request.url));
+    const login = new URL(loginPath({ next: `${pathname}${search}` }), request.url);
+    return NextResponse.redirect(withLinkCampaign(login, navigationCampaign(request)));
+  }
+  if (!token && pathname === LOGIN_PATH && request.method === "GET") {
+    // "Sign in" on a page opened by a campaign link: the link's values come along.
+    const campaign = navigationCampaign(request);
+    if ([...campaign.keys()].some((name) => !searchParams.has(name))) {
+      return NextResponse.redirect(withLinkCampaign(new URL(request.url), campaign));
+    }
   }
   if (token && pathname === LOGIN_PATH && !searchParams.has("reason")) {
     return NextResponse.redirect(new URL(safeNextPath(searchParams.get("next"), HOME_PATH), request.url));

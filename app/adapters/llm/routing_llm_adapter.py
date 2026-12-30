@@ -7,10 +7,16 @@ from app.adapters.llm.llm_payloads import (
     build_user_text_payload,
 )
 from app.contracts.llm import LlmAdapterContract
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.contracts.resilience import CircuitBreakerContract
 from app.schemas.constants.assistants import LlmProvider
+from app.schemas.constants.monitoring import PlatformSignal
 from app.schemas.dto.conversations import LlmRequest, LlmResponse, LlmToolResult
 from app.schemas.dto.media import LlmImageInput
+from app.schemas.exceptions.ai_account_errors import (
+    AiModelAccessError,
+    AiProviderAccountError,
+)
 from app.schemas.exceptions.application_errors import (
     ExternalServiceError,
     LlmRefusedError,
@@ -50,6 +56,7 @@ class RoutingLlmAdapter(LlmAdapterContract):
         scripted_adapter: LlmAdapterContract | None = None,
         circuit_breaker: CircuitBreakerContract | None = None,
         fallback_model_id: LlmModelId | None = None,
+        signal_counter: SignalCounterAdapterContract | None = None,
     ) -> None:
         self._adapters: dict[LlmProvider, LlmAdapterContract] = {
             LlmProvider.OPENAI: openai_adapter,
@@ -58,6 +65,7 @@ class RoutingLlmAdapter(LlmAdapterContract):
         if scripted_adapter is not None:
             self._adapters[LlmProvider.SCRIPTED] = scripted_adapter
 
+        self._signals = signal_counter
         self._circuit_breaker: CircuitBreakerContract | None = circuit_breaker
         self._fallback_model_id: LlmModelId | None = fallback_model_id
 
@@ -112,7 +120,15 @@ class RoutingLlmAdapter(LlmAdapterContract):
         except LlmRefusedError:
             self._report(request.model_id, is_success=True)
             raise
-        except ExternalServiceError:
+        except ExternalServiceError as error:
+            if self._signals is not None and isinstance(
+                error, (AiProviderAccountError, AiModelAccessError)
+            ):
+                provider = resolve_llm_provider(request.model_id)
+                if provider is LlmProvider.OPENAI:
+                    self._signals.count(PlatformSignal.OPENAI_ACCOUNT_BLOCKED)
+                elif provider is LlmProvider.ANTHROPIC:
+                    self._signals.count(PlatformSignal.ANTHROPIC_ACCOUNT_BLOCKED)
             self._report(request.model_id, is_success=False)
             raise
 

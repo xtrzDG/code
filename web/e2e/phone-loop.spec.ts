@@ -158,7 +158,7 @@ test("Undo after Resolve opens the handoff again", async ({ page, request }) => 
   await expect(resolve).toBeInViewport();
   await resolve.click();
   const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
-  await confirm.getByRole("button", { name: en.inboxCard.resolveConfirm.confirm, exact: true }).click();
+  await expect(confirm).toHaveCount(0);
   await expect(resolve).toHaveCount(0);
   const isWaiting = async () =>
     (await cardOf(request, owner.token, owner.businessId, conversationId)).handoffs.some((handoff) => handoff.status !== "resolved");

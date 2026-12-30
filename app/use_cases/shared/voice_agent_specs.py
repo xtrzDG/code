@@ -10,9 +10,6 @@ from app.contracts.assistant_assembly import AssistantToolCatalogContract
 from app.contracts.repositories.brand_repositories import (
     BrandKnowledgeItemRepoContract,
 )
-from app.contracts.repositories.business_repositories import (
-    BusinessProfileRepoContract,
-)
 from app.contracts.repositories.call_follow_up_repositories import (
     CallSettingsRepoContract,
 )
@@ -33,7 +30,6 @@ from app.schemas.typings.assistants.strings import VoiceAgentId
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
 from app.use_cases.shared.assistant_knowledge import load_active_knowledge
 from app.utilities.channels.voice_keywords import collect_asr_keywords
-from app.utilities.channels.voice_service import find_transfer_phone_number
 from app.utilities.conversations.tool_selection import select_voice_agent_tools
 
 
@@ -41,14 +37,12 @@ from app.utilities.conversations.tool_selection import select_voice_agent_tools
 class VoiceAgentSources:
     """
     Where a voice agent's parts come from besides its version: the greeting
-    of each language, the tools' definitions, the staff phone of the
-    transfer (the profile), the voice of each language, the business's
-    items and resources for the speech recognition, whether the business
-    records calls (its call settings) and the platform's tuning
-    (AppSettings.voice_agents).
+    of each language, the tools' definitions, the voice of each language,
+    the business's items and resources for the speech recognition, whether
+    the business records calls and has turned transfers to staff on (its
+    call settings) and the platform's tuning (AppSettings.voice_agents).
     """
 
-    business_profile_repo: BusinessProfileRepoContract
     knowledge_item_repo: KnowledgeItemRepoContract
     brand_knowledge_item_repo: BrandKnowledgeItemRepoContract
     resource_repo: ResourceRepoContract
@@ -70,8 +64,10 @@ def build_voice_agent_spec(
     The agent of one version: its phone instruction (its chat instruction
     for a version assembled before it), a greeting and a voice in every
     language of the version, the tools of `select_voice_agent_tools` behind
-    the public base URL of the tool webhooks, the transfer to the
-    profile's handoff phone in opening hours, the speech recognition's
+    the public base URL of the tool webhooks, the transfer to staff (only
+    when the owner turned it on in the call settings; the call-initiation
+    webhook allows one call to be put through only while the business is
+    open and has an allowed staff number), the speech recognition's
     keywords, the platform's model, temperature and turn timeout, and
     whether the voice is recorded (only while the business records calls).
     """
@@ -92,8 +88,8 @@ def build_voice_agent_spec(
             select_voice_agent_tools(version)
         ),
         tool_webhook_base_url=base_url,
-        transfer_phone_number=find_transfer_phone_number(
-            business, sources.business_profile_repo.get_by_business(business.id)
+        is_staff_transfer_confirmed=(
+            call_settings is not None and call_settings.is_staff_transfer_confirmed
         ),
         voice_profiles=[
             LanguageVoiceProfile(

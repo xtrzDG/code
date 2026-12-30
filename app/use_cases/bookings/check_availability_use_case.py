@@ -149,6 +149,7 @@ class CheckAvailabilityUseCase(UseCaseContract[AvailabilityQuery, AvailabilityRe
             self._schedule_exception_repo,
             input_data.business_id,
             busy_times_repo,
+            preview=True,
         )
         if input_data.party_size is not None and not input_data.full_day:
             ensure_party_size_allowed(input_data.party_size, inputs.rules)

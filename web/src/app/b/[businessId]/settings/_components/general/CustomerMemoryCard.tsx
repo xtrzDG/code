@@ -4,10 +4,9 @@ import { useId } from "react";
 
 import { Switch } from "@/components/content/Switch";
 import { useBusiness } from "@/components/business/BusinessContext";
-import { IconCalendar, IconChat, IconClock } from "@/components/icons";
+import { IconCalendar, IconChat, IconChevronDown, IconClock } from "@/components/icons";
 import { Card, ErrorState, SkeletonCard, useToast } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
-import { cn } from "@/lib/cn";
 import type { MessageKey } from "@/i18n/translate";
 
 import {
@@ -35,7 +34,7 @@ export function CustomerMemoryCard() {
   const { t } = useI18n();
   const { settings } = useAssistantSettings();
   return (
-    <Card title={t("customerMemory.title")} description={t("customerMemory.description")} data-testid="customer-memory">
+    <Card title={t("customerMemory.title")} data-testid="customer-memory">
       {settings.data ? (
         <MemorySwitchesForm switches={memorySwitches(settings.data)} />
       ) : settings.error ? (
@@ -84,18 +83,24 @@ function MemorySwitchesForm({ switches }: { switches: MemorySwitches }) {
         disabled={!canShareNotes(switches, isOwner) || save.isPending}
         onChange={(sharesTeamNotes) => void change({ sharesTeamNotes })}
       />
-      <div className={cn("rounded-xl bg-surface-muted px-4 py-3 transition-opacity", !switches.remembersCustomers && "opacity-60")}>
-        <p className="text-sm font-medium text-ink">{t("customerMemory.remembers.title")}</p>
-        <ul className="mt-2 space-y-2">
-          {REMEMBERED.map(({ key, Icon }) => (
-            <li key={key} className="flex items-start gap-2.5 text-sm text-ink-muted">
-              <Icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-              <span className="min-w-0">{t(key)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="text-sm text-ink-muted">{t("customerMemory.bookingsQuestion")}</p>
+      <details className="group rounded-xl bg-surface-muted">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+          {t("customerMemory.remembers.title")}
+          <IconChevronDown className="size-4 shrink-0 text-ink-muted group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="space-y-3 px-4 pb-3 text-sm text-ink-muted">
+          <p>{t("customerMemory.description")}</p>
+          <ul className="space-y-2">
+            {REMEMBERED.map(({ key, Icon }) => (
+              <li key={key} className="flex items-start gap-2.5">
+                <Icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <span className="min-w-0">{t(key)}</span>
+              </li>
+            ))}
+          </ul>
+          <p>{t("customerMemory.bookingsQuestion")}</p>
+        </div>
+      </details>
       <p className="text-xs text-ink-subtle">{t("customerMemory.privacy")}</p>
       {isOwner ? null : <p className="text-xs text-ink-subtle">{t("customerMemory.ownerOnly")}</p>}
     </div>

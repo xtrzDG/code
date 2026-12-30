@@ -94,6 +94,11 @@ def test_the_agent_of_the_checks_cannot_take_a_real_call_or_run_a_tool() -> None
         "fallback_strategy": "raise_error",
     }
     assert mocks["dynamic_variables"]["local_now"] == "Thursday 2026-10-01 14:05"
+    # The platform finds a mock by the tool's id, not its name: keyed by
+    # name, every tool of the simulated call answered with an error.
+    assert mocks["tool_mock_overrides"] == {
+        "tool_check": [{"mock_result": '{"status": "confirmed"}', "is_error": False}]
+    }
 
 
 def test_runs_are_polled_until_they_finish_and_everything_is_deleted() -> None:

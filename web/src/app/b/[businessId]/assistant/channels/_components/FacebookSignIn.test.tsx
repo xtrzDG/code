@@ -75,8 +75,9 @@ describe("Continue with Facebook", () => {
     const onConnected = show("whatsapp");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.continue") }));
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.openWindow") }));
+    const connect = () => screen.getByRole("button", { name: t("metaConnect.continue") });
+    await waitFor(() => expect(connect().hasAttribute("disabled")).toBe(false));
+    await user.click(connect());
     expect(login.mock.calls[0]?.[1]).toMatchObject({ config_id: "987654321", response_type: "code" });
     facebookAnswers("AQB-test-code-0000", {
       origin: "https://www.facebook.com",
@@ -95,8 +96,9 @@ describe("Continue with Facebook", () => {
     const onConnected = show("whatsapp");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.continue") }));
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.openWindow") }));
+    const connect = () => screen.getByRole("button", { name: t("metaConnect.continue") });
+    await waitFor(() => expect(connect().hasAttribute("disabled")).toBe(false));
+    await user.click(connect());
     facebookAnswers("AQB-test-code-0000", {
       origin: "https://evilfacebook.com",
       data: JSON.stringify({ type: "WA_EMBEDDED_SIGNUP", event: "FINISH", data: { waba_id: "666", phone_number_id: "666" } }),
@@ -112,12 +114,13 @@ describe("Continue with Facebook", () => {
     show("whatsapp");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.continue") }));
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.openWindow") }));
+    const connect = () => screen.getByRole("button", { name: t("metaConnect.continue") });
+    await waitFor(() => expect(connect().hasAttribute("disabled")).toBe(false));
+    await user.click(connect());
     facebookAnswers(null);
 
     expect(await screen.findByText(t("metaConnect.notices.cancelled"))).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: t("metaConnect.openWindow") }));
+    await user.click(screen.getByRole("button", { name: t("metaConnect.continue") }));
     expect(login).toHaveBeenCalledTimes(2);
     // The same sign-in: no second start, no code sent.
     expect(api.POST).toHaveBeenCalledTimes(1);
@@ -135,8 +138,9 @@ describe("Continue with Facebook", () => {
     show("whatsapp");
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.continue") }));
-    await user.click(await screen.findByRole("button", { name: t("metaConnect.openWindow") }));
+    const connect = () => screen.getByRole("button", { name: t("metaConnect.continue") });
+    await waitFor(() => expect(connect().hasAttribute("disabled")).toBe(false));
+    await user.click(connect());
     facebookAnswers("AQB-test-code-0000");
 
     expect(await screen.findByText(t("metaConnect.refusals.whatsapp_pin_mismatch"))).toBeTruthy();

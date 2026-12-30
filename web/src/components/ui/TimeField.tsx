@@ -137,7 +137,7 @@ export function TimeField({
       data-value={value}
       className={mergeClassOverrides(
         cn(
-          "inline-flex h-9 w-full min-w-0 items-center gap-0.5 rounded-lg border px-2 text-sm transition-colors",
+          "inline-flex min-h-[2.875rem] w-full min-w-max items-center rounded-lg border px-0.5 text-sm transition-colors",
           "focus-within:border-focus focus-within:ring-3 focus-within:ring-focus/20",
           invalid === true || invalid === "true" ? "border-danger focus-within:ring-danger/20" : "border-line-strong",
           disabled ? "cursor-not-allowed bg-surface-muted text-ink-subtle" : "bg-surface text-ink hover:border-ink-subtle",
@@ -155,8 +155,6 @@ export function TimeField({
               <span aria-hidden className="px-px text-ink-subtle">
                 :
               </span>
-            ) : segment === "period" ? (
-              <span aria-hidden className="w-1" />
             ) : null}
             <input
               ref={field.register(segment)}
@@ -192,7 +190,7 @@ export function TimeField({
           </span>
         );
       })}
-      <IconClock className="ms-auto size-4 shrink-0 text-ink-subtle" aria-hidden />
+      {!isTwelveHour ? <IconClock className="ms-auto me-1 size-4 shrink-0 text-ink-subtle" aria-hidden /> : null}
     </div>
   );
 }

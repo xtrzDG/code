@@ -103,7 +103,9 @@ def test_country_list_keeps_restricted_countries_with_their_status() -> None:
     }
 
     assert statuses["IR"] is CountryOnboardingStatus.RESTRICTED
-    assert statuses["IT"] is CountryOnboardingStatus.PILOT
+    assert statuses["IT"] is CountryOnboardingStatus.SUPPORTED
+    assert statuses["US"] is CountryOnboardingStatus.SUPPORTED
+    assert CountryOnboardingStatus.PILOT not in statuses.values()
     assert statuses["GE"] is CountryOnboardingStatus.SUPPORTED
     assert statuses["PL"] is CountryOnboardingStatus.SUPPORTED
 

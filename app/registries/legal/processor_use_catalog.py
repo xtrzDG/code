@@ -55,7 +55,9 @@ PROCESSOR_USES: tuple[ProcessorUse, ...] = (
     ),
     ProcessorUse(
         flow=ProcessorFlow.AUTOTEST_JUDGE,
-        provider_settings=settings("LLM_JUDGE_MODEL_ID"),
+        # The AI customer and the judge of the checks; when that model
+        # declines, the chat model is asked in its place.
+        provider_settings=settings("LLM_JUDGE_MODEL_ID", "LLM_MODEL_ID"),
         data_categories=[
             ProcessorDataCategory.TEST_CONVERSATIONS,
             ProcessorDataCategory.BUSINESS_KNOWLEDGE,

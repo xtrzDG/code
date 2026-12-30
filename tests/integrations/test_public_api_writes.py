@@ -53,8 +53,11 @@ def test_a_retried_create_with_the_same_key_makes_one_booking() -> None:
         first = shop.api("POST", "/bookings", key, body, retry)
         again = shop.api("POST", "/bookings", key, body, retry)
         listed = shop.api("GET", "/bookings", key).json()["items"]
+        cabinet = shop.get(f"{shop.base}/bookings").json()["items"]
 
     assert first.status_code == 201, first.text
+    # A partner's system made it, not staff in the cabinet.
+    assert [item["is_added_by_staff"] for item in cabinet] == [False]
     assert again.status_code == 201
     assert again.headers.get("Idempotent-Replayed") == "true"
     assert again.json()["id"] == first.json()["id"]

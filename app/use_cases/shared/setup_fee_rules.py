@@ -1,7 +1,6 @@
 """When the one-time setup fee is still to be invoiced to a business."""
 
 from app.schemas.constants.billing import (
-    BillingPeriod,
     InvoiceKind,
     InvoiceStatus,
     SetupOption,
@@ -14,16 +13,15 @@ def is_setup_fee_pending(
     business_invoices: list[InvoiceDocument],
 ) -> bool:
     """
-    The setup fee is still to be invoiced: a monthly subscription the
+    The setup fee is still to be invoiced for a subscription the
     platform team sets up (DONE_FOR_YOU), the fee not waived, and the
     business never invoiced one (a void one aside) nor paid any service
-    period (an annual payment includes the fee). Whether a brand's other
+    period. Whether a brand's other
     location carries the fee is asked separately (`brand_billing.py`).
     """
 
     if (
-        subscription.billing_period is not BillingPeriod.MONTHLY
-        or subscription.setup_option is not SetupOption.DONE_FOR_YOU
+        subscription.setup_option is not SetupOption.DONE_FOR_YOU
         or subscription.is_setup_fee_waived
     ):
         return False

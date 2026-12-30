@@ -3,6 +3,7 @@
 import typing
 
 from base_pydantic_schemas import BaseDocument, PersistentDocument
+from base_typed_int import BaseTypedInt
 
 from app.schemas.constants.storage import LookupFieldKind
 from app.schemas.domain.businesses import BusinessDocument
@@ -16,31 +17,6 @@ from app.utilities.storage.document_lookup_fields import (
     catalog_name_of,
     declared_lookup_fields,
     split_element_path,
-)
-
-INTEGER_NAMES: frozenset[str] = frozenset(
-    {
-        "AuditChainPosition",
-        "BookingEndsAtUnixSeconds",
-        "BookingStartsAtUnixSeconds",
-        "BookingValueMinor",
-        "ConversationQualityHundredths",
-        "CostMicroUsd",
-        "ClientListPosition",
-        "DepositDueMinor",
-        "ExchangeRateDayNumber",
-        "LlmTokenCount",
-        "LlmTurnSequenceNumber",
-        "Microseconds",
-        "MoneyAmountMinor",
-        "NicheTextVersion",
-        "QuestionOccurrenceCount",
-        "ReplyLatencyMilliseconds",
-        "ReviewLinkClickCount",
-        "UsageQuantity",
-        "VisitScore",
-        "WebVitalValue",
-    }
 )
 
 
@@ -83,7 +59,9 @@ def test_every_declared_field_exists_with_the_declared_kind() -> None:
             annotation = unwrap_optional(
                 field_annotation(document_type, str(field.path))
             )
-            is_integer = getattr(annotation, "__name__", "") in INTEGER_NAMES
+            is_integer = isinstance(annotation, type) and issubclass(
+                annotation, BaseTypedInt
+            )
             assert is_integer == (field.kind is LookupFieldKind.INTEGER), field
 
 

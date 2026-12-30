@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from tests.e2e.harness import Workshop
 from tests.e2e.journeys import (
+    BOOKING_RECEIPT_RU,
     BOOKING_REQUEST_RU,
     JsonObject,
     OpenRestaurant,
@@ -33,9 +34,7 @@ def test_a_stop_outlives_the_erasure_of_the_customer(workshop: Workshop) -> None
     client = workshop.client
     restaurant = open_restaurant(workshop)
     customer = TelegramCustomer(workshop, restaurant)
-    assert customer.writes(BOOKING_REQUEST_RU)[-1].endswith(
-        "Ваш столик забронирован на 19:00."
-    )
+    assert customer.writes(BOOKING_REQUEST_RU)[-1].endswith(BOOKING_RECEIPT_RU)
 
     stopped = customer.writes("СТОП")
     assert len(stopped) == 1
@@ -52,9 +51,7 @@ def test_a_stop_outlives_the_erasure_of_the_customer(workshop: Workshop) -> None
 
     # The same account comes back and books again: a new contact, which
     # remembers nothing of the STOP.
-    assert customer.writes(BOOKING_REQUEST_RU)[-1].endswith(
-        "Ваш столик забронирован на 19:00."
-    )
+    assert customer.writes(BOOKING_REQUEST_RU)[-1].endswith(BOOKING_RECEIPT_RU)
     [new_contact_id] = customer_contacts(client, restaurant)
     assert new_contact_id != contact_id
     contact = client.get(

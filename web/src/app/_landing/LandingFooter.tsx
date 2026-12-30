@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { NicheSummaryView } from "@/api/types";
 import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
+import { OperatorNotice } from "@/components/legal/OperatorNotice";
 import type { Locale } from "@/i18n/config";
 import type { Translator } from "@/i18n/translate";
 import { LOGIN_PATH } from "@/lib/navigation";
@@ -17,7 +18,8 @@ const LINK_CLASS = "text-ink-muted transition-colors hover:text-ink";
 /**
  * The public site's footer: the landing page's sections, the pages of the
  * kinds of business, the legal, accessibility and contact pages, the way
- * back to the cookie choice ("Cookie settings"), and the copyright.
+ * back to the cookie choice ("Cookie settings"), who operates the service
+ * (its registry details) and the copyright.
  * `home` is "" on the landing page itself, else its address ("/ru").
  */
 export function LandingFooter({
@@ -96,9 +98,10 @@ export function LandingFooter({
         </nav>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto w-full max-w-6xl px-4 py-5 text-xs text-ink-subtle sm:px-6">
-          {t("landing.footer.rights", { year: new Date().getFullYear(), name: t("common.appName") })}
-        </p>
+        <div className="mx-auto w-full max-w-6xl space-y-2 px-4 py-5 text-xs text-ink-subtle sm:px-6">
+          <OperatorNotice t={t} />
+          <p>{t("landing.footer.rights", { year: new Date().getFullYear(), name: t("common.appName") })}</p>
+        </div>
       </div>
     </footer>
   );

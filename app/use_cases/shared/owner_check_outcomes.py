@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from typed_time_provider import Microseconds
 
 from app.contracts.localization_utilities import LocalizedTextResolverContract
-from app.schemas.constants.assistants import AutotestOutcome
+from app.schemas.constants.assistants import AutotestCheckCode, AutotestOutcome
 from app.schemas.constants.conversations import MessageAuthor
 from app.schemas.domain.assistants import (
     AutotestRunDocument,
@@ -30,9 +30,11 @@ from app.schemas.typings.assistants.prefixed_id import AutotestCaseId
 from app.schemas.typings.assistants.strings import OwnerCheckFailureReason
 from app.schemas.typings.conversations.strings import MessageText
 from app.schemas.typings.localization.constrained_strings import LanguageTag
+from app.utilities.assembly.owner_check_judging import missing_semantic_verdict
 from app.utilities.setup.owner_check_reasons import (
     CHECK_NOT_PLAYED_REASON,
     EXPECTATION_REASONS,
+    SEMANTIC_CHECK_INCOMPLETE,
     fill_expected_text,
 )
 
@@ -42,6 +44,7 @@ def describe_failure(
     snapshot: OwnerCheckSnapshot,
     outcome: AutotestOutcome,
     language: LanguageTag,
+    codes: Sequence[AutotestCheckCode],
 ) -> OwnerCheckFailureReason | None:
     """Why the check failed in the owner's words; None when it passed."""
 
@@ -53,6 +56,8 @@ def describe_failure(
         if outcome is AutotestOutcome.FAILED
         else CHECK_NOT_PLAYED_REASON
     )
+    if outcome is AutotestOutcome.ERRORED and missing_semantic_verdict(codes):
+        text = SEMANTIC_CHECK_INCOMPLETE
     return OwnerCheckFailureReason(
         fill_expected_text(
             str(resolver.resolve(text, language)),
@@ -117,7 +122,9 @@ def list_failed_owner_checks(
                 expected_text=snapshot.expected_text,
                 outcome=result.outcome,
                 check_codes=list(result.check_codes),
-                reason=describe_failure(resolver, snapshot, result.outcome, language),
+                reason=describe_failure(
+                    resolver, snapshot, result.outcome, language, result.check_codes
+                ),
                 judge_notes=list(result.judge_notes),
                 answer=first_answer(result.transcript),
                 conversation_id=result.conversation_id,
@@ -150,7 +157,9 @@ def to_probe_view(
         expected_text=case.expected_text,
         outcome=probe.outcome,
         check_codes=list(probe.check_codes),
-        reason=describe_failure(resolver, snapshot, probe.outcome, language),
+        reason=describe_failure(
+            resolver, snapshot, probe.outcome, language, probe.check_codes
+        ),
         judge_notes=list(probe.judge_notes),
         answer=probe.answer,
         conversation_id=probe.conversation_id,

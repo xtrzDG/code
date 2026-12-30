@@ -5,12 +5,10 @@ import type { CountryListItem } from "@/api/types";
 import {
   cityQuery,
   groupCountries,
-  initialCountry,
   numberInText,
   rentBody,
   rentedNumberState,
   teamArrangesReason,
-  type PhoneLineView,
   type PhoneNumberOffers,
   type RentedPhoneNumber,
 } from "./phoneLine";
@@ -30,13 +28,6 @@ function country(code: string, name: string): CountryListItem {
 }
 
 const COUNTRIES = [country("AM", "Armenia"), country("GE", "Georgia"), country("US", "United States")];
-
-const LINE: PhoneLineView = {
-  business_id: "business_1",
-  are_numbers_self_serve: true,
-  self_serve_countries: ["US"],
-  default_country_code: "GE",
-};
 
 const OFFERS: PhoneNumberOffers = {
   country_code: "US",
@@ -64,12 +55,6 @@ describe("the phone line", () => {
 
     expect(groups.now.map((item) => item.country_code)).toEqual(["US"]);
     expect(groups.team.map((item) => item.country_code)).toEqual(["AM", "GE"]);
-  });
-
-  it("opens the search in the business's own country", () => {
-    expect(initialCountry(LINE, COUNTRIES)).toBe("GE");
-    expect(initialCountry(LINE, [])).toBe("GE");
-    expect(initialCountry({ ...LINE, default_country_code: "ZZ" }, COUNTRIES)).toBe("US");
   });
 
   it("takes an offer at the price the owner saw", () => {

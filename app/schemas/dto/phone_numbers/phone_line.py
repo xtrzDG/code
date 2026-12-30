@@ -8,6 +8,7 @@ from pydantic import Field
 from typed_time_provider import Microseconds
 
 from app.schemas.constants.phone_numbers import (
+    PhoneAnswerAction,
     PhoneNumberAvailability,
     PhoneNumberRequestStatus,
     PhoneNumberStatus,
@@ -94,6 +95,7 @@ class PhoneLineView(ImmutableDTO):
 
     business_id: BusinessId
     rented_number: RentedPhoneNumberView | None = None
+    answer_action: PhoneAnswerAction | None = None
     open_request: PhoneNumberRequestView | None = None
     are_numbers_self_serve: ArePhoneNumbersSelfServe
     self_serve_countries: list[CountryCode] = Field(default_factory=list[CountryCode])

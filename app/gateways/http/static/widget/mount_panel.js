@@ -60,6 +60,11 @@
       ratingStep: null,
       ratingTimer: null
     };
+    // Only a fresh conversation can identify its first answer. A restored or
+    // truncated history keeps every message in full.
+    var canIdentifyOpening = !state.history.length && !state.cursor && !state.activityAt &&
+      !state.isHandedOff && !state.storedHistory;
+    var openingReply = null;
     state.rated = loadRated();
     state.handoffNoticeShown = state.history.some(function (item) {
       return item.role === "notice";

@@ -6,6 +6,7 @@
  */
 
 import type { Schema, UserMembershipView } from "@/api/types";
+import { hasInternationalPrefix } from "@/lib/countries";
 
 export type BrandView = Schema<"BrandView">;
 export type BrandLocationView = Schema<"BrandLocationView">;
@@ -114,7 +115,13 @@ export interface InviteForm {
   businessIds: string[];
 }
 
-export type InviteProblem = "required" | "email" | "locations";
+/** A location-based hint only when the brand operates in one country. */
+export function sharedLocationCountry(locations: readonly Pick<BrandLocationView, "country_code">[]): string {
+  const first = locations[0]?.country_code;
+  return first && locations.every((location) => location.country_code === first) ? first : "";
+}
+
+export type InviteProblem = "required" | "email" | "locations" | "country";
 
 export interface InviteBody {
   role: BrandMemberRole;
@@ -136,6 +143,8 @@ export function buildBrandInvite(
   const email = form.email.trim();
   if (form.method === "phone" && phone === "") {
     problems.contact = "required";
+  } else if (form.method === "phone" && !form.countryHint && !hasInternationalPrefix(phone)) {
+    problems.contact = "country";
   }
   if (form.method === "email" && (email === "" || !EMAIL.test(email))) {
     problems.contact = email === "" ? "required" : "email";
@@ -153,7 +162,7 @@ export function buildBrandInvite(
     body: {
       role: form.role,
       business_ids: isManager ? [...form.businessIds] : [],
-      ...(form.method === "phone" ? { phone_number: phone, country_hint: form.countryHint } : { email }),
+      ...(form.method === "phone" ? { phone_number: phone, ...(form.countryHint ? { country_hint: form.countryHint } : {}) } : { email }),
       ...(displayName ? { display_name: displayName } : {}),
     },
   };

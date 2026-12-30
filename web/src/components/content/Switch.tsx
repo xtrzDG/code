@@ -33,13 +33,14 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors",
+        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-accent-solid" : "bg-line-strong",
         className,
       )}
     >
+      <span className={cn("inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors",
+        checked ? "bg-accent-solid" : "bg-line-strong")}>
       <span
         aria-hidden
         className={cn(
@@ -48,6 +49,7 @@ export function Switch({
           checked ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0",
         )}
       />
+      </span>
     </button>
   );
 }

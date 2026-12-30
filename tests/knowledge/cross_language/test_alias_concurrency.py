@@ -21,6 +21,7 @@ from app.use_cases.knowledge.update_knowledge_item_use_case import (
     UpdateKnowledgeItemUseCase,
 )
 from tests.compliance.audit_repositories import audit_log_repository
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 from tests.knowledge.cross_language.fakes import PhraseBookAliasSuggester
 from tests.knowledge.cross_language.world import CrossLanguageWorld
 from tests.knowledge.website_import.recording_job_queue import RecordingJobQueue
@@ -56,6 +57,7 @@ def edit_during_the_call(
     job.start()
     assert paused.asked.wait(WAIT_SECONDS)
     update = UpdateKnowledgeItemUseCase(
+        offer_price_locks=in_memory_offer_price_locks(),
         business_repo=world.business_repo,
         knowledge_item_repo=world.knowledge_item_repo,
         resource_repo=world.resource_repo,

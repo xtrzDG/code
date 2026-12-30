@@ -22,6 +22,18 @@ import { waitlistEn } from "./growth/waitlist.en";
 import { growthValueIt } from "./growth/growthValue.it";
 import { returnVisitsIt } from "./growth/returnVisits.it";
 import { waitlistIt } from "./growth/waitlist.it";
+import { depositsEs } from "./growth/deposits.es";
+import { growthValueEs } from "./growth/growthValue.es";
+import { returnVisitsEs } from "./growth/returnVisits.es";
+import { waitlistEs } from "./growth/waitlist.es";
+import { depositsRu } from "./growth/deposits.ru";
+import { growthValueRu } from "./growth/growthValue.ru";
+import { returnVisitsRu } from "./growth/returnVisits.ru";
+import { waitlistRu } from "./growth/waitlist.ru";
+import { depositsFr } from "./growth/deposits.fr";
+import { growthValueFr } from "./growth/growthValue.fr";
+import { returnVisitsFr } from "./growth/returnVisits.fr";
+import { waitlistFr } from "./growth/waitlist.fr";
 
 export const growthSectionEn = {
   waitlist: waitlistEn,
@@ -35,4 +47,25 @@ export const growthSectionIt: Translation<typeof growthSectionEn> = {
   returnVisits: returnVisitsIt,
   growthValue: growthValueIt,
   deposits: depositsIt,
+};
+
+export const growthSectionEs: Translation<typeof growthSectionEn> = {
+  waitlist: waitlistEs,
+  returnVisits: returnVisitsEs,
+  growthValue: growthValueEs,
+  deposits: depositsEs,
+};
+
+export const growthSectionRu: Translation<typeof growthSectionEn> = {
+  waitlist: waitlistRu,
+  returnVisits: returnVisitsRu,
+  growthValue: growthValueRu,
+  deposits: depositsRu,
+};
+
+export const growthSectionFr: Translation<typeof growthSectionEn> = {
+  waitlist: waitlistFr,
+  returnVisits: returnVisitsFr,
+  growthValue: growthValueFr,
+  deposits: depositsFr,
 };

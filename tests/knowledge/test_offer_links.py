@@ -8,6 +8,7 @@ import pytest
 from app.schemas.constants.knowledge import KnowledgeItemKind
 from app.schemas.constants.niches import NicheKey
 from app.schemas.domain.businesses import BusinessDocument
+from app.schemas.domain.resources import ResourceDocument
 from app.schemas.dto.knowledge_admin import (
     CreateKnowledgeItemCommand,
     KnowledgeItemDetails,
@@ -23,6 +24,7 @@ from app.schemas.dto.resources import (
     UpdateResourceCommand,
 )
 from app.schemas.exceptions.application_errors import ValidationFailedError
+from app.schemas.typings.assistants.prefixed_id import AssistantVersionId
 from app.schemas.typings.billing.constrained_integers import MoneyAmountMinor
 from app.schemas.typings.bookings.prefixed_id import ResourceId
 from app.schemas.typings.knowledge.constrained_integers import (
@@ -186,3 +188,40 @@ def test_a_room_belongs_to_a_room_type_only() -> None:
         )
     )
     assert resource(harness, business, room.id).room_type_item_id is None
+
+
+def test_removing_a_performer_preserves_a_concurrent_price_draft(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    harness, business = salon()
+    stylist = add_resource(harness, business, "Stylist", capacity=1)
+    haircut = add_service(harness, business, "Haircut", [stylist.id])
+    business.published_assistant_version_id = AssistantVersionId()
+    harness.business_repo.save(business)
+    save_resource = harness.resource_repo.save
+
+    def change_price_while_updating_performers(resource: ResourceDocument) -> None:
+        harness.update_knowledge_item.run(
+            UpdateKnowledgeItemCommand(
+                business_id=business.id,
+                item_id=haircut.id,
+                patch=KnowledgeItemPatch(price_minor=MoneyAmountMinor(4200)),
+            )
+        )
+        save_resource(resource)
+
+    monkeypatch.setattr(
+        harness.resource_repo, "save", change_price_while_updating_performers
+    )
+    harness.update_resource.run(
+        UpdateResourceCommand(
+            business_id=business.id,
+            resource_id=stylist.id,
+            patch=ResourcePatch(serves_item_ids=[]),
+        )
+    )
+    saved = harness.knowledge_item_repo.get(business.id, haircut.id)
+    assert saved is not None
+    assert saved.performer_resource_ids == []
+    assert saved.price_minor == haircut.price_minor
+    assert saved.draft_price is not None and saved.draft_price.amount_minor == 4200

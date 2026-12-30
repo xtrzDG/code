@@ -13,6 +13,7 @@ from app.contracts.calendar_sync import (
     BusyTimeSyncFacilitatorContract,
     CalendarLinkChange,
 )
+from app.contracts.operations import BusinessLockRegistryContract
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
 from app.schemas.constants.calendar_sync import BusyTimeSource
 from app.schemas.constants.compliance import AuditAction
@@ -41,6 +42,7 @@ class CalendarChanges:
     """The shared steps of the calendar changes (module docstring)."""
 
     reader: ResourceCalendarReader
+    lock_registry: BusinessLockRegistryContract
     busy_time_sync: BusyTimeSyncFacilitatorContract
     audit_log_repo: AuditLogRepoContract
 

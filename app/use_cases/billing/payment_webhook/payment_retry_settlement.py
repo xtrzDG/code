@@ -161,3 +161,25 @@ def settle_retry_approval(
         return [], PaymentWebhookOutcome.REFUND_DUE
 
     return [settled], PaymentWebhookOutcome.APPLIED
+
+
+def record_declined_retry(
+    retry_repo: PaymentRetryRepoContract,
+    invoice_repo: InvoiceRepoContract,
+    payment_order: PaymentOrderDocument,
+    subscription: SubscriptionDocument,
+    notification: PaymentNotification,
+    now: Microseconds,
+) -> None:
+    """A declined retry changes no bill; its row says it was declined."""
+
+    record_retry_outcome(
+        retry_repo,
+        payment_order,
+        find_retried_invoice(
+            retry_repo, invoice_repo, payment_order, subscription, notification
+        ),
+        notification,
+        PaymentRetryOutcome.DECLINED,
+        now,
+    )

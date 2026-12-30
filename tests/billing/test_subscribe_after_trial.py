@@ -37,10 +37,18 @@ def test_subscribing_after_an_unpaid_trial_switches_plan_and_bills_from_now() ->
     open_invoices = [
         invoice for invoice in invoices if invoice.status is InvoiceStatus.ISSUED
     ]
-    assert [invoice.kind for invoice in open_invoices] == [InvoiceKind.SERVICE_PERIOD]
-    assert open_invoices[0].period_start == world.testbed.clock.now()
-    assert int(open_invoices[0].amount_minor) == int(subscription.price_minor)
-    assert set(session.invoice_ids) == {open_invoices[0].id}
+    assert {invoice.kind for invoice in open_invoices} == {
+        InvoiceKind.SERVICE_PERIOD,
+        InvoiceKind.SETUP_FEE,
+    }
+    (period,) = [
+        invoice
+        for invoice in open_invoices
+        if invoice.kind is InvoiceKind.SERVICE_PERIOD
+    ]
+    assert period.period_start == world.testbed.clock.now()
+    assert int(period.amount_minor) == int(subscription.price_minor)
+    assert set(session.invoice_ids) == {invoice.id for invoice in open_invoices}
     world.pay(session)
     assert world.testbed.subscription(world.business.id).status is (
         SubscriptionStatus.ACTIVE

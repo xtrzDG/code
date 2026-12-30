@@ -44,7 +44,7 @@ class ReferralLinksFacilitatorContract(FacilitatorContract, Protocol):
     ) -> ReferralLink | None:
         """
         The "Powered by" link of the business's chat, hosted page or table
-        card; None when a Plus owner switched it off or there is no link.
+        card; None when the owner switched it off or there is no link.
         """
         raise NotImplementedError
 

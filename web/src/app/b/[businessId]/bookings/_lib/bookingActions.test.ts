@@ -33,8 +33,8 @@ describe("booking action layout", () => {
     });
   });
 
-  it("leave editing first for an upcoming confirmed booking, cancelling last", () => {
-    expect(bookingActionLayout(bookingActions("confirmed", false))).toEqual({ primary: "edit", more: ["reschedule", "cancel"] });
+  it("put rescheduling first for an upcoming confirmed booking, keeping edit and cancelling last", () => {
+    expect(bookingActionLayout(bookingActions("confirmed", false))).toEqual({ primary: "reschedule", more: ["edit", "cancel"] });
   });
 
   it("offer only editing for a finished booking", () => {

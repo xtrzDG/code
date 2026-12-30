@@ -8,17 +8,17 @@
  * that kind, the owner asks our team instead.
  */
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useCountries } from "@/api/catalog";
 import { describeError } from "@/api/errors";
+import { useBusiness } from "@/components/business/BusinessContext";
 import { Alert, Button, Modal } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 
 import {
   PHONE_NUMBER_REFUSALS,
   cityQuery,
-  initialCountry,
   rentBody,
   type PhoneLineView,
   type PhoneNumberOffer,
@@ -48,35 +48,58 @@ export function GetNumberDialog({
   const countries = useCountries();
   const list = countries.data?.countries ?? [];
   const actions = usePhoneLineActions(businessId);
-  const [form, setForm] = useState<NumberSearchForm>(() => ({
-    countryCode: initialCountry(line, list),
-    numberType: "local",
-    city: "",
-  }));
+  const { business } = useBusiness();
+  const [form, setForm] = useState<NumberSearchForm>(() => {
+    const countryCode = line.default_country_code;
+    const suggest = countryCode === business.country_code && line.are_numbers_self_serve
+      && line.self_serve_countries?.includes(countryCode);
+    const city = suggest ? cityQuery(business.city ?? "") : "";
+    return { countryCode, numberType: "local", city: city && city.length <= 60 ? city : "" };
+  });
+  const revision = useRef(0);
   const [offers, setOffers] = useState<PhoneNumberOffers | null>(null);
   const [chosen, setChosen] = useState<PhoneNumberOffer | null>(null);
   const [error, setError] = useState<unknown>(null);
 
   const change = (update: Partial<NumberSearchForm>) => {
-    setForm((current) => ({ ...current, ...update }));
+    revision.current++;
+    setError(null);
+    setForm((current) => ({
+      ...current,
+      ...update,
+      ...(update.countryCode && update.countryCode !== current.countryCode ? { city: "" } : {}),
+    }));
     setOffers(null);
     setChosen(null);
   };
 
-  const search = async () => {
+  const findNumbers = actions.search.run;
+  const search = useCallback(async () => {
+    const request = ++revision.current;
     setError(null);
     setChosen(null);
-    const result = await actions.search.run({
+    const result = await findNumbers({
       countryCode: form.countryCode,
       numberType: form.numberType,
       city: cityQuery(form.city),
     });
+    if (request !== revision.current) return;
     if (result.ok) {
       setOffers(result.data);
     } else {
       setError(result.error);
     }
-  };
+  }, [findNumbers, form]);
+
+  // Opening the dialog authorizes one search. Changes and retries stay manual.
+  const canSuggest = open && !!form.city;
+  useEffect(() => {
+    if (!canSuggest) return;
+    const timer = window.setTimeout(() => {
+      if (revision.current === 0) void search();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [canSuggest, search]);
 
   const take = async () => {
     const body = chosen && offers ? rentBody(chosen, offers) : null;
@@ -130,6 +153,7 @@ export function GetNumberDialog({
           onChange={change}
           countries={list}
           selfServeCountries={line.self_serve_countries ?? []}
+          hasOffers={offers !== null}
           isSearching={actions.search.isPending}
           onSearch={() => void search()}
         />

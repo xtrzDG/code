@@ -72,19 +72,16 @@ describe("guessCountryCode", () => {
     expect(guessCountryCode(["hy-AM"], available)).toBe("AM");
   });
 
-  it("maps region-less languages to their country", () => {
-    expect(guessCountryCode(["ka"], available)).toBe("GE");
-    expect(guessCountryCode(["de"], available)).toBe("DE");
-  });
-
-  it("falls back to the first market, then to any available country", () => {
-    expect(guessCountryCode(["ru"], available)).toBe("GE");
-    expect(guessCountryCode(["ru"], ["US", "AM"])).toBe("US");
+  it("never assigns a country from a language, catalogue order or sales market", () => {
+    for (const language of ["it", "de", "en", "ru", "fr-XX", "de-u-ca-gregory"]) {
+      expect(guessCountryCode([language], ["IT", "US", "CA", "DE"])).toBeNull();
+    }
     expect(guessCountryCode([], [])).toBeNull();
   });
 
-  it("ignores regions that are not available", () => {
-    expect(guessCountryCode(["en-KP", "hy"], available)).toBe("AM");
+  it("uses the first supported explicit region, across scripts and invalid or unavailable tags", () => {
+    expect(guessCountryCode(["bad$tag", "en-KP", "hy", "az-Latn-AM"], available)).toBe("AM");
+    expect(guessCountryCode(["it-CH", "it-IT"], ["IT", "CH"])).toBe("CH");
   });
 });
 

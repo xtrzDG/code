@@ -25,6 +25,7 @@ from app.schemas.typings.live_events.constrained_floats import (
     LiveStreamHeartbeatSeconds,
     LiveStreamLifetimeSeconds,
 )
+from app.schemas.typings.localization.constrained_strings import LanguageTag
 
 
 class WidgetStreamClaims(ImmutableDTO):
@@ -79,6 +80,7 @@ class WidgetStreamMessageView(ImmutableDTO):
     message_id: MessageId
     author: MessageAuthor
     text: MessageText | None = None
+    language: LanguageTag | None = None
     direction: TextDirection = TextDirection.LEFT_TO_RIGHT
 
 

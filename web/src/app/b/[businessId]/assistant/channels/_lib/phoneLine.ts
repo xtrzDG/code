@@ -73,15 +73,6 @@ export function groupCountries(countries: readonly CountryListItem[], selfServe:
   };
 }
 
-/** The country the dialog opens with: the business's own, or the first self-serve one when the catalog lacks it. */
-export function initialCountry(line: PhoneLineView, countries: readonly CountryListItem[]): string {
-  const own = line.default_country_code.toUpperCase();
-  if (countries.length === 0 || countries.some((country) => country.country_code === own)) {
-    return own;
-  }
-  return line.self_serve_countries?.[0] ?? countries[0]?.country_code ?? own;
-}
-
 /** The city to search near, or nothing for a blank field. */
 export function cityQuery(city: string): string | undefined {
   const trimmed = city.trim();

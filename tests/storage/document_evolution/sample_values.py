@@ -9,6 +9,9 @@ document (the generator names the missing one).
 SAMPLE_MICROSECONDS: int = 1_790_000_000_000_000
 
 CONSTRAINED_TEXT_SAMPLES: dict[str, str] = {
+    "AnswerKey": "first",
+    "AccountingMonth": "2026-12",
+    "DocumentVendor": "Example supplier",
     "CallCollectedDate": "2026-10-24",
     "CallCollectedTime": "19:30",
     "AuditChainKey": "business_fd43b272-3035-4a74-a29f-96b1631dd8b5",
@@ -17,6 +20,7 @@ CONSTRAINED_TEXT_SAMPLES: dict[str, str] = {
     "DepositReference": "DK7Q3M9X",
     "PaymentLinkAddress": "https://pay.example.com/deposit?sum={amount}&ref={reference}",
     "CampaignMonthKey": "2026-10",
+    "TwilioAccountSid": "AC" + "0" * 32,
     "PhoneNumberCityQuery": "Austin",
     "RentedLineNumber": "+15125550142",
     "VoiceFallbackUrl": "https://api.example.com/v1/telephony/twilio/voice-fallback",
@@ -130,6 +134,7 @@ CONSTRAINED_TEXT_SAMPLES: dict[str, str] = {
         "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
     "SignupSourceTag": "qr",
+    "VisitorUserAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
     "SupportAccessReason": "Owner asked why bookings stopped",
     "ManualPaymentReference": "TBC 2026-10-04 #88213",
     "ClientNoteText": "Owner prefers WhatsApp; call after 18:00",

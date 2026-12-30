@@ -4,7 +4,7 @@
  * The toasts themselves, animated: a toast rises from the corner tipping
  * forward (3D), the others make room with a spring, a dismissed one shrinks
  * away. Its own chunk with the motion library under it, fetched when the
- * first toast of a visit appears (./toastList.ts): most visits to the public
+ * first toast of a visit appears (./useToastList.ts): most visits to the public
  * site never show one.
  */
 
@@ -22,10 +22,11 @@ import { IconAlert, IconCheck, IconInfo, IconX } from "../icons";
 import type { ToastItem, ToastTone } from "./ToastViewport";
 import { UserSentence } from "./UserContent";
 
+// Keep the text and Undo fully opaque while the toast moves in and out.
 const TOAST_MOTION = {
-  initial: { opacity: 0, y: 16, rotateX: -24, scale: 0.96, transformPerspective: 640 },
-  animate: { opacity: 1, y: 0, rotateX: 0, scale: 1, transition: springTransition("snappy") },
-  exit: { opacity: 0, scale: 0.94, transition: tweenTransition("fast", "exit") },
+  initial: { y: 16, rotateX: -24, scale: 0.96, transformPerspective: 640 },
+  animate: { y: 0, rotateX: 0, scale: 1, transition: springTransition("snappy") },
+  exit: { scale: 0.94, transition: tweenTransition("fast", "exit") },
   transition: { layout: springTransition("layout") },
 } as const;
 
@@ -163,7 +164,7 @@ function ToastList({ items, onDismiss, closeLabel }: ToastListProps) {
   );
 }
 
-/** The list as an element: what the viewport renders once this module has arrived (./toastList.ts). */
+/** The list as an element: what the viewport renders once this module has arrived (./useToastList.ts). */
 export function renderToastList(props: ToastListProps): ReactNode {
   return <ToastList {...props} />;
 }

@@ -18,11 +18,7 @@ export const quickRepliesEn = {
   editLabel: "Edit the quick reply “{title}”",
   delete: "Delete",
   deleteLabel: "Delete the quick reply “{title}”",
-  confirmDelete: {
-    title: "Delete this quick reply?",
-    description: "“{title}” disappears from the picker for the whole team.",
-    confirm: "Delete",
-  },
+  restoreFailed: "Couldn’t restore the reply. Check whether the shortcut is already in use.",
   deleted: "Quick reply deleted",
   saved: "Quick reply saved",
   editor: {

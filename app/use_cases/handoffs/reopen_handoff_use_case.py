@@ -15,7 +15,7 @@ from app.schemas.constants.live_events import LiveEventKind
 from app.schemas.domain.conversations import ConversationDocument
 from app.schemas.domain.handoffs import HandoffDocument
 from app.schemas.dto.operations.handoffs import HandoffListItem, ReopenHandoffCommand
-from app.schemas.exceptions.application_errors import NotFoundError
+from app.schemas.exceptions.application_errors import ConflictError, NotFoundError
 from app.use_cases.shared.handoff_views import HANDOFF_ENTITY, build_handoff_list_item
 from app.use_cases.shared.operations_support import build_audit_entry
 
@@ -54,22 +54,37 @@ class ReopenHandoffUseCase(UseCaseContract[ReopenHandoffCommand, HandoffListItem
         self._wall_clock: WallClock[Microseconds] = wall_clock
 
     def run(self, input_data: ReopenHandoffCommand) -> HandoffListItem:
-        handoff: HandoffDocument | None = self._handoff_repo.get(
-            input_data.business_id, input_data.handoff_id
+        now = self._wall_clock.now_unix()
+
+        def reopen(stored: HandoffDocument) -> HandoffDocument | None:
+            if stored.status is not HandoffStatus.RESOLVED:
+                return None
+            if input_data.expected_resolved_at is not None and (
+                stored.resolved_at != input_data.expected_resolved_at
+                or stored.resolved_by != input_data.actor_id
+            ):
+                raise ConflictError("The handoff has since been resolved again.")
+            return stored.model_copy(
+                update={
+                    "status": stored.status_before_resolve
+                    or UNKNOWN_STATUS_BEFORE_RESOLVE,
+                    "status_before_resolve": None,
+                    "resolved_at": None,
+                    "resolved_by": None,
+                    "updated_at": now,
+                }
+            )
+
+        handoff = self._handoff_repo.update(
+            input_data.business_id, input_data.handoff_id, reopen
         )
         if handoff is None:
-            raise NotFoundError(f"Handoff {input_data.handoff_id} was not found.")
-
-        if handoff.status is HandoffStatus.RESOLVED:
-            now: Microseconds = self._wall_clock.now_unix()
-            handoff.status = handoff.status_before_resolve or (
-                UNKNOWN_STATUS_BEFORE_RESOLVE
+            handoff = self._handoff_repo.get(
+                input_data.business_id, input_data.handoff_id
             )
-            handoff.status_before_resolve = None
-            handoff.resolved_at = None
-            handoff.resolved_by = None
-            handoff.updated_at = now
-            self._handoff_repo.save(handoff)
+            if handoff is None:
+                raise NotFoundError(f"Handoff {input_data.handoff_id} was not found.")
+        else:
             self._hand_conversation_back(handoff, now)
             self._audit_log_repo.append(
                 build_audit_entry(

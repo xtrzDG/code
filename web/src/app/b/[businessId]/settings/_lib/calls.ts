@@ -1,8 +1,9 @@
 /**
  * Settings → Calls: the owner's form (summaries, text-backs, the WhatsApp
- * template name, the SMS fallback, the recording of calls, the staff
- * notice of transfers), what a caller who did not get through would get
- * with it, and the labels of the latest text-backs.
+ * template name, the SMS fallback, the recording of calls, the transfers
+ * to staff in rare cases), what a caller who did not get through would get
+ * with it, why SMS may not be a choice, and the labels of the latest
+ * text-backs.
  */
 
 import type { ReasonMessages } from "@/api/errors";
@@ -23,6 +24,7 @@ export type TextBackStatus = Schema<"TextBackStatus">;
 export type TextBackChannel = Schema<"TextBackChannel">;
 export type MissedCallReason = Schema<"MissedCallReason">;
 export type TextBackSkipReason = Schema<"TextBackSkipReason">;
+type SmsUnavailableReason = Schema<"SmsUnavailableReason">;
 
 /** Settings → Calls lists the latest text-backs only (the API pages further). */
 export const TEXT_BACK_LIST_SIZE = 20;
@@ -53,7 +55,7 @@ export interface CallSettingsForm {
   isSmsFallbackEnabled: boolean;
   /** Off unless the owner turns it on: the audio of calls is kept. */
   isRecordingEnabled: boolean;
-  /** The staff taking transferred calls were told; without it nobody is put through. */
+  /** Transfers to staff in rare cases, off by default; turning them on confirms the staff were told. */
   isStaffTransferConfirmed: boolean;
 }
 
@@ -142,29 +144,75 @@ export function textBackReadiness(form: CallSettingsForm, view: CallSettingsView
   return "none";
 }
 
-export type TransferReadiness = "ready" | "unconfirmed" | "noNumber";
+/** Why text-backs cannot go by SMS (`sms_unavailable_reason`), in words. */
+export const SMS_UNAVAILABLE_TEXTS: Record<SmsUnavailableReason, MessageKey> = {
+  no_sender: "callSettings.textBack.smsNoSender",
+  not_configured: "callSettings.textBack.smsMissing",
+  business_registration_required: "callSettings.textBack.smsNeedsRegistration",
+};
 
 /**
- * Whether a caller who asks for a person is put through while the
- * business is open: a staff number calls may go to and the owner's
- * confirmation of the staff notice are both needed.
+ * Why a caller who did not get through cannot be texted by SMS, or null
+ * while SMS is available. Without a reason (an API of the release before)
+ * it is the general "not available right now".
+ */
+export function smsUnavailableText(view: CallSettingsView): MessageKey | null {
+  if (view.is_sms_available) {
+    return null;
+  }
+  return view.sms_unavailable_reason ? SMS_UNAVAILABLE_TEXTS[view.sms_unavailable_reason] : "callSettings.textBack.smsMissing";
+}
+
+/** What the readiness line says: with SMS unavailable, "nothing yet" names WhatsApp only. */
+export function textBackReadinessText(readiness: TextBackReadiness, view: CallSettingsView): MessageKey {
+  return readiness === "none" && !view.is_sms_available ? "callSettings.textBack.readiness.noneWithoutSms" : READINESS_TEXTS[readiness];
+}
+
+export interface SmsSwitchState {
+  isChecked: boolean;
+  isDisabled: boolean;
+  hint: MessageKey;
+}
+
+/**
+ * The SMS fallback's switch: a choice only with text-backs on and SMS
+ * available, its hint saying why not (text-backs first, then why SMS is
+ * unavailable). The owner's stored choice is kept as it is meanwhile: the
+ * switch shows off, and saving sends the stored value back unchanged.
+ */
+export function smsSwitchState(form: CallSettingsForm, view: CallSettingsView): SmsSwitchState {
+  const unavailable = smsUnavailableText(view);
+  return {
+    isChecked: form.isTextBackEnabled && form.isSmsFallbackEnabled && view.is_sms_available,
+    isDisabled: !form.isTextBackEnabled || unavailable !== null,
+    hint: form.isTextBackEnabled ? (unavailable ?? "callSettings.textBack.smsHint") : "callSettings.textBack.smsNeedsTextBack",
+  };
+}
+
+export type TransferReadiness = "ready" | "off" | "noNumber";
+
+/**
+ * Whether a caller is put through to staff (in rare cases, while the
+ * business is open): the owner's switch, which also confirms the staff
+ * notice, and a staff number calls may go to are both needed. Off, a
+ * caller who needs a person leaves a callback request in the Inbox.
  */
 export function transferReadiness(form: CallSettingsForm, view: CallSettingsView): TransferReadiness {
-  if (!view.transfer_phone_number) {
-    return "noNumber";
+  if (!form.isStaffTransferConfirmed) {
+    return "off";
   }
-  return form.isStaffTransferConfirmed ? "ready" : "unconfirmed";
+  return view.transfer_phone_number ? "ready" : "noNumber";
 }
 
 export const TRANSFER_READINESS_TEXTS: Record<TransferReadiness, MessageKey> = {
   ready: "callSettings.transfers.readiness.ready",
-  unconfirmed: "callSettings.transfers.readiness.unconfirmed",
+  off: "callSettings.transfers.readiness.off",
   noNumber: "callSettings.transfers.readiness.noNumber",
 };
 
 export const TRANSFER_READINESS_TONES: Record<TransferReadiness, "info" | "success" | "warning"> = {
   ready: "success",
-  unconfirmed: "info",
+  off: "info",
   noNumber: "warning",
 };
 

@@ -43,6 +43,8 @@ MENU_IMPORT_BODY_LIMIT_BYTES: int = 21 * MEBIBYTE
 WIDGET_UPLOAD_BODY_LIMIT_BYTES: int = 26 * MEBIBYTE
 BODY_LIMITS: tuple[tuple[re.Pattern[str], int], ...] = (
     (re.compile(r"^/v1/widget/[^/]+/attachments$"), WIDGET_UPLOAD_BODY_LIMIT_BYTES),
+    (re.compile(r"^/v1/businesses/[^/]+/documents$"), 7 * MEBIBYTE),
+    (re.compile(r"^/v1/documents/mail/webhook$"), 7 * MEBIBYTE),
     (
         re.compile(r"^/v1/businesses/[^/]+/knowledge/import$"),
         MENU_IMPORT_BODY_LIMIT_BYTES,

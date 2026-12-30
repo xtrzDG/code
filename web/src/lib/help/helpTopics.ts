@@ -55,6 +55,7 @@ export const PAGE_HELP: Readonly<Record<BusinessPage, HelpArticleSlug>> = {
   "settings/deposits": "bookings",
   "settings/integrations": "bookings",
   "settings/billing": "billing",
+  "settings/documents": "privacy",
   "settings/privacy": "privacy",
   "settings/audit": "privacy",
 };

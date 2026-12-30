@@ -7,6 +7,7 @@ from app.schemas.domain.knowledge import KnowledgeItemDocument
 from app.schemas.domain.resources import ResourceDocument
 from app.schemas.dto.knowledge import KnowledgeItemView
 from app.schemas.dto.knowledge_admin import KnowledgeItemDetails
+from app.schemas.dto.pending_offer_price import PendingOfferPriceView
 from app.schemas.typings.knowledge.strings import KnowledgeBody, KnowledgeTitle
 from app.schemas.typings.localization.constrained_strings import (
     CurrencyCode,
@@ -16,6 +17,7 @@ from app.schemas.typings.localization.strings import FormattedMoneyText
 from app.utilities.bookings.offer_links import linked_performer_ids
 from app.utilities.conversations.untrusted_text import wrap_untrusted
 from app.utilities.knowledge.money_formatting import format_money_minor
+from app.utilities.knowledge.offer_prices import drafted_item
 
 
 def format_item_price(
@@ -98,7 +100,25 @@ def to_item_details(
     performs it (linked from either side) when the resources are given.
     """
 
+    pending_price = None
+    draft = drafted_item(item)
+    if item.draft_price is not None:
+        customer_price = format_item_price(item, fallback_currency_code, language)
+        pending_price = PendingOfferPriceView(
+            customer_price=customer_price,
+            customer_currency_code=item.currency_code or fallback_currency_code,
+            customer_seasonal_rates=item.seasonal_rates
+            if draft.seasonal_rates != item.seasonal_rates
+            or (
+                item.seasonal_rates
+                and (item.currency_code or fallback_currency_code)
+                != (draft.currency_code or fallback_currency_code)
+            )
+            else None,
+        )
+    item = draft
     return KnowledgeItemDetails(
+        pending_price=pending_price,
         id=item.id,
         business_id=item.business_id,
         kind=item.kind,

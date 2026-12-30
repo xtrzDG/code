@@ -155,6 +155,7 @@ class AdminActionUseCasesContainer(containers.DeclarativeContainer):
         UseCaseContract[OverridePlanCommand, AdminActionReceipt]
     ] = Factory(
         OverridePlanUseCase,
+        plan_change_lock=registries.plan_change_lock_registry,
         gate=account_action_gate,
         subscription_repo=repositories.subscription_repo,
         invoice_repo=repositories.invoice_repo,

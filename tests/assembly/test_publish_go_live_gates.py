@@ -12,6 +12,9 @@ from app.schemas.constants.businesses import ServiceMode
 from app.schemas.constants.setup import ActivationEventKind
 from app.schemas.exceptions.application_errors import ConflictError
 from app.schemas.typings.compliance.constrained_strings import DpaDocumentVersion
+from app.utilities.config_helpers.app_settings.compliance_settings_section import (
+    DEFAULT_DPA_DOCUMENT_VERSION as DPA_VERSION,
+)
 from tests.assembly.builders import make_launch_ready
 from tests.assembly.international_business_seeds import seed_italian_restaurant
 from tests.assembly.publish_helpers import (
@@ -62,10 +65,10 @@ def test_the_trial_starts_when_a_business_without_one_first_goes_live() -> None:
 
     message = str(refused.value)
     assert "Pay for the subscription" not in message
-    assert "Accept the data processing agreement (version 2026-10-06)." in message
+    assert f"Accept the data processing agreement (version {DPA_VERSION})." in message
     assert "Add a staff contact" in message
     assert reason_codes(refused.value) == [
-        ("dpa", ["2026-10-06"]),
+        ("dpa", [DPA_VERSION]),
         ("staff_contact", ["no_handoff_contact"]),
     ]
     assert_nothing_went_live(testbed, business, version)

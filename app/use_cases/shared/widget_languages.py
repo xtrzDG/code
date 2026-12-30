@@ -10,7 +10,10 @@ from app.schemas.exceptions.application_errors import UnsupportedLanguageError
 from app.schemas.typings.businesses.strings import BusinessName
 from app.schemas.typings.channels.strings import WidgetGreetingText
 from app.schemas.typings.localization.constrained_strings import LanguageTag
-from app.utilities.channels.widget_texts import build_widget_greeting
+from app.utilities.channels.widget_texts import (
+    build_widget_greeting,
+    greeting_disclosure,
+)
 
 
 def find_language(
@@ -58,10 +61,12 @@ def build_widget_greetings(
             continue
 
         profile: LanguageProfile | None = find_language(language_registry, language_tag)
+        line = greeting_disclosure(language_tag, str(business_name), text)
         greetings.append(
             WidgetGreetingView(
                 language=language_tag,
                 text=WidgetGreetingText(text),
+                disclosure=None if line is None else WidgetGreetingText(line),
                 direction=(
                     TextDirection.LEFT_TO_RIGHT
                     if profile is None

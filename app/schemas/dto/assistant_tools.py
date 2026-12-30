@@ -15,7 +15,9 @@ from app.schemas.constants.bookings import LeadType, ResourceKind
 from app.schemas.constants.businesses import BusinessLinkKind
 from app.schemas.constants.channels import ChannelKind
 from app.schemas.constants.handoffs import HandoffReason, HandoffUrgency
+from app.schemas.domain.knowledge import OfferPrice
 from app.schemas.domain.reply_choices import MAX_CHOICES, MIN_CHOICES, ReplyChoices
+from app.schemas.dto.bookings import BookingView
 from app.schemas.dto.conversations import LlmToolCall, LlmToolResult
 from app.schemas.dto.deposits.deposit_amounts import IssuedDepositLine
 from app.schemas.typings.bookings.constrained_integers import (
@@ -49,6 +51,7 @@ from app.schemas.typings.conversations.prefixed_id import ConversationId
 from app.schemas.typings.handoffs.constrained_strings import AssistantHandoffSummary
 from app.schemas.typings.handoffs.prefixed_id import HandoffId
 from app.schemas.typings.handoffs.strings import UnansweredQuestionText
+from app.schemas.typings.knowledge.prefixed_id import KnowledgeItemId
 from app.schemas.typings.knowledge.strings import (
     KnowledgeSearchQuery,
     KnowledgeTitle,
@@ -239,7 +242,6 @@ class OfferChoicesToolInput(ImmutableDTO):
 class AssistantToolContext(ImmutableDTO):
     """
     Server-side facts a tool call runs with.
-
     `available_tools` are the tools offered in this conversation; a call of
     any other tool is answered with an error result. Phones the model passes
     are parsed with the business country as the hint. `verified_phone_number`
@@ -259,8 +261,10 @@ class AssistantToolContext(ImmutableDTO):
     language: LanguageTag
     is_sandbox: IsSandboxConversation = False
     available_tools: list[AssistantToolName]
+    offer_prices: dict[KnowledgeItemId, OfferPrice] | None = None
     # Scheduling results state today in this zone (None: not stated).
     business_timezone: TimezoneName | None = None
+    guest_end_time: LocalTimeOfDay | None = None
     # On the phone: a connected messenger reaches the caller, so the links
     # the agent promises are texted after the call.
     can_text_caller: CanTextCaller = False
@@ -278,8 +282,6 @@ class AssistantToolInvocation(ImmutableDTO):
 
 class AssistantToolOutcome(ImmutableDTO):
     """
-    Result returned to the model plus what the call created.
-
     `booking_id` is set only for a new booking, `lead_id` for a new lead and
     `handoff_id` for a new handoff. `confirmed_booking_id` names the booking
     a call made or moved: its guest gets a written confirmation. `choices`
@@ -291,6 +293,7 @@ class AssistantToolOutcome(ImmutableDTO):
     result: LlmToolResult
     booking_id: BookingId | None = None
     confirmed_booking_id: BookingId | None = None
+    saved_booking: BookingView | None = None
     lead_id: LeadId | None = None
     handoff_id: HandoffId | None = None
     choices: ReplyChoices | None = None

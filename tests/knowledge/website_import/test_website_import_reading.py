@@ -19,6 +19,7 @@ from app.use_cases.menu_import.confirm_imported_items_use_case import (
 from app.utilities.conversations.llm_models import compute_llm_call_cost
 from app.utilities.security.session_assurance_context import SessionAssuranceContext
 from tests.foundation.access_support import ACCESS_SETTINGS
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 from tests.foundation.support_access_builders import build_authorize_business_access
 from tests.knowledge.website_import.site_fixtures import HIDDEN_INSTRUCTION, SITE
 from tests.knowledge.website_import.website_import_world import WebsiteImportWorld
@@ -95,6 +96,8 @@ def test_drafts_are_never_published_until_confirmed() -> None:
     }
 
     confirm = ConfirmImportedItemsUseCase(
+        business_repo=world.business_repo,
+        offer_price_locks=in_memory_offer_price_locks(),
         authorize_business_access=build_authorize_business_access(
             business_repo=world.business_repo,
             user_repo=world.user_repo,

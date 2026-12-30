@@ -21,7 +21,6 @@ from app.schemas.domain.conversations import ConversationDocument
 from app.schemas.dto.assistant_tools import AssistantToolContext
 from app.schemas.dto.conversations import VoiceToolCallRequest
 from app.schemas.exceptions.application_errors import ConflictError, NotFoundError
-from app.schemas.typings.assistants.prefixed_id import AssistantVersionId
 from app.schemas.typings.conversations.strings import ChannelUserId
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.use_cases.shared.contact_activity import record_contact_seen
@@ -86,37 +85,31 @@ class OpenVoiceConversationUseCase(
             business, call_user_id
         )
         if conversation is None:
-            self._require_voice_service(business)
+            version = self._admitted_version(business)
+        else:
+            pinned = self._assistant_version_repo.get(
+                business.id, conversation.assistant_version_id
+            )
+            if pinned is None:
+                raise NotFoundError(
+                    f"Assistant version {conversation.assistant_version_id} "
+                    "was not found."
+                )
+            version = pinned
 
         contact: ContactDocument = self._resolve_contact(
             business, input_data, conversation, call_user_id, now
         )
         if conversation is None:
-            version_id: AssistantVersionId | None = (
-                business.published_assistant_version_id
-            )
-            if version_id is None:
-                raise ConflictError(
-                    f"{business.name} has no published assistant version yet."
-                )
-
             conversation = ConversationDocument(
                 business_id=business.id,
                 contact_id=contact.id,
-                assistant_version_id=version_id,
+                assistant_version_id=version.id,
                 channel=ChannelKind.PHONE,
                 channel_user_id=call_user_id,
                 last_message_at=now,
                 created_at=now,
                 updated_at=now,
-            )
-
-        version: AssistantVersionDocument | None = self._assistant_version_repo.get(
-            business.id, conversation.assistant_version_id
-        )
-        if version is None:
-            raise NotFoundError(
-                f"Assistant version {conversation.assistant_version_id} was not found."
             )
 
         language: LanguageTag = (
@@ -192,7 +185,7 @@ class OpenVoiceConversationUseCase(
 
         return record_contact_seen(self._contact_repo, contact, now)
 
-    def _require_voice_service(self, business: BusinessDocument) -> None:
+    def _admitted_version(self, business: BusinessDocument) -> AssistantVersionDocument:
         published_version: AssistantVersionDocument | None = (
             None
             if business.published_assistant_version_id is None
@@ -206,5 +199,8 @@ class OpenVoiceConversationUseCase(
             self._plan_registry.get(business.plan_key),
             find_business_channel(self._channel_repo, business.id, ChannelKind.PHONE),
         )
-        if refusal is not None:
-            raise ConflictError(refusal)
+        if refusal is not None or published_version is None:
+            raise ConflictError(
+                refusal or "No published assistant version for this call."
+            )
+        return published_version

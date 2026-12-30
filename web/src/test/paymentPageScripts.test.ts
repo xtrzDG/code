@@ -59,6 +59,23 @@ describe("the scripts a payment page loads", () => {
     expect(entries).toEqual(["static/chunks/a.js", "static/chunks/b.js", "static/chunks/c.js", "static/chunks/d.js", "static/chunks/p.js"]);
   });
 
+  it("are read from the compressed client manifest Next.js 16.5 writes", () => {
+    const text = [
+      "(() => {",
+      'const p0 = "/_next/static/chunks/", p2 = "static/chunks/";',
+      'const s = [p0+"c.js", p2+"b.js"];',
+      "const m = {clientModules: {a: {chunks: [s[0]]}}, entryJSFiles: {page: [s[1]]}};",
+      `(globalThis.__RSC_MANIFEST ??= {})["${BILLING}/page"] = m;`,
+      "})();",
+    ].join("\n");
+
+    expect(entryScripts({}, parseClientManifest(text, BILLING))).toEqual(["static/chunks/b.js", "static/chunks/c.js"]);
+  });
+
+  it("refuse a client manifest that does not run", () => {
+    expect(() => parseClientManifest("this is not a script (", BILLING)).toThrow(/no client manifest/);
+  });
+
   it("refuse a client manifest that names another page: the build's format changed", () => {
     expect(() => parseClientManifest('globalThis.__RSC_MANIFEST["/other/page"] = {};', BILLING)).toThrow(/no client manifest/);
   });

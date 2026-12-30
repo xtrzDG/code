@@ -80,6 +80,7 @@ class OperationsBookingFactories(OperationsSeeding):
             live_events=self.live_events,
             growth=self.growth,
             busy_times_repo=self.busy_times_repo,
+            busy_time_sync=self.busy_time_sync,
             rate_limits=self.booking_rate_limits,
             wall_clock=self.clock.wall_clock,
         )
@@ -127,6 +128,7 @@ class OperationsBookingFactories(OperationsSeeding):
             live_events=self.live_events,
             growth=self.growth,
             busy_times_repo=self.busy_times_repo,
+            busy_time_sync=self.busy_time_sync,
             wall_clock=self.clock.wall_clock,
         )
 

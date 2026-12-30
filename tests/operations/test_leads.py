@@ -87,8 +87,17 @@ def test_lead_notifies_managers_with_all_details() -> None:
         "Persone: 60",
         "Budget: about 6000 lari",
     ]
-    # Russian is not in the catalog: that contact reads the English details.
-    assert texts["ru"].startswith("New request · Salobie Bia\nType: Banquet")
+    assert texts["ru"].splitlines() == [
+        "Новая заявка · Salobie Bia",
+        "Тип: Банкет",
+        "Wedding dinner with live music",
+        "Имя: Ketevan",
+        "Телефон: +995 577 11 22 33",
+        "Канал: Instagram",
+        "Дата: суббота, 14 ноября 2026\u202fг.",
+        "Гостей: 60",
+        "Бюджет: about 6000 lari",
+    ]
     assert texts["en"] == (
         "New request · Salobie Bia\nBanquet · Saturday, November 14, 2026"
     )

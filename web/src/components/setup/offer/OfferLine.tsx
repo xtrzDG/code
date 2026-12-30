@@ -15,6 +15,9 @@ import type { FocusEvent, ReactNode } from "react";
 import type { KnowledgeItemKind } from "@/api/types";
 import { IconX } from "@/components/icons";
 import { Badge, Button, Input, OverflowMenu, Select } from "@/components/ui";
+import { offerCurrency } from "@/lib/wizard/offers";
+import { LegacyOfferPrice } from "./LegacyOfferPrice";
+import { DraftPrice } from "./DraftPrice";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { kindHasDuration } from "@/lib/knowledge/kinds";
@@ -58,6 +61,7 @@ export function OfferLine({
   const { t } = useI18n();
   const name = row.title.trim() || t("tunnelOffer.offer.removeEmpty");
   const label = row.title.trim() || String(index + 1);
+  const itemCurrency = offerCurrency(row, currency);
   const hasDuration = kindHasDuration(row.kind);
   const problem = errors.title ?? errors.price ?? errors.duration;
   const twoRows = columns.showKind || columns.showDuration;
@@ -115,7 +119,8 @@ export function OfferLine({
         ) : null}
         <div className="relative w-32 shrink-0 max-sm:w-28">
           <Input
-            aria-label={`${t("tunnelOffer.offer.price", { currency })} ${index + 1}`}
+            aria-label={`${t("tunnelOffer.offer.price", { currency: itemCurrency })} ${index + 1}`}
+            readOnly={itemCurrency !== currency}
             aria-invalid={errors.price ? true : undefined}
             value={row.price}
             inputMode="decimal"
@@ -123,20 +128,23 @@ export function OfferLine({
             onChange={(event) => onChange({ price: event.target.value })}
             className="pe-12 text-end tabular-nums"
           />
-          <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs text-ink-subtle">{currency}</span>
+          <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs text-ink-subtle">{itemCurrency}</span>
         </div>
         {columns.showDuration ? (
-          <Input
-            aria-label={t("profileEdit.offer.durationOf", { name: label })}
-            aria-invalid={errors.duration ? true : undefined}
-            value={row.duration}
-            inputMode="numeric"
-            disabled={!hasDuration}
-            placeholder={hasDuration ? t("profileEdit.offer.durationShort") : "—"}
-            title={hasDuration ? undefined : t("profileEdit.offer.noDuration")}
-            onChange={(event) => onChange({ duration: event.target.value })}
-            className={cn("w-24 shrink-0 text-end tabular-nums max-sm:order-1 max-sm:w-20", !hasDuration && "max-sm:hidden")}
-          />
+          <div className={cn("flex shrink-0 items-center gap-2 max-sm:order-1", !hasDuration && "max-sm:hidden")}>
+            {hasDuration ? <span aria-hidden className="text-xs text-ink-muted sm:hidden">{t("profileEdit.offer.duration")}</span> : null}
+            <Input
+              aria-label={t("profileEdit.offer.durationOf", { name: label })}
+              aria-invalid={errors.duration ? true : undefined}
+              value={row.duration}
+              inputMode="numeric"
+              disabled={!hasDuration}
+              placeholder={hasDuration ? t("profileEdit.offer.durationShort") : "—"}
+              title={hasDuration ? undefined : t("profileEdit.offer.noDuration")}
+              onChange={(event) => onChange({ duration: event.target.value })}
+              className="w-24 text-end tabular-nums max-sm:w-16 max-sm:placeholder:text-transparent"
+            />
+          </div>
         ) : null}
         <SaveMark status={status} />
         <Button
@@ -163,6 +171,8 @@ export function OfferLine({
           {t(problem)}
         </p>
       ) : null}
+      {itemCurrency !== currency && <LegacyOfferPrice row={row} currency={currency} onChange={onChange} />}
+      <DraftPrice price={row.pendingPrice} />
       {footer}
     </li>
   );

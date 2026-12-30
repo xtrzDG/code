@@ -57,6 +57,7 @@ class SubscribeOrchestrator(
                     business_id=input_data.business_id,
                     request=ChangePlanRequest(
                         plan_key=input_data.request.plan_key,
+                        custom_volume=input_data.request.custom_volume,
                         billing_period=input_data.request.billing_period,
                     ),
                     display_language=input_data.display_language,

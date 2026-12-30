@@ -12,7 +12,10 @@ from typed_time_provider import Microseconds
 from app.adapters.storage.in_memory_document_collection import (
     InMemoryDocumentCollectionAdapter,
 )
-from app.repositories.calendar_sync_repositories import CalendarBusyTimesRepository
+from app.repositories.calendar_sync_repositories import (
+    CalendarBusyTimesRepository,
+    ResourceCalendarLinkRepository,
+)
 from app.schemas.constants.calendar_sync import BusyTimeSource
 from app.schemas.domain.calendar_sync import (
     BusyBlock,
@@ -26,6 +29,7 @@ from app.schemas.typings.calendar_sync.constrained_integers import (
     BusyStartsAtUnixSeconds,
 )
 from app.utilities.calendar_sync.calendar_sync_keys import busy_times_id_of
+from tests.calendar_sync.broken_calendar_links import BrokenCalendarLinks
 from tests.calendar_sync.calendar_shop import (
     FEED_URL,
     OPEN_ALL_WEEK,
@@ -126,12 +130,9 @@ def test_availability_spends_one_short_budget_on_stale_calendars() -> None:
 def test_availability_is_shown_when_refreshing_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def broken(*_: object) -> None:
-        raise RuntimeError("storage hiccup")
-
     with open_calendar_shop() as shop:
         facilitator = shop.workshop.container.facilitators.busy_time_sync()
-        monkeypatch.setattr(facilitator, "_refresh_stale", broken)
+        monkeypatch.setattr(facilitator, "_link_repo", BrokenCalendarLinks())
         free = shop.free_times()
 
     assert "14:00" in free
@@ -161,7 +162,10 @@ def test_an_older_read_never_replaces_a_newer_one() -> None:
     repo = CalendarBusyTimesRepository(
         InMemoryDocumentCollectionAdapter[CalendarBusyTimesDocument](
             CalendarBusyTimesDocument
-        )
+        ),
+        ResourceCalendarLinkRepository(
+            InMemoryDocumentCollectionAdapter(ResourceCalendarLinkDocument)
+        ),
     )
 
     first = repo.store_if_newer(busy_times(fetched_at=20, starts_at=100))

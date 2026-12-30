@@ -20,6 +20,7 @@ export function ErrorState({
   const { t } = useI18n();
   const { title, detail, requestId } = describeError(error, t);
   return (
+    <div role="alert">
     <EmptyState
       className={className}
       icon={<IconAlert className="size-6" />}
@@ -35,5 +36,6 @@ export function ErrorState({
         ) : undefined
       }
     />
+    </div>
   );
 }

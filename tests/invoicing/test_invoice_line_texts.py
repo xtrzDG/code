@@ -70,7 +70,7 @@ def test_a_service_period_names_the_plan_and_its_billing_period_without_dates() 
     # English is the only reviewed language: an Italian owner's invoice has
     # no Italian line (a draft never reaches an invoice).
     assert word(line_input(InvoiceKind.SERVICE_PERIOD)) == {
-        "en": "Call and message handling service — Voice + chat, monthly",
+        "en": "Call and message handling service — Medium, monthly",
     }
 
 
@@ -149,10 +149,10 @@ def test_an_issued_invoice_prints_and_shows_its_line_in_the_readers_language() -
     assert str(world.business.owner_language) == "ka"
     # An Italian reader gets the English page: a draft never reaches an invoice.
     assert '<html lang="en">' in italian_page
-    assert "Call and message handling service — Voice + chat, monthly" in (italian_page)
+    assert "Call and message handling service — Medium, monthly" in (italian_page)
     assert "Servizio" not in italian_page and "მომსახურება" not in italian_page
     assert str(overview.invoices[0].description) == (
-        "Call and message handling service — Voice + chat, monthly"
+        "Call and message handling service — Medium, monthly"
     )
     # The issued line in the owner language keeps its dates.
     assert str(invoice.description) != str(overview.invoices[0].description)

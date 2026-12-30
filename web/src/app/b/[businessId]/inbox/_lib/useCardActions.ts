@@ -51,12 +51,14 @@ export function useResolveHandoff(conversationId: string) {
   const reopen = useMutation(
     (resolved: HandoffListItem, _previous: HandoffListItem) =>
       api.POST("/v1/businesses/{business_id}/handoffs/{handoff_id}/reopen", {
-        params: { path: { business_id: business.id, handoff_id: resolved.id } },
+        params: { path: { business_id: business.id, handoff_id: resolved.id }, query: { expected_resolved_at: resolved.resolved_at ?? undefined } },
       }),
     {
+      errorMessages: { conflict: "inboxCard.undoSuperseded" },
       optimistic: (_resolved, previous) =>
         queryCache.update<ConversationDetailView>(detailKey, (card) => cardWithReopenedHandoff(card, previous)),
       invalidate: [
+        detailKey,
         queryKeys.inbox.all(business.id),
         queryKeys.dashboard.all(business.id),
         queryKeys.conversations.inboxAll(business.id),

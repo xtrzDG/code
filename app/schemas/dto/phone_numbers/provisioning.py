@@ -59,7 +59,7 @@ class PhoneNumberSearchResult(ImmutableDTO):
 
 
 class PhoneNumberPurchase(ImmutableDTO):
-    """Rent exactly this number; the label names its business at the carrier."""
+    """Rent this exact number under the unique label of its purchase receipt."""
 
     phone_number: E164PhoneNumber
     label: PhoneNumberLabel

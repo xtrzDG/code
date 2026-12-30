@@ -30,6 +30,7 @@ import { PhoneNumberPanel } from "./_components/phoneLine/PhoneNumberPanel";
 import { ShareSection } from "./_components/ShareSection";
 import { STAFF_TEMPLATES_ID, StaffTemplatesEditor } from "./_components/StaffTemplatesEditor";
 import { StaffTelegramCard } from "./_components/StaffTelegramCard";
+import { useWhatsAppTestFocus } from "./_components/WhatsAppTestMessage";
 import { WebChatSection } from "./_components/WebChatSection";
 import {
   channelPathName,
@@ -41,6 +42,7 @@ import {
   upsertChannel,
   type ConnectableChannel,
 } from "./_lib/channels";
+import { reopenForWhatsApp } from "./_lib/metaSignIn";
 import type { ChannelFix } from "./_lib/channelHealth";
 import { channelSubpagePath, subpageOfAnchor } from "./_lib/channelPages";
 import type { ConnectChannelBody } from "./_lib/connectForm";
@@ -52,14 +54,7 @@ const CONNECT_ERRORS: ErrorMessageOverrides = {
   external_service_error: "channels.errors.provider",
 };
 
-/**
- * /channels: customer channels, the website chat's look and code, call
- * forwarding, calendar and staff notifications. `calendarReturn` is what
- * Google's consent page sent back (shown once, then removed from the URL).
- * On a phone the website chat, call forwarding and sharing are pages of
- * their own (_lib/channelPages.ts), linked under the channel cards; an
- * address with one's anchor (#share) opens its page.
- */
+/** Customer channels, calendar and staff notifications. On a phone, anchored sections have their own pages. */
 export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { calendarReturn: CalendarReturn | null }) {
   const { t } = useI18n();
   const [calendarReturn, setCalendarReturn] = useState(initialCalendarReturn);
@@ -82,6 +77,7 @@ export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { cale
       router.replace(channelSubpagePath(business.id, subpage));
     }
   }, [isCompact, router, business.id]);
+  const testFocus = useWhatsAppTestFocus();
   const [connecting, setConnecting] = useState<ConnectableChannel | null>(null);
   const [disconnecting, setDisconnecting] = useState<ConnectableChannel | null>(null);
   // Failures inside dialogs are shown in them (toasts sit under an open dialog).
@@ -129,6 +125,7 @@ export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { cale
   };
 
   const onConnect = (kind: ConnectableChannel) => {
+    if (reopenForWhatsApp(kind)) return;
     if (kind === "web_chat" && !isChannelOn(findChannel(channels.data, kind))) {
       void runConnect(kind, {});
       return;
@@ -208,7 +205,7 @@ export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { cale
                 {t("channels.emptyDescription")}
               </Alert>
             ) : null}
-            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {CONNECTABLE_CHANNELS.map((kind) => {
                 const channel = findChannel(list, kind);
                 return (
@@ -222,6 +219,7 @@ export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { cale
                     onConnect={onConnect}
                     onDisconnect={askDisconnect}
                     onFix={onFix}
+                    onTestShown={kind === "whatsapp" ? testFocus.onShown : undefined}
                   >
                     {kind === "whatsapp" && channel && isChannelOn(channel) ? (
                       <StaffTemplatesEditor
@@ -234,7 +232,7 @@ export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { cale
                         onSaved={(updated) => channels.setData((current) => upsertChannel(current, updated))}
                       />
                     ) : null}
-                    {kind === "phone" ? <PhoneNumberPanel canManage={isOwner} showGetNumber={!isChannelOn(channel)} onChanged={channels.reload} /> : null}
+                    {kind === "phone" ? <PhoneNumberPanel canManage={isOwner} showGetNumber={!isChannelOn(channel)} onChanged={channels.reload} onReconnect={() => onConnect("phone")} /> : null}
                   </ChannelCard>
                 );
               })}
@@ -277,6 +275,7 @@ export function ChannelsScreen({ calendarReturn: initialCalendarReturn }: { cale
         errorOverrides={CONNECT_ERRORS}
         onClose={() => setConnecting(null)}
         onSubmit={runConnect}
+        onWhatsAppConnected={testFocus.request}
       />
 
       <ConfirmDialog

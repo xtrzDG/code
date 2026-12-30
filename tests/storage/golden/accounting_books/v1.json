@@ -1,0 +1,55 @@
+{
+  "balances": [
+    {
+      "closing_minor": 1,
+      "currency": "GEL",
+      "opening_minor": 1
+    }
+  ],
+  "business_id": "business_13308bf2-a502-41ee-843d-2fe7d6b84b79",
+  "closed": true,
+  "created_at": 1790000000000000,
+  "entries": [
+    {
+      "amount_minor": 1,
+      "category": "supplies",
+      "currency": "GEL",
+      "date": "2026-12-12",
+      "description": "Sample DocumentValue",
+      "document_id": "accdoc_1daf4cb1-e2da-4eb0-b12b-b4f82deaa994",
+      "id": "ledger_541eeb1c-9206-453e-8cf5-f5616d15b6cc",
+      "kind": "income",
+      "source": "manual",
+      "voided": true
+    }
+  ],
+  "history": [
+    {
+      "action": "add",
+      "actor_id": "user_b3c8724f-4e40-4fda-9afa-fd43a80c4474",
+      "at": 1790000000000000,
+      "balance": {
+        "closing_minor": 1,
+        "currency": "GEL",
+        "opening_minor": 1
+      },
+      "count": 7,
+      "entry_ids": [
+        "ledger_56da2f88-52b6-4496-ad50-ddf8957100a5"
+      ],
+      "revision": 1
+    }
+  ],
+  "imported": [
+    {
+      "entry_id": "ledger_8344edeb-f7e6-4b1a-8b4e-8032c7fc957c",
+      "fingerprint": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    }
+  ],
+  "month": "2026-12",
+  "schema_version": "1",
+  "skipped_duplicates": 7,
+  "snapshot": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "updated_at": 1790000000000000,
+  "version": 1
+}

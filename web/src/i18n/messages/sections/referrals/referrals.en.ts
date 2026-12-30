@@ -29,7 +29,7 @@ export const referralsEn = {
     title: "“Powered by” link",
     description: "A small link with your invitation code under the chat, on the chat page and on the printed card.",
     toggle: "Show the “Powered by” link",
-    plusOnly: "Taking it off is part of the Plus plan.",
+    unavailable: "This setting is unavailable for this business.",
     hidden: "Off: the chat, the page and the card show no link.",
     saved: "Saved",
     footer: "Powered by {app}",

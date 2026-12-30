@@ -7,27 +7,31 @@ from app.schemas.typings.storage.constrained_integers import LockWaitSeconds
 from app.schemas.typings.storage.constrained_strings import AdvisoryLockKey
 
 BOOKING_LOCK_PURPOSE: str = "bookings"
-# The locked section re-reads the bookings of a day and writes one: well
-# under a second. A wait this long means a stuck holder.
-BOOKING_LOCK_WAIT: LockWaitSeconds = LockWaitSeconds(10)
+OFFER_PRICE_LOCK_PURPOSE: str = "offer-prices"
+# Bound the time a booking or an offer edit can wait for another writer.
+BUSINESS_WRITE_LOCK_WAIT: LockWaitSeconds = LockWaitSeconds(10)
 
 
 class BusinessLockRegistry(BusinessLockRegistryContract):
     """
-    One lock per business around the availability re-check and the booking
-    write, so two customers (in any API instance or worker) cannot take the
-    last unit at the same moment.
+    A transaction-held lock per purpose and business across APIs and workers.
+    Booking writes and offer publication use independent keys.
 
     The lock is transaction-held (`hold_with_transaction`): the booking
     written in the block is committed when the next holder starts its own
     re-check.
     """
 
-    def __init__(self, advisory_locks: AdvisoryLockAdapterContract) -> None:
+    def __init__(
+        self,
+        advisory_locks: AdvisoryLockAdapterContract,
+        purpose: str = BOOKING_LOCK_PURPOSE,
+    ) -> None:
+        self._purpose = purpose
         self._advisory_locks: AdvisoryLockAdapterContract = advisory_locks
 
     def lock_for(self, business_id: BusinessId) -> AbstractContextManager[object]:
         return self._advisory_locks.hold_with_transaction(
-            AdvisoryLockKey(f"{BOOKING_LOCK_PURPOSE}|{business_id}"),
-            BOOKING_LOCK_WAIT,
+            AdvisoryLockKey(f"{self._purpose}|{business_id}"),
+            BUSINESS_WRITE_LOCK_WAIT,
         )

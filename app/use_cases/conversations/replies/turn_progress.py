@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+from app.schemas.constants.bookings import BookingStatus
 from app.schemas.constants.conversation_engine import ReplyFailureKind
 from app.schemas.constants.conversations import ReplyGuardVerdict
 from app.schemas.constants.reply_safety import ReplyGuardReason
@@ -12,6 +13,7 @@ from app.schemas.domain.conversations import (
 )
 from app.schemas.domain.reply_choices import ReplyChoices
 from app.schemas.dto.assistant_tools import AssistantToolOutcome
+from app.schemas.dto.bookings import BookingView
 from app.schemas.dto.conversation_engine import GeneratedReply, PreparedTurn
 from app.schemas.dto.conversations import LlmResponse, LlmToolCall
 from app.schemas.dto.deposits.deposit_amounts import IssuedDepositLine
@@ -28,6 +30,7 @@ from app.schemas.typings.conversations.strings import (
     UnverifiedReplyValue,
 )
 from app.schemas.typings.handoffs.prefixed_id import HandoffId
+from app.utilities.bookings.guest_receipt import ask_again, booking_receipt
 
 
 @dataclass
@@ -62,6 +65,11 @@ class TurnProgress:
     )
     # Rounds in which a call repeated too often was refused (`turn_budget`).
     repeat_rounds: int = 0
+    requires_clarification: bool = False
+    disputed: set[BookingId] = field(default_factory=set[BookingId])
+    saved_bookings: dict[BookingId, BookingView] = field(
+        default_factory=dict[BookingId, BookingView]
+    )
 
 
 def start_progress(stored_turns: list[LlmTurnDocument]) -> TurnProgress:
@@ -125,6 +133,16 @@ def record_tool_outcome(
             outcome.deposit_line,
         ]
 
+    if outcome.saved_booking is not None:
+        saved = outcome.saved_booking
+        progress.disputed.discard(saved.id)
+        if saved.status is BookingStatus.CANCELLED:
+            progress.saved_bookings.pop(saved.id, None)
+        else:
+            progress.saved_bookings[saved.id] = saved
+            if outcome.confirmed_booking_id is None:
+                progress.disputed.add(saved.id)
+
     if outcome.booking_id is not None:
         progress.created_booking_ids.append(outcome.booking_id)
 
@@ -133,6 +151,22 @@ def record_tool_outcome(
 
     if outcome.handoff_id is not None:
         progress.created_handoff_ids.append(outcome.handoff_id)
+
+
+def reservation_lines(turn: PreparedTurn, progress: TurnProgress) -> list[MessageText]:
+    """Server-authored facts survive a failed model turn, like deposit links."""
+    lines = [
+        booking_receipt(
+            row,
+            turn.reply_language,
+            business_country=turn.business.country_code,
+            needs_check=row.id in progress.disputed,
+        )
+        for row in progress.saved_bookings.values()
+    ]
+    if progress.requires_clarification:
+        lines.append(ask_again(turn.reply_language))
+    return lines
 
 
 def build_reply(
@@ -176,6 +210,7 @@ def build_reply(
         llm_round_count=LlmRoundCount(progress.rounds_used),
         is_fallback_model=progress.is_fallback_model,
         choices=None if text is None else progress.choices,
+        reservation_lines=reservation_lines(turn, progress) if text is None else [],
         payment_lines=(
             [line.line for line in progress.deposit_lines] if text is None else []
         ),

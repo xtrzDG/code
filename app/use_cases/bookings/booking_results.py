@@ -26,6 +26,7 @@ def confirmed_change(
         confirmation_text=confirmation_transformer.transform(
             BookingMessageInput(
                 business_name=inputs.business.name,
+                business_country=inputs.business.country_code,
                 booking=view,
                 booking_unit=booking_unit,
                 language=language,

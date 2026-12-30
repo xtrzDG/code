@@ -36,6 +36,7 @@ function StateMark({ status }: { status: GuideRow["step"]["status"] }) {
 
 export function SetupGuideRow({
   row,
+  isPrimary,
   isOpen,
   onToggle,
   onSkip,
@@ -43,6 +44,8 @@ export function SetupGuideRow({
   children,
 }: {
   row: GuideRow;
+  /** Before launch, Continue setup is the guide’s primary action. */
+  isPrimary: boolean;
   /** The phone check is shown under the row. */
   isOpen: boolean;
   onToggle: () => void;
@@ -55,7 +58,7 @@ export function SetupGuideRow({
   const { step } = row;
   const isNext = step.status === "next";
   const isDone = step.status === "done";
-  const variant = isNext ? "primary" : "secondary";
+  const variant = isPrimary ? "primary" : "secondary";
   const hasLink = step.status !== "skipped" && (row.kind === "phone" || row.href !== null);
   const hasActions = !isDone && (hasLink || row.canSkip);
 

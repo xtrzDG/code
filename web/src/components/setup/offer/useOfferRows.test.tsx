@@ -1,7 +1,8 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { api } from "@/api/client";
 import { queryCache } from "@/api/queryCache";
 import type { KnowledgeItemDetails, Schema } from "@/api/types";
 import type { Locale } from "@/i18n/config";
@@ -21,6 +22,18 @@ type Example = Schema<"StarterOfferView">;
 const EXAMPLES: Record<Locale, Example[]> = {
   en: [
     { key: "business_lunch", kind: "menu_item", title: "Business lunch", duration_minutes: null },
+    { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },
+  ],
+  es: [
+    { key: "business_lunch", kind: "menu_item", title: "Almuerzo ejecutivo", duration_minutes: null },
+    { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },
+  ],
+  ru: [
+    { key: "business_lunch", kind: "menu_item", title: "Бизнес-ланч", duration_minutes: null },
+    { key: "khachapuri", kind: "menu_item", title: "Хачапури", duration_minutes: null },
+  ],
+  fr: [
+    { key: "business_lunch", kind: "menu_item", title: "Formule déjeuner", duration_minutes: null },
     { key: "khachapuri", kind: "menu_item", title: "Khachapuri", duration_minutes: null },
   ],
   it: [
@@ -88,5 +101,38 @@ describe("useOfferRows: the offer table never brings examples back across langua
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(lastGetQuery().language).toBe("it");
+  });
+});
+
+describe("the creation order survives reload", () => {
+  it.each([true, false])("does not send a later create before the previous finishes (first succeeds: %s)", async (succeeds) => {
+    const events: string[] = [];
+    let finishFirst!: () => void;
+    const first = new Promise<void>((resolve) => { finishFirst = resolve; });
+    const post = async (_path: string, init: { body: { title: string } }) => {
+      const { title } = init.body;
+      events.push(title);
+      if (title === "Business lunch") {
+        await first;
+        if (!succeeds) throw new Error("First save failed");
+      }
+      return ok(item({ id: title === "Business lunch" ? "knowledge_1" : "knowledge_2", title }));
+    };
+    vi.mocked(api.POST).mockImplementation(post as never);
+    const { result } = rowsIn("en", `business_order_${succeeds}`, []);
+    await waitFor(() => expect(result.current.rows).toHaveLength(2));
+    act(() => {
+      for (const row of result.current.rows) result.current.update(row.key, { price: "18" });
+    });
+
+    let saving!: Promise<boolean>;
+    await act(async () => { saving = result.current.saveAll(); });
+    expect(events).toEqual(["Business lunch"]);
+    await act(async () => {
+      finishFirst();
+      expect(await saving).toBe(succeeds);
+    });
+    expect(events).toEqual(["Business lunch", "Khachapuri"]);
+    expect(result.current.rows[1]?.id).toBe("knowledge_2");
   });
 });

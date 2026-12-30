@@ -30,6 +30,7 @@ from app.use_cases.shared.voice_agent_specs import (
     VoiceAgentSources,
     build_voice_agent_spec,
 )
+from app.utilities.assembly.fact_formatting import scenario_customer_number
 from app.utilities.assembly.voice_check_evaluation import voice_check_result
 from app.utilities.assembly.voice_check_scenarios import (
     build_caller_brief,
@@ -133,7 +134,9 @@ class RunVoiceChecksUseCase(
             brief=build_caller_brief(
                 str(business.name),
                 scenario,
-                run.customer_phone_number,
+                scenario_customer_number(
+                    run.customer_phone_number, f"{run.run_id}:{scenario.key}"
+                ),
                 run.version.facts,
             ),
             condition=build_condition(scenario),

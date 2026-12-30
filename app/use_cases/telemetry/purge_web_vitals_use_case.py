@@ -1,5 +1,3 @@
-import logging
-
 from typed_time_provider import Microseconds, Seconds, WallClock
 
 from app.contracts.repositories.analytics_repositories import (
@@ -7,14 +5,10 @@ from app.contracts.repositories.analytics_repositories import (
 )
 from app.contracts.repositories.compliance_repositories import AuditLogRepoContract
 from app.contracts.use_case_contract import UseCaseContract
-from app.schemas.constants.compliance import AuditAction
-from app.schemas.domain.compliance import AuditLogEntryDocument
 from app.schemas.dto.jobs import JobReport, JobTick
 from app.schemas.typings.compliance.strings import AuditEntityName
-from app.schemas.typings.platform.constrained_integers import ProcessedItemCount
-from app.schemas.typings.storage.constrained_integers import DocumentCount
+from app.use_cases.telemetry.retention_purge import purge_older_rows
 
-LOGGER: logging.Logger = logging.getLogger(__name__)
 WEB_VITAL_RETENTION_SECONDS: int = 90 * 24 * 60 * 60
 WEB_VITAL_ENTITY: AuditEntityName = AuditEntityName("web_vital_sample")
 
@@ -39,19 +33,10 @@ class PurgeWebVitalsUseCase(UseCaseContract[JobTick, JobReport]):
 
     def run(self, input_data: JobTick) -> JobReport:
         del input_data
-        now: Microseconds = self._wall_clock.now_unix()
-        purged: DocumentCount = self._web_vital_sample_repo.delete_recorded_before(
-            self._wall_clock.now_unix_with_delta(Seconds(-WEB_VITAL_RETENTION_SECONDS))
+        return purge_older_rows(
+            self._web_vital_sample_repo.delete_recorded_before,
+            self._audit_log_repo,
+            self._wall_clock,
+            Seconds(WEB_VITAL_RETENTION_SECONDS),
+            WEB_VITAL_ENTITY,
         )
-        LOGGER.info("Purged %d Web Vital samples older than 90 days", int(purged))
-        if int(purged) > 0:
-            self._audit_log_repo.append(
-                AuditLogEntryDocument(
-                    action=AuditAction.RETENTION_PURGE,
-                    entity=WEB_VITAL_ENTITY,
-                    created_at=now,
-                    updated_at=now,
-                )
-            )
-
-        return JobReport(processed_count=ProcessedItemCount(int(purged)))

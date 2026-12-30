@@ -9,28 +9,19 @@
  * saved yet or failed to save stays open, so nothing unsaved hides.
  */
 
-import { useId, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 
 import type { KnowledgeItemKind } from "@/api/types";
 import { IconChevronDown, IconChevronRight, IconSearch } from "@/components/icons";
 import { Badge, Button, Input, UserContent } from "@/components/ui";
+import { DraftPrice } from "./DraftPrice";
+import { offerCurrency } from "@/lib/wizard/offers";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { groupByKind, matchesQuery, rowMinutes } from "@/lib/tunnel/offerCompact";
 import type { TunnelOfferRow } from "@/lib/tunnel/offer";
 
 import type { OfferRows } from "./useOfferRows";
-
-/** Focuses, once drawn, the element of row `key` that `find` picks: the open line's name, or the folded row. */
-function focusLater(key: string, find: (row: HTMLElement) => HTMLElement | null) {
-  requestAnimationFrame(() => {
-    const row = Array.from(document.querySelectorAll<HTMLElement>("[data-row-key]")).find((element) => element.dataset.rowKey === key);
-    if (row) find(row)?.focus();
-  });
-}
-
-const nameOf = (row: HTMLElement) => row.querySelector<HTMLElement>("input[data-offer-name]");
-const foldOf = (row: HTMLElement) => row.querySelector<HTMLElement>("[data-offer-fold]");
 
 export function OfferCompactList({
   table,
@@ -52,6 +43,18 @@ export function OfferCompactList({
   const [query, setQuery] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [unfolded, setUnfolded] = useState<ReadonlySet<KnowledgeItemKind>>(new Set());
+  const listRoot = useRef<HTMLDivElement>(null);
+  const previousOpenKey = useRef<string | null>(null);
+
+  // Focus the replacement control during the commit. A later frame could
+  // otherwise take focus back after the owner has already selected the price.
+  useLayoutEffect(() => {
+    const key = openKey ?? previousOpenKey.current;
+    previousOpenKey.current = openKey;
+    if (key === null || !listRoot.current) return;
+    const row = Array.from(listRoot.current.querySelectorAll<HTMLElement>("[data-row-key]")).find((element) => element.dataset.rowKey === key);
+    row?.querySelector<HTMLElement>(openKey === null ? "[data-offer-fold]" : "input[data-offer-name]")?.focus();
+  }, [openKey]);
 
   const mustStayOpen = (row: TunnelOfferRow) => row.isSuggestion || row.id === null || row.title.trim() === "" || table.status[row.key] === "failed";
   const isOpen = (row: TunnelOfferRow) => row.key === openKey || mustStayOpen(row);
@@ -65,14 +68,9 @@ export function OfferCompactList({
     kind === null || isSearching || unfolded.has(kind) || rows.some(isOpen);
   const visibleKeys = groups.flatMap((group) => (isUnfolded(group.kind, group.rows) ? group.rows.map((row) => row.key) : []));
 
-  const open = (key: string) => {
-    setOpenKey(key);
-    focusLater(key, nameOf);
-  };
   const done = (key: string) => {
     void table.save(key);
     setOpenKey(null);
-    focusLater(key, foldOf);
   };
   const toggle = (kind: KnowledgeItemKind) =>
     setUnfolded((current) => {
@@ -91,7 +89,7 @@ export function OfferCompactList({
     const key = target.closest<HTMLElement>("[data-row-key]")?.dataset.rowKey ?? "";
     const next = visibleKeys[visibleKeys.indexOf(key) + 1];
     if (next) {
-      open(next);
+      setOpenKey(next);
     } else {
       table.add();
     }
@@ -99,13 +97,13 @@ export function OfferCompactList({
 
   const fold = (row: TunnelOfferRow) => {
     const minutes = rowMinutes(row);
-    const price = row.price.trim() ? `${row.price.trim()} ${currency}` : t("profileEdit.offer.compact.noPrice");
+    const price = row.price.trim() ? `${row.price.trim()} ${offerCurrency(row, currency)}` : t("profileEdit.offer.compact.noPrice");
     return (
       <li key={row.key} data-row-key={row.key}>
         <button
           type="button"
           data-offer-fold=""
-          onClick={() => open(row.key)}
+          onClick={() => setOpenKey(row.key)}
           className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl border border-line bg-surface/85 px-3.5 py-2.5 text-start transition-colors hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <UserContent className="min-w-0 flex-1 truncate font-medium text-ink">{row.title}</UserContent>
@@ -115,6 +113,7 @@ export function OfferCompactList({
           </span>
           <IconChevronRight className="size-4 shrink-0 text-ink-subtle rtl:-scale-x-100" aria-hidden />
         </button>
+        <DraftPrice price={row.pendingPrice} />
       </li>
     );
   };
@@ -139,7 +138,7 @@ export function OfferCompactList({
   );
 
   return (
-    <div className="space-y-3">
+    <div ref={listRoot} className="space-y-3">
       <div className="relative">
         <IconSearch className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
         <Input

@@ -6,6 +6,8 @@ With today at the business known (`BusinessToday`), every result states it,
 and a date that has already passed is refused before anything is looked up.
 """
 
+from datetime import date
+
 from app.contracts.localization_utilities import PhoneNumberParserContract
 from app.contracts.use_case_contract import UseCaseContract
 from app.schemas.dto.assistant_tools import (
@@ -112,6 +114,7 @@ def run_create_booking(
             resource_kind=tool_input.resource_type,
             date=tool_input.date,
             time=tool_input.time,
+            guest_end_time=context.guest_end_time,
             duration_minutes=tool_input.duration_minutes,
             nights=tool_input.nights,
             party_size=tool_input.party_size,
@@ -120,16 +123,32 @@ def run_create_booking(
             language=context.language,
             is_sandbox=context.is_sandbox,
             client_ip_address=context.client_ip_address,
+            is_assistant_booking=True,
+        )
+    )
+    saved = result.booking
+    differs = (
+        saved.date != tool_input.date
+        or (tool_input.time is not None and saved.time != tool_input.time)
+        or saved.party_size != tool_input.party_size
+        or (
+            tool_input.nights is not None
+            and (
+                date.fromisoformat(str(saved.end_date))
+                - date.fromisoformat(str(saved.date))
+            ).days
+            != int(tool_input.nights)
         )
     )
     return AssistantToolOutcome(
         tool_name=call.tool_name,
         result=LlmToolResult(
             call_id=call.call_id,
-            result_json=render_booking(result, today_text(today)),
+            result_json=render_booking(result, today_text(today), needs_check=differs),
         ),
         booking_id=result.booking.id,
-        confirmed_booking_id=result.booking.id,
+        confirmed_booking_id=None if differs else result.booking.id,
+        saved_booking=result.booking,
     )
 
 
@@ -155,7 +174,9 @@ def run_cancel_booking(
             is_sandbox=context.is_sandbox,
         )
     )
-    return success_outcome(call, render_booking(result, today_text(today)))
+    return success_outcome(call, render_booking(result, today_text(today))).model_copy(
+        update={"saved_booking": result.booking}
+    )
 
 
 def run_reschedule_booking(
@@ -188,8 +209,16 @@ def run_reschedule_booking(
             language=context.language,
         )
     )
-    return success_outcome(call, render_booking(result, today_text(today))).model_copy(
-        update={"confirmed_booking_id": result.booking.id}
+    differs = result.booking.date != tool_input.new_date or (
+        tool_input.new_time is not None and result.booking.time != tool_input.new_time
+    )
+    return success_outcome(
+        call, render_booking(result, today_text(today), needs_check=differs)
+    ).model_copy(
+        update={
+            "confirmed_booking_id": None if differs else result.booking.id,
+            "saved_booking": result.booking,
+        }
     )
 
 

@@ -64,6 +64,8 @@ function CallItem({ call }: { call: CallView }) {
             {summary.text}
           </p>
         </div>
+      ) : call.transcript ? (
+        <p className="mt-3 text-sm text-ink-muted">{t("conversations.calls.summaryUnavailable")}</p>
       ) : null}
       <CallGuardFindingsNotice call={call} />
       <dl className="mt-3 space-y-2 text-sm">

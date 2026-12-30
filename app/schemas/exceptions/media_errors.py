@@ -1,5 +1,6 @@
 """Why a customer file could not be fetched from its messaging platform."""
 
+from app.schemas.exceptions.ai_account_errors import AiProviderAccountError
 from app.schemas.exceptions.application_errors import (
     ExternalServiceError,
     ValidationFailedError,
@@ -17,7 +18,7 @@ class MediaUnavailableError(ExternalServiceError):
     """
 
 
-class TranscriptionNotConfiguredError(ExternalServiceError):
+class TranscriptionNotConfiguredError(AiProviderAccountError):
     """
     No speech-to-text service is configured (OPENAI_API_KEY missing, or an
     offline model): voice notes are answered with a request to write.

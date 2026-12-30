@@ -21,6 +21,7 @@ from app.adapters.voice.elevenlabs_voice_check_adapter import (
 from app.adapters.voice.elevenlabs_voice_webhook_adapter import (
     ElevenLabsVoiceWebhookAdapter,
 )
+from app.adapters.voice.first_answer_caller import ElevenLabsFirstAnswerCaller
 from app.adapters.voice.guarded_elevenlabs_client import GuardedElevenLabsClient
 from app.adapters.voice.zadarma_pbx_webhook_adapter import ZadarmaPbxWebhookAdapter
 from app.containers.adapters.document_collection_provider import document_collection
@@ -29,10 +30,14 @@ from app.containers.config import ConfigContainer
 from app.containers.phone_number_factories import build_phone_number_provisioner
 from app.containers.time_provider import TimeProviderContainer
 from app.containers.utilities import UtilitiesContainer
+from app.contracts.first_answer_call import FirstAnswerCallerContract
 from app.contracts.phone_numbers import PhoneNumberProvisionerAdapterContract
 from app.schemas.constants.resilience import OutboundProvider
 from app.schemas.domain.call_settings import CallSettingsDocument
 from app.schemas.domain.missed_calls import MissedCallDocument
+from app.schemas.domain.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentDocument,
+)
 from app.schemas.domain.phone_numbers import (
     PhoneNumberDocument,
     PhoneNumberRequestDocument,
@@ -62,18 +67,26 @@ class CallAdaptersContainer(containers.DeclarativeContainer):
     # The process's CircuitBreakerContract (the provider resilience).
     circuit_breaker: Dependency[object] = Dependency()
 
+    signal_counter = Singleton(
+        BucketSignalCounterAdapter,
+        buckets=rate_limit_buckets,
+        wall_clock=time_provider.microsecond_wall_clock,
+    )
+
     # Every ElevenLabs API call through its circuit, counted with its
     # failures (voice_health).
     elevenlabs_client: Singleton[GuardedElevenLabsClient] = Singleton(
         GuardedElevenLabsClient,
         inner_client=clients.elevenlabs_client,
-        signal_counter=Singleton(
-            BucketSignalCounterAdapter,
-            buckets=rate_limit_buckets,
-            wall_clock=time_provider.microsecond_wall_clock,
-        ),
+        signal_counter=signal_counter,
         circuit_breaker=circuit_breaker,
         circuit=Callable(provider_circuit, OutboundProvider.ELEVENLABS),
+    )
+
+    first_answer_caller: Singleton[FirstAnswerCallerContract] = Singleton(
+        ElevenLabsFirstAnswerCaller,
+        settings=config.app_settings,
+        client=elevenlabs_client,
     )
 
     missed_call_collection = document_collection(
@@ -119,6 +132,14 @@ class CallAdaptersContainer(containers.DeclarativeContainer):
         elevenlabs_client=elevenlabs_client,
         app_settings=config.app_settings,
         monotonic_clock=time_provider.monotonic_clock,
+    )
+    phone_number_purchase_intent_collection = document_collection(
+        PhoneNumberPurchaseIntentDocument,
+        "phone_number_purchase_intents",
+        config,
+        clients,
+        utilities,
+        time_provider,
     )
     phone_number_collection = document_collection(
         PhoneNumberDocument,

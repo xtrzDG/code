@@ -34,13 +34,33 @@ export function filledGrid(grid: BookingGrid): CalendarGrid {
   };
 }
 
-/** Day: places as columns over the hours; Week: the load heatmap; Nights: rooms × nights. */
-export type CalendarView = "day" | "week" | "nights";
+/**
+ * Day: places as columns over the hours; Week: the days as columns over
+ * the hours; Month: the days with their counts; Occupancy: the load
+ * heatmap of a week; Nights: rooms × nights.
+ */
+export type CalendarView = "day" | "week" | "month" | "occupancy" | "nights";
 
-const CALENDAR_VIEWS: readonly CalendarView[] = ["day", "week", "nights"];
+const CALENDAR_VIEWS: readonly CalendarView[] = ["day", "week", "month", "occupancy", "nights"];
+
+/** What a booking's colour says: its status, or its service. */
+export type ColourMode = "status" | "service";
+
+/** The calendar's settings kept in the address: the colours and whether cancelled bookings show. */
+export interface CalendarOptions {
+  colour: ColourMode;
+  showCancelled: boolean;
+}
 
 export function isCalendarView(value: string | null | undefined): value is CalendarView {
   return (CALENDAR_VIEWS as readonly string[]).includes(value ?? "");
+}
+
+/** What a new booking started on the calendar is filled in with ("" for a place: any). */
+export interface CalendarDraft {
+  date: string;
+  time?: string;
+  resourceId: string;
 }
 
 /** Where a dragged (or keyboard-moved) booking would land. */
@@ -50,4 +70,28 @@ export interface MoveTarget {
   date: string;
   /** "HH:MM" for a time-slot booking; null for a stay (it keeps its nights). */
   time: string | null;
+}
+
+/**
+ * The window's bookings with the cancelled ones shown (Show cancelled),
+ * each once: a booking cancelled or restored a moment ago can sit in both
+ * lists until both reload, so the live ones come from the grid and the
+ * cancelled ones from either list, the grid's copy first.
+ */
+export function withCancelled(bookings: readonly BookingView[], cancelled: readonly BookingView[]): BookingView[] {
+  const live = bookings.filter((booking) => booking.status !== "cancelled");
+  const seen = new Set(live.map((booking) => booking.id));
+  const gone = [...bookings, ...cancelled].filter((booking) => {
+    if (booking.status !== "cancelled" || seen.has(booking.id)) {
+      return false;
+    }
+    seen.add(booking.id);
+    return true;
+  });
+  return [...live, ...gone];
+}
+
+/** The view a day opens in: its nights when every place is a room, else by place and hour. */
+export function dayViewOf(places: readonly Pick<GridPlace, "booking_unit">[]): "day" | "nights" {
+  return places.length > 0 && places.every((place) => place.booking_unit === "night") ? "nights" : "day";
 }

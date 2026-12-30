@@ -16,6 +16,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { invalidate } from "@/api/queryCache";
+import { queryKeys } from "@/api/queryKeys";
 import type { Query } from "@/api/useQuery";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { AnswerFixDialog } from "@/components/teaching/AnswerFixDialog";
@@ -31,6 +33,7 @@ import { usePendingChanges } from "./usePendingChanges";
 export interface ApplyChangesContextValue {
   /** Owners apply changes; for everyone else the rest is empty. */
   canApply: boolean;
+  registerSave: (save: () => Promise<boolean>) => () => void;
   pending: Query<PendingChangesView>;
   apply: StagedApply<ApplyChangesView | null>;
   /** The changes this owner applied from here (named once they are live), or null. */
@@ -52,11 +55,22 @@ export function useApplyChanges(): ApplyChangesContextValue {
   return value;
 }
 
+/** A profile editor flushes any outstanding typing before one-tap publication. */
+export function useSaveBeforePublishing(save: () => Promise<boolean>, enabled: boolean) {
+  const register = useContext(ApplyChangesContext)?.registerSave;
+  const latest = useRef(save);
+  useEffect(() => { latest.current = save; }, [save]);
+  useEffect(() => {
+    if (enabled && register) return register(() => latest.current());
+  }, [enabled, register]);
+}
+
 /**
  * Once the changes are live: the sheet closes and a toast names them. After
  * any end the changes are read again.
  */
 function useOutcome(
+  businessId: string,
   apply: StagedApply<ApplyChangesView | null>,
   applied: PendingChange[] | null,
   reloadPending: () => void,
@@ -73,10 +87,12 @@ function useOutcome(
     }
     reloadPending();
     if (apply.phase === "live") {
+      invalidate(queryKeys.knowledge.all(businessId));
+      invalidate(queryKeys.channels.all(businessId));
       close();
       toast.success(summarizeChanges(applied ?? [], translator) ?? translator.t("applyChanges.done.title"));
     }
-  }, [apply.phase, applied, reloadPending, close, toast, translator]);
+  }, [apply.phase, applied, reloadPending, close, toast, translator, businessId]);
 }
 
 interface AnswerToFix {
@@ -93,11 +109,18 @@ export function ApplyChangesProvider({ children }: { children: ReactNode }) {
   const [applied, setApplied] = useState<PendingChange[] | null>(null);
   const [fixing, setFixing] = useState<AnswerToFix | null>(null);
   const close = useCallback(() => setOpen(false), []);
-  useOutcome(apply, applied, pending.reload, close);
+  useOutcome(business.id, apply, applied, pending.reload, close);
 
+  const saves = useRef(new Set<() => Promise<boolean>>());
+  const registerSave = useCallback((save: () => Promise<boolean>) => {
+    saves.current.add(save);
+    return () => { saves.current.delete(save); };
+  }, []);
   const changes = pending.data?.changes;
   const { start: startApply } = apply;
   const start = useCallback(async () => {
+    const saved = await Promise.all(Array.from(saves.current, (save) => save()));
+    if (saved.includes(false)) return false;
     setApplied(changes ?? []);
     return startApply();
   }, [changes, startApply]);
@@ -110,8 +133,8 @@ export function ApplyChangesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<ApplyChangesContextValue>(
-    () => ({ canApply: isOwner, pending, apply, applied, start, open, fixAnswer }),
-    [isOwner, pending, apply, applied, start, open, fixAnswer],
+    () => ({ canApply: isOwner, registerSave, pending, apply, applied, start, open, fixAnswer }),
+    [isOwner, registerSave, pending, apply, applied, start, open, fixAnswer],
   );
 
   return (

@@ -1,20 +1,19 @@
 "use client";
 
 /**
- * The top of a section's editor: the way back to all sections, whether
- * the changes are saved ("Saving…", "Saved", or what went wrong), and the
- * other sections to jump to.
+ * The footer of a section editor shows whether
+ * the changes are saved ("Saving…", "Saved", or what went wrong), and the way back.
  */
 
 import Link from "next/link";
 
 import { IconAlert, IconArrowLeft, IconCheck } from "@/components/icons";
-import { SectionTabs } from "@/components/content/SectionTabs";
+import { useApplyChanges } from "@/components/assistant/ApplyChangesContext";
 import type { SaveState } from "@/components/setup/TunnelHeader";
-import { Spinner } from "@/components/ui";
+import { ActionBar, Button, Spinner } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
-import { PROFILE_SECTIONS, profilePath, profileSectionPath } from "@/lib/profile/sections";
+import { profilePath } from "@/lib/profile/sections";
 
 function SaveStatus({ state }: { state: SaveState }) {
   const { t } = useI18n();
@@ -35,23 +34,21 @@ function SaveStatus({ state }: { state: SaveState }) {
 
 export function EditorBar({ businessId, state }: { businessId: string; state: SaveState }) {
   const { t } = useI18n();
+  const { canApply, apply, open, pending } = useApplyChanges();
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href={profilePath(businessId)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg pe-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
-        >
-          <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
-          {t("profileEdit.back")}
-        </Link>
-        <SaveStatus state={state} />
-      </div>
-      <SectionTabs
-        label={t("profileEdit.sectionsLabel")}
-        tabs={PROFILE_SECTIONS.map((section) => ({ href: profileSectionPath(businessId, section), label: t(`profileEdit.sections.${section}.title`) }))}
-        className="mb-0"
-      />
-    </div>
+    <ActionBar
+      className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 rounded-xl border shadow-sm lg:bottom-3"
+      result={<SaveStatus state={state} />}
+    >
+      <Link href={profilePath(businessId)} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 text-ink-muted hover:text-ink">
+        <IconArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden />
+        <span className="max-sm:sr-only">{t("profileEdit.back")}</span>
+      </Link>
+      {canApply && pending.data && !pending.data.is_live ? (
+        <Button onClick={open} aria-haspopup="dialog" disabled={state === "saving" || state === "failed" || apply.phase === "running"}>
+          {t("applyChanges.sheet.apply")}
+        </Button>
+      ) : null}
+    </ActionBar>
   );
 }

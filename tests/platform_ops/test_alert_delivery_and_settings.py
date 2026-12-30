@@ -104,6 +104,19 @@ def test_an_alert_goes_to_its_recipient_in_the_parts_the_channel_needs() -> None
     )
 
 
+def test_a_sent_alert_is_logged_with_its_recipient_masked(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level("INFO")
+
+    SendPlatformAlertUseCase(RecordingSender()).run(
+        queued(ManagerContactChannel.EMAIL, "website@getassistantworkshop.com")
+    )
+
+    assert "went out by email to w***e@getassistantworkshop.com" in caplog.text
+    assert "website@" not in caplog.text
+
+
 def test_a_provider_failure_is_raised_for_the_queue_to_retry() -> None:
     sender = RecordingSender(ExternalServiceError("Telegram is down."))
 

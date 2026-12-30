@@ -8,6 +8,7 @@ from app.adapters.llm.menu_extraction.menu_extraction_adapter import (
     MenuExtractionAdapter,
 )
 from app.clients.http.safe_http_fetcher import SafeHttpFetcher
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.schemas.dto.menu_import import MenuExtractionRequest
 from app.schemas.exceptions.application_errors import ValidationFailedError
 from app.schemas.typings.assistants.constrained_strings import LlmModelId
@@ -72,12 +73,14 @@ PNG_BYTES: bytes = b"\x89PNG\r\n\x1a\n-menu-photo"
 def build_adapter(
     http: ScriptedHttp,
     network: FakeNetwork | None = None,
+    signal_counter: SignalCounterAdapterContract | None = None,
 ) -> MenuExtractionAdapter:
     """The adapter, reading menu links from `network` (none: no links)."""
 
     pages: FakeNetwork = FakeNetwork({}) if network is None else network
     return MenuExtractionAdapter(
         client=build_openai_client(http),
+        signal_counter=signal_counter,
         model_id=LlmModelId("gpt-5-mini"),
         page_fetcher=SafeHttpFetcher(resolver=pages.resolve, connector=pages.connect),
     )

@@ -115,6 +115,24 @@ describe("the offer on a phone, once it is long", () => {
     expect(names()).toHaveLength(0);
   });
 
+  it("keeps focus on a price selected immediately after opening the editor and restores it to the row on Done", async () => {
+    const { t } = textsIn("en");
+    onPhone(true);
+    renderOffer(fakeTable(SALON));
+    fireEvent.click(screen.getByRole("button", { name: "Services: 5 lines" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Beard trim/ }));
+
+    const name = screen.getByRole("textbox", { name: `${t("tunnelOffer.offer.name")} 2` });
+    const price = screen.getByRole("textbox", { name: `${t("tunnelOffer.offer.price", { currency: "GEL" })} 2` });
+    expect(document.activeElement).toBe(name);
+    price.focus();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    expect(document.activeElement).toBe(price);
+
+    fireEvent.click(screen.getByRole("button", { name: t("common.done") }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Beard trim/ }));
+  });
+
   it("finds lines by name across groups, case and accents aside", async () => {
     const user = userEvent.setup();
     const { t } = textsIn("it");
@@ -158,4 +176,22 @@ describe("the offer on a phone, once it is long", () => {
     expect(names()).toHaveLength(5);
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
+});
+
+it("labels existing foreign prices in their stored currency in both folded and editable views", async () => {
+  const user = userEvent.setup();
+  const rows = SALON.map((entry, i) => i === 0 ? { ...entry, price: "15000", sourcePrice: { currency_code: "JPY", price_minor: 15000 } } : entry);
+  try {
+    onPhone(true);
+    const { unmount } = renderOffer(fakeTable(rows));
+    await user.click(screen.getByRole("button", { name: /^Services: 5/ }));
+    expect(screen.getByRole("button", { name: /15000 JPY/ })).toBeTruthy();
+    unmount();
+    onPhone(false);
+    renderOffer(fakeTable(rows));
+    const price = screen.getByRole("textbox", { name: /JPY.*1$/ }) as HTMLInputElement;
+    expect(price.value).toBe("15000");
+    expect(price.readOnly).toBe(true);
+    expect(screen.getByRole("button", { name: "Set a price in GEL" })).toBeTruthy();
+  } finally { vi.restoreAllMocks(); }
 });

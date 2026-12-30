@@ -40,6 +40,7 @@ def build_call_routers(
         ),
         build_phone_number_router(
             current_user=current_user,
+            enable_phone_answering_operator=calls.enable_phone_answering_operator(),
             get_phone_line_operator=calls.get_phone_line_operator(),
             search_phone_numbers_operator=calls.search_phone_numbers_operator(),
             rent_phone_number_operator=calls.rent_phone_number_operator(),

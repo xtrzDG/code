@@ -204,7 +204,9 @@ class StartVoiceCallUseCase(
             transfer_phone_number=find_call_transfer_number(
                 business,
                 profile,
-                self._call_settings_repo.get_by_business(business.id),
+                self._call_settings_repo.get_by_business(business.id)
+                if is_open_now
+                else None,
                 is_open_now,
             ),
             local_now_text=CallLocalTimeText(describe_local_now(local_now)),

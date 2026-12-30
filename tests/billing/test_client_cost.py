@@ -49,18 +49,18 @@ def test_cost_counts_language_model_spend_once_and_compares_with_revenue() -> No
         (UsageKind.DIALOG, 3, 0),
         (UsageKind.WHATSAPP_REPLY, 400, 8_480_000),
     ]
-    assert int(report.revenue.amount_minor) == 17500
+    assert int(report.revenue.amount_minor) == 36900
     assert report.provider_cost is not None
     assert int(report.provider_cost.amount_minor) == 3571
     assert report.margin is not None
-    assert int(report.margin.amount_minor) == 13929
-    assert report.margin_percent == pytest.approx(79.59)
+    assert int(report.margin.amount_minor) == 33329
+    assert report.margin_percent == pytest.approx(90.32)
     assert report.exchange_rate is not None
     assert report.exchange_rate.base_currency_code == "USD"
     assert report.exchange_rate.quote_currency_code == "EUR"
     assert report.exchange_rate.is_derived is True
     assert report.planned_monthly_provider_cost is not None
-    assert int(report.planned_monthly_provider_cost.amount_minor) == 5490
+    assert int(report.planned_monthly_provider_cost.amount_minor) == 28392
 
 
 def test_cost_in_lari_with_a_direct_dollar_rate() -> None:
@@ -75,11 +75,11 @@ def test_cost_in_lari_with_a_direct_dollar_rate() -> None:
     report = world.report()
 
     assert report.revenue.currency_code == "GEL"
-    assert int(report.revenue.amount_minor) == 51700
+    assert int(report.revenue.amount_minor) == 106900
     assert report.provider_cost is not None
     assert int(report.provider_cost.amount_minor) == 10606
     assert report.margin is not None
-    assert int(report.margin.amount_minor) == 41094
+    assert int(report.margin.amount_minor) == 96294
 
 
 def test_without_any_dollar_rate_the_margin_stays_unknown() -> None:
@@ -120,8 +120,8 @@ def test_revenue_is_prorated_and_a_setup_fee_counts_when_invoiced() -> None:
     first_half = world.report(period_end=world.at(PERIOD_DAYS / 2))
     second_half = world.report(period_start=world.at(PERIOD_DAYS / 2))
 
-    assert int(first_half.revenue.amount_minor) == 8750 + 15000
-    assert int(second_half.revenue.amount_minor) == 8750
+    assert int(first_half.revenue.amount_minor) == 18450 + 15000
+    assert int(second_half.revenue.amount_minor) == 18450
     assert first_half.margin_percent == 100.0
 
 
@@ -136,7 +136,7 @@ def test_a_loss_has_a_negative_margin() -> None:
         world.business.id,
         UsageKind.VOICE_SECONDS,
         120_000,
-        350_000_000,
+        738_000_000,
         None,
         world.at(1),
     )
@@ -144,7 +144,7 @@ def test_a_loss_has_a_negative_margin() -> None:
     report = world.report()
 
     assert report.margin is not None
-    assert int(report.margin.amount_minor) == 17500 - 35000
+    assert int(report.margin.amount_minor) == 36900 - 73800
     assert report.margin_percent == pytest.approx(-100.0)
 
 

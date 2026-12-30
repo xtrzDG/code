@@ -143,7 +143,7 @@ export function AllowedSitesEditor({
 
       {canManage ? (
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm" isLoading={save.isPending} loadingText={t("widgetSites.saving")} disabled={!isChanged} onClick={submit}>
+          <Button size="sm" variant="secondary" isLoading={save.isPending} loadingText={t("widgetSites.saving")} disabled={!isChanged} onClick={submit}>
             {t("widgetSites.save")}
           </Button>
           {isChanged ? <Badge tone="warning">{t("widgetSites.unsaved")}</Badge> : null}

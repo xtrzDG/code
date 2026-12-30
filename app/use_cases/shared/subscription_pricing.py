@@ -10,15 +10,20 @@ annual discount, rounded once to the minor unit of the currency.
 
 from decimal import Decimal
 
+from typed_time_provider import Microseconds
+
 from app.contracts.catalog_registries import ExchangeRateRegistryContract
 from app.contracts.registries import PlanRegistryContract
 from app.schemas.constants.billing import BillingPeriod, PlanKey, SetupOption
-from app.schemas.domain.billing import SubscriptionDocument
+from app.schemas.domain.billing import SubscriptionDocument, VolumePackage
 from app.schemas.dto.billing import Money, PlanDefinition
 from app.schemas.dto.catalog.plan_quotes import ExchangeRateQuote, QuotedMoney
 from app.schemas.exceptions.application_errors import ValidationFailedError
 from app.schemas.typings.billing.booleans import IsPriceEstimated
-from app.schemas.typings.billing.constrained_integers import DiscountPercent
+from app.schemas.typings.billing.constrained_integers import (
+    DiscountPercent,
+    MoneyAmountMinor,
+)
 from app.schemas.typings.brands.booleans import IsAdditionalLocation
 from app.schemas.typings.localization.constrained_strings import (
     CurrencyCode,
@@ -165,16 +170,34 @@ def price_overage_per_minute(
     plan: PlanDefinition,
     currency_code: CurrencyCode,
     exchange_rate_registry: ExchangeRateRegistryContract,
+    plan_registry: PlanRegistryContract,
+    *,
+    legacy: bool = False,
+    custom: VolumePackage | None = None,
 ) -> tuple[Money, IsPriceEstimated]:
     """
     Overage price per minute in the subscription currency.
 
-    The plan sets it in its own currency only (concept: 0.15 EUR,
-    "≈ 0.44 GEL"); another currency gets an estimate with the official rate,
-    and without a rate the plan currency price is returned unchanged.
+    Price-book values are exact. A legacy/custom currency outside the books
+    can still use its former exchange-rate estimate.
     """
 
+    if custom is not None:
+        return Money(
+            amount_minor=custom.overage_minor, currency_code=currency_code
+        ), False
     overage_price: Money = plan.overage_price_per_minute
+    if legacy:
+        overage_price = Money(
+            amount_minor=MoneyAmountMinor(15), currency_code=CurrencyCode("EUR")
+        )
+    local = (
+        None
+        if legacy
+        else plan_registry.find_local_overage_price(plan.key, currency_code)
+    )
+    if local is not None:
+        return local, False
     if overage_price.currency_code == currency_code:
         return overage_price, False
 
@@ -186,6 +209,24 @@ def price_overage_per_minute(
         return overage_price, False
 
     return convert_money(overage_price, exchange_rate.rate_value, currency_code), True
+
+
+def current_overage_rate(
+    subscription: SubscriptionDocument,
+    plans: PlanRegistryContract,
+    exchange: ExchangeRateRegistryContract,
+    now: Microseconds,
+) -> tuple[Money, IsPriceEstimated]:
+    """The next minute shown in the cabinet or a quota warning."""
+    return price_overage_per_minute(
+        plans.get(subscription.plan_key),
+        subscription.currency_code,
+        exchange,
+        plans,
+        custom=subscription.custom_volume,
+        legacy=subscription.launch_pricing_at is not None
+        and now < subscription.launch_pricing_at,
+    )
 
 
 def quote_money(

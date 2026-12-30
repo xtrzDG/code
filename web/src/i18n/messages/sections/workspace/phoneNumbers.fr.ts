@@ -1,0 +1,92 @@
+/** `phoneNumbers.*` texts of a phone number rented from the platform, in French (a draft awaiting a native speaker's review). */
+
+import type { Translation } from "../../../translate";
+import type { phoneNumbersEn } from "./phoneNumbers.en";
+
+export const phoneNumbersFr: Translation<typeof phoneNumbersEn> = {
+  panel: {
+    off: "Ce numéro ne répond pas encore aux appels.",
+    enableAnswering: "Activer la réponse aux appels",
+    publishToAnswer: "Publier les modifications et activer les appels",
+    activating: "Activation de la réponse aux appels…",
+    billingNeeded: "Les appels sont désactivés. Vérifiez votre formule et votre abonnement.",
+    billingAction: "Vérifier l’abonnement",
+    channelNeeded: "Reconnectez le canal téléphonique.",
+    enableFailed: "Le service téléphonique n’a pas pu connecter le numéro. Réessayez.",
+    changed: "La ligne a changé. Actualisez son état et réessayez.",
+    noNumber: "Louez un numéro pour les appels. Avec une formule payante, la facturation commence dès la location.",
+    getNumber: "Obtenir un numéro",
+    rentedTitle: "Le numéro que nous vous fournissons",
+    monthly: "{price} par mois",
+    answering: "Répond avec votre assistant",
+    connecting: "Connexion à votre assistant…",
+    waitsForPublish: "Ne répond pas encore : publiez votre assistant avec les appels activés, et il répondra sur ce numéro.",
+    releasing: "Restitution en cours",
+    giveBackHint: "Pour restituer le numéro, déconnectez le canal téléphone. Il n’est plus facturé et retourne à l’opérateur.",
+    /** A rented number has no inbox for texts (the platform sets no SMS address on it). */
+    callsOnly: "Appels uniquement : les SMS envoyés à ce numéro ne sont pas lus.",
+    requestTitle: "Numéro demandé",
+    requestText: "Un numéro {type} ({country}). Notre équipe s’en occupe et vous écrit ; cela peut prendre quelques jours ouvrés.",
+    requestTextCity: "Un numéro {type} ({country}), près de {city}. Notre équipe s’en occupe et vous écrit ; cela peut prendre quelques jours ouvrés.",
+    cancelRequest: "Annuler la demande",
+    requestCancelled: "Demande annulée",
+    ownerOnly: "Seul un propriétaire peut prendre un numéro.",
+    loading: "Chargement de votre numéro de téléphone…",
+    disconnectReleases: "{number} retourne définitivement à l’opérateur quand vous déconnectez : il n’est plus facturé, et le même numéro pourrait ne plus être disponible.",
+  },
+  tunnel: {
+    title: "Appels téléphoniques",
+    text: "Vous pouvez louer un numéro maintenant ou plus tard dans Canaux. Une fois la réponse aux appels activée, votre assistant répond dans la langue de vos clients.",
+  },
+  dialog: {
+    title: "Obtenir un numéro de téléphone",
+    description: "Un numéro dans le pays de votre choix, facturé chaque mois avec votre formule.",
+    country: "Pays",
+    countriesNow: "Disponibles immédiatement",
+    countriesTeam: "Gérés par notre équipe",
+    type: "Type de numéro",
+    city: "Ville ou zone",
+    cityHint: "Facultatif : nous cherchons des numéros à proximité.",
+    search: "Chercher des numéros",
+    searching: "Recherche de numéros…",
+    close: "Fermer",
+  },
+  types: {
+    local: "géographique",
+    mobile: "portable",
+    toll_free: "vert",
+  },
+  typeOptions: {
+    local: "Géographique (ligne fixe d’une ville)",
+    mobile: "Portable",
+    toll_free: "Numéro vert",
+  },
+  offers: {
+    title: "Numéros disponibles immédiatement",
+    price: "{price} par mois, quel que soit le numéro",
+    none: "Aucun numéro libre de ce type à cet endroit pour le moment. Essayez sans ville, avec un autre type, ou demandez à notre équipe.",
+    take: "Prendre",
+    takeLabel: "Prendre le {number}",
+  },
+  confirm: {
+    title: "Prendre le {number} ?",
+    price: "Le loyer mensuel est de {price}.",
+    channel: "Avec une formule payante, la location est facturée dès le départ. Tout mois de location commencé pendant l’essai est inclus. Si la réponse aux appels est désactivée, activez-la ensuite depuis la fiche du téléphone.",
+    giveBack: "Vous pouvez le restituer à tout moment en déconnectant le canal téléphone.",
+    callsOnly: "Il ne reçoit que des appels : les SMS qui lui sont envoyés ne sont pas lus.",
+    take: "Prendre le numéro",
+    back: "Retour à la liste",
+    done: "Le {number} est à vous",
+  },
+  request: {
+    requires_documents: "Dans ce pays, l’autorité de régulation demande les documents de votre établissement avant d’attribuer un numéro. Notre équipe s’en occupe avec vous.",
+    on_request: "Ici, notre équipe gère manuellement les numéros de ce type.",
+    ask: "Demander à notre équipe",
+    sent: "Demande envoyée : notre équipe vous écrira",
+  },
+  refusals: {
+    numberTaken: "Quelqu’un vient de prendre ce numéro. Relancez la recherche et choisissez-en un autre.",
+    priceChanged: "Le prix de ce type de numéro a changé. Relancez la recherche pour voir le nouveau prix.",
+    paymentMethodRequired: "Les numéros sont disponibles avec une formule payante ou une carte enregistrée. Ajoutez une carte ou payez dans Facturation, puis prenez le numéro.",
+  },
+};

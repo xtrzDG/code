@@ -31,6 +31,7 @@ from app.utilities.assembly.autotest_scenarios import (
     select_kinds,
     select_languages,
 )
+from app.utilities.knowledge.offer_prices import price_snapshot
 
 
 class AssembleAssistantVersionUseCase(
@@ -127,6 +128,7 @@ class AssembleAssistantVersionUseCase(
             created_at=now,
             updated_at=now,
         )
+        version.offer_prices = price_snapshot(draft.instruction_source.knowledge_items)
         self._assistant_version_repo.save(version)
         queue_knowledge_index(self._job_queue, business.id)
         if business.status is BusinessStatus.ONBOARDING:

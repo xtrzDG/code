@@ -20,26 +20,33 @@ const MEDIA = [
 const LATIN = "/_next/static/media/noto-sans-latin-wght.05o5-i1cea2yx.woff2";
 const GEORGIAN = "/_next/static/media/noto-sans-georgian-wght.3v3gllle3jls7.woff2";
 
-/** The script files typeface.css keeps for a language that joins (no cabinet language needs one today). */
+const CYRILLIC = "/_next/static/media/noto-sans-cyrillic-wght.3zok7wrwvaysp.woff2";
+
+/** The script files typeface.css keeps for the cabinet's languages and for a language that joins. */
 const SCRIPT_FILES: readonly ScriptFontFile[] = ["noto-sans-cyrillic-wght", "noto-sans-georgian-wght", "noto-sans-hebrew-wght"];
 
-/** What a language with its own script would declare: here Italian standing in for one written in Georgian. */
-const WITH_GEORGIAN = { en: null, it: "noto-sans-georgian-wght" } as const;
+/** The cabinet's table with Italian standing in for a language with a script of its own. */
+const italianWith = (file: ScriptFontFile) => ({ ...SCRIPT_FONT_OF_LOCALE, it: file });
+
+/** What a language written in Georgian would declare. */
+const WITH_GEORGIAN = italianWith("noto-sans-georgian-wght");
 
 describe("the brand font files a cabinet page preloads", () => {
-  it("are Latin alone for English and Italian, never the extended Latin file", () => {
-    expect(brandFontHrefs("en", MEDIA)).toEqual([LATIN]);
-    expect(brandFontHrefs("it", MEDIA)).toEqual([LATIN]);
-    expect(LOCALES.every((locale) => SCRIPT_FONT_OF_LOCALE[locale] === null)).toBe(true);
+  it("are Latin alone for the Latin-script languages, never the extended Latin file", () => {
+    for (const locale of ["en", "es", "fr", "it"] as const) {
+      expect(brandFontHrefs(locale, MEDIA), locale).toEqual([LATIN]);
+    }
+  });
+
+  it("add Cyrillic for Russian", () => {
+    expect(brandFontHrefs("ru", MEDIA)).toEqual([LATIN, CYRILLIC]);
+    expect(LOCALES.filter((locale) => SCRIPT_FONT_OF_LOCALE[locale] !== null)).toEqual(["ru"]);
   });
 
   it("are Latin and the file of the language's own script, for a language that declares one", () => {
     expect(brandFontHrefs("it", MEDIA, WITH_GEORGIAN)).toEqual([LATIN, GEORGIAN]);
-    expect(brandFontHrefs("it", MEDIA, { en: null, it: "noto-sans-cyrillic-wght" })).toEqual([
-      LATIN,
-      "/_next/static/media/noto-sans-cyrillic-wght.3zok7wrwvaysp.woff2",
-    ]);
-    expect(brandFontHrefs("it", MEDIA, { en: null, it: "noto-sans-hebrew-wght" })).toEqual([
+    expect(brandFontHrefs("it", MEDIA, italianWith("noto-sans-cyrillic-wght"))).toEqual([LATIN, CYRILLIC]);
+    expect(brandFontHrefs("it", MEDIA, italianWith("noto-sans-hebrew-wght"))).toEqual([
       LATIN,
       "/_next/static/media/noto-sans-hebrew-wght.1c3_izrpi4_9e.woff2",
     ]);

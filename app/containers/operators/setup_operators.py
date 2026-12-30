@@ -20,6 +20,10 @@ class SetupOperatorsContainer(containers.DeclarativeContainer):
     # Operators run inside the storage scope of the business they serve.
     storage_scope = utilities.storage_scope
 
+    first_answer_call_operator = pipeline_operator(
+        setup_pipelines.first_answer_call_pipeline, storage_scope
+    )
+
     get_setup_progress_operator = pipeline_operator(
         setup_pipelines.get_setup_progress_pipeline, storage_scope
     )

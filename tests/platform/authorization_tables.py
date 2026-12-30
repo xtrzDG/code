@@ -5,6 +5,7 @@ without a token 401, staff are let through, and the request runs only in
 the storage scope of its business.
 """
 
+from tests.platform.authorization_accounting import OWNER_ONLY_DOCUMENT_OPERATIONS
 from tests.platform.authorization_brands import OWNER_ONLY_BRAND_OPERATIONS
 from tests.platform.authorization_calendars import OWNER_ONLY_CALENDAR_OPERATIONS
 from tests.platform.authorization_calls import OWNER_ONLY_PHONE_NUMBER_OPERATIONS
@@ -37,6 +38,8 @@ OWNER_ONLY_OPERATIONS: frozenset[str] = frozenset(
         f"POST {B}/assistant-versions/{{version_id}}/publish",
         f"POST {B}/assistant-versions/{{version_id}}/rollback",
         f"POST {B}/assistant/apply",
+        f"GET {B}/setup/first-call/{{item_id}}",
+        f"POST {B}/setup/first-call/{{item_id}}",
         f"DELETE {B}/assistant/drafts/{{version_id}}",
         f"GET {B}/audit-log",
         f"GET {B}/audit-log/chain",
@@ -128,6 +131,7 @@ OWNER_ONLY_OPERATIONS: frozenset[str] = frozenset(
         *OWNER_ONLY_PHONE_NUMBER_OPERATIONS,
         *OWNER_ONLY_INTEGRATION_OPERATIONS,
         *OWNER_ONLY_BRAND_OPERATIONS,
+        *OWNER_ONLY_DOCUMENT_OPERATIONS,
         *OWNER_ONLY_DEPOSIT_OPERATIONS,
         *OWNER_ONLY_META_OPERATIONS,
     }

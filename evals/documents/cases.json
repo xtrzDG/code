@@ -1,0 +1,217 @@
+[
+  {
+    "id": "paper-invoice",
+    "source": "paper-invoice.pdf",
+    "source_sha256": "8c6c9912c7696cdeda2247bb89aab92aae393ae946d5232743425812acfc7e4e",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "auto_accepted",
+    "expected_question": null,
+    "labels": {
+      "kind": "invoice",
+      "vendor": "NORTHLINE PAPER STUDIO",
+      "amount_minor": 10825,
+      "subtotal_minor": 10000,
+      "tax_minor": 825,
+      "currency": "USD",
+      "tax_id": "00-0001001",
+      "category": "supplies",
+      "due_date": "2026-12-20",
+      "document_date": "2026-12-03"
+    }
+  },
+  {
+    "id": "transit-receipt",
+    "source": "transit-receipt.jpg",
+    "source_sha256": "4824a8f4b4ff37a26629fdaf947fe285a55e2ee1fd72e688ba895e9506b0eceb",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "auto_accepted",
+    "expected_question": null,
+    "labels": {
+      "kind": "receipt",
+      "vendor": "COBALT LOOP TRANSIT",
+      "amount_minor": 2480,
+      "subtotal_minor": 2480,
+      "tax_minor": 0,
+      "currency": "USD",
+      "category": "transport",
+      "document_date": "2026-12-04"
+    }
+  },
+  {
+    "id": "work-permit",
+    "source": "work-permit.pdf",
+    "source_sha256": "232da422f1bedc3d1ea7b1cdafdd8c7aaae84d23dde142362df85b1b77c77a4e",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "auto_accepted",
+    "expected_question": null,
+    "labels": {
+      "kind": "permit",
+      "vendor": "PINEBRIDGE PERMIT OFFICE",
+      "expiry_date": "2027-09-14",
+      "document_date": "2026-09-15"
+    }
+  },
+  {
+    "id": "yen-receipt",
+    "source": "yen-receipt.png",
+    "source_sha256": "b2a8393c5bbb0ce94d214c404557d27b7f40560bf78715e9867eb194a70aa88f",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "auto_accepted",
+    "expected_question": null,
+    "labels": {
+      "kind": "receipt",
+      "vendor": "VENTURE PAPER WORKS",
+      "amount_minor": 1705,
+      "subtotal_minor": 1550,
+      "tax_minor": 155,
+      "currency": "JPY",
+      "category": "supplies",
+      "document_date": "2026-11-30"
+    }
+  },
+  {
+    "id": "dinar-invoice",
+    "source": "dinar-invoice.pdf",
+    "source_sha256": "efb9e73574405b4beefe3f88fb880fd238eea527909e9da7cfb9db322a87b104",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "auto_accepted",
+    "expected_question": null,
+    "labels": {
+      "kind": "invoice",
+      "vendor": "ORCHID SERVICE LAB",
+      "amount_minor": 12468,
+      "subtotal_minor": 12345,
+      "tax_minor": 123,
+      "currency": "KWD",
+      "category": "services",
+      "due_date": "2027-01-04",
+      "document_date": "2026-12-05"
+    }
+  },
+  {
+    "id": "service-contract",
+    "source": "service-contract.pdf",
+    "source_sha256": "73b1ec20f3a8f425dadbc8236c649b44a6309d9682c315c1123eb01037ea3be2",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "auto_accepted",
+    "expected_question": null,
+    "labels": {
+      "kind": "contract",
+      "vendor": "BRONZE COURT OFFICE",
+      "expiry_date": "2027-10-31",
+      "category": "services",
+      "document_date": "2026-11-01"
+    }
+  },
+  {
+    "id": "second-paper-upload",
+    "source": "paper-invoice.pdf",
+    "source_sha256": "8c6c9912c7696cdeda2247bb89aab92aae393ae946d5232743425812acfc7e4e",
+    "strict": false,
+    "duplicate": true,
+    "expected_state": "needs_one_answer",
+    "expected_question": "duplicate",
+    "labels": {
+      "kind": "invoice",
+      "vendor": "NORTHLINE PAPER STUDIO",
+      "amount_minor": 10825,
+      "subtotal_minor": 10000,
+      "tax_minor": 825,
+      "currency": "USD",
+      "tax_id": "00-0001001",
+      "category": "supplies",
+      "due_date": "2026-12-20",
+      "document_date": "2026-12-03"
+    }
+  },
+  {
+    "id": "disputed-total",
+    "source": "disputed-total.jpg",
+    "source_sha256": "e9608cd1b68876fd59acea5f4338f5e1c42f5602d4c13c1565e13e6b40dffbcf",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "needs_one_answer",
+    "expected_question": "total",
+    "labels": {
+      "kind": "receipt",
+      "vendor": "PEBBLE LINE SUPPLY",
+      "amount_minor": 1880,
+      "currency": "USD",
+      "category": "supplies",
+      "document_date": "2026-12-02"
+    }
+  },
+  {
+    "id": "mixed-currency",
+    "source": "mixed-currency.pdf",
+    "source_sha256": "361180a1c97261c81a1d7a2338f3c3d9130cd3d68cf591b6668295fecd86f3a8",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "needs_one_answer",
+    "expected_question": "currency",
+    "labels": {
+      "kind": "receipt",
+      "vendor": "KESTREL CROSSING",
+      "category": "transport",
+      "document_date": "2026-11-27"
+    }
+  },
+  {
+    "id": "bad-arithmetic",
+    "source": "bad-arithmetic.pdf",
+    "source_sha256": "f28c8c1ff7ddacefa81fe4ac4dd825efad632b827c3b5e9e11afb2491dbd25d9",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "needs_one_answer",
+    "expected_question": "total",
+    "labels": {
+      "kind": "invoice",
+      "vendor": "FENWAY LIGHT WORKS",
+      "amount_minor": 15500,
+      "subtotal_minor": 12000,
+      "tax_minor": 1000,
+      "currency": "USD",
+      "category": "utilities",
+      "document_date": "2026-12-06"
+    }
+  },
+  {
+    "id": "missing-date",
+    "source": "missing-date.png",
+    "source_sha256": "b31fae871cc80b47f0dd7bf6bdac27174039545eee9f118b4a4c3baf02535aa2",
+    "strict": false,
+    "duplicate": false,
+    "expected_state": "unreadable",
+    "expected_question": null,
+    "labels": {
+      "kind": "permit",
+      "vendor": "WILLOW MESA OFFICE",
+      "expiry_date": "2027-04-30"
+    }
+  },
+  {
+    "id": "strict-rounding",
+    "source": "strict-rounding.jpg",
+    "source_sha256": "85b3934db1f0979c8100f90a08f6bb65e97d9134b59d9bf990739e07f9a9ef35",
+    "strict": true,
+    "duplicate": false,
+    "expected_state": "needs_one_answer",
+    "expected_question": "total",
+    "labels": {
+      "kind": "receipt",
+      "vendor": "HARBOR THREAD CO",
+      "amount_minor": 2101,
+      "subtotal_minor": 2000,
+      "tax_minor": 100,
+      "currency": "USD",
+      "category": "supplies",
+      "document_date": "2026-12-09"
+    }
+  }
+]

@@ -10,7 +10,8 @@ applies to every nested model too). So while a rolling deploy runs the old
 release next to the new one, or after a rollback, the old release reads
 documents the new one wrote with a new optional field instead of failing on
 every such row. Everything else (types, required fields, enum values) is
-still validated.
+still validated. For newer versions only, a new enum-keyed map entry also
+counts as an unknown field: its key identifies an optional field.
 
 Reads also upgrade older documents through the upcasters of their
 collection (`document_upgrades.py`) and stamp the reader's current
@@ -148,12 +149,16 @@ class PersistedDocumentCodec[StoredDocument: PersistentDocument]:
         stored_text: str,
         current_version: DocumentSchemaVersionNumber,
     ) -> StoredDocument:
-        upgraded: StoredJsonObject = upgrade_stored_json(
-            parse_stored_object(stored_text),
-            self._upcasters,
-            current_version,
-        )
-        return self._validate(json.dumps(upgraded))
+        source: StoredJsonObject = parse_stored_object(stored_text)
+        upgraded = upgrade_stored_json(source, self._upcasters, current_version)
+        try:
+            return self._validate(json.dumps(upgraded))
+        except ValidationError as error:
+            if int(stored_schema_version(source)) <= int(current_version):
+                raise
+            if not discard_unknown_map_keys(upgraded, error):
+                raise
+            return self._validate(json.dumps(upgraded))
 
     def _validate(self, stored_text: str) -> StoredDocument:
         return self._document_type.model_validate_json(stored_text, extra="ignore")
@@ -188,3 +193,39 @@ def parse_stored_object(stored_text: str) -> StoredJsonObject:
 
     # JSON object keys are always strings.
     return cast(StoredJsonObject, parsed)
+
+
+def discard_unknown_map_keys(
+    document: StoredJsonObject, error: ValidationError
+) -> bool:
+    """Drop only unknown enum keys before revalidating a newer document."""
+
+    removed = False
+    for issue in error.errors(include_url=False, include_context=False):
+        path = issue["loc"]
+        if issue["type"] != "enum" or len(path) < 2 or path[-1] != "[key]":
+            continue
+        key = path[-2]
+        if not isinstance(key, str) or key != issue["input"]:
+            continue
+        parent = json_value_at(document, path[:-2])
+        if isinstance(parent, dict) and key in parent:
+            del cast(StoredJsonObject, parent)[key]
+            removed = True
+    return removed
+
+
+def json_value_at(value: object, path: tuple[str | int, ...]) -> object:
+    """Follow a validation location only while it identifies a stored JSON node."""
+
+    for part in path:
+        if isinstance(value, dict) and isinstance(part, str):
+            value = cast(StoredJsonObject, value).get(part)
+        elif isinstance(value, list) and isinstance(part, int):
+            items = cast(list[object], value)
+            if not 0 <= part < len(items):
+                return None
+            value = items[part]
+        else:
+            return None
+    return value

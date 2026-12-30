@@ -49,10 +49,10 @@ export function SecurityNudgeBanner() {
       aria-label={t("securityNudge.title")}
       data-testid="security-nudge"
       data-shell-banner=""
-      className="mb-3 flex flex-wrap items-start gap-x-3 gap-y-2 rounded-2xl border border-accent/30 bg-accent-soft/50 px-4 py-2.5 text-sm sm:mb-5 sm:gap-y-3 sm:py-3"
+      className="mb-3 flex items-center gap-x-2 rounded-xl border border-line bg-surface px-2 py-1.5 text-xs sm:mb-5 sm:gap-3 sm:px-4 sm:py-3 sm:text-sm"
     >
-      <IconShield className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
-      <div className="min-w-0 flex-1 basis-60 space-y-1">
+      <IconShield className="hidden size-5 shrink-0 text-accent sm:block" aria-hidden />
+      <div className="min-w-0 flex-1 space-y-1">
         <p id={titleId} className="font-medium text-ink">
           {t("securityNudge.title")}
         </p>
@@ -60,13 +60,14 @@ export function SecurityNudgeBanner() {
           {t(nudge.data.reason === "team_grew" ? "securityNudge.teamGrew" : "securityNudge.description")}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        <Link href={securityPath({ next: pathname })} className={buttonClasses({ size: "sm" })}>
+      <div className="flex max-w-1/2 flex-wrap justify-end gap-1">
+        <Link href={securityPath({ next: pathname })} className={buttonClasses({ variant: "secondary", size: "sm", className: "max-sm:px-2 max-sm:text-xs" })}>
           {t("securityNudge.action")}
         </Link>
         <Button
           variant="ghost"
           size="sm"
+          className="max-sm:px-2 max-sm:text-xs"
           // Named by its visible words (WCAG 2.5.3); the title says what it hides.
           aria-describedby={titleId}
           isLoading={putAway.isPending}

@@ -89,6 +89,7 @@ from tests.analytics.recording_product_events import RecordingProductEvents
 from tests.brain.brain_world import BrainWorld
 from tests.brain.cabinet_fakes import CabinetStorage, KeepTestChatVersions
 from tests.brain.platform_details_fakes import SeePlatformDetails
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 from tests.live_events.recording_event_publisher import RecordingEventPublisher
 
 
@@ -276,6 +277,8 @@ def build_cabinet_operators(
             OrchestratorPipeline(
                 UseCaseOrchestrator(
                     ConfirmImportedItemsUseCase(
+                        business_repo=world.business_repo,
+                        offer_price_locks=in_memory_offer_price_locks(),
                         authorize_business_access=world.authorize,
                         knowledge_item_repo=world.knowledge_item_repo,
                         job_queue=storage.outbox.job_queue,

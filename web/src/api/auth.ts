@@ -3,6 +3,7 @@
  * handlers, which keep the bearer token in an httpOnly cookie.
  */
 
+import type { SignupAttribution } from "@/lib/attribution";
 import type { OtpStartBody } from "@/lib/countries";
 
 import { readApiError, toApiError } from "./errors";
@@ -72,6 +73,8 @@ export function verifyLogin(body: {
   code: string;
   /** The terms version the acceptance line showed: continuing accepts it. */
   accepted_terms_version?: string;
+  /** The campaign link the sign-in page was opened with; the BFF uses it without the cookie. */
+  link_attribution?: SignupAttribution;
 }): Promise<LoginCodeAnswer> {
   return postJson<LoginCodeAnswer>("/api/auth/verify", body);
 }

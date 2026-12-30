@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,7 +10,8 @@ import { answerGet, failure, ok, pending } from "@/test/fakeApi";
 import { renderInLocale, textsIn } from "@/test/render";
 
 import { business } from "../../../../settings/_lib/settingsFixtures";
-import type { PhoneLineView, PhoneNumberOffers, RentedPhoneNumber } from "../../_lib/phoneLine";
+import type { PhoneLineView, PhoneNumberOffers } from "../../_lib/phoneLine";
+import { AUSTIN, RENTED } from "./phoneNumberFixtures";
 import { PhoneNumberPanel } from "./PhoneNumberPanel";
 
 vi.mock("@/api/client", () => ({ api: { GET: vi.fn(), POST: vi.fn(), PUT: vi.fn(), DELETE: vi.fn() } }));
@@ -23,26 +24,6 @@ const EMPTY_LINE: PhoneLineView = {
   are_numbers_self_serve: true,
   self_serve_countries: ["US"],
   default_country_code: "US",
-};
-const PRICE = { money: { amount_minor: 500, currency_code: "GEL" }, text: "5.00 ₾", is_estimated: false };
-const AUSTIN: PhoneNumberOffers = {
-  country_code: "US",
-  number_type: "local",
-  availability: "self_serve",
-  monthly_price: PRICE,
-  offers: [{ phone_number: "+15125550142", display_number: "+1 512-555-0142", offer_token: "1767225600.AAAAAAAAAAAAAAAAAAAAAA", locality: "Austin", region: "TX" }],
-};
-const RENTED: RentedPhoneNumber = {
-  phone_number: "+15125550142",
-  display_number: "+1 512-555-0142",
-  country_code: "US",
-  number_type: "local",
-  locality: "Austin",
-  monthly_price: PRICE,
-  status: "active",
-  is_attached: true,
-  has_answering_agent: true,
-  rented_at: 1,
 };
 const COUNTRIES = {
   display_language: "en",
@@ -61,9 +42,9 @@ function answer(line: PhoneLineView, offers: PhoneNumberOffers = AUSTIN) {
   });
 }
 
-function renderPanel(canManage = true, onChanged = vi.fn()) {
+function renderPanel(canManage = true, onChanged = vi.fn(), profile = business) {
   renderInLocale(
-    <BusinessProvider business={business} me={me}>
+    <BusinessProvider business={profile} me={me}>
       <PhoneNumberPanel canManage={canManage} onChanged={onChanged} />
     </BusinessProvider>,
   );
@@ -78,6 +59,44 @@ describe("the phone card's number from us", () => {
     vi.mocked(api.GET).mockReset();
     vi.mocked(api.POST).mockReset();
     vi.mocked(api.DELETE).mockReset();
+  });
+
+  it("looks up the business city only after opening and never chooses a number", async () => {
+    answer(EMPTY_LINE);
+    renderPanel(true, vi.fn(), { ...business, country_code: "US", city: " Austin " });
+    const user = userEvent.setup();
+    const open = await screen.findByText(t("phoneNumbers.panel.getNumber"));
+    const searches = () => (vi.mocked(api.GET).mock.calls as unknown[][]).filter(([path]) => path === OFFERS_PATH);
+    expect(searches()).toHaveLength(0);
+    await user.click(open);
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(await dialog.findByText("+1 512-555-0142")).toBeTruthy();
+    expect(searches()).toHaveLength(1);
+    expect(searches()[0]?.[1]).toMatchObject({ params: { query: { country: "US", city: "Austin" } } });
+    await user.selectOptions(dialog.getByLabelText(t("phoneNumbers.dialog.country")), "GE");
+    expect((dialog.getByLabelText(t("phoneNumbers.dialog.city"), { exact: false }) as HTMLInputElement).value).toBe("");
+    expect(dialog.queryByText("+1 512-555-0142")).toBeNull();
+    expect(api.POST).not.toHaveBeenCalled();
+  });
+
+  it("drops a late local suggestion when the owner has edited the city", async () => {
+    let resolve!: (value: unknown) => void;
+    const late = new Promise((done) => { resolve = done; });
+    answerGet((path) => {
+      if (path === LINE_PATH) return ok(EMPTY_LINE);
+      if (path === OFFERS_PATH) return late;
+      return pending();
+    });
+    renderPanel(true, vi.fn(), { ...business, country_code: "US", city: "Austin" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByText(t("phoneNumbers.panel.getNumber")));
+    const dialog = within(await screen.findByRole("dialog"));
+    const city = dialog.getByLabelText(t("phoneNumbers.dialog.city"), { exact: false });
+    expect((city as HTMLInputElement).value).toBe("Austin");
+    await user.clear(city);
+    await act(async () => resolve(await ok(AUSTIN)));
+    expect(dialog.queryByText("+1 512-555-0142")).toBeNull();
+    expect(api.POST).not.toHaveBeenCalled();
   });
 
   it("finds numbers near the city written and shows their monthly price", async () => {
@@ -108,6 +127,8 @@ describe("the phone card's number from us", () => {
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByText(t("phoneNumbers.dialog.search")));
     await user.click(await within(dialog).findByRole("button", { name: t("phoneNumbers.offers.takeLabel", { number: "+1 512-555-0142" }) }));
+    // The confirmation says the number takes calls only (no text sent to it is read).
+    expect(within(dialog).getByText(t("phoneNumbers.confirm.callsOnly"))).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: t("phoneNumbers.confirm.take") }));
 
     const [path, init] = vi.mocked(api.POST).mock.calls[0]! as [string, { body: unknown }];
@@ -122,22 +143,23 @@ describe("the phone card's number from us", () => {
     expect(onChanged).toHaveBeenCalledOnce();
   });
 
-  it("asks our team where the country wants the business's documents", async () => {
-    answer({ ...EMPTY_LINE, default_country_code: "GE" }, { country_code: "GE", number_type: "local", availability: "requires_documents" });
+  it.each(["GE", "IT"])("uses the business country %s even outside the loaded catalogue or self-service list", async (country) => {
+    answer({ ...EMPTY_LINE, default_country_code: country }, { country_code: country, number_type: "local", availability: "requires_documents" });
     vi.mocked(api.POST).mockImplementation((() =>
-      ok({ country_code: "GE", number_type: "local", status: "open", requested_at: 1 })) as never);
+      ok({ country_code: country, number_type: "local", status: "open", requested_at: 1 })) as never);
     renderPanel();
     const user = userEvent.setup();
 
     await user.click(await screen.findByText(t("phoneNumbers.panel.getNumber")));
     const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole<HTMLSelectElement>("combobox", { name: t("phoneNumbers.dialog.country") }).value).toBe(country);
     await user.click(within(dialog).getByText(t("phoneNumbers.dialog.search")));
     expect(await within(dialog).findByText(t("phoneNumbers.request.requires_documents"))).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: t("phoneNumbers.request.ask") }));
 
     const [path, init] = vi.mocked(api.POST).mock.calls[0]! as [string, { body: unknown }];
     expect(path).toBe("/v1/businesses/{business_id}/phone-line/request");
-    expect(init.body).toEqual({ country_code: "GE", number_type: "local" });
+    expect(init.body).toEqual({ country_code: country, number_type: "local" });
   });
 
   it("words a number someone else has just taken", async () => {
@@ -187,7 +209,23 @@ describe("the phone card's number from us", () => {
     expect(await screen.findByText("+1 512-555-0142")).toBeTruthy();
     expect(screen.getByText(t("phoneNumbers.panel.answering"))).toBeTruthy();
     expect(screen.getByText(/a month/)).toBeTruthy();
+    expect(screen.getByText(t("phoneNumbers.panel.callsOnly"))).toBeTruthy();
     expect(screen.queryByRole("button", { name: t("phoneNumbers.panel.getNumber") })).toBeNull();
+  });
+
+  it("enables answering on the existing number without starting a new rental", async () => {
+    const off: PhoneLineView = { ...EMPTY_LINE, answer_action: "enable", rented_number: { ...RENTED, is_attached: false } };
+    let line = off;
+    answerGet((path) => path === LINE_PATH ? ok(line) : pending());
+    vi.mocked(api.POST).mockImplementation((() => {
+      line = { ...EMPTY_LINE, answer_action: null, rented_number: RENTED };
+      return ok(line);
+    }) as never);
+    renderPanel();
+    await userEvent.setup().click(await screen.findByRole("button", { name: t("phoneNumbers.panel.enableAnswering") }));
+    expect(await screen.findByText(t("phoneNumbers.panel.answering"))).toBeTruthy();
+    expect(api.POST).toHaveBeenCalledTimes(1);
+    expect(api.POST).toHaveBeenCalledWith("/v1/businesses/{business_id}/phone-line/answer", expect.anything());
   });
 
   it("shows an open request and cancels it", async () => {

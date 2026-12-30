@@ -23,7 +23,9 @@ def determine_call_outcome(
     """
     What the call produced, most valuable first: a booking, a lead for a
     manager, a handoff to staff, a question the knowledge did not answer;
-    otherwise the caller got information, or hung up early.
+    otherwise the caller got information, or hung up early. A handoff
+    counts only when one was stored: the platform may hold a call of
+    handoff_to_human back (`HoldBackPhoneHandoffUseCase`).
     """
 
     if has_booking:
@@ -32,7 +34,7 @@ def determine_call_outcome(
     if has_lead:
         return CallOutcome.LEAD
 
-    if has_handoff or AssistantToolName.HANDOFF_TO_HUMAN in called_tools:
+    if has_handoff:
         return CallOutcome.HANDOFF
 
     if AssistantToolName.RECORD_UNANSWERED_QUESTION in called_tools:

@@ -25,7 +25,7 @@ export const digestChannelsIt: Translation<typeof digestChannelsEn> = {
   whatsappNumberHint: "Con il prefisso internazionale. Scegliendo WhatsApp acconsenti a ricevere questi messaggi.",
   whatsappNotReady: "I riepiloghi su WhatsApp non sono disponibili al momento.",
   save: "Salva",
-  invalidNumber: "Inserisci il numero con il prefisso internazionale, ad es. +39 333 123 4567.",
+  invalidNumber: "Inserisci il numero completo iniziando con + e il prefisso internazionale.",
   refusals: {
     telegramNotAvailable: "I riepiloghi su Telegram non sono disponibili al momento.",
     telegramChatNotLinked: "Quella chat non è più collegata a questa attività. Scegline un'altra o collegala di nuovo.",

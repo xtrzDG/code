@@ -37,6 +37,9 @@ PUBLIC_OPERATIONS: dict[str, str] = {
     "GET /v1/platform/status": "public status page",
     "GET /v1/public-demos": "the landing page's demo assistants",
     "POST /v1/public-demos/{business_id}/messages": "demo sandbox, rate limited",
+    "POST /v1/site/campaign-visits": (
+        "a campaign link's visit of the public site; validated, rate limited"
+    ),
     "GET /v1/public/chat/{address}": "a business's published hosted chat",
     "GET /v1/public/bookings/{token}": "a signed manage link (HMAC token)",
     "POST /v1/public/bookings/{token}/session": "a signed manage link, rate limited",
@@ -68,6 +71,9 @@ PUBLIC_OPERATIONS: dict[str, str] = {
     "POST /v1/voice/webhooks/post-call": "the voice platform's HMAC signature",
     "POST /v1/payments/flitt/webhook": "Flitt's signature",
     "POST /v1/payments/stripe/webhook": "Stripe's signature",
+    "POST /v1/documents/mail/webhook": (
+        "HMAC-SHA256 signature from the configured inbound relay and verified owner"
+    ),
     "GET /v1/telephony/zadarma/notifications": "Zadarma's echo handshake",
     "POST /v1/telephony/zadarma/notifications": "Zadarma's signature",
     "POST /v1/telephony/twilio/voice-fallback/{business_id}": (

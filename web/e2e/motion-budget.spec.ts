@@ -124,7 +124,10 @@ async function round(page: Page): Promise<void> {
   await expect(rows.first()).toBeVisible();
   await look(page);
 
-  await tap(tabBar.getByRole("link", { name: en.navigation.sections.overview }));
+  await tap(tabBar.getByRole("button", { name: en.navigation.more }));
+  await expect(more).toBeVisible();
+  await tap(more.getByRole("link", { name: en.navigation.pages.overviewDashboard }));
+  await expect(more).toBeHidden();
   await expect(periods).toBeVisible();
   await look(page);
 }

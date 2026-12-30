@@ -67,7 +67,7 @@ def test_links_need_the_site_address() -> None:
     )
 
 
-def test_a_hidden_link_shows_again_when_the_business_leaves_plus() -> None:
+def test_a_hidden_link_stays_hidden_across_volumes_until_enabled() -> None:
     testbed = BillingTestbed()
     business = testbed.add_business(
         testbed.add_user(email="owner@example.com"), plan_key=PlanKey.PLUS
@@ -77,7 +77,10 @@ def test_a_hidden_link_shows_again_when_the_business_leaves_plus() -> None:
 
     assert links.powered_by_link(business, POWERED_BY_SOURCE_TAG) is None
 
-    business.plan_key = PlanKey.CHAT
+    for key in PlanKey:
+        business.plan_key = key
+        assert links.powered_by_link(business, POWERED_BY_SOURCE_TAG) is None
+    business.hides_powered_by = False
     assert links.powered_by_link(business, POWERED_BY_SOURCE_TAG) is not None
 
 

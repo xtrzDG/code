@@ -21,7 +21,7 @@ export function useHelpDrawer(): HelpDrawerApi | null {
   return useContext(HelpDrawerContext);
 }
 
-export function HelpProvider({ children }: { children: ReactNode }) {
+export function HelpProvider({ children, pageSlug, details }: { children: ReactNode; pageSlug?: string | null; details?: ReactNode }) {
   // The articles opened, the shown one last; empty while the drawer is closed.
   const [trail, setTrail] = useState<string[]>([]);
   const open = useCallback((slug: string) => setTrail([slug]), []);
@@ -32,6 +32,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
       {children}
       <HelpDrawer
         slug={trail.at(-1) ?? null}
+        details={pageSlug && pageSlug === trail.at(-1) ? details : null}
         canGoBack={trail.length > 1}
         onOpen={(slug) => setTrail((current) => (current.at(-1) === slug ? current : [...current, slug]))}
         onBack={() => setTrail((current) => current.slice(0, -1))}

@@ -77,6 +77,22 @@ class ElevenLabsClient(ElevenLabsPlatformClientContract):
 
         return VoiceAgentId(agent_id)
 
+    def request_outbound_call(self, payload: JsonObject) -> None:
+        path = "/v1/convai/twilio/outbound-call"
+        response = self._perform("POST", path, payload)
+        # Keep the provider's standard refusal and circuit semantics, without
+        # copying its error message (which can contain the destination).
+        if response.is_error:
+            self._raise_for_error(
+                httpx.Response(response.status_code, headers=response.headers), path
+            )
+        if (
+            response.is_success
+            and (parse_json_object(response.content) or {}).get("success") is True
+        ):
+            return
+        raise ExternalServiceError("The voice provider did not confirm a test call.")
+
     def get_agent_tool_ids(
         self,
         agent_id: VoiceAgentId,

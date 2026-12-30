@@ -55,6 +55,9 @@ from app.transformers.notifications.booking_cancelled_notification_transformer i
 from app.transformers.notifications.booking_confirmation_transformer import (
     BookingConfirmationTransformer,
 )
+from app.transformers.notifications.booking_conflict_notification_transformer import (  # noqa: E501
+    BookingConflictNotificationTransformer,
+)
 from app.transformers.notifications.booking_moved_notification_transformer import (
     BookingMovedNotificationTransformer,
 )
@@ -226,6 +229,13 @@ class TransformersContainer(containers.DeclarativeContainer):
         BookingMovedNotificationTransformer
     ] = Singleton(
         BookingMovedNotificationTransformer,
+        text_resolver=utilities.localized_text_resolver,
+    )
+    # A booked time a calendar outside the platform took since.
+    booking_conflict_notification_transformer: Singleton[
+        BookingConflictNotificationTransformer
+    ] = Singleton(
+        BookingConflictNotificationTransformer,
         text_resolver=utilities.localized_text_resolver,
     )
     new_lead_notification_transformer: Singleton[NewLeadNotificationTransformer] = (

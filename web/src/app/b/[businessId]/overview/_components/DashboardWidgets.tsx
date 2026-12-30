@@ -3,13 +3,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { useBusinessFormat } from "@/components/business/BusinessContext";
+import { formatPercent } from "@/components/insights/numbers";
 import { IconAlert, IconCheck, IconInfo } from "@/components/icons";
 import { AnimatedNumber } from "@/components/motion";
 import { BarFill, ButtonLink, Card } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
-import type { UsageLevel } from "@/lib/usage";
+import { usageLevel, type UsageLevel } from "@/lib/usage";
 
 import type { Bar, NextStep } from "./dashboardModel";
 
@@ -157,27 +159,23 @@ const METER_STYLES: Record<UsageLevel, { track: string; fill: string }> = {
 };
 
 /** Use of a limit (package minutes, dialogues): the fill carries the severity. */
-export function Meter({
-  label,
-  valueText,
-  percent,
-  level,
-  used,
-  max,
-}: {
-  label: string;
-  valueText: string;
-  percent: number;
-  level: UsageLevel;
-  used: number;
-  max: number;
-}) {
+export function Meter({ label, used, max }: { label: string; used: number; max: number }) {
+  const { t, locale } = useI18n();
+  const format = useBusinessFormat();
+  const percent = (used * 100) / max;
+  const level = usageLevel(percent);
   const styles = METER_STYLES[level];
+  const amount = t("dashboard.usage.usedOf", { used: format.number(used), included: format.number(max) });
+  const remaining = t("dashboard.usage.left", { count: format.number(Math.max(0, max - used)) });
+  // Show the first use as 1%, without announcing a threshold before it is reached.
+  const share = formatPercent(used > 0 ? Math.max(1, Math.floor(percent)) : 0, locale);
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
+    <div className="min-w-0 space-y-1.5 text-xs tabular-nums">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <span className="text-sm font-medium text-ink">{label}</span>
-        <span className="text-sm text-ink-muted tabular-nums">{valueText}</span>
+        <bdi className={cn("font-semibold", level === "exceeded" ? "text-danger" : level === "warning" ? "text-warning" : "text-ink")}>
+          {share}
+        </bdi>
       </div>
       <div
         role="meter"
@@ -185,10 +183,14 @@ export function Meter({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.min(used, max)}
-        aria-valuetext={valueText}
-        className={cn("mt-2 h-2 overflow-hidden rounded-full", styles.track)}
+        aria-valuetext={`${amount} · ${share} · ${remaining}`}
+        className={cn("h-1.5 overflow-hidden rounded-full", styles.track)}
       >
-        <BarFill percent={percent} className={cn("h-full rounded-full", styles.fill)} />
+        <BarFill percent={used > 0 ? Math.max(1, percent) : 0} className={cn("h-full rounded-full", styles.fill)} />
+      </div>
+      <div className="flex flex-wrap justify-between gap-x-2 text-ink-muted">
+        <bdi>{amount}</bdi>
+        <bdi>{remaining}</bdi>
       </div>
     </div>
   );

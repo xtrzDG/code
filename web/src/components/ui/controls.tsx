@@ -73,12 +73,12 @@ interface ChoiceProps extends Omit<ComponentPropsWithRef<"input">, "type"> {
 
 function Choice({ type, label, description, className, id, ...props }: ChoiceProps & { type: "checkbox" | "radio" }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-3 text-sm", props.disabled && "cursor-not-allowed opacity-60", className)} htmlFor={id}>
+    <label className={cn("flex min-h-11 cursor-pointer items-center gap-3 text-sm", props.disabled && "cursor-not-allowed opacity-60", className)} htmlFor={id}>
       <input
         id={id}
         type={type}
         className={cn(
-          "mt-0.5 size-4 shrink-0 border-line-strong accent-[var(--accent-solid)]",
+          "size-5 shrink-0 border-line-strong accent-[var(--accent-solid)]",
           type === "checkbox" ? "rounded" : "rounded-full",
         )}
         {...props}

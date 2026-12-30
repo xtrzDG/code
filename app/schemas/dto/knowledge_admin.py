@@ -20,10 +20,13 @@ from app.schemas.domain.knowledge import (
     SeasonalNightlyRate,
 )
 from app.schemas.dto.paging import PageRequest
+from app.schemas.dto.pending_offer_price import PendingOfferPriceView
 from app.schemas.typings.billing.constrained_integers import MoneyAmountMinor
 from app.schemas.typings.bookings.prefixed_id import ResourceId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
-from app.schemas.typings.knowledge.booleans import IsKnowledgeItemActive
+from app.schemas.typings.knowledge.booleans import (
+    IsKnowledgeItemActive,
+)
 from app.schemas.typings.knowledge.constrained_integers import (
     BufferMinutes,
     KnowledgeSearchLimit,
@@ -227,6 +230,7 @@ class KnowledgeItemDetails(ImmutableDTO):
     title: KnowledgeTitle
     body: KnowledgeBody | None = None
     price_minor: MoneyAmountMinor | None = None
+    pending_price: PendingOfferPriceView | None = None
     currency_code: CurrencyCode | None = None
     formatted_price: FormattedMoneyText | None = None
     duration_minutes: ServiceDurationMinutes | None = None

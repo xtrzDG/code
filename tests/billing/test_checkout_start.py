@@ -36,24 +36,24 @@ def test_checkout_during_the_trial_prepays_the_first_month_and_setup() -> None:
     invoices = world.testbed.invoices(world.business.id)
     setup_fee, first_period = invoices
     assert setup_fee.kind is InvoiceKind.SETUP_FEE
-    assert int(setup_fee.amount_minor) == 44300
+    assert int(setup_fee.amount_minor) == 18500
     assert setup_fee.period_start == setup_fee.period_end
     assert first_period.kind is InvoiceKind.SERVICE_PERIOD
     assert first_period.period_start == trial_end
-    assert int(first_period.amount_minor) == 51700
+    assert int(first_period.amount_minor) == 106900
     assert all(invoice.status is InvoiceStatus.ISSUED for invoice in invoices)
-    assert session.amount.text == "960,00\xa0₾"
+    assert session.amount.text == "1\xa0254,00\xa0₾"
     assert str(session.checkout_url) == CHECKOUT_URL
     assert set(session.invoice_ids) == {setup_fee.id, first_period.id}
     sent = world.testbed.flitt.checkout_orders[0]
-    assert sent["amount"] == 96000
+    assert sent["amount"] == 125400
     assert sent["currency"] == "GEL"
     assert sent["lang"] == "ka"
     assert sent["order_desc"] == str(first_period.description)
     assert sent["recurring_data"] == {
         "every": 1,
         "period": "month",
-        "amount": 51700,
+        "amount": 106900,
         "start_time": str(
             to_local_calendar_day(first_period.period_end, world.business.timezone)
         ),
@@ -63,7 +63,7 @@ def test_checkout_during_the_trial_prepays_the_first_month_and_setup() -> None:
     assert "response_url" not in sent
     order = payment_order(world, session)
     assert order.status is PaymentStatus.CREATED
-    assert int(order.recurring_amount_minor) == 51700
+    assert int(order.recurring_amount_minor) == 106900
     assert str(order.last_payment_reference) == "802345671"
 
 
@@ -73,13 +73,19 @@ def test_annual_checkout_includes_the_setup_fee_and_charges_yearly() -> None:
     session = checkout(world)
 
     invoices = world.testbed.invoices(world.business.id)
-    assert [invoice.kind for invoice in invoices] == [InvoiceKind.SERVICE_PERIOD]
-    assert int(invoices[0].amount_minor) == 178500
-    assert session.amount.text == "1.785,00\xa0€"
-    recurring = world.testbed.flitt.checkout_orders[0]["recurring_data"]
-    assert isinstance(recurring, dict)
-    assert recurring["every"] == 12
-    assert world.testbed.flitt.checkout_orders[0]["lang"] == "it"
+    assert [invoice.kind for invoice in invoices] == [
+        InvoiceKind.SETUP_FEE,
+        InvoiceKind.SERVICE_PERIOD,
+    ]
+    assert int(invoices[0].amount_minor) == 6500
+    assert int(invoices[1].amount_minor) == 376380
+    assert session.amount.text == "3.828,80\xa0€"
+    # Italy pays through Stripe now that its release gate is open.
+    assert world.testbed.flitt.checkout_orders == []
+    [form] = world.testbed.stripe.checkout_sessions
+    assert form["line_items[0][price_data][recurring][interval]"] == "year"
+    assert form["line_items[0][price_data][recurring][interval_count]"] == "1"
+    assert form["locale"] == "it"
 
 
 @pytest.mark.parametrize(

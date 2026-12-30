@@ -1,6 +1,9 @@
 from typing import Any
 
 from app.schemas.typings.contacts.prefixed_id import ContactId
+from app.utilities.config_helpers.app_settings.compliance_settings_section import (
+    DEFAULT_DPA_DOCUMENT_VERSION,
+)
 from tests.compliance.visitor_records import seed_visitor
 from tests.users.accounts_phones import GEORGIA_MOBILE, GERMANY_MOBILE
 from tests.users.accounts_testbed import bearer, build_accounts_testbed
@@ -198,10 +201,14 @@ def test_customers_and_the_agreement_text_over_http() -> None:
         "phone",
         "telegram",
     ]
-    assert status.json()["document_url"] == "/v1/legal/dpa/2026-10-06"
+    assert status.json()["document_url"] == (
+        f"/v1/legal/dpa/{DEFAULT_DPA_DOCUMENT_VERSION}"
+    )
     assert document.status_code == 200
-    # The agreement is published in English only; its Italian text is still a
-    # draft (docs/legal/drafts), so an Italian owner reads English.
+    # The agreement binds in English; it has no Italian translation in
+    # force (only a draft of an earlier version), so an Italian owner reads
+    # English.
     assert document.json()["language"] == "en"
-    assert document.json()["available_languages"] == ["en"]
+    assert "en" in document.json()["available_languages"]
+    assert "it" not in document.json()["available_languages"]
     assert document.json()["text"].startswith("# ")

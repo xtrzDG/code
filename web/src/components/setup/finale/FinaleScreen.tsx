@@ -88,7 +88,7 @@ export function FinaleScreen({ ctx }: { ctx: StepContext }) {
                 {displayUrl(finale.shareUrl)}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <CopyButton value={finale.shareUrl} label={t("tunnelLaunch.finale.copy")} variant="primary" />
+                <CopyButton value={finale.shareUrl} label={t("tunnelLaunch.finale.copy")} variant="secondary" />
                 <a href={finale.shareUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: "secondary", size: "sm" })}>
                   <IconExternal className="size-4" aria-hidden />
                   <span>{t("tunnelLaunch.finale.openChat")}</span>

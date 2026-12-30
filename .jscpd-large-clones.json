@@ -44,13 +44,6 @@
     },
     {
       "files": [
-        "app/schemas/domain/assistants.py",
-        "app/schemas/dto/assistants/assistant_views.py"
-      ],
-      "count": 1
-    },
-    {
-      "files": [
         "app/schemas/domain/customer_segments.py",
         "app/schemas/dto/customers/customer_segments.py"
       ],
@@ -60,13 +53,6 @@
       "files": [
         "app/schemas/domain/value_reports.py",
         "app/schemas/dto/value/value_model.py"
-      ],
-      "count": 1
-    },
-    {
-      "files": [
-        "app/transformers/notifications/booking_reminder_transformer.py",
-        "app/transformers/notifications/reschedule_confirmation_transformer.py"
       ],
       "count": 1
     },
@@ -172,13 +158,6 @@
       "files": [
         "web/src/app/status/_components/MonitoringDelayedNotice.tsx",
         "web/src/components/shell/LiveStatus.tsx"
-      ],
-      "count": 1
-    },
-    {
-      "files": [
-        "web/src/components/ui/Drawer.tsx",
-        "web/src/components/ui/Modal.tsx"
       ],
       "count": 1
     }

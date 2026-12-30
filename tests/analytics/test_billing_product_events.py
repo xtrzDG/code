@@ -67,7 +67,7 @@ def test_a_renewal_of_an_active_subscription_is_not_a_new_subscription() -> None
     world.testbed.deliver_flitt_callback(
         {
             **world.testbed.callback_parameters(
-                order, "approved", payment_id=2, amount=51700
+                order, "approved", payment_id=2, amount=106900
             ),
             "order_id": f"{order.id}_2",
             "parent_order_id": str(order.id),

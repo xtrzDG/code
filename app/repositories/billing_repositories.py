@@ -12,11 +12,14 @@ from app.schemas.domain.billing import (
     SubscriptionDocument,
     UsageEventDocument,
 )
+from app.schemas.exceptions.application_errors import ConflictError
 from app.schemas.typings.billing.prefixed_id import InvoiceId, SubscriptionId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
+from app.schemas.typings.storage.constrained_integers import DocumentQueryLimit
 from app.schemas.typings.storage.constrained_strings import DocumentFieldPath
 
 OCCURRED_AT_FIELD: DocumentFieldPath = DocumentFieldPath("occurred_at")
+PAID_AT_FIELD: DocumentFieldPath = DocumentFieldPath("paid_at")
 
 
 class SubscriptionRepository(
@@ -24,7 +27,27 @@ class SubscriptionRepository(
     SubscriptionRepoContract,
 ):
     def save(self, subscription: SubscriptionDocument) -> None:
-        self._store(str(subscription.id), subscription)
+        document_id = str(subscription.id)
+        if self._collection.insert_if_absent(document_id, subscription):
+            return
+
+        def keep_history(stored: SubscriptionDocument) -> SubscriptionDocument:
+            # A stale checkout, renewal or parallel change must not erase an
+            # entitlement which has already covered calls. Retry with the current row.
+            history = stored.voice_package_history
+            if subscription.voice_package_history[: len(history)] != history:
+                raise ConflictError(
+                    "The subscription plan changed. Retry this operation."
+                )
+            return subscription
+
+        if (
+            self._modify_in_business(
+                subscription.business_id, document_id, keep_history
+            )
+            is None
+        ):
+            raise ConflictError("The subscription changed. Retry this operation.")
 
     def get(
         self,
@@ -62,6 +85,18 @@ class InvoiceRepository(
             self._list_in_business(business_id),
             key=lambda invoice: invoice.period_start,
             reverse=True,
+        )
+
+    def list_paid_between(
+        self,
+        paid_from: Microseconds,
+        paid_before: Microseconds,
+        limit: DocumentQueryLimit,
+    ) -> list[InvoiceDocument]:
+        return self._collection.list_by_range(
+            time_range(PAID_AT_FIELD, starting_at=paid_from, ending_before=paid_before),
+            is_descending=True,
+            limit=limit,
         )
 
 

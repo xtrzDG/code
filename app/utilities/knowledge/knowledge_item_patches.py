@@ -28,6 +28,7 @@ from app.utilities.knowledge.offer_checks import (
     check_performers_allowed,
     check_seasonal_rates,
 )
+from app.utilities.knowledge.offer_prices import drafted_item, stage_price
 
 REQUIRED_PATCH_FIELDS: tuple[str, ...] = (
     "kind",
@@ -58,6 +59,8 @@ def patch_knowledge_item(
     suggestions).
     """
 
+    published = existing
+    existing = drafted_item(existing)
     provided: set[str] = patch.model_fields_set
     for required_field in REQUIRED_PATCH_FIELDS:
         if required_field in provided and getattr(patch, required_field) is None:
@@ -78,7 +81,7 @@ def patch_knowledge_item(
     title: KnowledgeTitle = (
         existing.title if patch.title is None else check_title(patch.title)
     )
-    return KnowledgeItemDocument(
+    updated = KnowledgeItemDocument(
         id=existing.id,
         business_id=existing.business_id,
         kind=kind,
@@ -143,4 +146,9 @@ def patch_knowledge_item(
         updated_by=existing.updated_by,
         created_at=existing.created_at,
         updated_at=now,
+    )
+    return (
+        stage_price(updated, published)
+        if business.published_assistant_version_id
+        else updated
     )

@@ -20,7 +20,11 @@ export function ExceptionRow({
 }) {
   const { t, locale } = useI18n();
   return (
-    <li className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-start sm:gap-6 sm:px-6">
+    <li
+      id={exception.id}
+      tabIndex={-1}
+      className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-start sm:gap-6 sm:px-6"
+    >
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className={isPast ? "font-medium text-ink-muted" : "font-medium text-ink"}>{formatLocalDate(exception.date, locale)}</p>

@@ -20,7 +20,7 @@ function form(overrides: Partial<AnnouncementForm> = {}): AnnouncementForm {
     ...emptyAnnouncementForm(),
     level: "outage",
     components: ["meta"],
-    texts: { en: "  WhatsApp replies\nare slow.  ", it: "Le risposte su WhatsApp sono lente." },
+    texts: { ...emptyAnnouncementForm().texts, en: "  WhatsApp replies\nare slow.  ", it: "Le risposte su WhatsApp sono lente." },
     ...overrides,
   };
 }
@@ -77,7 +77,7 @@ describe("a new announcement", () => {
 
   it("explains what is missing or wrong", () => {
     expect(
-      buildCreateBody(form({ components: [], texts: { en: " ", it: "Sì" }, startsAt: "soon", expectedEnd: "2026-10-04T11:00" }), NOW),
+      buildCreateBody(form({ components: [], texts: { ...emptyAnnouncementForm().texts, en: " ", it: "Sì" }, startsAt: "soon", expectedEnd: "2026-10-04T11:00" }), NOW),
     ).toEqual({
       ok: false,
       errors: { texts: { en: "textRequired", it: "textShort" }, components: "componentsRequired", startsAt: "time", expectedEnd: "endBeforeStart" },
@@ -92,7 +92,7 @@ describe("a new announcement", () => {
 describe("updating an announcement", () => {
   it("starts from what is published", () => {
     const start = formFromAnnouncement(published({ expected_end_at: NOW + HOUR, messages: [{ language: "de", text: "Langsam." }] }));
-    expect(start.texts).toEqual({ en: "", it: "" });
+    expect(start.texts).toEqual({ en: "", es: "", ru: "", fr: "", it: "" });
     expect(start.expectedEnd).not.toBe("");
   });
 

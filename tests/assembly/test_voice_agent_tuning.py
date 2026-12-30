@@ -24,7 +24,7 @@ def test_a_published_agent_speaks_each_language_in_its_tuned_voice() -> None:
     assert [(str(item.language), item.profile) for item in spec.voice_profiles] == [
         (tag, voices.get(LanguageTag(tag))) for tag in ("ka", "ru", "en")
     ]
-    assert str(spec.llm_model) == "gemini-2.5-flash"
+    assert str(spec.llm_model) == "gemini-3.5-flash"
     assert float(spec.temperature) == 0.2
     assert int(spec.turn_timeout_seconds) == 8
 

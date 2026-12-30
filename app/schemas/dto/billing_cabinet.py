@@ -15,6 +15,8 @@ from app.schemas.constants.billing import (
 from app.schemas.constants.businesses import ServiceMode
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.catalog.plan_quotes import QuotedMoney
+from app.schemas.dto.custom_volume import VolumeChoice, VolumeRules
+from app.schemas.dto.rental_charge_estimate import RentalChargeEstimate
 from app.schemas.dto.subscription_lifecycle import CancelSubscriptionRequest
 from app.schemas.typings.billing.booleans import (
     IsAutoDebitActive,
@@ -59,6 +61,7 @@ class StartTrialRequest(ImmutableDTO):
     Example: {"plan_key": "voice_and_chat", "billing_period": "monthly"}.
     """
 
+    custom_volume: VolumeChoice | None = None
     plan_key: PlanKey | None = None
     billing_period: BillingPeriod = BillingPeriod.MONTHLY
 
@@ -79,6 +82,7 @@ class ChangePlanRequest(ImmutableDTO):
     Example: {"plan_key": "plus", "billing_period": "annual"}.
     """
 
+    custom_volume: VolumeChoice | None = None
     plan_key: PlanKey
     billing_period: BillingPeriod
 
@@ -138,6 +142,7 @@ class SubscribeRequest(ImmutableDTO):
     "return_url": "https://app.example.com/b/bus_1/billing"}.
     """
 
+    custom_volume: VolumeChoice | None = None
     plan_key: PlanKey
     billing_period: BillingPeriod = BillingPeriod.MONTHLY
     setup_option: SetupOption = SetupOption.SELF_SERVE
@@ -197,6 +202,7 @@ class SubscriptionView(ImmutableDTO):
     """
 
     id: SubscriptionId
+    custom_volume: VolumeChoice | None = None
     plan_key: PlanKey
     plan_name: LocalizedTextValue
     billing_period: BillingPeriod
@@ -217,9 +223,9 @@ class PackageUsageView(ImmutableDTO):
     """
     Use of the plan package in the current billing period.
 
-    Percents are empty for a package of zero (the Chat plan has no minutes).
-    Overage is priced in the subscription currency when an official rate
-    allows it (then marked estimated), otherwise in the plan currency.
+    Percents are empty for a package of zero (historical plans may have no minutes).
+    Overage uses the explicit subscription-currency price. For historical terms
+    and currencies outside the book, a converted rate is marked estimated.
     """
 
     period_start: Microseconds
@@ -272,10 +278,12 @@ class BillingOverview(ImmutableDTO):
     display_language: LanguageTag
     currency_code: CurrencyCode
     service_mode: ServiceMode
+    volume_rules: VolumeRules | None = None
     is_trial_available: IsTrialAvailable
     does_trial_start_at_go_live: IsTrialStartingAtGoLive = False
     subscription: SubscriptionView | None = None
     usage: PackageUsageView | None = None
+    next_number_rental: RentalChargeEstimate | None = None
     invoices: list[InvoiceView] = Field(default_factory=list[InvoiceView])
 
 

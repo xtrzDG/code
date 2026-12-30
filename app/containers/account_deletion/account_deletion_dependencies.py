@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from typed_time_provider import Microseconds, WallClock
 
+from app.contracts.accounting import AccountingRepoContract, AccountingVaultContract
 from app.contracts.billing import (
     PaymentGatewayAdapterContract,
     PaymentOrderRepoContract,
@@ -17,6 +18,7 @@ from app.contracts.export_archives import ExportArchiveStorageContract
 from app.contracts.facilitators import ManagerNotificationFacilitatorContract
 from app.contracts.jobs import JobQueueFacilitatorContract, QueuedJobRepoContract
 from app.contracts.localization_utilities import LocalizedTextResolverContract
+from app.contracts.locks import AdvisoryLockAdapterContract
 from app.contracts.media_storage import MediaStorageAdapterContract
 from app.contracts.phone_numbers import (
     PhoneLineLockRegistryContract,
@@ -134,6 +136,9 @@ class AccountDeletionDependencies:
     call_pages: BusinessDocumentPagesContract[CallDocument]
     message_media_pages: BusinessDocumentPagesContract[MessageMediaDocument]
     widget_upload_pages: BusinessDocumentPagesContract[WidgetUploadDocument]
+    document_locks: AdvisoryLockAdapterContract
+    accounting_docs: AccountingRepoContract
+    accounting_vault: AccountingVaultContract
     business_export_pages: BusinessDocumentPagesContract[BusinessExportDocument]
     llm_turn_repo: LlmTurnRepoContract
     recording_storage: RecordingStorageAdapterContract

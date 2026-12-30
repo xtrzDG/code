@@ -18,9 +18,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const expired = query.reason === "expired";
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div data-owner-page="login" className="flex min-h-dvh flex-col">
       <TopBar />
-      <main id="main" className="flex flex-1 items-start justify-center px-4 py-10 sm:items-center sm:py-16">
+      <main id="main" className="flex flex-1 items-start justify-center px-4 py-6 sm:items-center sm:py-16">
         <LoginScreen next={next} sessionExpired={expired} openingMethod={openingMethod} />
       </main>
     </div>

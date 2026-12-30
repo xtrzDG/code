@@ -1,0 +1,82 @@
+/* The hit area belongs to the control. Inline text links keep their line
+ * height. Compact switches keep a 24px track inside a 44px target. */
+:where([data-shell-frame], [data-action-bar], [data-owner-page], [data-owner-header] ~ main, dialog) :where(
+  button, [role="button"], summary, a[href]:not(.sr-only:not(:focus)), select,
+  input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"])
+) {
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+}
+
+:where([data-shell-frame], [data-action-bar], [data-owner-page], [data-owner-header] ~ main, dialog) :where(button, a.motion-press) {
+  overflow-wrap: anywhere;
+}
+
+:where([data-shell-frame], [data-action-bar], [data-owner-page], [data-owner-header] ~ main, dialog) :where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+:where([data-shell-frame]) :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+[data-shell-frame] :where(input, select, textarea, button, summary, a) {
+  scroll-margin-block: 5rem 10rem;
+}
+
+@media (width < 48rem) {
+  /* Prevent iOS from zooming on focus, including inside scheduling dialogs. */
+  :where([data-shell-frame], [data-owner-page], dialog) :where(input, select, textarea) {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-action-bar] * {
+    transition: none;
+    animation: none;
+  }
+}
+
+
+/* A standalone text link has the same hit area as a button. Keep prose,
+ * table rows and stretched card links in their native flow. */
+:where([data-shell-frame], [data-owner-page], [data-owner-header] ~ main, dialog)
+  a[href]:where(:not([class*="flex"], [class*="grid"], [class*="block"], .absolute, .sr-only, p a, article a, td a)) {
+  display: inline-flex;
+  align-items: center;
+}
+
+:where([data-owner-page]) :where(a, button) {
+  scroll-margin-block: 5rem;
+}
+
+[data-toast-viewport] button {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (width < 64rem) {
+  /* Keep the phone navigation available after saving or renting a number.
+   * A modal gets its own viewport and already covers the tab bar. */
+  body:has(:where([data-shell-frame] nav [data-tab-label])) [data-toast-viewport]:not(dialog *) {
+    inset-block-end: calc(4rem + 1px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* A reply can be followed immediately by another one. Keep delivery
+   * notices and Undo away from the composer, including with two toasts. */
+  body:has([data-conversation-header]) [data-toast-viewport]:not(dialog *) {
+    inset-block: calc(var(--phone-top-bar-height) + 1.5rem) auto;
+  }
+}
+
+/* The visually hidden radios inherit their hit area from the label. */
+[data-owner-header] select,
+:is([data-owner-page="login"], [data-owner-header]) label:has(> input[type="radio"]) {
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+}

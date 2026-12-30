@@ -37,6 +37,7 @@ DEPOSITS: SchemaMigrationName = SchemaMigrationName(
 )
 BRANDS: SchemaMigrationName = SchemaMigrationName("1192_brands_and_shared_knowledge")
 AUDIT_CHAIN: SchemaMigrationName = SchemaMigrationName("1193_append_only_audit_chain")
+CAMPAIGN_VISITS: SchemaMigrationName = SchemaMigrationName("1268_campaign_visits")
 
 
 def backfill(
@@ -87,6 +88,8 @@ LOOKUP_BACKFILLS: tuple[LookupBackfillDeclaration, ...] = (
     backfill("usage_events", "kind", SPEND_GUARD),
     backfill("usage_events", "cost_micro_usd", SPEND_GUARD),
     backfill("usage_events", "quantity", SPEND_GUARD),
+    # The founder's outreach page lists the invoices paid lately (1268).
+    backfill("invoices", "paid_at", CAMPAIGN_VISITS),
 )
 
 LOOKUP_COLUMNS_WITHOUT_BACKFILL: tuple[LookupColumnWithoutBackfill, ...] = (

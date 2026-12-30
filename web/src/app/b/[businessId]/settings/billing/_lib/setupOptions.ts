@@ -2,12 +2,12 @@
  * The two ways of getting the assistant set up (a plan quote's
  * `setup_options`): SELF_SERVE, the owner with the guide on the Overview,
  * free; DONE_FOR_YOU, the platform team, for the plan's one-time setup
- * fee (included in a yearly payment). Chosen when subscribing.
+ * fee. The billing period does not affect the fee.
  */
 
 import type { Schema } from "@/api/types";
 
-import { planSetupFee, type BillingPeriod, type PlanQuote, type QuotedMoney, type SubscriptionView } from "./billing";
+import { planSetupFee, type PlanQuote, type QuotedMoney, type SubscriptionView } from "./billing";
 
 export type SetupOption = Schema<"SetupOption">;
 
@@ -17,10 +17,7 @@ export const SETUP_OPTIONS: readonly SetupOption[] = ["self_serve", "done_for_yo
 export const DEFAULT_SETUP_OPTION: SetupOption = "self_serve";
 
 /** The fee of an option, in the local currency when known; null when nothing is charged. */
-export function setupOptionFee(quote: PlanQuote, option: SetupOption, period: BillingPeriod): QuotedMoney | null {
-  if (period === "annual") {
-    return null;
-  }
+export function setupOptionFee(quote: PlanQuote, option: SetupOption): QuotedMoney | null {
   const quoted = (quote.setup_options ?? []).find((item) => item.option === option);
   const fee = quoted ? (quoted.local_fee ?? quoted.fee) : option === "done_for_you" ? planSetupFee(quote) : null;
   return fee && fee.money.amount_minor > 0 ? fee : null;

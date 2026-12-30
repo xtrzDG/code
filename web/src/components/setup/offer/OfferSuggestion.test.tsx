@@ -49,3 +49,16 @@ describe("suggested lines of the offer", () => {
     expect(document.body.textContent).not.toMatch(/Example|Esempio|esempi/);
   });
 });
+
+it.each(["en", "es", "fr", "it", "ru"] as const)("shows the unit beside a filled service duration in %s", (locale) => {
+  const { t } = textsIn(locale);
+  const row = { ...suggested, isSuggestion: false, duration: "45" };
+  renderInLocale(
+    <div dir="rtl"><OfferTable table={table([row])} currency="EUR" mode="edit" kinds={["service"]} /></div>,
+    { locale },
+  );
+
+  const minutes = screen.getByRole("textbox", { name: t("profileEdit.offer.durationOf", { name: row.title }) });
+  expect(minutes).toHaveProperty("value", "45");
+  expect(minutes.previousElementSibling?.textContent).toBe(t("profileEdit.offer.duration"));
+});

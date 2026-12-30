@@ -1,5 +1,7 @@
 """Opening a resolved handoff again: its status, its conversation, audit, events."""
 
+from datetime import datetime
+
 import pytest
 
 from app.schemas.constants.compliance import AuditAction
@@ -12,7 +14,7 @@ from app.schemas.dto.operations.handoffs import (
     ReopenHandoffCommand,
     ResolveHandoffCommand,
 )
-from app.schemas.exceptions.application_errors import NotFoundError
+from app.schemas.exceptions.application_errors import ConflictError, NotFoundError
 from app.schemas.typings.handoffs.prefixed_id import HandoffId
 from app.schemas.typings.users.prefixed_id import UserId
 from tests.operations.handoff_fixture import HandoffFixture
@@ -119,3 +121,23 @@ def test_resolving_without_a_staff_member_is_not_audited() -> None:
     )
 
     assert fixture.world.audit_repo.list_by_business(fixture.business.id) == []
+
+
+def test_undo_does_not_reopen_a_newer_resolution() -> None:
+    fixture = HandoffFixture("2026-10-05T11:00:00+03:00")
+    handoff = fixture.hand_off()
+    first = resolve(fixture, handoff)
+    reopen(fixture, handoff.id)
+    fixture.world.clock.move_to(datetime.fromisoformat("2026-10-05T11:01:00+03:00"))
+    second = resolve(fixture, handoff)
+    assert first.resolved_at is not None and second.resolved_at != first.resolved_at
+    with pytest.raises(ConflictError):
+        fixture.world.reopen_handoff().run(
+            ReopenHandoffCommand(
+                business_id=fixture.business.id,
+                actor_id=STAFF_ID,
+                handoff_id=handoff.id,
+                expected_resolved_at=first.resolved_at,
+            )
+        )
+    assert fixture.conversation_status() is ConversationStatus.OPEN

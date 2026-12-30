@@ -12,8 +12,11 @@ tests is not a provider model and stays as it is.
 `docs/security/ai-components.md` lists every pin.
 """
 
-OPENAI_GPT_5_MINI: str = "gpt-5-mini-2025-08-07"
-OPENAI_GPT_5_NANO: str = "gpt-5-nano-2025-08-07"
+# OpenAI retired the gpt-5-mini and gpt-5-nano snapshots of 2025-08-07 in
+# December 2026 (HTTP 404 "model not found"); the platform moved to the
+# GPT-5.4 snapshots.
+OPENAI_GPT_5_MINI: str = "gpt-5.4-mini-2026-03-17"
+OPENAI_GPT_5_NANO: str = "gpt-5.4-nano-2026-03-17"
 ANTHROPIC_OPUS_5_5: str = "claude-opus-5-5"
 ANTHROPIC_SONNET_5_5: str = "claude-sonnet-5-5"
 ANTHROPIC_HAIKU_4_5: str = "claude-haiku-4-5-20251001"
@@ -21,8 +24,10 @@ ANTHROPIC_HAIKU_4_5: str = "claude-haiku-4-5-20251001"
 # Floating aliases and the dated snapshot each one pointed to when pinned.
 FLOATING_MODEL_ALIASES: dict[str, str] = {
     "gpt-5": "gpt-5-2025-08-07",
-    "gpt-5-mini": OPENAI_GPT_5_MINI,
-    "gpt-5-nano": OPENAI_GPT_5_NANO,
+    "gpt-5-mini": "gpt-5-mini-2025-08-07",
+    "gpt-5-nano": "gpt-5-nano-2025-08-07",
+    "gpt-5.4-mini": OPENAI_GPT_5_MINI,
+    "gpt-5.4-nano": OPENAI_GPT_5_NANO,
     "claude-haiku-4-5": ANTHROPIC_HAIKU_4_5,
     "claude-sonnet-4-5": "claude-sonnet-4-5-20250929",
     "claude-opus-4-5": "claude-opus-4-5-20251101",

@@ -3,6 +3,13 @@
 **Alert:** `llm_errors` (SEV1): over 5% of the model calls of the last
 15-30 minutes failed at the provider, with at least 20 calls.
 
+For the optional Documents pilot, `document_extraction_unavailable` (SEV2)
+fires after one failed or interrupted document extraction in the current or
+previous 15-minute window. Check the credentials, model access, balance and
+response status through the normal provider controls. Once service returns,
+owners can retry the existing encrypted originals. The counter contains no
+document details. Tenant spending limits are counted separately.
+
 ## What already happens by itself
 
 Every provider and model has a circuit breaker in each process
@@ -21,11 +28,11 @@ answers, not lost ones.
   `LLM_CALL_TIMEOUT_SECONDS` (25 s, retried once) before it fails. Use
   `off` only when the other provider must not see customer messages (a
   contract, a data-residency promise).
-- Without the fallback's key (`ANTHROPIC_API_KEY` / `OPENAI_API_KEY`)
-  every fallback call fails at once (`Anthropic is not configured: set
-  ANTHROPIC_API_KEY.`); the fallback's circuit opens, and once the
-  primary's opens too, turns fail at once (`... and its fallback ... are
-  both unavailable`).
+- If the fallback provider has no key (`ANTHROPIC_API_KEY` or
+  `OPENAI_API_KEY`), the process logs `LLM_FALLBACK_MODEL_ID … is skipped`
+  once at startup. The router disables that fallback. It will make no
+  requests to that provider when the primary fails. Verify the key on
+  the affected service and check the next startup before relying on it.
 - A turn whose model calls fail is not lost: the customer gets the
   handoff notice in their language ("your question went to a colleague",
   with the opening hours when closed), the conversation waits in the
@@ -105,3 +112,7 @@ answers, not lost ones.
   five-minute check, /status shows the chat channels down; a fast
   provider answers the next visitor, the circuit closes and the alert
   resolves).
+
+A single platform credential or credit refusal also triggers the next alert check, including when another model answers the customer. Its detail names the provider. Check the key, project, invoice status and remaining credits in that provider account. Menu import, speech-to-text, indexing and query embeddings contribute to the model-call error rate. An ordinary rate limit follows the error-rate threshold.
+
+OpenAI documents the separate 429 codes for organization, project and API-key hard spend limits, the usage tier and prepaid credits in its [spend limits guide](https://developers.openai.com/api/docs/guides/spend-limits). Compare the key and project used by the affected service with the configured limit.

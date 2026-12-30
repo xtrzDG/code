@@ -6,7 +6,6 @@ from app.schemas.constants.billing import UsageKind
 from app.schemas.domain.billing import UsageEventDocument
 from app.schemas.dto.billing_ledger import PackageUsageTotals
 from app.schemas.typings.billing.constrained_integers import (
-    OverageVoiceMinutes,
     PackageUsagePercent,
     UsedDialogs,
     UsedVoiceMinutes,
@@ -52,12 +51,3 @@ def compute_usage_percent(used: int, included: int) -> PackageUsagePercent | Non
         return None
 
     return PackageUsagePercent(used * FULL_PERCENT // included)
-
-
-def compute_overage_minutes(
-    used_voice_minutes: UsedVoiceMinutes,
-    included_voice_minutes: int,
-) -> OverageVoiceMinutes:
-    """Minutes above the package, never negative."""
-
-    return OverageVoiceMinutes(max(int(used_voice_minutes) - included_voice_minutes, 0))

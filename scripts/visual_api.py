@@ -155,12 +155,16 @@ def start_wall_clocks(app_container: AppContainer, clock: StartedClock) -> AppCo
     return app_container
 
 
-def create_visual_application() -> FastAPI:
+def create_visual_application(
+    prepare: Callable[[AppContainer], AppContainer] | None = None,
+) -> FastAPI:
     """The uvicorn factory: the API with its wall clocks started."""
 
     clock = StartedClock(read_clock_start(os.environ))
     application = create_application(
-        prepare=lambda app_container: start_wall_clocks(app_container, clock)
+        prepare=lambda container: start_wall_clocks(
+            container if prepare is None else prepare(container), clock
+        )
     )
     return runs_on_after_startup(application, clock)
 

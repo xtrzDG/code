@@ -83,6 +83,10 @@ class OwnerAccountEmailFacilitator(OwnerAccountEmailFacilitatorContract):
             str(contact.address).casefold()
             for contact in business.manager_contacts
             if contact.channel is ManagerContactChannel.EMAIL
+            and (
+                alert.contact_channels is None
+                or ManagerContactChannel.EMAIL in alert.contact_channels
+            )
         }
         queued: int = 0
         for member in business.members:

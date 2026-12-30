@@ -15,6 +15,9 @@ DOCUMENT_LOOKUP_FIELDS (document_lookup_catalog.py).
 
 from collections.abc import Mapping
 
+from app.schemas.domain.phone_number_purchase_intents import (
+    PhoneNumberPurchaseIntentDocument,
+)
 from app.schemas.domain.phone_numbers import (
     PhoneNumberDocument,
     PhoneNumberRequestDocument,
@@ -32,6 +35,10 @@ PHONE_NUMBER_REQUESTS: DocumentCollectionName = DocumentCollectionName(
 )
 
 PHONE_NUMBER_COLLECTIONS: tuple[DocumentCollectionDefinition, ...] = (
+    DocumentCollectionDefinition(
+        DocumentCollectionName("phone_number_purchase_intents"),
+        PhoneNumberPurchaseIntentDocument,
+    ),
     DocumentCollectionDefinition(PHONE_NUMBERS, PhoneNumberDocument),
     DocumentCollectionDefinition(PHONE_NUMBER_REQUESTS, PhoneNumberRequestDocument),
 )

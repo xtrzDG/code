@@ -1,10 +1,11 @@
 "use client";
 
+import { VolumeBuilder } from "@/components/VolumeBuilder";
 import { useBusinessFormat } from "@/components/business/BusinessContext";
 import { IconCheck } from "@/components/icons";
 import { TiltCard } from "@/components/motion";
 import { Badge, Button, Card, ErrorState, LoadingRegion, SkeletonCard } from "@/components/ui";
-import { CHANNEL_NAMES } from "@/components/workspace/channelNames";
+import { PLAN_CHANNEL_NAMES } from "@/components/workspace/channelNames";
 import { useI18n } from "@/i18n/client";
 import type { ApiError } from "@/api/errors";
 import type { Schema } from "@/api/types";
@@ -16,6 +17,7 @@ import { rateDayLabel, rateSourceKey } from "@/lib/publicSite/prices";
 import {
   hasEstimatedPrices,
   maxAnnualDiscount,
+  needsSubscription,
   monthlyEquivalentMinor,
   planActions,
   planOveragePrice,
@@ -27,12 +29,12 @@ import {
   type PlanAction,
   type PlanQuote,
 } from "../_lib/billing";
-import { setupOptionFee } from "../_lib/setupOptions";
 
 export interface PlanChoice {
   quote: PlanQuote;
   period: BillingPeriod;
   action: PlanAction;
+  custom?: Schema<"VolumeChoice">;
 }
 
 const ACTION_LABELS: Record<PlanAction, "billing.plans.switchTo" | "billing.plans.startTrial" | "billing.subscribe.subscribe"> = {
@@ -73,6 +75,9 @@ export function PlansSection({
 }) {
   const { t, tp, locale } = useI18n();
   const format = useBusinessFormat();
+  const base = quotes?.find((quote) => quote.plan_key === "voice_and_chat");
+  const customAction = base && (overview.subscription && !needsSubscription(overview)
+    ? "switch" : planActions(base, "monthly", overview).actions[0]);
   const discount = quotes ? maxAnnualDiscount(quotes) : 0;
 
   return (
@@ -82,6 +87,7 @@ export function PlansSection({
           <h2 id="billing-plans-title" className="text-lg font-semibold text-ink">
             {t("billing.plans.title")}
           </h2>
+          <p className="text-sm text-ink-muted">{t("billing.plans.sharedFeatures")}</p>
           {discount > 0 ? <p className="text-sm text-ink-muted">{t("billing.plans.description", { percent: discount })}</p> : null}
         </div>
         <fieldset className="flex rounded-xl border border-line bg-surface-muted p-1">
@@ -149,13 +155,9 @@ export function PlansSection({
                   ? t("billing.plans.voiceMinutes", { count: format.number(quote.included_voice_minutes) })
                   : t("billing.plans.noVoice"),
                 t("billing.plans.dialogs", { count: format.number(quote.included_dialogs) }),
-                period === "annual"
-                  ? t("billing.plans.setupFeeAnnual")
-                  : pricing?.isSetupFeeCovered
-                    ? t("billing.plans.setupFeeCovered")
-                    : t("billing.plans.setupFee", {
-                        price: quotedMoneyText(setupOptionFee(quote, "done_for_you", period) ?? planSetupFee(quote), format.money),
-                      }),
+                pricing?.isSetupFeeCovered
+                  ? t("billing.plans.setupFeeCovered")
+                  : t("billing.plans.setupFee", { price: quotedMoneyText(planSetupFee(quote), format.money) }),
                 quote.is_voice_included
                   ? t("billing.plans.overage", { price: quotedMoneyText(planOveragePrice(quote), format.money) })
                   : null,
@@ -202,7 +204,7 @@ export function PlansSection({
                     <p className="mt-3 text-xs text-ink-subtle">
                       <span className="font-medium">{t("billing.plans.channelsLabel")}: </span>
                       {listFormat(locale, { type: "conjunction" }).format(
-                        quote.channels.map((channel) => t(CHANNEL_NAMES[channel])),
+                        quote.channels.map((channel) => t(PLAN_CHANNEL_NAMES[channel])),
                       )}
                     </p>
                     <div className="mt-auto space-y-2 pt-5">
@@ -216,7 +218,7 @@ export function PlansSection({
                         actions.map((action, index) => (
                           <Button
                             key={action}
-                            variant={index === 0 ? "primary" : "ghost"}
+                            variant={index === 0 ? "secondary" : "ghost"}
                             fullWidth
                             onClick={() => onChoose({ quote, period, action })}
                           >
@@ -232,6 +234,24 @@ export function PlansSection({
               );
             })}
           </ul>
+          {canManage && base && customAction && overview.subscription?.status !== "paused" && overview.volume_rules !== undefined ? (
+            <VolumeBuilder
+              rules={overview.volume_rules}
+              current={needsSubscription(overview) ? null : overview.subscription?.custom_volume}
+              action={t(ACTION_LABELS[customAction])}
+              onChoose={(custom) => {
+                const money = custom.expected_price;
+                const monthly = { money, text: format.money(money.amount_minor, money.currency_code), is_estimated: false };
+                onChoose({
+                  action: customAction, custom, period: "monthly",
+                  quote: {
+                    ...base, name: t("publicPricing.volume.name"), included_voice_minutes: custom.minutes,
+                    included_dialogs: custom.dialogs, local_monthly_price: monthly, monthly_price: monthly,
+                  },
+                });
+              }}
+            />
+          ) : null}
           {exchangeRate && hasEstimatedPrices(quotes, period) ? (
             <p className="text-xs text-ink-subtle">
               {t("billing.plans.estimatedNote", {

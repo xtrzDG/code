@@ -87,9 +87,14 @@ class TestSummaryText:
                 "Riepilogo della chiamata · Funicular VR",
                 "Esito: richiesta raccolta",
             ),
+            ("ru", "Итоги звонка · Funicular VR", "Итог: заявка принята"),
+            (
+                "fr",
+                "Résumé de l\u2019appel · Funicular VR",
+                "Résultat\u00a0: demande enregistrée",
+            ),
             # A language the owner catalog lacks reads English.
-            ("ru", "Call summary · Funicular VR", "Result: request taken"),
-            ("fr", "Call summary · Funicular VR", "Result: request taken"),
+            ("de", "Call summary · Funicular VR", "Result: request taken"),
         ],
     )
     def test_in_the_recipients_language(

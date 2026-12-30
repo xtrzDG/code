@@ -15,8 +15,8 @@ export const workspaceCommonEn = {
     notIncluded: "Not included",
   },
   plans: {
-    chat: "Chat",
-    voice_and_chat: "Voice + chat",
-    plus: "Plus",
+    chat: "Small",
+    voice_and_chat: "Medium",
+    plus: "Large",
   },
 } as const;

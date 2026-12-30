@@ -15,6 +15,7 @@ import {
   cardExpiryState,
   cardExpiryText,
   cardSaveNoteText,
+  isPayToSaveShown,
   type PaymentCardView,
   type PaymentMethodView,
 } from "../_lib/paymentMethod";
@@ -30,10 +31,14 @@ export function PaymentMethodCard({
   state,
   canManage,
   isTrial,
+  isPastDue,
+  hasTrialPrompt,
 }: {
   state: PaymentMethodState;
   canManage: boolean;
   isTrial: boolean;
+  isPastDue: boolean;
+  hasTrialPrompt: boolean;
 }) {
   const { t } = useI18n();
   const format = useBusinessFormat();
@@ -48,10 +53,10 @@ export function PaymentMethodCard({
       title={t("billingCard.title")}
       description={t("billingCard.description")}
       footer={
-        view && canSave ? (
+        view && canSave && !hasTrialPrompt ? (
           <Button
             size="sm"
-            variant={view.card && cardExpiryState(view.card, new Date()) !== "expired" ? "secondary" : "primary"}
+            variant="secondary"
             onClick={openCardPage}
             isLoading={isOpening}
             loadingText={t("billingCard.opening")}
@@ -85,7 +90,7 @@ export function PaymentMethodCard({
             </p>
           ) : null}
           {canSave && view.retry ? <p className="text-sm text-ink-muted">{t("billingCard.retryUsesNewCard")}</p> : null}
-          {canManage && !view.can_save_card && view.retry ? <p className="text-sm text-ink-muted">{t("billingCard.payToSave")}</p> : null}
+          {canManage && isPayToSaveShown(view, isPastDue) ? <p className="text-sm text-ink-muted">{t("billingCard.payToSave")}</p> : null}
         </div>
       )}
     </Card>

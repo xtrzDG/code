@@ -24,6 +24,7 @@ from app.registries.billing.plan_registry import PlanRegistry
 from app.registries.locks.billing_credit_lock_registry import (
     BillingCreditLockRegistry,
 )
+from app.registries.locks.plan_change_lock_registry import PlanChangeLockRegistry
 from app.repositories.activation_repositories import OnboardingRequestRepository
 from app.repositories.assistant_repositories import (
     AssistantVersionRepository,
@@ -38,6 +39,9 @@ from app.repositories.booking_repositories import (
     HandoffRepository,
     UnansweredQuestionRepository,
 )
+from app.repositories.business_closure_repositories import (
+    BusinessClosureRepository,
+)
 from app.repositories.business_repositories import BusinessRepository
 from app.repositories.client_care_repositories import BillingCreditRepository
 from app.repositories.conversation_repositories import MessageRepository
@@ -46,6 +50,7 @@ from app.repositories.payment_repositories import (
     PaymentOrderRepository,
 )
 from app.repositories.payment_retry_repository import PaymentRetryRepository
+from app.repositories.phone_number_repositories import PhoneNumberRepository
 from app.repositories.subscription_event_repositories import (
     SubscriptionEventRepository,
 )
@@ -59,6 +64,7 @@ from app.schemas.domain.billing import (
     UsageEventDocument,
 )
 from app.schemas.domain.billing_credits import BillingCreditDocument
+from app.schemas.domain.business_closures import BusinessClosureDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.compliance import AuditLogEntryDocument
 from app.schemas.domain.conversations import MessageDocument
@@ -66,6 +72,7 @@ from app.schemas.domain.handoffs import HandoffDocument, UnansweredQuestionDocum
 from app.schemas.domain.package_usage import PackageUsageWarningDocument
 from app.schemas.domain.payment_retries import PaymentRetryAttemptDocument
 from app.schemas.domain.payments import PaymentOrderDocument
+from app.schemas.domain.phone_numbers import PhoneNumberDocument
 from app.schemas.domain.subscription_events import SubscriptionEventDocument
 from app.schemas.domain.users import UserDocument
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
@@ -108,6 +115,9 @@ class BillingInfrastructure:
         settings: AppSettings | None = None,
     ) -> None:
         self.clock = AdjustableClock()
+        self.phone_number_repo = PhoneNumberRepository(
+            InMemoryDocumentCollectionAdapter(PhoneNumberDocument)
+        )
         self.notifier = RecordingNotifier()
         self.flitt = FlittSandbox()
         self.settings: AppSettings = settings or build_settings()
@@ -158,9 +168,15 @@ class BillingInfrastructure:
             )
         )
         self.credit_lock = BillingCreditLockRegistry(InMemoryAdvisoryLockAdapter())
+        self.plan_change_lock = PlanChangeLockRegistry(InMemoryAdvisoryLockAdapter())
         self.subscription_event_repo = SubscriptionEventRepository(
             InMemoryDocumentCollectionAdapter[SubscriptionEventDocument](
                 SubscriptionEventDocument
+            )
+        )
+        self.business_closure_repo = BusinessClosureRepository(
+            InMemoryDocumentCollectionAdapter[BusinessClosureDocument](
+                BusinessClosureDocument
             )
         )
         self.audit_log_repo = audit_log_repository(

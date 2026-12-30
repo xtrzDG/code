@@ -4,6 +4,8 @@ checks talk to, one simulated call (a test of type "simulation") and the
 result of a test run read back.
 """
 
+from collections.abc import Mapping
+
 from app.adapters.voice.elevenlabs_agent_config import (
     AGENT_TAG,
     MAX_AGENT_NAME_LENGTH,
@@ -93,7 +95,10 @@ def agent_config_override(config: JsonObject) -> JsonObject:
     }
 
 
-def build_test_config(case: VoiceCheckCase) -> JsonObject:
+def build_test_config(
+    case: VoiceCheckCase,
+    tool_ids: Mapping[AssistantToolName, VoicePlatformToolId],
+) -> JsonObject:
     """
     One simulated call: the caller's brief and the condition it must meet,
     the "Current call" variables, and every tool mocked (one that has no
@@ -117,11 +122,14 @@ def build_test_config(case: VoiceCheckCase) -> JsonObject:
             "mocking_strategy": "all",
             "fallback_strategy": "raise_error",
         },
+        # Keyed by the platform's tool id: a name matches no tool, so every
+        # tool of the call answered with an error.
         "tool_mock_overrides": {
-            mock.tool_name.value: [
+            str(tool_ids[mock.tool_name]): [
                 {"mock_result": str(mock.result_json), "is_error": False}
             ]
             for mock in case.tool_mocks
+            if mock.tool_name in tool_ids
         },
     }
 

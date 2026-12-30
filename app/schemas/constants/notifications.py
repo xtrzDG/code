@@ -43,6 +43,15 @@ class StaffLinkTarget(StrEnum):
     INTEGRATIONS = "integrations"
 
 
+class DocumentLinkTarget(StrEnum):
+    """A private destination in the signed token, projected onto a v1 cabinet target."""
+
+    DOCUMENTS = "documents"
+
+
+type SignedLinkTarget = StaffLinkTarget | DocumentLinkTarget
+
+
 class StaffTextStyle(StrEnum):
     """
     How much a staff notification says. DETAILED (Telegram and WhatsApp,
@@ -63,8 +72,12 @@ class WebPushUrgency(StrEnum):
 
 
 class StaffBookingChange(StrEnum):
-    """What happened to a booking staff are told about."""
+    """
+    What happened to a booking staff are told about; CALENDAR_CONFLICT: a
+    calendar outside the platform made its time busy after it was booked.
+    """
 
     CREATED = "created"
     MOVED = "moved"
     CANCELLED = "cancelled"
+    CALENDAR_CONFLICT = "calendar_conflict"

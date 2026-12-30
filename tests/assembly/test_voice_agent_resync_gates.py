@@ -13,6 +13,7 @@ from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.businesses.prefixed_id import BusinessId
 from app.use_cases.voice.agents import resync_voice_agents_use_case
+from tests.assembly.legacy_chat import legacy_chat
 from tests.assembly.testbed import AssemblyTestbed
 from tests.assembly.voice_resync_helpers import (
     TICK,
@@ -46,8 +47,11 @@ def test_a_paused_business_gets_no_agent_again() -> None:
     assert stored is not None and stored.voice_agent_revision is None
 
 
-def test_a_business_on_a_plan_without_voice_gets_no_agent_again() -> None:
+def test_a_business_on_a_plan_without_voice_gets_no_agent_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     testbed = AssemblyTestbed()
+    legacy_chat(testbed, monkeypatch)
     lines = phone_lines()
     business_id, _ = published_before_revisions(testbed, lines)
     business = testbed.business_repo.get(business_id)

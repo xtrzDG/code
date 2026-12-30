@@ -47,6 +47,7 @@ from app.utilities.security.require_recent_authentication import (
     RequireRecentAuthentication,
 )
 from app.utilities.storage.storage_scope_context import StorageScopeContext
+from tests.analytics.outreach_fakes import RecordingOutreachNotices
 from tests.analytics.recording_product_events import RecordingProductEvents
 from tests.businesses.member_removal import build_remove_member
 from tests.foundation.access_support import AllowStepUp
@@ -148,6 +149,7 @@ class AccountsUserUseCases(AccountsSessionUseCases):
             legal_text_registry=self.legal_text_registry,
             wall_clock=wall_clock,
         )
+        self.outreach_notices = RecordingOutreachNotices()
         self.verify_otp_login = VerifyOtpLoginUseCase(
             otp_challenge_repo=self.otp_challenge_repo,
             user_repo=self.user_repo,
@@ -168,6 +170,7 @@ class AccountsUserUseCases(AccountsSessionUseCases):
             passkey_ceremony=WebAuthnPasskeyCeremonyAdapter(self.settings),
             business_repo=self.business_repo,
             brand_repo=self.brand_repo,
+            outreach_notices=self.outreach_notices,
         )
         self.authenticate_user = AuthenticateUserUseCase(
             user_session_repo=self.user_session_repo,

@@ -41,6 +41,7 @@ def run_search_knowledge(
         KnowledgeSearchRequest(
             business_id=context.business_id,
             query=tool_input.query,
+            offer_prices=context.offer_prices,
             language=(
                 tool_input.language
                 if tool_input.language is not None
@@ -61,6 +62,7 @@ def run_get_price(
         PriceLookupQuery(
             business_id=context.business_id,
             item_name=tool_input.item_name,
+            offer_prices=context.offer_prices,
             language=context.language,
             check_in=tool_input.check_in_date,
             nights=tool_input.nights,

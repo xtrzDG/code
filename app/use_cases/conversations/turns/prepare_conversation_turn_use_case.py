@@ -74,7 +74,6 @@ from app.use_cases.shared.conversation_resolution import (
     resolve_conversation,
 )
 from app.use_cases.shared.turn_time import to_local_datetime
-from app.utilities.conversations.tool_selection import select_available_tools
 from app.utilities.media.attachment_texts import (
     describe_message_for_model,
     has_readable_content,
@@ -293,7 +292,7 @@ class PrepareConversationTurnUseCase(UseCaseContract[InboundMessage, PreparedTur
                 conversation,
                 input_data,
                 language,
-                select_available_tools(version, business, conversation.channel),
+                version,
             ),
             received_at=now,
             context_note=input_data.context_note,

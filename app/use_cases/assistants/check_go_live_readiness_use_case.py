@@ -8,12 +8,18 @@ from app.contracts.registries import (
     NicheTemplateRegistryContract,
     PlanRegistryContract,
 )
-from app.contracts.repositories.assistant_repositories import AutotestRunRepoContract
+from app.contracts.repositories.assistant_repositories import (
+    AssistantVersionRepoContract,
+    AutotestRunRepoContract,
+)
 from app.contracts.repositories.billing_repositories import SubscriptionRepoContract
 from app.contracts.repositories.brand_repositories import (
     BrandKnowledgeItemRepoContract,
 )
-from app.contracts.repositories.business_repositories import BusinessProfileRepoContract
+from app.contracts.repositories.business_repositories import (
+    BusinessProfileRepoContract,
+    ChannelRepoContract,
+)
 from app.contracts.repositories.compliance_repositories import DpaAcceptanceRepoContract
 from app.contracts.repositories.knowledge_repositories import (
     KnowledgeItemRepoContract,
@@ -51,6 +57,7 @@ from app.use_cases.shared.trial_subscriptions import (
     choose_go_live_trial,
     is_trial_due_at_go_live,
 )
+from app.utilities.channels.voice_service import requires_voice
 from app.utilities.knowledge.profile_gaps import find_profile_gaps
 
 NO_SUBSCRIPTION_DETAIL: str = "none"
@@ -73,20 +80,14 @@ logger: logging.Logger = logging.getLogger(__name__)
 class CheckGoLiveReadinessUseCase(
     UseCaseContract[GoLiveReadinessRequest, GoLiveReadiness]
 ):
-    """
-    The go-live checklist of a version (concept: the trial or a paid
-    subscription, the data processing agreement, and section 4 "Проверка" -
-    nothing blocking left in the profile, a staff contact that receives
-    handoffs, bookings and leads, passed autotests, and for voice versions
-    a voice platform the server can set agents up on).
-
-    It only reports; publishing and rollback refuse with the failed blocking
-    checks as reasons. Voice settings missing in development or test are a
-    warning: such a version goes live without a voice agent there.
+    """Publishing and rollback share these readiness checks.
+    Voice capability alone is not a request to connect a phone line.
     """
 
     def __init__(
         self,
+        channel_repo: ChannelRepoContract,
+        assistant_version_repo: AssistantVersionRepoContract,
         subscription_repo: SubscriptionRepoContract,
         dpa_acceptance_repo: DpaAcceptanceRepoContract,
         business_profile_repo: BusinessProfileRepoContract,
@@ -100,6 +101,8 @@ class CheckGoLiveReadinessUseCase(
         app_settings: AppSettings,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._channel_repo = channel_repo
+        self._versions = assistant_version_repo
         self._subscription_repo: SubscriptionRepoContract = subscription_repo
         self._dpa_acceptance_repo: DpaAcceptanceRepoContract = dpa_acceptance_repo
         self._business_profile_repo: BusinessProfileRepoContract = business_profile_repo
@@ -137,7 +140,7 @@ class CheckGoLiveReadinessUseCase(
             check_autotests(version, run),
         ]
         if version.is_voice_enabled:
-            checks.append(self._check_voice_configuration())
+            checks.append(self._check_voice_configuration(business))
 
         return GoLiveReadiness(
             business_id=business.id,
@@ -257,7 +260,7 @@ class CheckGoLiveReadinessUseCase(
             ),
         ]
 
-    def _check_voice_configuration(self) -> GoLiveCheck:
+    def _check_voice_configuration(self, business: BusinessDocument) -> GoLiveCheck:
         missing: list[EnvironmentVariableName] = []
         if self._app_settings.app_base_url is None:
             missing.append(EnvironmentVariableName(APP_BASE_URL_SETTING))
@@ -280,13 +283,14 @@ class CheckGoLiveReadinessUseCase(
             "Voice agents cannot be set up: %s not configured.",
             names,
         )
+        blocking = is_production and requires_voice(
+            business, self._channel_repo, self._versions
+        )
         return GoLiveCheck(
             code=GoLiveCheckCode.VOICE_CONFIGURATION,
             is_ok=False,
-            is_blocking=is_production,
+            is_blocking=blocking,
             message=GoLiveCheckMessage(
-                VOICE_UNAVAILABLE_MESSAGE
-                if is_production
-                else VOICE_UNAVAILABLE_WARNING
+                VOICE_UNAVAILABLE_MESSAGE if blocking else VOICE_UNAVAILABLE_WARNING
             ),
         )

@@ -85,6 +85,9 @@ export function pauseCardState(
     return { kind: "available", options: pause };
   }
   const reason = pause.unavailable_reason;
+  if (subscription.status === "trialing" && reason === "not_active") {
+    return { kind: "hidden" };
+  }
   if (reason === "not_active" || reason === "not_monthly" || reason === "allowance_used") {
     return { kind: "unavailable", reason };
   }

@@ -81,7 +81,8 @@ class LinkBookingSystemUseCase(
             due_now(link, now)
             return link
 
-        self._changes.change(resource, link_system, now)
-        self._changes.forget(resource, BusyTimeSource.BOOKING_SYSTEM)
+        with self._changes.lock_registry.lock_for(resource.business_id):
+            self._changes.change(resource, link_system, now)
+            self._changes.forget(resource, BusyTimeSource.BOOKING_SYSTEM)
         self._changes.audit(resource, input_data.actor_id, AuditAction.UPDATE, now)
         return self._changes.synced_view(resource)

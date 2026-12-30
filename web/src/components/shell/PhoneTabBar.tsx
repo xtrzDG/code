@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The bottom tab bar on phones: Overview, Messages, Bookings, Assistant and
+ * The bottom tab bar on phones: four role-specific destinations and
  * "More" (settings, the business switcher and the account). Every place is
  * at least 56 px tall, the bar sits above the home indicator (safe-area
  * inset) and a soft pill glides behind the current place. Above its end

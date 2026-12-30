@@ -6,8 +6,10 @@ from app.contracts.invoicing import (
     InvoiceIssuingFacilitatorContract,
     TaxPolicyRegistryContract,
 )
+from app.contracts.payment_methods import PaymentProviderRegistryContract
 from app.schemas.configurations.seller_settings import SellerSettings
 from app.schemas.constants.invoicing import TaxTreatment
+from app.schemas.constants.payments import PaymentProvider
 from app.schemas.domain.billing import InvoiceDocument
 from app.schemas.domain.billing_profiles import InvoiceParty
 from app.schemas.domain.businesses import BusinessDocument
@@ -39,6 +41,11 @@ class InvoiceIssuingFacilitator(InvoiceIssuingFacilitatorContract):
     time zone), the seller (SELLER_*) and the buyer (the business's billing
     details, else its name and country) copied as they are now, and the
     VAT the tax policy decides for that buyer added on top of the price.
+
+    A business that pays through Stripe buys from the seller of Stripe
+    payers (STRIPE_SELLER_*) when one is set: the holder of the Stripe
+    account receives its money, so it issues the invoice, in its own
+    series and without VAT. Everyone else buys from SELLER_*.
     """
 
     def __init__(
@@ -48,15 +55,21 @@ class InvoiceIssuingFacilitator(InvoiceIssuingFacilitatorContract):
         tax_policy_registry: TaxPolicyRegistryContract,
         seller: SellerSettings,
         wall_clock: WallClock[Microseconds],
+        stripe_seller: SellerSettings | None = None,
+        payment_provider_registry: PaymentProviderRegistryContract | None = None,
     ) -> None:
         self._wall_clock: WallClock[Microseconds] = wall_clock
         self._billing_profile_repo: BillingProfileRepoContract = billing_profile_repo
         self._invoice_counter_repo: InvoiceCounterRepoContract = invoice_counter_repo
         self._tax_policy_registry: TaxPolicyRegistryContract = tax_policy_registry
         self._seller: SellerSettings = seller
+        self._stripe_seller: SellerSettings | None = stripe_seller
+        self._payment_provider_registry: PaymentProviderRegistryContract | None = (
+            payment_provider_registry
+        )
 
     def price_with_tax(self, business: BusinessDocument, net: Money) -> TaxedAmount:
-        return add_tax(net, self._decide(self._buyer(business)))
+        return add_tax(net, self._decide(business, self._buyer(business)))
 
     def issue(
         self,
@@ -69,7 +82,8 @@ class InvoiceIssuingFacilitator(InvoiceIssuingFacilitatorContract):
             return invoice
 
         buyer: InvoiceParty = self._buyer(business)
-        decision: TaxDecision = self._decide(buyer)
+        decision: TaxDecision = self._decide(business, buyer)
+        seller: SellerSettings = self._seller_of(business)
         taxed: TaxedAmount = (
             add_tax(
                 Money(
@@ -83,8 +97,8 @@ class InvoiceIssuingFacilitator(InvoiceIssuingFacilitatorContract):
         )
         return invoice.model_copy(
             update={
-                "number": self._take_number(invoice),
-                "seller": build_seller_party(self._seller),
+                "number": self._take_number(seller, invoice),
+                "seller": build_seller_party(seller),
                 "buyer": buyer,
                 "subtotal_minor": taxed.subtotal.amount_minor,
                 "tax_rate_basis_points": taxed.decision.rate_basis_points,
@@ -100,10 +114,11 @@ class InvoiceIssuingFacilitator(InvoiceIssuingFacilitatorContract):
         if invoice.number is not None:
             return invoice
 
+        seller: SellerSettings = self._seller_of(business)
         return invoice.model_copy(
             update={
-                "number": self._take_number(invoice),
-                "seller": build_seller_party(self._seller),
+                "number": self._take_number(seller, invoice),
+                "seller": build_seller_party(seller),
                 "buyer": self._buyer(business),
                 "subtotal_minor": invoice.amount_minor,
                 "tax_rate_basis_points": NO_TAX,
@@ -117,14 +132,34 @@ class InvoiceIssuingFacilitator(InvoiceIssuingFacilitatorContract):
             business, self._billing_profile_repo.get_by_business(business.id)
         )
 
-    def _decide(self, buyer: InvoiceParty) -> TaxDecision:
+    def _decide(self, business: BusinessDocument, buyer: InvoiceParty) -> TaxDecision:
+        if self._pays_stripe_seller(business):
+            # The seller of Stripe payers is not registered for VAT.
+            return TaxDecision(
+                treatment=TaxTreatment.NOT_REGISTERED, rate_basis_points=NO_TAX
+            )
+
         return self._tax_policy_registry.decide(build_tax_buyer(buyer))
 
-    def _take_number(self, invoice: InvoiceDocument) -> InvoiceNumber:
-        year = InvoiceYear(
-            to_local_datetime(invoice.created_at, self._seller.time_zone).year
+    def _seller_of(self, business: BusinessDocument) -> SellerSettings:
+        if self._stripe_seller is not None and self._pays_stripe_seller(business):
+            return self._stripe_seller
+
+        return self._seller
+
+    def _pays_stripe_seller(self, business: BusinessDocument) -> bool:
+        return (
+            self._stripe_seller is not None
+            and self._payment_provider_registry is not None
+            and self._payment_provider_registry.select(business.country_code)
+            is PaymentProvider.STRIPE
         )
+
+    def _take_number(
+        self, seller: SellerSettings, invoice: InvoiceDocument
+    ) -> InvoiceNumber:
+        year = InvoiceYear(to_local_datetime(invoice.created_at, seller.time_zone).year)
         sequence: InvoiceSequenceNumber = self._invoice_counter_repo.take_next(
-            self._seller.invoice_series, year, self._wall_clock.now_unix()
+            seller.invoice_series, year, self._wall_clock.now_unix()
         )
-        return build_invoice_number(self._seller.invoice_series, year, sequence)
+        return build_invoice_number(seller.invoice_series, year, sequence)

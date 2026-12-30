@@ -48,9 +48,9 @@ def test_trial_in_georgia_is_priced_in_lari_from_the_price_book() -> None:
     assert subscription.plan_key is PlanKey.VOICE_AND_CHAT
     # Georgian is no longer an owner language: the plan name falls back to
     # English while the price keeps the Georgian number format.
-    assert subscription.plan_name == "Voice + chat"
-    assert int(subscription.price.money.amount_minor) == 51700
-    assert subscription.price.text == "517,00\xa0₾"
+    assert subscription.plan_name == "Medium"
+    assert int(subscription.price.money.amount_minor) == 106900
+    assert subscription.price.text == "1\xa0069,00\xa0₾"
     assert subscription.has_auto_debit is False
     assert subscription.trial_ends_at == subscription.period_end
     assert int(subscription.period_end) - int(subscription.period_start) == (
@@ -62,8 +62,8 @@ def test_trial_in_georgia_is_priced_in_lari_from_the_price_book() -> None:
 @pytest.mark.parametrize(
     ("country", "expected_text"),
     [
-        (ITALY, "175,00\xa0€"),
-        (JAPAN, "€175.00"),
+        (ITALY, "369,00\xa0€"),
+        (JAPAN, "€369.00"),
     ],
 )
 def test_trial_elsewhere_is_priced_in_euro(
@@ -78,15 +78,15 @@ def test_trial_elsewhere_is_priced_in_euro(
 
     assert overview.currency_code == "EUR"
     assert overview.subscription is not None
-    assert int(overview.subscription.price.money.amount_minor) == 17500
+    assert int(overview.subscription.price.money.amount_minor) == 36900
     assert overview.subscription.price.text == expected_text
 
 
 @pytest.mark.parametrize(
     ("country", "currency", "amount_minor", "expected_text"),
     [
-        (USA, "USD", 19900, "$199.00"),
-        (ISRAEL, "ILS", 69900, "‏699.00\xa0‏₪"),
+        (USA, "USD", 39900, "$399.00"),
+        (ISRAEL, "ILS", 144900, "‏1,449.00\xa0‏₪"),
     ],
 )
 def test_trial_in_a_country_with_a_price_book_is_priced_locally(
@@ -148,9 +148,9 @@ def test_annual_trial_is_priced_with_the_annual_discount() -> None:
 
     assert overview.subscription is not None
     assert overview.display_language == "it"
-    # The Italian plan name is also "Chat"; the price reads in Italian format.
-    assert overview.subscription.plan_name == "Chat"
-    assert overview.subscription.price.text == "2.988,60\xa0GEL"
+    # The Italian plan name is "Piano Small"; the price reads in Italian format.
+    assert overview.subscription.plan_name == "Piano Small"
+    assert overview.subscription.price.text == "4.375,80\xa0GEL"
 
 
 def test_the_trial_is_available_once_per_business() -> None:

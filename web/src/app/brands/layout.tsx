@@ -11,7 +11,7 @@ import { BrandsProvider } from "./_components/BrandsContext";
 export default async function BrandsLayout({ children }: LayoutProps<"/brands">) {
   const me = await getCurrentUser();
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div data-owner-page="" className="flex min-h-dvh flex-col">
       <TopBar signedIn />
       <BrandsProvider memberships={me.memberships ?? []} userId={me.user.id}>
         {children}

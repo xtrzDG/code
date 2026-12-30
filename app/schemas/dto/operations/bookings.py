@@ -12,7 +12,10 @@ from app.schemas.constants.bookings import BookingOrder, BookingStatus, Resource
 from app.schemas.constants.channels import ChannelKind
 from app.schemas.dto.bookings import BookingView
 from app.schemas.dto.paging import PageRequest
-from app.schemas.typings.bookings.booleans import IsSandboxIncluded
+from app.schemas.typings.bookings.booleans import (
+    IsBookingAddedByStaff,
+    IsSandboxIncluded,
+)
 from app.schemas.typings.bookings.constrained_integers import (
     BookingDurationMinutes,
     NightCount,
@@ -96,7 +99,8 @@ class ManualBookingCommand(ImmutableDTO):
     """
     Booking added by staff. Capacity and opening hours are enforced; the
     online-booking limits (minimum notice, maximum party size) are not,
-    because staff decide those case by case.
+    because staff decide those case by case. `is_added_by_staff` is True
+    from the cabinet, False for the public API (a partner's system).
     """
 
     business_id: BusinessId
@@ -116,6 +120,7 @@ class ManualBookingCommand(ImmutableDTO):
     language: LanguageTag | None = None
     country_hint: CountryCode | None = None
     conversation_id: ConversationId | None = None
+    is_added_by_staff: IsBookingAddedByStaff = False
 
 
 class RescheduleBookingRequest(ImmutableDTO):

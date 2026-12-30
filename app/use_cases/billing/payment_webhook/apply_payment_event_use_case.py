@@ -5,9 +5,13 @@ from app.contracts.billing import (
     PaymentGatewayAdapterContract,
     PaymentOrderRepoContract,
 )
+from app.contracts.invoicing import InvoiceIssuingFacilitatorContract
 from app.contracts.payment_declines import PaymentDeclineWatchFacilitatorContract
 from app.contracts.payment_locks import PaymentNotificationLockRegistryContract
-from app.contracts.repositories.billing_repositories import SubscriptionRepoContract
+from app.contracts.repositories.billing_repositories import (
+    InvoiceRepoContract,
+    SubscriptionRepoContract,
+)
 from app.contracts.repositories.business_repositories import BusinessRepoContract
 from app.contracts.secret_cipher import SecretCipherAdapterContract
 from app.contracts.use_case_contract import UseCaseContract
@@ -27,11 +31,11 @@ from app.schemas.exceptions.application_errors import NotFoundError
 from app.schemas.typings.billing.strings import PaymentNotificationKey
 from app.use_cases.billing.payment_state_events import log_payment_state_change
 from app.use_cases.billing.payment_webhook.card_on_file_recording import (
+    apply_card_setup,
     build_card_notice_key,
     is_pending_card_setup,
     keep_current_card,
     record_card_references,
-    settle_card_setup,
 )
 from app.use_cases.billing.payment_webhook.payment_order_lookup import (
     find_event_order,
@@ -40,6 +44,8 @@ from app.use_cases.billing.payment_webhook.payment_order_rules import (
     build_notification_key,
     is_overtaken_approval,
 )
+from app.use_cases.shared.billing_records import list_subscription_invoices
+from app.use_cases.shared.subscription_pricing import subscription_price
 from app.utilities.analytics.billing_event_drafts import payment_events
 
 
@@ -67,8 +73,9 @@ class ApplyPaymentEventUseCase(
 
     - a saved card: the provider's references of the order's charges and
       the card's token (sealed) are kept on the order; a card setup's
-      charges become the subscription's; the card becomes the card on
-      file (APPLIED) when its order's charges are the ones that run.
+      charges become the subscription's, or stop at once when its page no
+      longer fits (`apply_card_setup`); the card becomes the card on file
+      (APPLIED) when its order's charges are the ones that run.
     - a payment's status: `ApplyPaymentStatusUseCase` applies it (paid,
       declined and retried invoices, grace, owner notices), and product
       events record what changed. A declined payment (not a retry of a
@@ -90,6 +97,8 @@ class ApplyPaymentEventUseCase(
         wall_clock: WallClock[Microseconds],
         product_events: RecordProductEventFacilitatorContract,
         payment_declines: PaymentDeclineWatchFacilitatorContract,
+        invoice_issuing: InvoiceIssuingFacilitatorContract,
+        invoice_repo: InvoiceRepoContract,
     ) -> None:
         self._payment_gateway: PaymentGatewayAdapterContract = payment_gateway
         self._notification_lock: PaymentNotificationLockRegistryContract = (
@@ -107,6 +116,8 @@ class ApplyPaymentEventUseCase(
         self._payment_declines: PaymentDeclineWatchFacilitatorContract = (
             payment_declines
         )
+        self._invoice_issuing: InvoiceIssuingFacilitatorContract = invoice_issuing
+        self._invoice_repo: InvoiceRepoContract = invoice_repo
 
     def run(self, input_data: VerifiedPaymentEvent) -> PaymentWebhookReceipt:
         payment_order: PaymentOrderDocument | None = find_event_order(
@@ -167,7 +178,7 @@ class ApplyPaymentEventUseCase(
 
         outcome: PaymentWebhookOutcome = PaymentWebhookOutcome.IGNORED
         if new_card is not None:
-            outcome = self._record_card(new_card, payment_order, subscription)
+            outcome = self._record_card(new_card, payment_order, subscription, business)
 
         if new_payment is not None:
             outcome = self._apply_payment(
@@ -268,12 +279,19 @@ class ApplyPaymentEventUseCase(
         card: PaymentMethodNotice,
         payment_order: PaymentOrderDocument,
         subscription: SubscriptionDocument,
+        business: BusinessDocument,
     ) -> PaymentWebhookOutcome:
         record_card_references(card, payment_order, self._secret_cipher)
         if not is_pending_card_setup(payment_order):
             return PaymentWebhookOutcome.IGNORED
 
-        settle_card_setup(
-            self._payment_gateway, self._payment_order_repo, payment_order, subscription
+        return apply_card_setup(
+            self._payment_gateway,
+            self._payment_order_repo,
+            payment_order,
+            subscription,
+            list_subscription_invoices(self._invoice_repo, subscription),
+            self._invoice_issuing.price_with_tax(
+                business, subscription_price(subscription)
+            ).total,
         )
-        return PaymentWebhookOutcome.APPLIED

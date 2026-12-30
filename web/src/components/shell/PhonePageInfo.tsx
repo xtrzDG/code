@@ -46,7 +46,6 @@ export function PageInfoButton({ title }: { title?: string }) {
   if (descriptions.length === 0 && !live) {
     return null;
   }
-  const isSingle = descriptions.length === 1;
   return (
     <>
       <button
@@ -60,22 +59,33 @@ export function PageInfoButton({ title }: { title?: string }) {
         <IconInfo className="size-5" aria-hidden />
       </button>
       <Sheet open={isOpen} onClose={() => setOpen(false)} title={title ?? t("chrome.pageInfo")}>
-        <div className="space-y-4 pb-1">
-          {descriptions.map((description, index) => (
-            <section key={index} className="space-y-1">
-              {isSingle ? null : <h3 className="text-sm font-semibold text-ink">{description.title}</h3>}
-              <p className="text-[0.9375rem] leading-relaxed text-ink-muted">{description.text}</p>
-            </section>
-          ))}
-          {live ? (
-            <LiveStatusLine
-              updatedAt={live.updatedAt}
-              isFetching={live.isFetching}
-              className={cn(descriptions.length > 0 && "border-t border-line pt-3")}
-            />
-          ) : null}
-        </div>
+        <PageDetails />
       </Sheet>
     </>
+  );
+}
+
+/** Also shown above the page's own help article, even if it fails to load. */
+export function PageDetails() {
+  const { descriptions, live } = usePhoneChromeSnapshot();
+  const { t } = useI18n();
+  if (!descriptions.length && !live) return null;
+  const isSingle = descriptions.length === 1;
+  return (
+    <section aria-label={t("chrome.pageInfo")} className="mb-5 space-y-4 border-b border-line pb-4 lg:hidden">
+      {descriptions.map((description, index) => (
+        <section key={index} className="space-y-1">
+          {isSingle ? null : <h3 className="text-sm font-semibold text-ink">{description.title}</h3>}
+          <p className="text-[0.9375rem] leading-relaxed text-ink-muted">{description.text}</p>
+        </section>
+      ))}
+      {live ? (
+        <LiveStatusLine
+          updatedAt={live.updatedAt}
+          isFetching={live.isFetching}
+          className={cn(descriptions.length > 0 && "border-t border-line pt-3")}
+        />
+      ) : null}
+    </section>
   );
 }

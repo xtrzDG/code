@@ -66,6 +66,7 @@ from app.utilities.security.session_assurance_context import SessionAssuranceCon
 from tests.data_tasks.data_task_support import data_task_states, no_data_tasks
 from tests.foundation.access_support import ACCESS_SETTINGS
 from tests.foundation.brand_repositories import in_memory_brand_knowledge_repo
+from tests.foundation.offer_price_locks import in_memory_offer_price_locks
 from tests.foundation.support_access_builders import build_authorize_business_access
 from tests.knowledge.cross_language.fakes import PhraseBookAliasSuggester
 from tests.knowledge.knowledge_store import KnowledgeStore
@@ -140,7 +141,9 @@ class KnowledgeHarness(KnowledgeStore):
             localized_text_resolver=self.resolver,
         )
         self.job_queue = RecordingJobQueue()
+        self.offer_price_locks = in_memory_offer_price_locks()
         self.create_knowledge_item = CreateKnowledgeItemUseCase(
+            offer_price_locks=self.offer_price_locks,
             business_repo=self.business_repo,
             knowledge_item_repo=self.knowledge_item_repo,
             resource_repo=self.resource_repo,
@@ -150,6 +153,7 @@ class KnowledgeHarness(KnowledgeStore):
             audit_log_repo=self.audit_log_repo,
         )
         self.update_knowledge_item = UpdateKnowledgeItemUseCase(
+            offer_price_locks=self.offer_price_locks,
             business_repo=self.business_repo,
             knowledge_item_repo=self.knowledge_item_repo,
             resource_repo=self.resource_repo,
@@ -178,6 +182,7 @@ class KnowledgeHarness(KnowledgeStore):
             data_task_state_repo=self.data_task_states,
         )
         self.upsert_knowledge_items = UpsertKnowledgeItemsUseCase(
+            offer_price_locks=self.offer_price_locks,
             business_repo=self.business_repo,
             knowledge_item_repo=self.knowledge_item_repo,
             resource_repo=self.resource_repo,

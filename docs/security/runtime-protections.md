@@ -249,6 +249,29 @@ moves.
   messages and log entries
   (`app/facilitators/observability/sentry_error_reporting_facilitator.py`;
   `tests/platform/test_sentry_scrubbing.py`).
+- **Sentry from the cabinet**: errors only, never traces (Sentry 11
+  streams a traced request's spans past `beforeSend`; the cabinet names no
+  sample rate and drops `SENTRY_TRACES_SAMPLE_RATE`, from which Sentry
+  would read one); no users, IP
+  addresses, cookies, headers, bodies or query strings collected
+  (`dataCollection`: Sentry 11 no longer reads `sendDefaultPii`);
+  `beforeSend` drops the request, user, breadcrumbs, extra data (a
+  rejected plain object arrives whole there) and the request path; in
+  error texts and error names it drops every query and fragment that
+  follows a path and masks e-mails (percent-encoded and beyond ASCII too),
+  phone-like numbers, long keys and the keys of booking and notification
+  links, keeping request, business and conversation ids (the API's own
+  events carry them); the files of stack frames and transaction names lose
+  their query, fragment and link keys
+  (`web/src/lib/monitoring/options.ts`, `clientReporter.ts`, `scrub.ts`,
+  `web/src/instrumentation.ts`; `web/src/lib/monitoring/scrub.test.ts`,
+  `options.test.ts`, `dataCollection.test.ts`, `envelope.test.ts`,
+  `web/src/instrumentation.test.ts`). Not masked: names and other free
+  text in an error (the API's own error message among them); keys without
+  32 letters, digits, `_` or `-` in a row (standard base64, whose `+` and
+  `/` break the run); a query with no path before it; an address encoded
+  twice (`%2540`); and the start of an address's local part up to a rare
+  character (`! # $ & * / = ? ^ { | } ~`).
 - **Logs** mask e-mail addresses and `+`-prefixed phone numbers in each
   line's message (`app/utilities/observability/contact_log_masking.py`;
   `tests/platform/test_contact_log_masking.py`). Not masked: bare digit

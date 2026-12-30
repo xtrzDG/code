@@ -46,6 +46,7 @@ from app.utilities.assembly.assistant_tools import (
 )
 from app.utilities.assembly.fact_formatting import compute_local_date
 from app.utilities.assembly.language_profiles import collect_language_profiles
+from app.utilities.knowledge.offer_prices import drafted_item
 
 
 class BuildAssistantDraftUseCase(
@@ -144,6 +145,7 @@ class BuildAssistantDraftUseCase(
         knowledge_items: list[KnowledgeItemDocument] = load_active_knowledge(
             self._knowledge_item_repo, self._brand_knowledge_item_repo, business
         )
+        knowledge_items = [drafted_item(item) for item in knowledge_items]
         resources: list[ResourceDocument] = [
             resource
             for resource in self._resource_repo.list_by_business(business.id)

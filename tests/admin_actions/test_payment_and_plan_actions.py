@@ -96,7 +96,7 @@ def test_a_plan_set_by_hand_bills_the_next_period_at_its_price() -> None:
     assert voided is not None and voided.status is InvoiceStatus.VOID
     [changed] = world.testbed.product_events.named(ProductEventName.PLAN_CHANGED)
     assert changed.properties.previous_plan_key is PlanKey.VOICE_AND_CHAT
-    assert world.testbed.voice_agent_removals.business_ids == [world.business.id]
+    assert world.testbed.voice_agent_removals.business_ids == []
     with pytest.raises(ConflictError, match="already"):
         world.override_plan.run(
             OverridePlanCommand(

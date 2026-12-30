@@ -40,12 +40,11 @@ class TestCancel:
         titles = sorted(
             str(text).split("\n")[0] for _, text in restaurant.world.notifier.sent
         )
-        # Nino reads Italian; Daniel's Russian is not an owner language, so he
-        # reads English like Anna.
+        # Nino reads Italian, Daniel Russian and Anna English.
         assert titles == [
             "Booking cancelled · Salobie Bia",
-            "Booking cancelled · Salobie Bia",
             "Prenotazione annullata · Salobie Bia",
+            "Запись отменена · Salobie Bia",
         ]
         assert [booking.id for booking in restaurant.world.calendar_sync.synced] == [
             restaurant.dinner.id

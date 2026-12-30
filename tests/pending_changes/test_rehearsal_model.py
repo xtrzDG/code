@@ -6,6 +6,8 @@ customer's language.
 
 import json
 
+import pytest
+
 from app.adapters.llm.llm_payloads import (
     build_tool_results_payload,
     build_user_text_payload,
@@ -180,6 +182,26 @@ def test_a_request_for_a_person_is_passed_on() -> None:
     assert str(reply.text) == "A colleague will answer you soon."
 
 
+def test_demo_checks_the_requested_evening_not_the_first_ten_slots() -> None:
+    transcript = [customer_turn("Can I book a table for 4 tomorrow at 8pm?")]
+    lookup = ask(str(ASSISTANT_PROMPT), transcript, ALL_TOOLS)
+    assert called(lookup) == (
+        "check_availability",
+        {"date": "2026-10-04", "party_size": 4, "time": "20:00"},
+    )
+    transcript = answered(
+        transcript, lookup, {"slots": [{"date": "2026-10-04", "time": "19:30"}]}
+    )
+    clarification = ask(str(ASSISTANT_PROMPT), transcript, ALL_TOOLS)
+    assert clarification.text and "?" in clarification.text
+
+
+def test_demo_never_looks_up_tomorrow_for_the_day_after_tomorrow() -> None:
+    transcript = [customer_turn("Can I book a table for 4 the day after tomorrow?")]
+    lookup = ask(str(ASSISTANT_PROMPT), transcript, ALL_TOOLS)
+    assert called(lookup)[1]["date"] == "2026-10-05"
+
+
 def test_a_booking_takes_the_first_free_time_of_the_next_days() -> None:
     words = f"{CUSTOMER_PHRASES['ru'][RehearsalIntent.BOOKING]} +995555123456"
     transcript = [customer_turn(words)]
@@ -232,3 +254,28 @@ def test_other_questions_get_the_test_answer_in_the_customers_script() -> None:
 
     assert str(georgian.text) == ASSISTANT_PHRASES["ka"][RehearsalReply.ANSWER]
     assert str(russian.text) == ASSISTANT_PHRASES["ru"][RehearsalReply.ANSWER]
+
+
+@pytest.mark.parametrize(
+    ("language", "mark"),
+    [
+        ("en", "Test reply"),
+        ("es", "Respuesta de prueba"),
+        ("fr", "Réponse de test"),
+        ("it", "Risposta di prova"),
+        ("ru", "Тестовый ответ"),
+    ],
+)
+def test_a_price_reply_quotes_the_saved_fact_and_marks_the_test(
+    language: str, mark: str
+) -> None:
+    request = build_user_text_payload(
+        MessageText(
+            f"Reply language: test ({language}).\n{CUSTOMER_HEADER}\n"
+            + fence_customer_text('How much is "Lemon soup"?', "abc7")
+        )
+    )
+    response = ask("- Dish: Lemon soup: Price: 14.50 EUR", [str(request)])
+    assert response.text is not None
+    assert "14.50 EUR" in response.text and mark in response.text
+    assert len(response.text) < 80

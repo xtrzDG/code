@@ -7,7 +7,7 @@ import { useQuery } from "@/api/useQuery";
 
 /**
  * The business's own invitation (owners: GET /v1/businesses/{id}/referrals)
- * and the "Powered by" choice (PUT …/referrals/powered-by, Plus only).
+ * and the "Powered by" choice (PUT …/referrals/powered-by).
  * The first read claims the business's code.
  */
 export function useReferralProgram(businessId: string, { enabled = true }: { enabled?: boolean } = {}) {
@@ -23,7 +23,7 @@ export function useReferralProgram(businessId: string, { enabled = true }: { ena
         params: { path: { business_id: businessId } },
         body: { is_hidden: isHidden },
       }),
-    { reasonMessages: { plan_required: () => ({ key: "referrals.poweredBy.plusOnly" }) } },
+    { reasonMessages: { plan_required: () => ({ key: "referrals.poweredBy.unavailable" }) } },
   );
 
   /** Show or hide the "Powered by" link; true when it went through. */

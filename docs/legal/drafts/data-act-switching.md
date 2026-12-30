@@ -15,8 +15,12 @@ the background; one-time links download it up to 3 times within 24 hours
 (`app/use_cases/exports/`). An owner may ask again at any time, also
 during a closure's 30 days.
 
-The archive is **format 2** (the README inside names it; a changed layout
-is a new number):
+The archive uses **format 2** for businesses without a saved monthly cash journal.
+A business with a saved journal receives **format 3**. Its README names the
+format. Format 3 adds `accounting_books.json`, a JSON array of the business's
+retained monthly journals, including their entries, balances and changes.
+The owner can still export them after the Documents pilot is switched off.
+Both formats include the following files.
 
 | File | What it holds |
 | --- | --- |

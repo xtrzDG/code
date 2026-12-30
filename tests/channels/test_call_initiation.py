@@ -12,6 +12,7 @@ from app.schemas.typings.businesses.constrained_integers import (
     OpeningMinuteOfDay,
 )
 from app.schemas.typings.localization.constrained_strings import LanguageTag
+from tests.billing.billing_registries import disable_phone_in_legacy_chat
 from tests.channels.channels_payloads import to_json_bytes
 from tests.channels.voice_setup import (
     ASSISTANT_LINE,
@@ -71,13 +72,14 @@ class TestCallInitiation:
         ["pause", "chat_plan", "version_without_voice", "number_disconnected"],
     )
     def test_no_call_is_answered_while_the_phone_assistant_is_off(
-        self, switch_off: str
+        self, switch_off: str, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         setup = build_voice_setup()
         testbed = setup.testbed
         if switch_off == "pause":
             setup.business.status = BusinessStatus.PAUSED
         elif switch_off == "chat_plan":
+            disable_phone_in_legacy_chat(monkeypatch)
             setup.business.plan_key = PlanKey.CHAT
         elif switch_off == "version_without_voice":
             version = testbed.assistant_version_repo.get(

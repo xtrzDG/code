@@ -79,20 +79,7 @@ class RentalBills:
         when no bank publishes one (the month is billed on a later run).
         """
 
-        price = Money(
-            amount_minor=MoneyAmountMinor(int(number.monthly_price_minor)),
-            currency_code=number.currency_code,
-        )
-        if price.currency_code == currency_code:
-            return price
-
-        rate: ExchangeRateQuote | None = self._exchange_rate_registry.find_rate(
-            price.currency_code, currency_code
-        )
-        if rate is None:
-            return None
-
-        return convert_money(price, rate.rate_value, currency_code)
+        return rental_price_in(number, currency_code, self._exchange_rate_registry)
 
     def issue_invoice(
         self,
@@ -169,3 +156,24 @@ class RentalBills:
                 updated_at=now,
             )
         )
+
+
+def rental_price_in(
+    number: PhoneNumberDocument,
+    currency_code: CurrencyCode,
+    exchange_rates: ExchangeRateRegistryContract,
+) -> Money | None:
+    price = Money(
+        amount_minor=MoneyAmountMinor(int(number.monthly_price_minor)),
+        currency_code=number.currency_code,
+    )
+    if price.currency_code == currency_code:
+        return price
+
+    rate: ExchangeRateQuote | None = exchange_rates.find_rate(
+        price.currency_code, currency_code
+    )
+    if rate is None:
+        return None
+
+    return convert_money(price, rate.rate_value, currency_code)

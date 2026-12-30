@@ -1,3 +1,4 @@
+# An explicit ElevenLabs account or credit refusal fires this alert at any volume.
 # The phone assistant's voice platform (ElevenLabs) fails. Two signals,
 # either fires the alert:
 # - more than 2 calls of its API failed in the last 15 to 30 minutes

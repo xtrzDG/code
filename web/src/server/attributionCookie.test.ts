@@ -85,6 +85,24 @@ describe("attribution cookie", () => {
     expect(withSignupAttribution("[1]", cookie)).toBe("[1]");
   });
 
+  it("gives way to the sign-in page's campaign link only without a cookie", () => {
+    const body = JSON.stringify({
+      challenge_id: "c",
+      code: "1",
+      link_attribution: { referral_code: "hotel-7", utm_source: "cold-email", landing_path: "/forged", first_seen_at: 1 },
+    });
+
+    const linked = JSON.parse(withSignupAttribution(body, undefined)) as Record<string, unknown>;
+    const cookied = JSON.parse(withSignupAttribution(body, encodeAttribution({ utm_source: "instagram" }))) as Record<string, unknown>;
+    const invalid = JSON.parse(
+      withSignupAttribution(JSON.stringify({ challenge_id: "c", code: "1", link_attribution: { referral_code: "no spaces" } }), undefined),
+    ) as Record<string, unknown>;
+
+    expect(linked).toEqual({ challenge_id: "c", code: "1", signup_attribution: { referral_code: "hotel-7", utm_source: "cold-email" } });
+    expect(cookied).toEqual({ challenge_id: "c", code: "1", signup_attribution: { utm_source: "instagram" } });
+    expect(invalid).toEqual({ challenge_id: "c", code: "1" });
+  });
+
   it("is dropped after the sign-in", () => {
     const response = NextResponse.json({});
 

@@ -18,7 +18,6 @@ test("the owner shares the team's notes, turns the memory off and the choice sta
   const notes = card.getByRole("switch", { name: memory.notes.label });
   await expect(remember).toHaveAttribute("aria-checked", "true");
   await expect(notes).toHaveAttribute("aria-checked", "false");
-  await expect(card.getByText(memory.remembers.summaries)).toBeVisible();
 
   await notes.click();
   await expect(page.getByText(memory.notesShared)).toBeVisible();
@@ -41,11 +40,24 @@ test("the owner shares the team's notes, turns the memory off and the choice sta
   await expect(reloaded.getByRole("switch", { name: memory.notes.label })).toHaveAttribute("aria-checked", "true");
 });
 
-test("on a phone the customer memory card fits the screen", async ({ page, owner }) => {
+test("on a phone both memory controls and the privacy notice stay visible while examples fold away", async ({ page, owner }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/b/${owner.businessId}/settings`);
 
   await expect(page.getByRole("heading", { name: memory.title })).toBeVisible();
+  const card = page.getByTestId("customer-memory");
+  const disclosure = card.locator("summary").filter({ hasText: memory.remembers.title });
+  await expect(card.getByRole("switch", { name: memory.remember.label })).toBeVisible();
+  await expect(card.getByRole("switch", { name: memory.notes.label })).toBeVisible();
+  await expect(card.getByText(memory.privacy)).toBeVisible();
+  await expect(card.getByText(memory.remembers.summaries)).toBeHidden();
+  await expect(disclosure).toBeVisible();
+  expect((await disclosure.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await disclosure.press("Enter");
+  await expect(card.getByText(memory.remembers.summaries)).toBeVisible();
+  await expect(card.getByText(memory.bookingsQuestion)).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  await disclosure.press("Space");
+  await expect(card.getByText(memory.remembers.summaries)).toBeHidden();
 });

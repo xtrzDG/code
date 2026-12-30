@@ -27,11 +27,18 @@ MESSAGING_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "აბონენტისა და გამოძახებული ნომრები, ზარის აუდიო გადაცემისას",
         ),
         location=texts(
-            "[EU, to be confirmed]",
-            "[ЕС, уточнить]",
-            "[ევროკავშირი, დასაზუსტებელია]",
+            "The provider's EU entity or region where available; otherwise outside "
+            "the EEA under the standard contractual clauses",
+            "Организация или регион поставщика в ЕС, где это возможно; иначе за "
+            "пределами ЕЭЗ на стандартных договорных условиях",
+            "მომწოდებლის ევროკავშირის იურიდიული პირი ან რეგიონი, სადაც ეს "
+            "შესაძლებელია; სხვა შემთხვევაში ევროპის ეკონომიკური ზონის გარეთ "
+            "სტანდარტული სახელშეკრულებო პირობებით",
         ),
-        transfer_mechanisms=[TransferMechanism.TO_BE_CONFIRMED],
+        transfer_mechanisms=[
+            TransferMechanism.EEA_PROCESSING,
+            TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES,
+        ],
         added_on=ORIGINAL_LIST_DATE,
     ),
     SubprocessorEntry(
@@ -88,12 +95,9 @@ MESSAGING_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
     SubprocessorEntry(
         key=key("email"),
         name=texts(
-            "E-mail provider (SMTP: [provider to be named, e.g. Mailgun EU, "
-            "Postmark, Amazon SES])",
-            "Почтовый сервис (SMTP: [назвать поставщика, например Mailgun EU, "
-            "Postmark, Amazon SES])",
-            "ელფოსტის სერვისი (SMTP: [მომწოდებელი დასასახელებელია, მაგალითად "
-            "Mailgun EU, Postmark, Amazon SES])",
+            "E-mail delivery provider (the SMTP service the Provider uses)",
+            "Сервис доставки e-mail (SMTP-сервис, которым пользуется Поставщик)",
+            "ელფოსტის მიწოდების სერვისი (SMTP სერვისი, რომელსაც მომწოდებელი იყენებს)",
         ),
         purpose=texts(
             "Sign-in codes, staff notifications, digests and monthly reports by e-mail",
@@ -112,12 +116,19 @@ MESSAGING_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "შეტყობინებების ნაწყვეტები)",
         ),
         location=texts(
-            "[EU, to be confirmed]",
-            "[ЕС, уточнить]",
-            "[ევროკავშირი, დასაზუსტებელია]",
+            "The provider's EU entity or region where available; otherwise outside "
+            "the EEA under the standard contractual clauses",
+            "Организация или регион поставщика в ЕС, где это возможно; иначе за "
+            "пределами ЕЭЗ на стандартных договорных условиях",
+            "მომწოდებლის ევროკავშირის იურიდიული პირი ან რეგიონი, სადაც ეს "
+            "შესაძლებელია; სხვა შემთხვევაში ევროპის ეკონომიკური ზონის გარეთ "
+            "სტანდარტული სახელშეკრულებო პირობებით",
         ),
         client_modules=modules("email"),
-        transfer_mechanisms=[TransferMechanism.EEA_PROCESSING],
+        transfer_mechanisms=[
+            TransferMechanism.EEA_PROCESSING,
+            TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES,
+        ],
         added_on=ORIGINAL_LIST_DATE,
     ),
     SubprocessorEntry(
@@ -173,9 +184,9 @@ MESSAGING_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "რომელსაც სერვისი ვერ წაიკითხავს",
         ),
         location=texts(
-            "[Outside the EEA, under each browser vendor's terms]",
-            "[За пределами ЕЭЗ, на условиях производителя браузера]",
-            "[ევროპის ეკონომიკური ზონის გარეთ, ბრაუზერის მწარმოებლის პირობებით]",
+            "Outside the EEA, under each browser vendor's terms",
+            "За пределами ЕЭЗ, на условиях производителя браузера",
+            "ევროპის ეკონომიკური ზონის გარეთ, ბრაუზერის მწარმოებლის პირობებით",
         ),
         client_modules=modules("webpush"),
         transfer_mechanisms=[TransferMechanism.NONE_OFFERED],

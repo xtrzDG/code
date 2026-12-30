@@ -7,7 +7,16 @@
 
 export const phoneNumbersEn = {
   panel: {
-    noNumber: "No phone number for calls yet? Take one from us: it answers with your assistant at once.",
+    off: "This number is not answering calls yet.",
+    enableAnswering: "Turn on call answering",
+    publishToAnswer: "Publish changes and turn on calls",
+    activating: "Turning on call answering…",
+    billingNeeded: "Calls are off. Check your plan or subscription.",
+    billingAction: "Check billing",
+    channelNeeded: "The phone channel needs to be reconnected.",
+    enableFailed: "The phone service could not connect this number. Try again.",
+    changed: "The line changed. Refresh its status and try again.",
+    noNumber: "Rent a number for calls. On a paid plan, the monthly fee starts when you rent it.",
     getNumber: "Get a number",
     rentedTitle: "Your number from us",
     monthly: "{price} a month",
@@ -16,6 +25,8 @@ export const phoneNumbersEn = {
     waitsForPublish: "Not answering yet: publish your assistant with phone calls on, and it answers on this number.",
     releasing: "Being given back",
     giveBackHint: "To give the number back, disconnect the phone channel. It stops being billed and returns to the carrier.",
+    /** A rented number has no inbox for texts (the platform sets no SMS address on it). */
+    callsOnly: "Calls only: text messages sent to this number are not read.",
     requestTitle: "Number requested",
     requestText: "A {type} number in {country}. Our team arranges it and writes to you; it can take a few working days.",
     requestTextCity: "A {type} number in {country}, near {city}. Our team arranges it and writes to you; it can take a few working days.",
@@ -27,7 +38,7 @@ export const phoneNumbersEn = {
   },
   tunnel: {
     title: "Phone calls",
-    text: "Take a number from us and the assistant answers calls on it, in your customers' language. You can also do it later on the Channels page.",
+    text: "You can rent a number now or later in Channels. Once call answering is on, your assistant answers in your customers’ language.",
   },
   dialog: {
     title: "Get a phone number",
@@ -61,9 +72,10 @@ export const phoneNumbersEn = {
   },
   confirm: {
     title: "Take {number}?",
-    price: "It costs {price} a month, billed with your plan from today.",
-    channel: "It becomes your phone channel and answers with your assistant.",
+    price: "The monthly price is {price}.",
+    channel: "On a paid plan the rental fee starts immediately. A rental month that starts during a free trial is included. After renting, turn on call answering from the phone card if it is off.",
     giveBack: "You can give it back any time by disconnecting the phone channel.",
+    callsOnly: "It takes calls only: text messages sent to it are not read.",
     take: "Take the number",
     back: "Back to the list",
     done: "{number} is yours",
@@ -77,6 +89,6 @@ export const phoneNumbersEn = {
   refusals: {
     numberTaken: "Someone has just taken this number. Search again and pick another one.",
     priceChanged: "The price of this kind of number has changed. Search again to see the new price.",
-    paymentMethodRequired: "Numbers come with a paid plan or a card on file. Add a card in Billing, then take the number.",
+    paymentMethodRequired: "Numbers come with a paid plan or a card on file. Add a card or pay in Billing, then take the number.",
   },
 } as const;

@@ -10,8 +10,8 @@
  *  - a drag near the grid's edge scrolls the grid, with the mouse down the
  *    day and with a finger sideways on a phone;
  *  - a guest house sees its rooms by night with the stays as bars, moves a
- *    stay to another room a night later with the keys, and the week's
- *    heatmap opens a day of nights;
+ *    stay to another room a night later with the keys, and the occupancy
+ *    heatmap and the month open a day of nights;
  *  - the three views pass the accessibility audit, and the day fits a phone.
  */
 
@@ -189,13 +189,21 @@ test("a guest house sees its rooms by night, moves a stay with the keys and open
     })
     .toEqual([suite, berlinDate(2), berlinDate(4)]);
 
-  await page.getByRole("radio", { name: calendar.views.week }).check({ force: true });
+  await page.getByRole("radio", { name: calendar.views.occupancy }).check({ force: true });
   const heatmap = page.getByRole("table", { name: /^How full each place is/ });
   await expect(heatmap).toBeVisible();
   expect(await seriousViolations(page), "the week").toEqual([]);
   await heatmap.getByRole("button", { name: new RegExp(`^Suite, `) }).first().click();
   await expect(page).toHaveURL(/view=nights/);
   await expect(page.getByRole("radio", { name: calendar.views.nights })).toBeChecked();
+
+  // A day of the month opens its nights too: a guest house has no day by the hour.
+  await page.goto(`/b/${businessId}/bookings?view=month&date=${arrival}`);
+  await expect(page.getByRole("radio", { name: calendar.views.month })).toBeChecked();
+  await page.locator(`[data-calendar-month-day="${arrival}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`view=nights.*date=${arrival}|date=${arrival}.*view=nights`));
+  await expect(page.getByRole("radio", { name: calendar.views.nights })).toBeChecked();
+  await expect(page.locator(`[data-calendar-room="${suite}"]`).getByRole("button", { name: /^Jonas Weber, / })).toBeVisible();
 });
 
 test.describe("on a phone", () => {

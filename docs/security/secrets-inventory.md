@@ -49,6 +49,7 @@ setting and on a missing, public or short `ENCRYPTION_KEY`
 | `LIVE_EVENTS_DATABASE_URL` | a direct connection for `LISTEN` | platform owner | `workshop-api` when set | with its role | as `DATABASE_URL_TENANT` |
 | `RESTORE_CHECK_DATABASE_URL` | scratch server of the restore drill (never production) | platform owner | the drill's throwaway Postgres in CI (no secret); a scratch server's role when run by hand | 12 months | new password of the scratch server's role, set where the drill runs |
 | `METRICS_TOKEN` | reads `/metrics` of the API and workers | platform owner | `workshop-api` (Render `generateValue`) | 12 months | generate a new value on Render, update the scraper (Grafana) right after the redeploy |
+| `DOCUMENTS_MAIL_SIGNING_KEY` | authenticates attachment deliveries from the configured inbound mail relay and derives opaque business addresses | platform owner | backend service environment and inbound relay secret store | 12 months and on suspected disclosure | pause delivery, replace the dedicated key on the relay and API together, restart, give owners their newly derived addresses and resume authenticated delivery |
 | `OPENAI_API_KEY`, `EMBEDDINGS_API_KEY` | the language model and embeddings (EU project) | platform owner | `workshop-api`; a separate key for the nightly evals in GitHub (`evals-nightly.yml`) | 12 months | create a key in the EU project, set it, redeploy, delete the old key after `llm_errors` stays quiet for an hour; the evals' key the same way in GitHub |
 | `ANTHROPIC_API_KEY` | the second model provider | platform owner | `workshop-api`; a separate key for the evals in GitHub | 12 months | as OpenAI (a key per environment, never shared) |
 | `ELEVENLABS_API_KEY` | the voice platform's API (agents, calls) | platform owner | `workshop-api` | 12 months | new scoped key in the console, set, redeploy, revoke the old one; `voice_health` must stay quiet |
@@ -58,7 +59,7 @@ setting and on a missing, public or short `ENCRYPTION_KEY`
 | `WHATSAPP_SYSTEM_USER_TOKEN`, `WHATSAPP_OTP_ACCESS_TOKEN` | the platform's WhatsApp sender (notifications, login codes) | platform owner | `workshop-api` | 12 months (Meta's maximum when shorter) | new system-user token in Business Manager, set, redeploy, revoke the old one |
 | `TELEGRAM_PLATFORM_BOT_TOKEN` | the platform bot (alerts, owner notifications) | platform owner | `workshop-api` | 12 months | `/revoke` in BotFather, set the new token; the webhook is registered again at the API's start |
 | `TELEGRAM_GATEWAY_API_TOKEN` | login codes through Telegram | platform owner | `workshop-api` | 12 months | new token in the Gateway account, set, redeploy |
-| `TWILIO_AUTH_TOKEN` | SMS and the voice fallback; signs Twilio's callbacks | platform owner | `workshop-api` | 12 months | create Twilio's secondary auth token, set it with the old primary in `TWILIO_AUTH_TOKEN_PREVIOUS`, redeploy, then promote it; API calls accept both tokens until the promotion and callbacks signed with either are accepted (`docs/operations/runbooks/secret-rotation.md`) |
+| `TWILIO_AUTH_TOKEN` | the Twilio account: rents phone numbers and sends SMS (only with a sender); signs Twilio's callbacks of the voice fallback | platform owner | `workshop-api`; ElevenLabs keeps a copy for every rented number it imported | 12 months | create Twilio's secondary auth token, set it with the old primary in `TWILIO_AUTH_TOKEN_PREVIOUS`, redeploy, then promote it; API calls accept both tokens until the promotion and callbacks signed with either are accepted; right after the promotion re-import every rented number in ElevenLabs with the new token, by hand (no command does it yet: `docs/operations/runbooks/secret-rotation.md`) |
 | `ZADARMA_API_KEY`, `ZADARMA_API_SECRET` | telephony API and its notification signatures | platform owner | `workshop-api` | 12 months | regenerate in the Zadarma cabinet and set both at once, with the old secret in `ZADARMA_API_SECRET_PREVIOUS` meanwhile (`docs/operations/runbooks/secret-rotation.md`) |
 | `FLITT_SECRET_KEY` | Flitt payments and their signatures | platform owner | `workshop-api` | 12 months | new key in the Flitt merchant portal, set at once, with the old one in `FLITT_SECRET_KEY_PREVIOUS` for callbacks meanwhile (`docs/operations/runbooks/secret-rotation.md`) |
 | `STRIPE_SECRET_KEY` | Stripe API (restricted key) | platform owner | `workshop-api` | 12 months | roll the restricted key in the dashboard with an expiry of 24 hours, set, redeploy |
@@ -94,11 +95,13 @@ each workflow declares; it needs no rotation.
 
 | Credential | Sealed how | Who rotates |
 | --- | --- | --- |
-| Telegram bot tokens, Meta (WhatsApp, Instagram, Messenger) tokens | Fernet with the first key of `ENCRYPTION_KEYS` (`app/adapters/security/secret_cipher_adapter.py`) | the owner, by reconnecting; Meta tokens nearing expiry are flagged daily (`check_channel_credentials`) |
+| Telegram bot tokens, Meta (WhatsApp, Instagram, Messenger) tokens | Fernet with the first key of `ENCRYPTION_KEYS` (`app/adapters/security/secret_cipher_adapter.py`) | the owner, by reconnecting; Meta tokens nearing expiry are flagged daily (`check_channel_credentials`); WhatsApp tokens of Embedded Signup (60 days) are renewed by the platform before they end (`refresh_whatsapp_tokens`, the old token is left to run out), and the owners are told to reconnect when Meta refuses |
 | Google Calendar refresh tokens | same | the owner, by reconnecting (or disconnecting in the cabinet) |
 | TOTP seeds of owners, staff and admins | same (`app/use_cases/admin/security/totp_secret_resealer.py`) | the person, by enrolling again; re-sealed with every key rotation |
 | Public API keys | only a hash is stored (`app/use_cases/integrations/authenticate_api_key_use_case.py`) | the owner: create a new key, then revoke the old one |
 | Outbound webhook signing secrets | shown once, stored sealed | the owner (`app/use_cases/integrations/rotate_webhook_secret_use_case.py`) |
+
+`DOCUMENTS_MAIL_DOMAIN` and `DOCUMENTS_VERIFICATION_MODEL` are routing and model identifiers. The environment guide describes their configuration.
 
 ## Rotation log
 

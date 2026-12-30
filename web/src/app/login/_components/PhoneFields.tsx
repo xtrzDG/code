@@ -50,14 +50,14 @@ export function PhoneFields({ destination, onUseEmail }: { destination: Destinat
       ) : null}
       <Field
         label={t("auth.phone")}
-        hint={country ? t("auth.phoneHint", { code: formatCallingCode(country.calling_code).slice(1) }) : undefined}
+        hint={country ? t("auth.phoneHint", { code: formatCallingCode(country.calling_code).slice(1) }) : t("auth.phoneWithCountry")}
         error={error ? t(error) : undefined}
       >
         {(control) => (
           <div className="flex gap-2">
             {country ? (
               <span
-                className="flex h-9 shrink-0 items-center rounded-lg border border-line bg-surface-muted px-3 text-sm text-ink-muted tabular-nums"
+                className="flex h-11 shrink-0 items-center rounded-lg border border-line bg-surface-muted px-3 text-sm text-ink-muted tabular-nums"
                 aria-hidden
               >
                 {formatCallingCode(country.calling_code)}
@@ -68,7 +68,7 @@ export function PhoneFields({ destination, onUseEmail }: { destination: Destinat
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder={t("auth.phonePlaceholder")}
+              placeholder={country ? t("auth.phonePlaceholder") : undefined}
               value={destination.phoneNumber}
               onChange={(event) => destination.setPhoneNumber(event.target.value)}
             />

@@ -34,6 +34,7 @@ interface FakeMessage {
   id: string;
   author: "customer" | "assistant" | "staff";
   text: string;
+  language?: string;
   direction?: "ltr" | "rtl";
   /** The options an assistant reply offers to tap (offer_choices). */
   choices?: string[];

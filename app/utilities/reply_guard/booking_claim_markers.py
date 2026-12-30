@@ -10,7 +10,25 @@ right before the phrase is not a claim. Other languages are not checked
 (the instruction's rule still applies to them).
 """
 
+import re
 from collections.abc import Mapping
+
+# A short confirmation can omit the subject. Only match these two words
+# at the start, so availability ("we are fully booked for Friday") and
+# negation ("not booked for Friday") don't become confirmations.
+BOOKED_OPENINGS: Mapping[str, tuple[tuple[str, str], ...]] = {
+    "en": (("booked", "for"),),
+    "es": (("reservado", "para"), ("reservada", "para")),
+    "fr": (("réservé", "pour"), ("réservée", "pour")),
+    "it": (("prenotato", "per"), ("prenotata", "per")),
+}
+
+# "Reservado para socios del club" and "réservé pour les membres" state
+# who may use a facility. A weekday or a guest's name is a different case.
+MEMBERSHIP_AUDIENCE = re.compile(
+    r"^(?:(?:los|las|les) )?"
+    r"(?:soci[oa]s|miembros|abonad[oa]s|membres|adhérente?s|abonnée?s)\b"
+)
 
 BOOKING_CLAIM_PHRASES: Mapping[str, tuple[str, ...]] = {
     "en": (

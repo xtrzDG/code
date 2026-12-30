@@ -86,6 +86,15 @@ PLATFORM_ALERT_RULES: Mapping[PlatformAlertCode, PlatformAlertRule] = {
             volume_floor=20,
         ),
         _rule(
+            PlatformAlertCode.DOCUMENT_EXTRACTION_UNAVAILABLE,
+            IncidentSeverity.SEV2,
+            "Document extraction is unavailable.",
+            0,
+            AlertUnit.COUNT,
+            SIGNAL_WINDOW_MINUTES,
+            "llm-outage.md",
+        ),
+        _rule(
             PlatformAlertCode.LLM_ERRORS,
             IncidentSeverity.SEV1,
             "Language model calls fail.",

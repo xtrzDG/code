@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * Fails when this Node cannot format the cabinet's languages: a build with
- * "small ICU" (English only) renders Italian dates, plurals and lists in
- * English, or crashes on them, during server rendering. CI runs it before
+ * "small ICU" (English only) renders Spanish, Russian, French and Italian
+ * dates, plurals and lists in English, or crashes on them, during server
+ * rendering. CI runs it before
  * the build and the cabinet's image before `next build` (`npm run check:intl`).
  */
 
 // The cabinet's languages (src/i18n/config.ts, LOCALES).
-const LOCALES = ["en", "it"];
+const LOCALES = ["en", "es", "ru", "fr", "it"];
 const DATE = new Date(Date.UTC(2026, 9, 16, 12, 0));
 
 const problems = [];
@@ -69,6 +70,27 @@ attempt("Italian lists", () => {
 attempt("Italian relative time", () => {
   const text = new Intl.RelativeTimeFormat("it", { numeric: "auto" }).format(-1, "day");
   check(text === "ieri", `“Yesterday” in Italian came out as “${text}”.`);
+});
+
+// The other languages: one month name, one list and their plural rules each.
+for (const [locale, month, list] of [
+  ["es", "octubre", "a, b y c"],
+  ["ru", "октябрь", "a, b и c"],
+  ["fr", "octobre", "a, b et c"],
+]) {
+  attempt(`${locale} month names and lists`, () => {
+    const name = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(DATE);
+    check(name === month, `A ${locale} month name came out as “${name}”.`);
+    const joined = new Intl.ListFormat(locale, { type: "conjunction" }).format(["a", "b", "c"]);
+    check(joined === list, `A ${locale} list came out as “${joined}”.`);
+  });
+}
+attempt("Russian plural rules", () => {
+  const rules = new Intl.PluralRules("ru");
+  check(
+    [1, 3, 5, 21].map((count) => rules.select(count)).join() === "one,few,many,one",
+    "Russian plural rules are not the CLDR ones (1 one, 3 few, 5 many, 21 one).",
+  );
 });
 
 if (problems.length > 0) {

@@ -1,7 +1,7 @@
 # Annex: Article 28(3) GDPR mapping of the Data Processing Agreement
 
-Draft (needs_review). Applies to version 2026-10-06 of the Data Processing
-Agreement (`docs/legal/dpa-2026-10-06.en.md`). Not served and not part of
+Draft (needs_review). Applies to version 2026-12-14 of the Data Processing
+Agreement (`docs/legal/dpa-2026-12-14.en.md`). Not served and not part of
 what owners accept: it is the working map a reviewing lawyer, an auditor or
 a business's DPO uses to check the agreement duty by duty, and the place
 the next DPA version's gaps are collected. `tests/legal/test_dpa_art28_annex.py`
@@ -13,7 +13,7 @@ test path exists.
 
 | Duty | Article 28(3) | DPA clauses | How the service meets it | Evidence |
 | --- | --- | --- | --- | --- |
-| (a) | Processes only on documented instructions, including for transfers to third countries; informs the controller of a legal requirement to process otherwise (not yet in the text: see the gaps) | 2.3, 6.1, 7.2 | The business's settings in the cabinet are its instructions; data reach a sub-processor only for the purposes the registry names, and production refuses to start otherwise | `app/registries/legal/processor_use_catalog.py`, `app/utilities/legal/processor_coverage.py`, `tests/legal/test_processor_uses.py` |
+| (a) | Processes only on documented instructions, including for transfers to third countries; informs the controller of a legal requirement to process otherwise | 2.3, 6.1, 7.2, 7.3 | The business's settings in the cabinet are its instructions; data reach a sub-processor only for the purposes the registry names, and production refuses to start otherwise | `app/registries/legal/processor_use_catalog.py`, `app/utilities/legal/processor_coverage.py`, `tests/legal/test_processor_uses.py` |
 | (b) | Persons authorised to process are bound by confidentiality | 6.1 | Contracts of the platform team carry a confidentiality clause; access is least-privilege and reviewed each quarter | `docs/security/access-review.md`, `docs/operations/offboarding.md` |
 | (c) | Takes the measures of Article 32 | 6.1, 9.1 | Section 9 is generated from the security measure registry, each measure naming its code | `app/registries/legal/security_measures_data.py`, `tests/legal/test_security_measures.py`, `docs/security/threat-model.md` |
 | (d) | Engages another processor only with prior authorisation and under the same obligations (Article 28(2) and (4)) | 8.1, 8.2, 8.3 | The sub-processor list is kept in code; an addition is announced to every owner 30 days ahead and the business may object or leave | `app/registries/legal/subprocessor_registry.py`, `app/use_cases/legal/send_subprocessor_notices_use_case.py`, `tests/legal/test_subprocessor_notices.py`, `docs/operations/vendor-register.md` |
@@ -33,26 +33,16 @@ test path exists.
 
 ## Gaps for the next DPA version
 
-The first one leaves part of a duty without a clause; the others are text
-that lags the service or still has open fields. Collect them for the next
-version and the lawyer's review. The draft of that version,
-`docs/legal/drafts/dpa-2026-11-03.en.md`, already closes the first three
-(2.3, 13.3, and 7.2 with section 8's transfer mechanism column); the
-fields in square brackets wait for the lawyer:
+Version 2026-12-14 closed the gaps collected for it: 2.3 now carries
+Article 28(3)(a)'s duty to tell of a legal requirement to process otherwise,
+13.3 describes closing and deleting a business in the cabinet with its
+deletion certificate, 7.2, 7.3 and section 8 name each transfer mechanism
+(including the standard contractual clauses for the Provider's access from
+Georgia), and no field in square brackets is left. Still open:
 
-- (a) also asks the processor to tell the controller, before processing, of
-  a Union or Member State law that requires processing outside the
-  instructions, unless that law forbids telling. Neither 2.3 nor 6.1 says
-  so: add it to 2.3.
-- 13.3 says deletion after the end happens "through support (the cabinet
-  does not offer this yet)": the cabinet now offers closing and deleting a
-  business with a deletion certificate (row (g)).
-- 7.2 and section 8 still carry "[to be confirmed]" locations; section 8
-  now names each transfer mechanism (`transfer_mechanisms` of the registry),
-  Zadarma's still to be confirmed in its contract.
-- 1.2, 10.1, 11.3, 12.1, 13.3, 14.1 and 8.3 have fields in square brackets
-  (the operator's identity, notice periods, governing law).
-- 3.3 leaves "[Additional safeguards for special categories, if any]": the
-  DPIA support pack names the booking notes that may hold health data.
+- the sub-processor list names the e-mail provider and the backup bucket's
+  provider by role, not by name; name them in the registry once the
+  contracts are signed (`docs/operations/vendor-register.md`), and move a
+  location from "where available" to a fixed place when it is known;
 - (b) relies on the team's employment and contractor agreements; keep a copy
   of each signed confidentiality clause with the offboarding records.

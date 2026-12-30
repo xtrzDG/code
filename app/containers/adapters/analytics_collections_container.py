@@ -6,14 +6,16 @@ from app.containers.clients import ClientsContainer
 from app.containers.config import ConfigContainer
 from app.containers.time_provider import TimeProviderContainer
 from app.containers.utilities import UtilitiesContainer
+from app.schemas.domain.campaign_visits import CampaignVisitDocument
 from app.schemas.domain.product_events import ProductEventDocument
 from app.schemas.domain.web_vitals import WebVitalSampleDocument
 
 
 class AnalyticsCollectionsContainer(containers.DeclarativeContainer):
     """
-    The document collections of the founder's growth analytics (migration
-    1074): the owners' product events and the cabinet's Web Vitals. A
+    The document collections of the founder's growth analytics: the
+    owners' product events and the cabinet's Web Vitals (migration 1074),
+    the public site's campaign visits (1268). A
     sibling of DocumentCollectionsContainer with the same storage factory
     (Postgres with DATABASE_URL, else in memory).
     """
@@ -34,6 +36,14 @@ class AnalyticsCollectionsContainer(containers.DeclarativeContainer):
     web_vital_sample_collection = document_collection(
         WebVitalSampleDocument,
         "web_vital_samples",
+        config,
+        clients,
+        utilities,
+        time_provider,
+    )
+    campaign_visit_collection = document_collection(
+        CampaignVisitDocument,
+        "campaign_visits",
         config,
         clients,
         utilities,

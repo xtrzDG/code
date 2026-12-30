@@ -10,6 +10,7 @@ from app.schemas.dto.knowledge_admin import (
 from app.use_cases.knowledge.knowledge_item_saves import KnowledgeItemWrites
 from app.utilities.knowledge.knowledge_item_views import to_item_details
 from app.utilities.knowledge.knowledge_items import build_knowledge_item
+from app.utilities.knowledge.offer_prices import stage_price
 
 
 class CreateKnowledgeItemUseCase(
@@ -27,6 +28,10 @@ class CreateKnowledgeItemUseCase(
     """
 
     def run(self, input_data: CreateKnowledgeItemCommand) -> KnowledgeItemDetails:
+        with self._offer_price_locks.lock_for(input_data.business_id):
+            return self._save(input_data)
+
+    def _save(self, input_data: CreateKnowledgeItemCommand) -> KnowledgeItemDetails:
         business: BusinessDocument = self._business(input_data.business_id)
         item: KnowledgeItemDocument = build_knowledge_item(
             business=business,
@@ -37,6 +42,8 @@ class CreateKnowledgeItemUseCase(
         ).model_copy(
             update={"created_by": input_data.user_id, "updated_by": input_data.user_id}
         )
+        if business.published_assistant_version_id is not None:
+            item = stage_price(item, None)
         resources: list[ResourceDocument] = self._save_checked(item, AuditAction.CREATE)
         return to_item_details(
             item,

@@ -114,7 +114,7 @@ def test_italian_owners_read_their_language() -> None:
 
 
 def test_other_languages_read_english() -> None:
-    assert render(HandoffSummaryCode.MODEL_DECLINED, "fr") == (
+    assert render(HandoffSummaryCode.MODEL_DECLINED, "de") == (
         "The assistant would not answer this message."
     )
     arabic = render(HandoffSummaryCode.UNVERIFIED_VALUES, "ar", "مرحبا", ("50 ₪",))

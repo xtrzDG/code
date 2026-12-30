@@ -72,6 +72,12 @@ class PlanRegistryContract(RegistryContract, Protocol):
         """Explicit price-book price in a local currency, if one is set."""
         raise NotImplementedError
 
+    def find_local_overage_price(
+        self, plan_key: PlanKey, currency_code: CurrencyCode
+    ) -> Money | None:
+        """Explicit price per additional voice minute in this currency."""
+        raise NotImplementedError
+
     def find_local_setup_fee(
         self,
         plan_key: PlanKey,

@@ -1,26 +1,23 @@
-"""
-The rental billing tests that bill play the release after this one, where
-the release gate `phone_number_rental` is open (this release reads the kind
-`number_rental` but neither stores nor bills it: docs/operations/deploys.md;
-test_before_the_rental_gate_opens_no_month_is_billed_or_recorded covers this
-release).
-"""
+from collections.abc import Iterator
 
 import pytest
 
-from app.utilities.storage import release_gates
-from app.utilities.storage.release_gates import PHONE_NUMBER_RENTAL_GATE
+from app.containers.app import AppContainer
+from tests.e2e.harness import Workshop, start_workshop
+from tests.e2e.workshop_container import replace_provider
+from tests.phone_numbers.provisioner_fakes import FakePhoneNumberProvisioner
 
 
 @pytest.fixture
-def open_rental_gate(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        release_gates,
-        "RELEASE_GATES",
-        tuple(
-            gate.model_copy(update={"is_open": True})
-            if gate.name == PHONE_NUMBER_RENTAL_GATE
-            else gate
-            for gate in release_gates.RELEASE_GATES
-        ),
-    )
+def carrier() -> FakePhoneNumberProvisioner:
+    return FakePhoneNumberProvisioner()
+
+
+@pytest.fixture
+def workshop(carrier: FakePhoneNumberProvisioner) -> Iterator[Workshop]:
+    def use_the_fake_carrier(container: AppContainer) -> None:
+        replace_provider(container.adapters.calls.phone_number_provisioner, carrier)
+
+    workshop = start_workshop(prepare=use_the_fake_carrier)
+    with workshop.client:
+        yield workshop

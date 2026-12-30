@@ -48,7 +48,7 @@ def test_the_judge_is_the_assistants_own_model_by_default() -> None:
     bench.job(CountingJudge(answer), judge_same_provider=False).run(tick(bench))
 
     assert models == [
-        LlmModelId("gpt-5-mini-2025-08-07"),
+        LlmModelId("gpt-5.4-mini-2026-03-17"),
         LlmModelId("claude-sonnet-5-5"),
     ]
     judges = {
@@ -56,6 +56,6 @@ def test_the_judge_is_the_assistants_own_model_by_default() -> None:
         for score in bench.stored_scores()
     }
     assert judges == {
-        first.id: "gpt-5-mini-2025-08-07",
+        first.id: "gpt-5.4-mini-2026-03-17",
         second.id: "claude-sonnet-5-5",
     }

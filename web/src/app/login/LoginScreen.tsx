@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 import { clearSessionStorage } from "@/components/shell/signOut";
+import { OperatorNotice } from "@/components/legal/OperatorNotice";
 import { useI18n } from "@/i18n/client";
 import type { LoginMethod } from "@/lib/countries";
 import { legalPath, localeHomePath, type LegalPage } from "@/lib/publicSite/paths";
@@ -84,6 +85,7 @@ export function LoginScreen({
           ))}
         </ul>
       </nav>
+      <OperatorNotice t={t} className="mt-3 text-center text-xs text-ink-subtle" />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 """Webhooks of the voice platform (ElevenLabs Agents)."""
 
 import logging
+import time
 from typing import Annotated
 
 import anyio
@@ -11,6 +12,11 @@ from fastapi.responses import JSONResponse
 from app.contracts.operator_contract import OperatorContract
 from app.gateways.http.openapi_error_contract import standard_error_responses
 from app.gateways.http.strict_request_parsing import read_raw_request_body
+from app.gateways.http.voice_tool_answers import (
+    VoiceToolOutcome,
+    log_voice_tool_timing,
+    timeout_message,
+)
 from app.schemas.constants.assistants import AssistantToolName
 from app.schemas.dto.conversations import VoiceToolCallResult
 from app.schemas.dto.voice_webhooks import (
@@ -70,14 +76,11 @@ CALL_INITIATION_ANSWER: dict[int | str, dict[str, object]] = {
     }
 }
 JSON_MEDIA_TYPE: str = "application/json"
-# A caller waits in silence while a tool runs; ElevenLabs gives up after
+# A caller waits while a tool runs; ElevenLabs gives up after
 # TOOL_RESPONSE_TIMEOUT_SECONDS (10 s). Past this deadline the agent hears
-# that the system is slow, so it can tell the caller instead of hanging up.
+# that the system is slow (`timeout_message`), so it can tell the caller
+# instead of hanging up.
 VOICE_TOOL_DEADLINE_SECONDS: float = 8.0
-VOICE_TOOL_TIMEOUT_MESSAGE: str = (
-    "The booking system did not answer in time. Do not confirm or promise "
-    "anything; tell the caller that a colleague will check and get back to them."
-)
 
 
 def build_voice_router(
@@ -105,6 +108,8 @@ def build_voice_router(
     who they are (CALLER_ID_BOUND_TOOLS) never run on a call: a caller id
     proves nobody's identity, so once the webhook is authenticated the
     agent gets an error result that tells it to hand the request to staff.
+    Every tool call leaves a timing line in the log (the tool, how long it
+    took, how it ended; `log_voice_tool_timing`).
     """
 
     router = APIRouter(tags=["voice"], responses=standard_error_responses())
@@ -126,40 +131,52 @@ def build_voice_router(
             Header(alias=VOICE_BODY_SIGNATURE_HEADER),
         ] = None,
     ) -> Response:
+        started: float = time.perf_counter()
         request = VoiceToolWebhookRequest(
             tool_name=parse_tool_name(tool_name),
             credentials=build_credentials(business_id, tool_secret, body_signature),
             body=body,
         )
-        result: VoiceToolCallResult | None = None
-        with anyio.move_on_after(VOICE_TOOL_DEADLINE_SECONDS):
-            try:
-                result = await anyio.to_thread.run_sync(
-                    voice_tool_operator.operate, request, abandon_on_cancel=True
-                )
-            except AccessDeniedError as refusal:
-                if request.tool_name not in CALLER_ID_BOUND_TOOLS:
-                    raise
+        outcome: VoiceToolOutcome = VoiceToolOutcome.FAILED
+        try:
+            result: VoiceToolCallResult | None = None
+            with anyio.move_on_after(VOICE_TOOL_DEADLINE_SECONDS):
+                try:
+                    result = await anyio.to_thread.run_sync(
+                        voice_tool_operator.operate, request, abandon_on_cancel=True
+                    )
+                except AccessDeniedError as refusal:
+                    if request.tool_name not in CALLER_ID_BOUND_TOOLS:
+                        raise
 
-                # Authenticated, and refused before it ran: the agent hears
-                # why and hands the request to staff.
+                    # Authenticated, and refused before it ran: the agent
+                    # hears why and hands the request to staff.
+                    outcome = VoiceToolOutcome.REFUSED
+                    return Response(
+                        content=str(render_tool_error(str(refusal))),
+                        media_type=JSON_MEDIA_TYPE,
+                    )
+
+            if result is None:
+                LOGGER.warning(
+                    "Voice tool %s did not finish within %.0f s",
+                    request.tool_name.value,
+                    VOICE_TOOL_DEADLINE_SECONDS,
+                )
+                outcome = VoiceToolOutcome.TIMED_OUT
                 return Response(
-                    content=str(render_tool_error(str(refusal))),
+                    content=str(render_tool_error(timeout_message(request.tool_name))),
                     media_type=JSON_MEDIA_TYPE,
                 )
 
-        if result is None:
-            LOGGER.warning(
-                "Voice tool %s did not finish within %.0f s",
-                request.tool_name.value,
-                VOICE_TOOL_DEADLINE_SECONDS,
+            outcome = (
+                VoiceToolOutcome.TOOL_ERROR
+                if result.is_error
+                else VoiceToolOutcome.ANSWERED
             )
-            return Response(
-                content=str(render_tool_error(VOICE_TOOL_TIMEOUT_MESSAGE)),
-                media_type=JSON_MEDIA_TYPE,
-            )
-
-        return Response(content=str(result.result_json), media_type=JSON_MEDIA_TYPE)
+            return Response(content=str(result.result_json), media_type=JSON_MEDIA_TYPE)
+        finally:
+            log_voice_tool_timing(request.tool_name, started, outcome)
 
     @router.post(VOICE_CALL_INITIATION_PATH, responses=CALL_INITIATION_ANSWER)
     def start_voice_call(

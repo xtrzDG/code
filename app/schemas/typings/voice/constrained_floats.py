@@ -13,6 +13,16 @@ class VoiceAgentTemperature(BaseConstrainedTypedFloat):
     le = 1.0
 
 
+class VoiceSpeed(BaseConstrainedTypedFloat):
+    """
+    How fast a voice speaks, 1.0 being its natural pace: the voice
+    platform's `speed`, which its agents accept from 0.7 to 1.2.
+    """
+
+    ge = 0.7
+    le = 1.2
+
+
 class VoiceStability(BaseConstrainedTypedFloat):
     """
     How steady a voice speaks, from 0.0 (lively, varied) to 1.0 (even,

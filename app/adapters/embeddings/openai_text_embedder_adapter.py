@@ -3,9 +3,11 @@ from collections.abc import Sequence
 
 from app.contracts.embedding_clients import OpenAiEmbeddingsClientContract
 from app.contracts.knowledge_embeddings import EmbeddingVector, TextEmbedderContract
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.typings.knowledge.constrained_strings import EmbeddingModelId
 from app.schemas.typings.knowledge.strings import EmbeddingInputText
+from app.utilities.monitoring.ai_provider_signals import count_openai_call
 
 # The endpoint takes up to 2,048 inputs; a smaller batch keeps one call
 # short and its failure cheap to repeat.
@@ -24,7 +26,9 @@ class OpenAiTextEmbedderAdapter(TextEmbedderContract):
         self,
         client: OpenAiEmbeddingsClientContract,
         model_id: EmbeddingModelId,
+        signal_counter: SignalCounterAdapterContract | None = None,
     ) -> None:
+        self._signals = signal_counter
         self._client: OpenAiEmbeddingsClientContract = client
         self._model_id: EmbeddingModelId = model_id
 
@@ -43,10 +47,11 @@ class OpenAiTextEmbedderAdapter(TextEmbedderContract):
         if len(texts) == 0:
             return []
 
-        raw_vectors: list[list[float]] = self._client.create_embeddings(
-            model=str(self._model_id),
-            texts=[str(text)[:MAX_TEXT_CHARACTERS] for text in texts],
-        )
+        with count_openai_call(self._signals):
+            raw_vectors: list[list[float]] = self._client.create_embeddings(
+                model=str(self._model_id),
+                texts=[str(text)[:MAX_TEXT_CHARACTERS] for text in texts],
+            )
         vectors: list[EmbeddingVector] = [
             tuple(float(value) for value in raw_vector) for raw_vector in raw_vectors
         ]

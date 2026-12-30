@@ -6,6 +6,23 @@
  */
 
 export const tunnelBusinessEn = {
+  first: {
+    title: "Try your first service",
+    description: "Add one service and its price. Your assistant will answer a customer’s question here in a private test.",
+    choose: "Choose your business type",
+    service: "Service or item name",
+    invalidPrice: "Enter a price in the currency shown.",
+    loadError: "Couldn’t load the business options.",
+    retry: "We couldn’t finish the preview. Try again to continue from the last saved step.",
+    try: "Save and try it",
+    question: "How much does \"{service}\" cost?",
+    temporaryName: "My business",
+    checklist: "Finish setup",
+    full: "Open the full setup",
+    details: "Review business details",
+    call: "Call me",
+    calling: "Test call requested",
+  },
   business: {
     title: "What's your business called?",
     text: "We'll create an assistant that answers your customers for you, day and night.",

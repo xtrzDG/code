@@ -95,12 +95,16 @@
       } catch (error) {
         answer = null;
       }
+      var alreadyKnown = answer && typeof answer.message_id === "string" && isKnownMessage(answer.message_id);
+      if (!alreadyKnown) {
+        rememberOpeningReply(answer, answer && answer.message_id);
+      }
       var isDraft =
         answer &&
         typeof answer.message_id === "string" &&
         typeof answer.text === "string" &&
         answer.text !== "" &&
-        !isKnownMessage(answer.message_id);
+        !alreadyKnown;
       if (isDraft) {
         state.history.push({
           role: answer.author === "staff" ? "staff" : "assistant",

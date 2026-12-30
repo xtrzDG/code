@@ -27,9 +27,9 @@ INSTAGRAM = ChannelKind.INSTAGRAM
 WEB = ChannelKind.WEB_CHAT
 PHONE = ChannelKind.PHONE
 # The paid invoice's line in the languages of the PDFs, as the platform
-# words a monthly Chat period (InvoiceLineTextsTransformer).
+# words a monthly Small period (InvoiceLineTextsTransformer).
 SALON_INVOICE_LINES: dict[str, str] = {
-    "en": "Call and message handling service — Chat, monthly",
+    "en": "Call and message handling service — Small, monthly",
 }
 
 

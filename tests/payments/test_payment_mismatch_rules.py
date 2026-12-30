@@ -78,3 +78,22 @@ def test_a_renewal_the_order_never_recorded_differs_once_it_was_paid(
     kind = find_mismatch(order, state(provider, is_first=False, is_recorded=False))
 
     assert (None if kind is None else kind.value) == expected
+
+
+@pytest.mark.parametrize(
+    ("is_recorded", "expected"),
+    [(True, None), (False, "renewal_paid_at_provider")],
+)
+def test_a_charge_recorded_as_owed_back_is_no_mismatch(
+    is_recorded: bool, expected: str | None
+) -> None:
+    # A refused card setup whose stopped schedule had charged: the charge
+    # was booked as money to refund, while one never booked still differs.
+    order = payment_order(BusinessId(), PaymentStatus.EXPIRED, is_settled=True)
+    order.is_refund_due = True
+
+    kind = find_mismatch(
+        order, state(APPROVED, is_first=False, is_recorded=is_recorded)
+    )
+
+    assert (None if kind is None else kind.value) == expected

@@ -10,6 +10,7 @@ import {
   cardSaveNoteText,
   isCardConfirmed,
   isCardPromptShown,
+  isPayToSaveShown,
   maskedCardNumber,
   retryStatusText,
   trialPromptBodyText,
@@ -86,6 +87,20 @@ describe("retries of a declined payment", () => {
 
   it("says the payment was declined before the first try", () => {
     expect(retryStatusText({ last_attempt: null, last_outcome: null, next_retry_at: NOW_US })).toBe("billingCard.retry.declined");
+  });
+});
+
+describe("paying instead of saving a card", () => {
+  const retry = { last_attempt: 1, last_outcome: "declined" as const, next_retry_at: NOW_US };
+
+  it("says paying saves the card when a past-due bill or a declined charge's retries take no new card", () => {
+    expect(isPayToSaveShown(method({ can_save_card: false }), true)).toBe(true);
+    expect(isPayToSaveShown(method({ can_save_card: false, retry }), false)).toBe(true);
+  });
+
+  it("says nothing while a card can be saved, or when nothing is owed", () => {
+    expect(isPayToSaveShown(method({ can_save_card: true, retry }), true)).toBe(false);
+    expect(isPayToSaveShown(method({ can_save_card: false }), false)).toBe(false);
   });
 });
 

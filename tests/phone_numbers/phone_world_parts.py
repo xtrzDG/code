@@ -7,6 +7,7 @@ and a live assistant version that answers calls.
 from typed_time_provider import Microseconds
 
 from app.schemas.constants.assistants import AssistantToolName, AssistantVersionStatus
+from app.schemas.constants.businesses import BusinessStatus
 from app.schemas.constants.niches import NicheKey
 from app.schemas.constants.payments import PaymentProvider
 from app.schemas.domain.assistants import AssistantVersionDocument
@@ -64,3 +65,17 @@ def live_voice_version(
         profile_revision=Microseconds(now),
         voice_agent_id=VoiceAgentId(agent_id),
     )
+
+
+def publish_phone_version(
+    world: BillingTestbed, business: BusinessDocument, agent_id: str
+) -> AssistantVersionDocument:
+    version = live_voice_version(business, world.clock.now(), agent_id)
+    world.assistant_version_repo.save(version)
+
+    def publish(stored: BusinessDocument) -> None:
+        stored.status = BusinessStatus.LIVE
+        stored.published_assistant_version_id = version.id
+
+    world.business_repo.update(business.id, publish)
+    return version

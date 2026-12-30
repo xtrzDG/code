@@ -31,7 +31,9 @@ def test_the_security_overview_is_published_in_english() -> None:
 
     assert english["kind"] == "security"
     assert english["version"] == "2026-10-05"
-    assert english["available_languages"] == ["en"]
+    # English binds; courtesy translations may sit beside it, but not Georgian.
+    assert "en" in english["available_languages"]
+    assert "ka" not in english["available_languages"]
     assert english["title"] == "Security at Assistant Workshop"
     assert english["has_placeholders"] is False
     assert for_georgian["language"] == "en"

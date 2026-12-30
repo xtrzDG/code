@@ -76,7 +76,7 @@ def test_declined_first_payment_keeps_the_trial_and_tells_the_owner() -> None:
     assert str(contact.address) == "+995599123456"
     assert str(contact.language) == "ka"
     # Georgian is no longer an owner language: the notice reads English.
-    assert "GEL960.00" in str(text)
+    assert "GEL1,254.00" in str(text)
 
     retry = checkout(world)
 
@@ -96,7 +96,7 @@ def test_automatic_renewal_extends_the_subscription() -> None:
                 order,
                 "approved",
                 payment_id=2,
-                amount=51700,
+                amount=106900,
             ),
             "order_id": f"{order.id}_2",
             "parent_order_id": str(order.id),
@@ -119,7 +119,9 @@ def test_declined_renewal_starts_the_grace_period() -> None:
     world.testbed.clock.move_to(period_end)
 
     world.testbed.deliver_flitt_callback(
-        world.testbed.callback_parameters(order, "declined", payment_id=3, amount=51700)
+        world.testbed.callback_parameters(
+            order, "declined", payment_id=3, amount=106900
+        )
     )
 
     subscription = world.testbed.subscription(world.business.id)
@@ -134,7 +136,7 @@ def test_declined_renewal_starts_the_grace_period() -> None:
     assert world.testbed.business(world.business.id).service_mode is ServiceMode.FULL
     [(_, text)] = world.testbed.notifier.sent
     # The Georgian owner reads the English notice, with the grace deadline.
-    assert "GEL517.00" in str(text)
+    assert "GEL1,069.00" in str(text)
     assert "keeps full service until November 22, 2026" in str(text)
 
 
@@ -147,7 +149,9 @@ def test_late_retry_pays_the_bill_of_the_missed_renewal() -> None:
     invoice_count = len(world.testbed.invoices(world.business.id))
 
     world.testbed.deliver_flitt_callback(
-        world.testbed.callback_parameters(order, "approved", payment_id=4, amount=51700)
+        world.testbed.callback_parameters(
+            order, "approved", payment_id=4, amount=106900
+        )
     )
 
     invoices = world.testbed.invoices(world.business.id)
@@ -166,7 +170,7 @@ def test_a_renewal_is_billed_once_even_when_its_record_is_lost() -> None:
     period_end = world.testbed.subscription(world.business.id).period_end
     world.testbed.clock.move_to(period_end)
     declined = world.testbed.callback_parameters(
-        order, "declined", payment_id=5, amount=51700
+        order, "declined", payment_id=5, amount=106900
     )
     world.testbed.deliver_flitt_callback(declined)
     stored = world.testbed.payment_order_repo.get(order.id)
@@ -177,7 +181,9 @@ def test_a_renewal_is_billed_once_even_when_its_record_is_lost() -> None:
 
     world.testbed.deliver_flitt_callback(declined)
     world.testbed.deliver_flitt_callback(
-        world.testbed.callback_parameters(order, "approved", payment_id=5, amount=51700)
+        world.testbed.callback_parameters(
+            order, "approved", payment_id=5, amount=106900
+        )
     )
 
     invoices = world.testbed.invoices(world.business.id)

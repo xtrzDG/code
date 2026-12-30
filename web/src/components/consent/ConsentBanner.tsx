@@ -79,9 +79,13 @@ export function ConsentBanner({ texts, initiallyOpen }: { texts: ConsentBannerTe
       setFailed(false);
       setOpen(true);
       cancelFocusFrame(focusFrame);
+      const focusAtOpen = document.activeElement;
       focusFrame.current = requestAnimationFrame(() => {
         focusFrame.current = null;
-        region.current?.focus();
+        // A visitor may already have tabbed to an answer before this frame.
+        if (document.activeElement === focusAtOpen) {
+          region.current?.focus();
+        }
       });
     };
     window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);

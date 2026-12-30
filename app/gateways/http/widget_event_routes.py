@@ -47,9 +47,10 @@ WIDGET_EVENT_STREAM_RESPONSES: dict[int | str, dict[str, Any]] = {
             "`typing_started` when a worker starts writing the visitor's "
             "answer and `answer_ready` when it (or a staff message) is "
             "stored: `message_id`, `author`, `direction` and, for a model "
-            "reply the reply guard passed as CLEAN, its `text` (otherwise "
+            "reply the reply guard passed as CLEAN, its `text` and its stored "
+            "`language` when known. Without text "
             "the widget polls GET .../messages, which replaces any draft "
-            "with the stored text). `stream.resync` asks for one poll; a "
+            "with the stored text. `stream.resync` asks for one poll; a "
             "heartbeat comment every 20 s; the stream ends after 15 "
             "minutes and the browser reconnects with the same ticket."
         ),

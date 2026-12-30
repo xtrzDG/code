@@ -64,8 +64,7 @@ def test_the_switch_off_is_announced_once_on_every_contact() -> None:
     assert "A webhook was switched off · Salobie Bia" in english
     assert "The address CRM gets no more events after 3 failed attempts" in english
     assert "Un webhook è stato disattivato" in messages[ManagerContactChannel.TELEGRAM]
-    # Russian is not in the catalog: that contact reads English.
-    assert "A webhook was switched off" in messages[ManagerContactChannel.SMS]
+    assert "Вебхук отключён · Salobie Bia" in messages[ManagerContactChannel.SMS]
     assert len(set(world.subjects())) == 1
 
 

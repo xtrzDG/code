@@ -93,7 +93,9 @@ def build_beauty_salon_template() -> NicheTemplate:
             "Every service has a duration in the price list: book a slot long "
             "enough for the service with a master who does it.",
             "If the client names a master, book only with that master; otherwise "
-            "offer the earliest free master.",
+            "offer the earliest free master. A generic word without a name (a "
+            "barber, a stylist, a master) names no master: it is not a request "
+            "for a master who is not in the list.",
             "Do not judge skin, hair or health conditions; suggest a consultation "
             "with a master instead.",
         ),

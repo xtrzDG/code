@@ -66,6 +66,7 @@ class PlatformHealthAlertChecks:
     def checks(self) -> Mapping[PlatformAlertCode, AlertCheck]:
         return {
             PlatformAlertCode.WEBHOOK_SIGNATURE_FAILURES: self.webhook_failures,
+            PlatformAlertCode.DOCUMENT_EXTRACTION_UNAVAILABLE: self.document_error,
             PlatformAlertCode.STORAGE_ERRORS: self.storage_errors,
             PlatformAlertCode.API_LATENCY: self.api_latency,
             PlatformAlertCode.BACKUP_FAILED: self.backup_failed,
@@ -84,6 +85,14 @@ class PlatformHealthAlertChecks:
             f"{refused} webhook deliveries were refused in the last "
             f"{recent_minutes(rule)} minutes; the app.security lines name each "
             "provider and reason.",
+        )
+
+    def document_error(
+        self, rule: PlatformAlertRule, now: Microseconds
+    ) -> AlertObservation:
+        failures = self._recent(PlatformSignal.DOCUMENT_EXTRACTION_UNAVAILABLE, now)
+        return observe(
+            rule, failures, f"{failures} document extraction attempts were unavailable."
         )
 
     def storage_errors(

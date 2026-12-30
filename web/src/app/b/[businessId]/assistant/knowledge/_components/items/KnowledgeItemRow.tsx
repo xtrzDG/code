@@ -53,70 +53,67 @@ export function KnowledgeItemRow({
   ].filter((part) => part !== null);
 
   return (
-    <li className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-start sm:gap-6 sm:px-6">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="font-medium break-words text-ink" dir="auto" data-user-content>
-            {item.title}
-          </p>
-          {!item.is_active ? (
-            <Badge tone={item.source === "menu_import" ? "warning" : "neutral"}>
-              {item.source === "menu_import" ? t("knowledge.items.importDraft") : t("knowledge.items.off")}
-            </Badge>
-          ) : null}
-          {item.source === "unanswered_question" ? <Badge tone="info">{t("knowledge.items.fromQuestion")}</Badge> : null}
-          {item.erased_customer_flagged_at ? <Badge tone="warning">{t("knowledge.items.erasedCustomer")}</Badge> : null}
-        </div>
-        {item.erased_customer_flagged_at ? (
-          <p className="mt-1 text-sm text-warning">{t("knowledge.items.erasedCustomerHint")}</p>
-        ) : null}
-        {item.body ? (
-          <p className="mt-1 line-clamp-2 text-sm break-words whitespace-pre-line text-ink-muted" dir="auto" data-user-content>
-            {item.body}
-          </p>
-        ) : null}
-        {meta.length > 0 ? (
-          <p className="mt-1.5 text-sm text-ink-subtle">
-            {meta.map((part, index) => (
-              <Fragment key={index}>
-                {index > 0 ? " · " : null}
-                {part}
-              </Fragment>
-            ))}
-          </p>
-        ) : null}
-      </div>
-      <div className="flex shrink-0 items-center gap-1 sm:pt-0.5">
-        <span className="me-2 flex items-center gap-2 text-sm text-ink-muted">
-          <Switch
-            checked={item.is_active}
-            label={t("knowledge.items.useToggle", { title: item.title })}
-            onChange={onToggle}
-          />
-          <span aria-hidden className="sm:hidden">
-            {item.is_active ? t("knowledge.items.used") : t("knowledge.items.notUsed")}
-          </span>
-        </span>
+    <li className="px-4 py-2.5 sm:px-6 sm:py-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <Button
           variant="ghost"
-          size="sm"
-          leadingIcon={<IconPencil className="size-4" aria-hidden />}
+          className="h-auto min-h-11 min-w-11 justify-self-start px-0 py-1 text-base text-ink [&>span]:min-w-0"
+          trailingIcon={<IconPencil className="size-4 shrink-0 text-ink-muted" aria-hidden />}
           aria-label={`${t("common.edit")}: ${item.title}`}
           onClick={onEdit}
         >
-          {t("common.edit")}
+          <bdi dir="auto" data-user-content className="block text-start [overflow-wrap:anywhere]">{item.title}</bdi>
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={`${t("common.delete")}: ${item.title}`}
-          title={t("common.delete")}
-          className="hover:text-danger"
-          onClick={onDelete}
-        >
-          <IconTrash className="size-4" aria-hidden />
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="flex items-center gap-1 text-sm text-ink-muted">
+            <Switch
+              checked={item.is_active}
+              label={t("knowledge.items.useToggle", { title: item.title })}
+              onChange={onToggle}
+            />
+            <span aria-hidden className="sm:hidden">
+              {item.is_active ? t("knowledge.items.used") : t("knowledge.items.notUsed")}
+            </span>
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`${t("common.delete")}: ${item.title}`}
+            title={t("common.delete")}
+            className="min-h-11 min-w-11 hover:text-danger"
+            onClick={onDelete}
+          >
+            <IconTrash className="size-4" aria-hidden />
+          </Button>
+        </div>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {!item.is_active ? (
+          <Badge tone={item.source === "menu_import" ? "warning" : "neutral"}>
+            {item.source === "menu_import" ? t("knowledge.items.importDraft") : t("knowledge.items.off")}
+          </Badge>
+        ) : null}
+        {item.source === "unanswered_question" ? <Badge tone="info">{t("knowledge.items.fromQuestion")}</Badge> : null}
+        {item.erased_customer_flagged_at ? <Badge tone="warning">{t("knowledge.items.erasedCustomer")}</Badge> : null}
+      </div>
+      {item.erased_customer_flagged_at ? (
+        <p className="mt-1 text-sm text-warning">{t("knowledge.items.erasedCustomerHint")}</p>
+      ) : null}
+      {item.body ? (
+        <p className="mt-1 line-clamp-2 text-sm break-words whitespace-pre-line text-ink-muted" dir="auto" data-user-content>
+          {item.body}
+        </p>
+      ) : null}
+      {meta.length > 0 ? (
+        <p className="mt-1.5 text-sm text-ink-subtle">
+          {meta.map((part, index) => (
+            <Fragment key={index}>
+              {index > 0 ? " · " : null}
+              {part}
+            </Fragment>
+          ))}
+        </p>
+      ) : null}
     </li>
   );
 }

@@ -15,6 +15,10 @@ class SetupPipelinesContainer(containers.DeclarativeContainer):
 
     setup_orchestrators: SetupOrchestratorsContainer = DependenciesContainer()  # type: ignore[assignment]
 
+    first_answer_call_pipeline = orchestrator_pipeline(
+        setup_orchestrators.first_answer_call_orchestrator
+    )
+
     get_setup_progress_pipeline = orchestrator_pipeline(
         setup_orchestrators.get_setup_progress_orchestrator
     )

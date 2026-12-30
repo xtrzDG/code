@@ -29,6 +29,33 @@ import { knowledgeIt } from "./content/knowledge.it";
 import { knowledgeOfferIt } from "./content/knowledgeOffer.it";
 import { knowledgeResourcesIt } from "./content/knowledgeResources.it";
 import { knowledgeWebsiteIt } from "./content/knowledgeWebsite.it";
+import { knowledgeAliasesEs } from "./content/knowledgeAliases.es";
+import { assistantEs } from "./content/assistant.es";
+import { assistantChatEs } from "./content/assistantChat.es";
+import { assistantChecksEs } from "./content/assistantChecks.es";
+import { assistantComparisonEs } from "./content/assistantComparison.es";
+import { knowledgeEs } from "./content/knowledge.es";
+import { knowledgeOfferEs } from "./content/knowledgeOffer.es";
+import { knowledgeResourcesEs } from "./content/knowledgeResources.es";
+import { knowledgeWebsiteEs } from "./content/knowledgeWebsite.es";
+import { knowledgeAliasesRu } from "./content/knowledgeAliases.ru";
+import { assistantRu } from "./content/assistant.ru";
+import { assistantChatRu } from "./content/assistantChat.ru";
+import { assistantChecksRu } from "./content/assistantChecks.ru";
+import { assistantComparisonRu } from "./content/assistantComparison.ru";
+import { knowledgeRu } from "./content/knowledge.ru";
+import { knowledgeOfferRu } from "./content/knowledgeOffer.ru";
+import { knowledgeResourcesRu } from "./content/knowledgeResources.ru";
+import { knowledgeWebsiteRu } from "./content/knowledgeWebsite.ru";
+import { knowledgeAliasesFr } from "./content/knowledgeAliases.fr";
+import { assistantFr } from "./content/assistant.fr";
+import { assistantChatFr } from "./content/assistantChat.fr";
+import { assistantChecksFr } from "./content/assistantChecks.fr";
+import { assistantComparisonFr } from "./content/assistantComparison.fr";
+import { knowledgeFr } from "./content/knowledge.fr";
+import { knowledgeOfferFr } from "./content/knowledgeOffer.fr";
+import { knowledgeResourcesFr } from "./content/knowledgeResources.fr";
+import { knowledgeWebsiteFr } from "./content/knowledgeWebsite.fr";
 
 export const contentEn = {
   knowledge: { ...knowledgeEn, ...knowledgeResourcesEn, ...knowledgeWebsiteEn, ...knowledgeOfferEn, ...knowledgeAliasesEn },
@@ -38,4 +65,19 @@ export const contentEn = {
 export const contentIt: Translation<typeof contentEn> = {
   knowledge: { ...knowledgeIt, ...knowledgeResourcesIt, ...knowledgeWebsiteIt, ...knowledgeOfferIt, ...knowledgeAliasesIt },
   assistant: { ...assistantIt, ...assistantChecksIt, ...assistantComparisonIt, ...assistantChatIt },
+};
+
+export const contentEs: Translation<typeof contentEn> = {
+  knowledge: { ...knowledgeEs, ...knowledgeResourcesEs, ...knowledgeWebsiteEs, ...knowledgeOfferEs, ...knowledgeAliasesEs },
+  assistant: { ...assistantEs, ...assistantChecksEs, ...assistantComparisonEs, ...assistantChatEs },
+};
+
+export const contentRu: Translation<typeof contentEn> = {
+  knowledge: { ...knowledgeRu, ...knowledgeResourcesRu, ...knowledgeWebsiteRu, ...knowledgeOfferRu, ...knowledgeAliasesRu },
+  assistant: { ...assistantRu, ...assistantChecksRu, ...assistantComparisonRu, ...assistantChatRu },
+};
+
+export const contentFr: Translation<typeof contentEn> = {
+  knowledge: { ...knowledgeFr, ...knowledgeResourcesFr, ...knowledgeWebsiteFr, ...knowledgeOfferFr, ...knowledgeAliasesFr },
+  assistant: { ...assistantFr, ...assistantChecksFr, ...assistantComparisonFr, ...assistantChatFr },
 };

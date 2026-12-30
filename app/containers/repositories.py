@@ -33,7 +33,6 @@ from app.repositories.assistant_repositories import (
 from app.repositories.attention_count_repository import AttentionCountRepository
 from app.repositories.billing_repositories import (
     InvoiceRepository,
-    SubscriptionRepository,
     UsageEventRepository,
 )
 from app.repositories.booking_repositories import (
@@ -217,10 +216,6 @@ class RepositoriesContainer(
     autotest_run_repo: Singleton[AutotestRunRepository] = Singleton(
         AutotestRunRepository,
         collection=collections.autotest_run_collection,
-    )
-    subscription_repo: Singleton[SubscriptionRepository] = Singleton(
-        SubscriptionRepository,
-        collection=collections.subscription_collection,
     )
     invoice_repo: Singleton[InvoiceRepository] = Singleton(
         InvoiceRepository,

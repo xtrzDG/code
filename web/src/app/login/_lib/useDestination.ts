@@ -25,7 +25,7 @@ import { useQuery } from "@/api/useQuery";
 import type { OtpDeliveryChannel } from "@/api/types";
 import type { MessageKey } from "@/i18n/translate";
 import { guessCountryCode, isCountryAvailable, type LoginMethod } from "@/lib/countries";
-import { splitInternationalNumber } from "@/lib/internationalNumber";
+import { contradictsCallingCode, splitInternationalNumber } from "@/lib/internationalNumber";
 
 import {
   canSendLoginCode,
@@ -40,7 +40,7 @@ export function useDestination(openingMethod: LoginMethod) {
   const countries = useCountries();
   const [method, setChosenMethod] = useState<LoginMethod>(openingMethod);
   const [chosenChannel, setChosenChannel] = useState<OtpDeliveryChannel | null>(null);
-  const [chosenCountry, setChosenCountry] = useState<string | null>(null);
+  const [chosenCountry, setChosenCountry] = useState<string | null>();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<MessageKey | null>(null);
@@ -53,7 +53,7 @@ export function useDestination(openingMethod: LoginMethod) {
           countryList.filter(isCountryAvailable).map((country) => country.country_code),
         )
       : null;
-  const countryCode = chosenCountry ?? guessedCountry;
+  const countryCode = chosenCountry === undefined ? guessedCountry : chosenCountry;
   const country = countryList.find((item) => item.country_code === countryCode);
 
   const loginOptions = useQuery(queryKeys.auth.loginOptions(countryCode ?? null), () =>
@@ -101,6 +101,8 @@ export function useDestination(openingMethod: LoginMethod) {
       const international = splitInternationalNumber(value, countryList, countryCode ?? null);
       if (international) {
         setChosenCountry(international.countryCode);
+      } else if (country && contradictsCallingCode(value, country.calling_code)) {
+        setChosenCountry(null);
       }
       setPhoneNumber(international ? international.nationalNumber : value);
       setError(null);

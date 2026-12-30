@@ -45,7 +45,7 @@ def test_unpaid_trial_becomes_past_due_with_a_bill_and_a_notice() -> None:
     assert contact.channel is ManagerContactChannel.WHATSAPP
     # Georgian is not an owner language any more: the notice reads English.
     assert str(text).startswith("Trattoria: the free trial has ended.")
-    assert "Pay GEL960.00 in Billing" in str(text)
+    assert "Pay GEL1,254.00 in Billing" in str(text)
     assert testbed.business(business.id).service_mode is ServiceMode.FULL
 
 

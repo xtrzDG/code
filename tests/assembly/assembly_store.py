@@ -23,6 +23,7 @@ from app.repositories.billing_repositories import (
 from app.repositories.business_repositories import (
     BusinessProfileRepository,
     BusinessRepository,
+    ChannelRepository,
 )
 from app.repositories.call_follow_up_repositories import CallSettingsRepository
 from app.repositories.compliance_repositories import (
@@ -46,6 +47,7 @@ from app.schemas.domain.autotest_cases import AutotestCaseDocument
 from app.schemas.domain.billing import InvoiceDocument, SubscriptionDocument
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.domain.call_settings import CallSettingsDocument
+from app.schemas.domain.channels import ChannelDocument
 from app.schemas.domain.compliance import AuditLogEntryDocument, DpaAcceptanceDocument
 from app.schemas.domain.conversations import MessageDocument
 from app.schemas.domain.jobs import QueuedJobDocument
@@ -135,6 +137,9 @@ class AssemblyStore:
         )
         self.exception_repo = ScheduleExceptionRepository(
             InMemoryDocumentCollectionAdapter(ScheduleExceptionDocument)
+        )
+        self.channel_repo = ChannelRepository(
+            InMemoryDocumentCollectionAdapter(ChannelDocument)
         )
         self.version_repo = AssistantVersionRepository(
             InMemoryDocumentCollectionAdapter(AssistantVersionDocument)

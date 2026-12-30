@@ -89,11 +89,11 @@ def test_the_first_invoices_after_the_trial_use_the_discount_and_the_credit() ->
     # period gets the 30 % discount (setup fees are never discounted).
     assert (setup_fee.kind, int(setup_fee.amount_minor)) == (
         InvoiceKind.SETUP_FEE,
-        34300,
+        8500,
     )
     assert (setup_fee.credit_minor, setup_fee.discount_minor) == (10_000, None)
-    assert (int(period.amount_minor), period.discount_minor) == (36190, 15510)
-    assert (int(period.subtotal_minor or 0), period.discount_percent) == (36190, 30)
+    assert (int(period.amount_minor), period.discount_minor) == (74830, 32070)
+    assert (int(period.subtotal_minor or 0), period.discount_percent) == (74830, 30)
     [used] = [
         line
         for line in world.testbed.billing_credit_repo.list_by_business(
@@ -120,7 +120,7 @@ def test_a_voided_invoice_gives_its_credit_back() -> None:
 def test_credit_that_covers_the_period_pays_it_and_the_trial_ends_active() -> None:
     world = ActionWorld()
     waive(world, world.founder)
-    for _ in range(6):
+    for _ in range(11):
         credit(world, world.accountant)
     world.testbed.clock.advance(days=14, hours=1)
 
@@ -128,18 +128,18 @@ def test_credit_that_covers_the_period_pays_it_and_the_trial_ends_active() -> No
 
     [period] = world.testbed.invoices(world.business.id)
     assert (period.status, int(period.amount_minor)) == (InvoiceStatus.PAID, 0)
-    assert period.credit_minor == 51700
+    assert period.credit_minor == 106900
     assert period.paid_at == world.testbed.clock.now()
     subscription = world.testbed.subscription(world.business.id)
     assert subscription.status is SubscriptionStatus.ACTIVE
     assert subscription.grace_until is None
-    assert balance(world) == 60_000 - 51_700
+    assert balance(world) == 110_000 - 106_900
     assert world.testbed.notifier.sent == []
     # The next period uses what is left, and the rest is a bill to pay.
     world.testbed.clock.advance(days=33)
     assert enforce(world.testbed) == 1
     renewal = world.testbed.invoices(world.business.id)[-1]
-    assert (renewal.credit_minor, int(renewal.amount_minor)) == (8_300, 43_400)
+    assert (renewal.credit_minor, int(renewal.amount_minor)) == (3_100, 103_800)
     assert balance(world) == 0
 
 

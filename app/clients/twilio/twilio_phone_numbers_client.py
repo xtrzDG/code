@@ -1,3 +1,5 @@
+import re
+from http import HTTPStatus
 from urllib.parse import quote
 
 import httpx
@@ -32,6 +34,7 @@ from app.utilities.channels.json_values import (
     JsonObject,
     parse_json_object,
     read_integer,
+    read_objects,
     read_text,
 )
 
@@ -39,6 +42,7 @@ TWILIO_API_BASE_URL: str = "https://api.twilio.com"
 TWILIO_PRICING_BASE_URL: str = "https://pricing.twilio.com"
 REQUEST_TIMEOUT: httpx.Timeout = httpx.Timeout(15.0, connect=3.0)
 NOT_FOUND_STATUS_CODE: int = 404
+TWILIO_RESOURCE_NOT_FOUND: int = 20404
 SERVER_ERROR_STATUS: int = 500
 
 
@@ -71,6 +75,7 @@ class TwilioPhoneNumbersClient(TwilioPhoneNumbersClientContract):
         base_url: str = TWILIO_API_BASE_URL,
         pricing_base_url: str = TWILIO_PRICING_BASE_URL,
     ) -> None:
+        self._account_sid = account_sid
         self._account_path: str = f"/2010-04-01/Accounts/{account_sid}"
         self._pricing_base_url: str = pricing_base_url.rstrip("/")
         self._http_client: httpx.Client = build_provider_http_client(
@@ -112,6 +117,38 @@ class TwilioPhoneNumbersClient(TwilioPhoneNumbersClientContract):
             f"{quote(str(country_code), safe='')}",
         )
         return None if body is None else read_monthly_price(body, number_type)
+
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        response = self._perform(
+            "GET",
+            f"{self._account_path}/IncomingPhoneNumbers.json",
+            params={
+                "PhoneNumber": str(purchase.phone_number),
+                "FriendlyName": str(purchase.label),
+            },
+        )
+        body = parse_json_object(response.content) or {}
+        if response.status_code != HTTPStatus.OK:
+            raise describe_failure(response.status_code, body)
+
+        rows = read_objects(body, "incoming_phone_numbers")
+        if len(rows) != 1 or body.get("next_page_uri") is not None:
+            return None
+
+        row = rows[0]
+        sid = read_text(row, "sid")
+        if (
+            row.get("account_sid") != str(self._account_sid)
+            or row.get("phone_number") != str(purchase.phone_number)
+            or row.get("friendly_name") != str(purchase.label)
+            or sid is None
+            or re.fullmatch(r"PN[0-9a-fA-F]{32}", sid) is None
+        ):
+            return None
+
+        return ProviderPhoneNumberId(sid)
 
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProviderPhoneNumberId:
         response: httpx.Response = self._perform(
@@ -155,12 +192,16 @@ class TwilioPhoneNumbersClient(TwilioPhoneNumbersClientContract):
         response: httpx.Response = self._perform(
             "DELETE", self._number_path(provider_number_id)
         )
-        if response.status_code >= 400 and response.status_code != (
-            NOT_FOUND_STATUS_CODE
+        if response.status_code == HTTPStatus.NO_CONTENT:
+            return
+
+        body = parse_json_object(response.content) or {}
+        if (
+            response.status_code == NOT_FOUND_STATUS_CODE
+            and read_integer(body, "code") == TWILIO_RESOURCE_NOT_FOUND
         ):
-            raise describe_failure(
-                response.status_code, parse_json_object(response.content) or {}
-            )
+            return
+        raise describe_failure(response.status_code, body)
 
     def _number_path(self, provider_number_id: ProviderPhoneNumberId) -> str:
         return (

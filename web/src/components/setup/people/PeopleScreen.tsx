@@ -16,7 +16,7 @@ import { useRef, useState } from "react";
 import { describeError } from "@/api/errors";
 import type { Schema } from "@/api/types";
 import { useBusiness } from "@/components/business/BusinessContext";
-import { IconTelegram, IconUsers, IconX } from "@/components/icons";
+import { IconArrowRight, IconTelegram, IconUsers, IconX } from "@/components/icons";
 import { Button } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
@@ -103,13 +103,30 @@ export function PeopleScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?
     return saved;
   };
 
+  const advance = () => {
+    ctx.refresh();
+    ctx.next();
+  };
+
+  // Only the first, explicit e-mail choice can finish this step. Never
+  // navigate away from an open draft or an in-progress Telegram link.
+  const quickEmail =
+    !isEdit && !hasContacts && !isOtherOpen && !telegram.link && !telegram.isLinking
+      ? mine.find((choice) => choice.channel === "email")
+      : undefined;
+  const addOwner = async (choice: (typeof mine)[number]) => {
+    const saved = await add({ name: myName, channel: choice.channel, address: choice.address, language: business.owner_language });
+    if (saved && choice === quickEmail) {
+      advance();
+    }
+  };
+
   const submit = () => {
     if (!hasContacts) {
       setShowError(true);
       return;
     }
-    ctx.refresh();
-    ctx.next();
+    advance();
   };
 
   return (
@@ -119,7 +136,7 @@ export function PeopleScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?
       title={isEdit ? t("profileEdit.sections.people.title") : t("tunnelTeam.people.title")}
       text={isEdit ? t("profileEdit.sections.people.text") : t("tunnelTeam.people.text")}
       wide
-      actions={isEdit ? {} : { onContinue: submit, onBack: ctx.back, isBusy: people.isSaving }}
+      actions={isEdit ? {} : { onContinue: quickEmail ? undefined : submit, onBack: ctx.back, isBusy: people.isSaving }}
     >
       <div className="space-y-8">
         {hasContacts ? <ContactList contacts={people.contacts} onRemove={(contact) => void people.remove(contact)} /> : null}
@@ -129,13 +146,26 @@ export function PeopleScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?
             {t("tunnelTeam.people.add")}
           </h2>
           <div className="grid gap-2.5 sm:grid-cols-2">
-            {mine.map((choice) => (
+            {quickEmail ? (
+              <Button
+                fullWidth
+                className="h-auto min-h-16 justify-between gap-3 rounded-2xl px-4 py-3 text-start sm:col-span-2 [&>span]:min-w-0"
+                isLoading={people.isSaving}
+                loadingText={t("tunnel.saving")}
+                trailingIcon={<IconArrowRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden />}
+                onClick={() => void addOwner(quickEmail)}
+              >
+                <span className="block font-semibold">{t("tunnelTeam.people.emailAndContinue")}</span>{" "}
+                <span className="block text-sm wrap-anywhere" dir="ltr">{quickEmail.address}</span>
+              </Button>
+            ) : null}
+            {mine.filter((choice) => choice !== quickEmail).map((choice) => (
               <button
                 key={`${choice.channel}:${choice.address}`}
                 type="button"
                 disabled={people.isSaving}
                 className={CHOICE}
-                onClick={() => void add({ name: myName, channel: choice.channel, address: choice.address, language: business.owner_language })}
+                onClick={() => void addOwner(choice)}
               >
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-ink">
@@ -150,7 +180,7 @@ export function PeopleScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?
             {telegram.link ? null : (
               <button
                 type="button"
-                disabled={telegram.isLinking}
+                disabled={people.isSaving || telegram.isLinking}
                 className={CHOICE}
                 onClick={() => void telegram.start(myName)}
               >
@@ -163,6 +193,7 @@ export function PeopleScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?
             )}
             <button
               ref={otherButton}
+              disabled={people.isSaving}
               type="button"
               aria-expanded={isOtherOpen}
               className={cn(CHOICE, isOtherOpen && "border-accent")}
@@ -189,7 +220,7 @@ export function PeopleScreen({ ctx, mode = "tunnel" }: { ctx: StepContext; mode?
               <PersonForm contacts={people.contacts} language={business.owner_language} isSaving={people.isSaving} onAdd={addOther} />
             </div>
           ) : null}
-          {showError && !hasContacts ? (
+          {showError && !hasContacts && !quickEmail ? (
             <p className="text-sm text-danger" role="alert">
               {t("tunnelTeam.people.errors.none")}
             </p>

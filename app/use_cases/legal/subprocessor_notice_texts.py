@@ -1,7 +1,8 @@
 """
 The notice an owner gets about a change of the sub-processor list (DPA
-section 8.3), in the owner's cabinet language (Italian or English; others
-read English). The first line is the e-mail's subject.
+section 8.3), in the owner's cabinet language (English, Spanish, Russian,
+French or Italian; others read English). The first line is the e-mail's
+subject.
 """
 
 from dataclasses import dataclass
@@ -29,34 +30,137 @@ class NoticeFrame:
     closing: str
 
 
+ENGLISH_FRAME: NoticeFrame = NoticeFrame(
+    added_subject="New sub-processor from {day}: {name}",
+    removed_subject="Sub-processor leaving on {day}: {name}",
+    added_intro=(
+        "Under section 8.3 of the data processing agreement we let you know "
+        "in advance: from {day} Assistant Workshop will also use this "
+        "sub-processor for the data of {business}."
+    ),
+    added_late_intro=(
+        "Under section 8.3 of the data processing agreement we should have "
+        "told you earlier: since {day} Assistant Workshop also uses this "
+        "sub-processor for the data of {business}."
+    ),
+    removed_intro=(
+        "From {day} Assistant Workshop no longer uses this sub-processor for "
+        "the data of {business}. Nothing is needed from you."
+    ),
+    details=("{name}\nPurpose: {purpose}\nPersonal data: {data}\nLocation: {location}"),
+    objection=(
+        "You may object on reasonable data protection grounds through "
+        "platform support (Help in the cabinet) before {day}. If we cannot "
+        "agree, you may end the subscription before the change takes effect."
+    ),
+    closing=(
+        "The full list is in section 8 of the agreement: Settings, Data protection."
+    ),
+)
+
 NOTICE_FRAMES: dict[str, NoticeFrame] = {
-    "en": NoticeFrame(
-        added_subject="New sub-processor from {day}: {name}",
-        removed_subject="Sub-processor leaving on {day}: {name}",
+    "en": ENGLISH_FRAME,
+    "es": NoticeFrame(
+        added_subject="Nuevo subencargado desde el {day}: {name}",
+        removed_subject="Subencargado que deja de usarse el {day}: {name}",
         added_intro=(
-            "Under section 8.3 of the data processing agreement we let you know "
-            "in advance: from {day} Assistant Workshop will also use this "
-            "sub-processor for the data of {business}."
+            "Conforme a la sección 8.3 del acuerdo de tratamiento de datos, te "
+            "avisamos con antelación: a partir del {day}, Assistant Workshop "
+            "también utilizará este subencargado del tratamiento para los datos "
+            "de {business}."
         ),
         added_late_intro=(
-            "Under section 8.3 of the data processing agreement we should have "
-            "told you earlier: since {day} Assistant Workshop also uses this "
-            "sub-processor for the data of {business}."
+            "Conforme a la sección 8.3 del acuerdo de tratamiento de datos, "
+            "debimos avisarte antes: desde el {day}, Assistant Workshop también "
+            "utiliza este subencargado del tratamiento para los datos de "
+            "{business}."
         ),
         removed_intro=(
-            "From {day} Assistant Workshop no longer uses this sub-processor for "
-            "the data of {business}. Nothing is needed from you."
+            "A partir del {day}, Assistant Workshop deja de utilizar este "
+            "subencargado del tratamiento para los datos de {business}. No "
+            "tienes que hacer nada."
         ),
         details=(
-            "{name}\nPurpose: {purpose}\nPersonal data: {data}\nLocation: {location}"
+            "{name}\nFinalidad: {purpose}\nDatos personales: {data}\n"
+            "Ubicación: {location}"
         ),
         objection=(
-            "You may object on reasonable data protection grounds through "
-            "platform support (Help in the cabinet) before {day}. If we cannot "
-            "agree, you may end the subscription before the change takes effect."
+            "Puedes oponerte por motivos razonables de protección de datos a "
+            "través del soporte de la plataforma (Ayuda en el panel) antes del "
+            "{day}. Si no llegamos a un acuerdo, puedes cancelar la suscripción "
+            "antes de que el cambio entre en vigor."
         ),
         closing=(
-            "The full list is in section 8 of the agreement: Settings, Data protection."
+            "La lista completa está en la sección 8 del acuerdo: Configuración, "
+            "Protección de datos."
+        ),
+    ),
+    "ru": NoticeFrame(
+        added_subject="Новый субобработчик с {day}: {name}",
+        removed_subject="Субобработчик перестаёт использоваться с {day}: {name}",
+        added_intro=(
+            "В соответствии с разделом 8.3 соглашения об обработке данных "
+            "сообщаем заранее: с {day} Assistant Workshop будет также "
+            "использовать этого субобработчика для данных заведения «{business}»."
+        ),
+        added_late_intro=(
+            "В соответствии с разделом 8.3 соглашения об обработке данных нам "
+            "следовало сообщить вам раньше: с {day} Assistant Workshop также "
+            "использует этого субобработчика для данных заведения «{business}»."
+        ),
+        removed_intro=(
+            "С {day} Assistant Workshop больше не использует этого "
+            "субобработчика для данных заведения «{business}». От вас ничего "
+            "не требуется."
+        ),
+        details=(
+            "{name}\nЦель: {purpose}\nПерсональные данные: {data}\n"
+            "Местонахождение: {location}"
+        ),
+        objection=(
+            "Вы можете возразить по обоснованным причинам, связанным с защитой "
+            "данных, через поддержку платформы («Помощь» в кабинете) до {day}. "
+            "Если мы не придём к согласию, вы можете прекратить подписку до "
+            "вступления изменения в силу."
+        ),
+        closing=(
+            "Полный список приведён в разделе 8 соглашения и в кабинете: "
+            "«Настройки → Конфиденциальность»."
+        ),
+    ),
+    "fr": NoticeFrame(
+        added_subject="Nouveau sous-traitant ultérieur à partir du {day} : {name}",
+        removed_subject="Fin du recours à un sous-traitant ultérieur le {day} : {name}",
+        added_intro=(
+            "Conformément à la section 8.3 de l'accord de traitement des données, "
+            "nous vous informons à l'avance : à partir du {day}, Assistant "
+            "Workshop fera également appel à ce sous-traitant ultérieur pour les "
+            "données de {business}."
+        ),
+        added_late_intro=(
+            "Conformément à la section 8.3 de l'accord de traitement des données, "
+            "nous aurions dû vous en informer plus tôt : depuis le {day}, "
+            "Assistant Workshop fait également appel à ce sous-traitant ultérieur "
+            "pour les données de {business}."
+        ),
+        removed_intro=(
+            "À partir du {day}, Assistant Workshop ne fait plus appel à ce "
+            "sous-traitant ultérieur pour les données de {business}. Vous n'avez "
+            "rien à faire."
+        ),
+        details=(
+            "{name}\nFinalité : {purpose}\nDonnées personnelles : {data}\n"
+            "Localisation : {location}"
+        ),
+        objection=(
+            "Vous pouvez vous y opposer pour des motifs raisonnables liés à la "
+            "protection des données via le support de la plateforme (Aide dans "
+            "votre espace) avant le {day}. À défaut d'accord, vous pouvez mettre "
+            "fin à l'abonnement avant que le changement ne prenne effet."
+        ),
+        closing=(
+            "La liste complète figure à la section 8 de l'accord : Paramètres, "
+            "Protection des données."
         ),
     ),
     "it": NoticeFrame(

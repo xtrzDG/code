@@ -7,10 +7,12 @@ AI customer's instruction.
 import json
 import re
 from collections.abc import Sequence
+from datetime import date, timedelta
 from typing import cast
 
-from app.schemas.typings.localization.constrained_strings import ScriptCode
+from app.schemas.typings.localization.constrained_strings import LanguageTag, ScriptCode
 from app.utilities.assembly.script_detection import is_written_in_script
+from app.utilities.bookings.guest_request import GuestRequest, read_guest_request
 from app.utilities.conversations.customer_text_fencing import FENCE_TAG
 from app.utilities.conversations.turn_context import CUSTOMER_HEADER
 from app.utilities.llm_rehearsal.assistant_phrases import FALLBACK_LANGUAGE
@@ -165,3 +167,24 @@ def read_goal_item(system_prompt: str) -> str | None:
 
     match: re.Match[str] | None = GOAL_ITEM_PATTERN.search(system_prompt)
     return None if match is None else match.group(1)
+
+
+def calendar_request(words: str, language: str, days: list[str]) -> GuestRequest:
+    """The platform always lists tomorrow first in the business timezone."""
+    try:
+        today = date.fromisoformat(days[0]) - timedelta(days=1) if days else None
+    except ValueError, OverflowError:
+        today = None
+    return read_guest_request(words, LanguageTag(language), today)
+
+
+def availability_input(day: str, guest: GuestRequest, default_size: int) -> JsonObject:
+    """Request nearby slots. An unqualified lookup returns only the first ten."""
+    arguments: JsonObject = {
+        "date": day,
+        "party_size": next(iter(guest.parties), default_size),
+    }
+    if len(guest.times) == 1 and len(guest.times[0]) == 1:
+        hour, minute = next(iter(guest.times[0]))
+        arguments["time"] = f"{hour:02d}:{minute:02d}"
+    return arguments

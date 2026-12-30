@@ -200,7 +200,7 @@ export interface PlanCardActions {
  */
 export function planActions(quote: PlanQuote, period: BillingPeriod, overview: BillingOverview): PlanCardActions {
   const subscription = overview.subscription;
-  const isCurrent = subscription?.plan_key === quote.plan_key && subscription?.billing_period === period;
+  const isCurrent = !subscription?.custom_volume && subscription?.plan_key === quote.plan_key && subscription?.billing_period === period;
   if (subscription?.status === "paused") {
     // A paused subscription keeps its plan until it is resumed.
     return { isCurrent, actions: [] };

@@ -9,6 +9,7 @@ import pytest
 from app.schemas.constants.channels import ChannelStatus
 from app.schemas.constants.jobs import JobLane, QueuedJobStatus
 from app.schemas.constants.monitoring import (
+    AdminAlertCodeV1,
     AlertUnit,
     MaintenanceRunKind,
     MaintenanceRunOutcome,
@@ -214,9 +215,9 @@ def test_firing_alerts_come_first_and_old_episodes_are_left_out() -> None:
     view = system_page(world).run(AdminSystemQuery(user_id=ADMIN))
 
     assert [(state.code, state.status) for state in view.alerts] == [
-        (PlatformAlertCode.LLM_ERRORS, PlatformAlertStatus.FIRING),
-        (PlatformAlertCode.TOOL_ERRORS, PlatformAlertStatus.FIRING),
-        (PlatformAlertCode.DEAD_JOBS, PlatformAlertStatus.RESOLVED),
+        (AdminAlertCodeV1.LLM_ERRORS, PlatformAlertStatus.FIRING),
+        (AdminAlertCodeV1.TOOL_ERRORS, PlatformAlertStatus.FIRING),
+        (AdminAlertCodeV1.DEAD_JOBS, PlatformAlertStatus.RESOLVED),
     ]
     assert str(view.alerts[0].runbook).endswith("llm-outage.md")
 
@@ -235,3 +236,31 @@ def test_an_unreadable_database_size_leaves_the_rest() -> None:
 def test_only_platform_admins_see_the_page() -> None:
     with pytest.raises(AccessDeniedError):
         system_page(OpsWorld()).run(AdminSystemQuery(user_id=UserId()))
+
+
+def test_document_failures_are_separate_from_the_closed_v1_alert_codes() -> None:
+    world = OpsWorld()
+    code = PlatformAlertCode.DOCUMENT_EXTRACTION_UNAVAILABLE
+    for key in (code, PlatformAlertCode.LLM_ERRORS):
+        world.alert_state_repo.save(alert(key, None))
+
+    view = system_page(world).run(AdminSystemQuery(user_id=ADMIN))
+    payload = view.model_dump(mode="json")
+    assert [row["code"] for row in payload["alerts"]] == ["llm_errors"]
+    assert payload["document_extraction_alert"]["status"] == "firing"
+    assert payload["document_extraction_alert"]["severity"] == "sev2"
+    assert payload["document_extraction_alert"]["runbook"].endswith("llm-outage.md")
+
+    for hours, visible in ((2, True), (30, False)):
+        history = OpsWorld()
+        history.alert_state_repo.save(alert(code, hours))
+        result = system_page(history).run(AdminSystemQuery(user_id=ADMIN))
+        assert (result.document_extraction_alert is not None) is visible
+        assert result.alerts == []
+
+
+def test_every_monitor_has_a_destination_in_the_system_view() -> None:
+    existing = {entry.value for entry in AdminAlertCodeV1}
+    documents = PlatformAlertCode.DOCUMENT_EXTRACTION_UNAVAILABLE.value
+    assert documents not in existing
+    assert existing | {documents} == {entry.value for entry in PlatformAlertCode}

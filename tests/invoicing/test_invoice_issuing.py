@@ -46,10 +46,10 @@ def test_an_invoice_without_vat_registration_is_numbered_and_names_both_parties(
     assert invoice.buyer.tax_id is None
     assert invoice.tax_treatment is TaxTreatment.NOT_REGISTERED
     assert (int(invoice.subtotal_minor or 0), int(invoice.tax_minor or 0)) == (
-        51_700,
+        106_900,
         0,
     )
-    assert int(invoice.amount_minor) == 51_700
+    assert int(invoice.amount_minor) == 106_900
 
 
 def test_a_registered_seller_adds_georgian_vat_to_the_bill_and_the_autopay() -> None:
@@ -61,16 +61,16 @@ def test_a_registered_seller_adds_georgian_vat_to_the_bill_and_the_autopay() -> 
     invoice = period_invoice(world)
     assert invoice.tax_treatment is TaxTreatment.STANDARD
     assert int(invoice.tax_rate_basis_points or 0) == 1800
-    assert int(invoice.subtotal_minor or 0) == 51_700
-    assert int(invoice.tax_minor or 0) == 9_306
-    assert int(invoice.amount_minor) == 61_006
+    assert int(invoice.subtotal_minor or 0) == 106_900
+    assert int(invoice.tax_minor or 0) == 19_242
+    assert int(invoice.amount_minor) == 126_142
     assert str(invoice.buyer.tax_id if invoice.buyer else "") == "405123456"
-    assert int(session.amount.money.amount_minor) == 61_006
+    assert int(session.amount.money.amount_minor) == 126_142
     order = payment_order(world, session)
-    assert int(order.recurring_amount_minor) == 61_006
+    assert int(order.recurring_amount_minor) == 126_142
     sent = world.testbed.flitt.checkout_orders[-1]
     recurring = cast(dict[str, object], sent["recurring_data"])
-    assert (sent["amount"], recurring["amount"]) == (61_006, 61_006)
+    assert (sent["amount"], recurring["amount"]) == (126_142, 126_142)
 
 
 def test_a_setup_fee_gets_its_own_number_and_vat() -> None:
@@ -83,9 +83,9 @@ def test_a_setup_fee_gets_its_own_number_and_vat() -> None:
     numbers = sorted(str(invoice.number) for invoice in invoices)
     assert numbers == ["AW-2026-000001", "AW-2026-000002"]
     setup_fee = next(i for i in invoices if i.kind is InvoiceKind.SETUP_FEE)
-    assert int(setup_fee.subtotal_minor or 0) == 44_300
-    assert int(setup_fee.tax_minor or 0) == 7_974
-    assert int(setup_fee.amount_minor) == 52_274
+    assert int(setup_fee.subtotal_minor or 0) == 18_500
+    assert int(setup_fee.tax_minor or 0) == 3_330
+    assert int(setup_fee.amount_minor) == 21_830
 
 
 def test_buyers_abroad_pay_no_georgian_vat() -> None:
@@ -160,10 +160,10 @@ def test_an_automatic_charge_is_invoiced_for_what_it_took() -> None:
     assert receipt.outcome is PaymentWebhookOutcome.APPLIED
     renewal = world.testbed.invoices(world.business.id)[-1]
     assert str(renewal.number) == "AW-2026-000002"
-    assert int(renewal.amount_minor) == 61_006
+    assert int(renewal.amount_minor) == 126_142
     assert (int(renewal.subtotal_minor or 0), int(renewal.tax_minor or 0)) == (
-        51_700,
-        9_306,
+        106_900,
+        19_242,
     )
     assert renewal.paid_at == world.testbed.clock.now()
     assert renewal.payment_card is not None
@@ -178,9 +178,9 @@ def test_a_schedule_from_before_vat_keeps_its_amount_with_vat_inside() -> None:
     world.testbed.deliver_flitt_callback(
         world.testbed.callback_parameters(order, "approved", payment_id=1)
     )
-    # The schedule was started before VAT registration: 517.00 a month.
+    # The schedule was started before VAT registration: 1069.00 a month.
     order = payment_order(world, session)
-    order.recurring_amount_minor = MoneyAmountMinor(51_700)
+    order.recurring_amount_minor = MoneyAmountMinor(106_900)
     world.testbed.payment_order_repo.save(order)
     world.testbed.clock.advance(days=14, hours=1)
     world.testbed.run_job(world.testbed.end_trials, "end_trials")
@@ -192,6 +192,6 @@ def test_a_schedule_from_before_vat_keeps_its_amount_with_vat_inside() -> None:
     renew(world, order, 2)
 
     renewal = world.testbed.invoices(world.business.id)[-1]
-    assert int(renewal.amount_minor) == 51_700
-    assert int(renewal.subtotal_minor or 0) + int(renewal.tax_minor or 0) == 51_700
-    assert int(renewal.tax_minor or 0) == 7_886
+    assert int(renewal.amount_minor) == 106_900
+    assert int(renewal.subtotal_minor or 0) + int(renewal.tax_minor or 0) == 106_900
+    assert int(renewal.tax_minor or 0) == 16_307

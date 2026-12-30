@@ -49,6 +49,9 @@ from app.use_cases.brands.check_availability_with_sisters_use_case import (
 from app.use_cases.conversations.build_call_greeting_use_case import (
     BuildCallGreetingUseCase,
 )
+from app.use_cases.conversations.hold_back_phone_handoff_use_case import (
+    HoldBackPhoneHandoffUseCase,
+)
 from app.use_cases.conversations.memory.recall_customer_memory_use_case import (
     RecallCustomerMemoryUseCase,
 )
@@ -230,6 +233,10 @@ class ConversationUseCasesContainer(containers.DeclarativeContainer):
         plan_registry=registries.plan_registry,
         wall_clock=time_provider.microsecond_wall_clock,
     )
+    # A calm handoff the caller may not have asked for, held back once a call.
+    hold_back_phone_handoff_use_case: Factory[
+        UseCaseContract[AssistantToolInvocation, AssistantToolOutcome | None]
+    ] = Factory(HoldBackPhoneHandoffUseCase, message_repo=repositories.message_repo)
     record_voice_tool_call_use_case: Factory[
         UseCaseContract[VoiceToolCallRecord, VoiceToolCallResult]
     ] = Factory(

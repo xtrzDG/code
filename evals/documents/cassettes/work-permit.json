@@ -1,0 +1,68 @@
+{
+  "source_sha256": "232da422f1bedc3d1ea7b1cdafdd8c7aaae84d23dde142362df85b1b77c77a4e",
+  "schema_sha256": "b8885e76591ea3a2f09fa30d2819423757abc23570c054db09fa1eaa173c5905",
+  "readings": {
+    "primary": {
+      "model": "gpt-5-mini-2025-08-07",
+      "instructions_sha256": "e5910a3d855de57295de86b8a2ddb135bed6631138387d24540cee1546a4e357",
+      "response": {
+        "id": "resp_work_permit_primary",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-mini-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_primary",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"permit\", \"vendor\": \"PINEBRIDGE PERMIT OFFICE\", \"document_date\": \"2026-09-15\", \"currency\": null, \"total\": null, \"subtotal\": null, \"tax\": null, \"category\": null, \"tax_id\": null, \"due_date\": null, \"expiry_date\": \"2027-09-14\", \"currencies\": [], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    },
+    "verifier": {
+      "model": "gpt-5-nano-2025-08-07",
+      "instructions_sha256": "25e26bea8e5acde88d73e1594c362672585634f5f114cca75af1d2814daf6878",
+      "response": {
+        "id": "resp_work_permit_verifier",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-nano-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_verifier",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"permit\", \"vendor\": \"Pinebridge Permit Office\", \"document_date\": \"2026-09-15\", \"currency\": null, \"total\": null, \"subtotal\": null, \"tax\": null, \"category\": null, \"tax_id\": null, \"due_date\": null, \"expiry_date\": \"2027-09-14\", \"currencies\": [], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    }
+  }
+}

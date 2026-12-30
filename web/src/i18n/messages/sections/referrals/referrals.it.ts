@@ -27,7 +27,7 @@ export const referralsIt: Translation<typeof referralsEn> = {
     title: "Link “Powered by”",
     description: "Un piccolo link con il tuo codice di invito sotto la chat, sulla pagina della chat e sul cartoncino stampato.",
     toggle: "Mostra il link “Powered by”",
-    plusOnly: "Toglierlo è incluso nel piano Plus.",
+    unavailable: "Questa impostazione non è disponibile per questa attività.",
     hidden: "Disattivato: la chat, la pagina e il cartoncino non mostrano alcun link.",
     saved: "Salvato",
     footer: "Powered by {app}",

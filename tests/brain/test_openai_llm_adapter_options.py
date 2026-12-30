@@ -13,6 +13,7 @@ from app.schemas.exceptions.application_errors import (
     ExternalServiceError,
     LlmRefusedError,
 )
+from app.schemas.typings.assistants.constrained_strings import LlmModelId
 from app.schemas.typings.channels.constrained_strings import PublicBaseUrl
 from app.schemas.typings.conversations.strings import MessageText
 from tests.brain.openai_adapter_helpers import build_request
@@ -42,6 +43,29 @@ def test_effort_maps_to_reasoning_effort(effort: LlmEffort, wire_effort: str) ->
     adapter.complete(
         build_request([adapter.build_user_text_turn(MessageText("Hi"))], effort)
     )
+
+    assert http.body(0)["reasoning"] == {"effort": wire_effort}
+
+
+@pytest.mark.parametrize(
+    ("model_id", "wire_effort"),
+    [
+        ("gpt-5.4-nano-2026-03-17", "none"),
+        ("gpt-5.4-mini", "none"),
+        ("gpt-5-nano-2025-08-07", "minimal"),
+    ],
+)
+def test_minimal_effort_is_none_on_later_gpt_5_models(
+    model_id: str, wire_effort: str
+) -> None:
+    # GPT-5.1 and later answer "minimal" with HTTP 400.
+    http = ScriptedHttp([openai_response([openai_message_item("Hello!")])])
+    adapter = OpenAiLlmAdapter(build_openai_client(http))
+    request = build_request(
+        [adapter.build_user_text_turn(MessageText("Hi"))], LlmEffort.MINIMAL
+    ).model_copy(update={"model_id": LlmModelId(model_id)})
+
+    adapter.complete(request)
 
     assert http.body(0)["reasoning"] == {"effort": wire_effort}
 

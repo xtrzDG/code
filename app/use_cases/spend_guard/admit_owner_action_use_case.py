@@ -26,6 +26,7 @@ from app.utilities.spend.platform_brakes import platform_brake_refusal
 BRAKED_ACTIONS: frozenset[OwnerAction] = frozenset(
     {
         OwnerAction.MENU_IMPORT,
+        OwnerAction.DOCUMENT_EXTRACTION,
         OwnerAction.AUTOTEST_RUN,
         OwnerAction.ALIAS_SUGGESTION,
         OwnerAction.PHONE_NUMBER_RENTAL,

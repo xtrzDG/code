@@ -86,6 +86,14 @@ class TwilioPhoneNumberProvisionerAdapter(PhoneNumberProvisionerAdapterContract)
     ) -> CostMicroUsd | None:
         return self._twilio_client.get_monthly_price(country_code, number_type)
 
+    def carrier_account(self) -> TwilioAccountSid:
+        return self._account_sid
+
+    def find_purchase(
+        self, purchase: PhoneNumberPurchase
+    ) -> ProviderPhoneNumberId | None:
+        return self._twilio_client.find_purchase(purchase)
+
     def buy_number(self, purchase: PhoneNumberPurchase) -> ProvisionedPhoneNumber:
         provider_number_id: ProviderPhoneNumberId = self._twilio_client.buy_number(
             purchase

@@ -1,0 +1,68 @@
+{
+  "source_sha256": "361180a1c97261c81a1d7a2338f3c3d9130cd3d68cf591b6668295fecd86f3a8",
+  "schema_sha256": "b8885e76591ea3a2f09fa30d2819423757abc23570c054db09fa1eaa173c5905",
+  "readings": {
+    "primary": {
+      "model": "gpt-5-mini-2025-08-07",
+      "instructions_sha256": "e5910a3d855de57295de86b8a2ddb135bed6631138387d24540cee1546a4e357",
+      "response": {
+        "id": "resp_mixed_currency_primary",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-mini-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_primary",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"receipt\", \"vendor\": \"KESTREL CROSSING\", \"document_date\": \"2026-11-27\", \"currency\": \"EUR\", \"total\": \"42.00\", \"subtotal\": null, \"tax\": null, \"category\": \"transport\", \"tax_id\": null, \"due_date\": null, \"expiry_date\": null, \"currencies\": [\"EUR\", \"USD\"], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    },
+    "verifier": {
+      "model": "gpt-5-nano-2025-08-07",
+      "instructions_sha256": "25e26bea8e5acde88d73e1594c362672585634f5f114cca75af1d2814daf6878",
+      "response": {
+        "id": "resp_mixed_currency_verifier",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-nano-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_verifier",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"receipt\", \"vendor\": \"Kestrel Crossing\", \"document_date\": \"2026-11-27\", \"currency\": \"USD\", \"total\": \"45.00\", \"subtotal\": null, \"tax\": null, \"category\": \"transport\", \"tax_id\": null, \"due_date\": null, \"expiry_date\": null, \"currencies\": [\"EUR\", \"USD\"], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    }
+  }
+}

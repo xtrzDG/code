@@ -4,10 +4,8 @@ import { useState } from "react";
 
 import { sectionQueries } from "@/api/sectionQueries";
 import { useQuery } from "@/api/useQuery";
-import { useBusiness, useBusinessFormat } from "@/components/business/BusinessContext";
-import { useAttentionCounts } from "@/components/shell/LiveEvents";
+import { useBusiness } from "@/components/business/BusinessContext";
 import { BusinessStatusBadge } from "@/components/business/BusinessStatusBadge";
-import { IconBook, IconHandoff } from "@/components/icons";
 import { useToday } from "@/components/insights/useToday";
 import { replaceUrlQuery } from "@/components/insights/urlQuery";
 import { Card, ErrorState, LoadingRegion, PageHeader, PhoneFold } from "@/components/ui";
@@ -15,11 +13,12 @@ import { useSetupProgress } from "@/components/setupGuide/useSetupProgress";
 import { AnswersToImproveCard } from "@/components/teaching/AnswersToImproveCard";
 import { useValueOfDates } from "@/components/value/useValueQueries";
 import { useI18n } from "@/i18n/client";
-import { businessPath, inboxPath } from "@/lib/navigation";
+import { businessPath } from "@/lib/navigation";
 import { guideCard } from "@/lib/setupGuide/guide";
 
 import { DashboardPeriodSkeleton } from "./_components/DashboardSkeleton";
-import { AttentionTile, NextStepCard } from "./_components/DashboardWidgets";
+import { NextStepCard } from "./_components/DashboardWidgets";
+import { PackageCard } from "./_components/PackageCard";
 import { InviteCard } from "./_components/InviteCard";
 import {
   canTakeStep,
@@ -46,15 +45,14 @@ import { ValueHero } from "./_components/ValueHero";
  * (never from before the launch: "since 5 Oct"). Until a period has any
  * activity its statistics are one empty card, not a wall of zeros.
  *
- * On a phone the Today block comes first (who waits for a person, today's
- * bookings, questions without an answer), then the value hero; the
+ * For owners the Today block comes first (who waits for a person, today's
+ * bookings, questions without an answer), then current usage and value; the
  * statistics and the topics fold into rows that open on a tap (PhoneFold,
- * remembered per person). Large screens keep the tiles and every block.
+ * remembered per person). Staff keep their queue on large screens.
  */
 export function DashboardScreen({ initialPeriod }: { initialPeriod: DashboardPeriod | null }) {
   const { t } = useI18n();
   const { business, isOwner } = useBusiness();
-  const format = useBusinessFormat();
   const [period, setPeriod] = useState<DashboardPeriod>(initialPeriod ?? DEFAULT_DASHBOARD_PERIOD);
   const today = useToday(business.timezone);
   const range = periodRange(period, today);
@@ -65,8 +63,6 @@ export function DashboardScreen({ initialPeriod }: { initialPeriod: DashboardPer
   const stats = useQuery(statsQuery.key, statsQuery.fetch, { keepPreviousData: true });
   // The same dates in the value model: changes against the period before, and the owner's hero.
   const value = useValueOfDates(businessId, range.from, range.to);
-  // The badges' counts: no list of handoffs is loaded (that would be an audited view).
-  const inbox = useAttentionCounts();
   // The setup guide (owners): before the launch the way back into the setup,
   // after it the way to the first customers.
   const setup = useSetupProgress(businessId, { enabled: isOwner });
@@ -90,8 +86,11 @@ export function DashboardScreen({ initialPeriod }: { initialPeriod: DashboardPer
       />
 
       <div className="space-y-6 max-lg:space-y-4">
-        {/* Phones: today's work before anything else. */}
-        <TodayBlock unansweredQuestions={data?.open_unanswered_question_count} className="lg:hidden" />
+        {/* The owner can open today's bookings with one tap at either width. */}
+        <TodayBlock unansweredQuestions={data?.open_unanswered_question_count} className={isOwner ? undefined : "lg:hidden"} />
+
+        {/* The package follows the billing window, independent of the report filter. */}
+        {data?.package ? <PackageCard usage={data.package} /> : null}
 
         {showsValue && value.data ? <ValueHero model={value.data} isPlaceholder={value.isPlaceholder} /> : null}
 
@@ -105,38 +104,11 @@ export function DashboardScreen({ initialPeriod }: { initialPeriod: DashboardPer
 
         {guide !== "hidden" && setup.data ? <SetupGuideCard setup={setup.data} isFinished={guide === "finished"} /> : null}
 
-        {/* Large screens: the attention tiles (phones have them in Today). */}
-        {isOwner ? (
-          <section aria-labelledby="dashboard-attention" className="space-y-3 max-lg:hidden">
-            <h2 id="dashboard-attention" className="text-sm font-semibold tracking-wide text-ink-muted uppercase">
-              {t("dashboard.attention.title")}
-            </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <AttentionTile
-                href={inboxPath(businessId, "needs_person")}
-                label={t("dashboard.attention.openHandoffs")}
-                hint={t("dashboard.attention.openHandoffsHint")}
-                count={inbox?.needsPerson}
-                formatCount={format.number}
-                actionLabel={t("dashboard.attention.open")}
-                icon={<IconHandoff className="size-5" />}
-              />
-              <AttentionTile
-                href={businessPath(businessId, "assistant/knowledge")}
-                label={t("dashboard.attention.questions")}
-                hint={t("dashboard.attention.questionsHint")}
-                count={data?.open_unanswered_question_count}
-                formatCount={format.number}
-                actionLabel={t("dashboard.attention.open")}
-                icon={<IconBook className="size-5" />}
-              />
-            </div>
-          </section>
-        ) : (
+        {!isOwner ? (
           <div className="max-lg:hidden">
             <TodayQueue />
           </div>
-        )}
+        ) : null}
 
         {stats.error && !data ? (
           <Card>

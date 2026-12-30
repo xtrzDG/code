@@ -16,6 +16,7 @@ import { adminActionsEn } from "./workspace/adminActions.en";
 import { adminStoryEn } from "./workspace/adminStory.en";
 import { adminChurnEn } from "./workspace/adminChurn.en";
 import { adminMetricsEn } from "./workspace/adminMetrics.en";
+import { adminOutreachEn } from "./workspace/adminOutreach.en";
 import { adminReplyGuardEn } from "./workspace/adminReplyGuard.en";
 import { adminReplySpeedEn } from "./workspace/adminReplySpeed.en";
 import { adminSecurityEn } from "./workspace/adminSecurity.en";
@@ -76,6 +77,7 @@ export const workspaceEn = {
   adminSecurity: adminSecurityEn,
   adminActions: adminActionsEn,
   adminMetrics: adminMetricsEn,
+  adminOutreach: adminOutreachEn,
   adminChurn: adminChurnEn,
   adminStory: adminStoryEn,
   adminReplySpeed: adminReplySpeedEn,
@@ -99,3 +101,9 @@ export const workspaceEn = {
 } as const;
 
 export { workspaceIt } from "./workspace/section.it";
+
+export { workspaceEs } from "./workspace/section.es";
+
+export { workspaceRu } from "./workspace/section.ru";
+
+export { workspaceFr } from "./workspace/section.fr";

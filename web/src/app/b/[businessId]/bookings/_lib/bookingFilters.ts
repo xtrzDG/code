@@ -4,10 +4,11 @@
  * page opens on today's agenda unless the address asks for the list (a
  * filter, or `view=all`); `view` only matters there. `view=day|week|nights`
  * (with `date=`, the day shown or within the week) opens the calendar on
- * any screen instead of the list.
+ * any screen instead of the list, with `colour=service` (bookings coloured by
+ * service, not status) and `cancelled=1` (cancelled bookings shown).
  */
 
-import { isCalendarView, type CalendarView } from "@/components/bookings/calendar/_lib/calendarTypes";
+import { isCalendarView, type CalendarOptions, type CalendarView } from "@/components/bookings/calendar/_lib/calendarTypes";
 import { addDays, isLocalDate, type LocalDateText } from "@/components/insights/dates";
 import { BOOKING_STATUSES } from "@/components/insights/labels";
 import type { BookingStatus } from "@/components/insights/types";
@@ -31,6 +32,8 @@ export interface BookingFilters {
   calendar: CalendarView | null;
   /** The calendar's date (null: today). */
   date: LocalDateText | null;
+  /** What the time grids' colours say and whether they show cancelled bookings. */
+  calendarOptions: CalendarOptions;
 }
 
 export const DEFAULT_BOOKING_FILTERS: BookingFilters = {
@@ -43,6 +46,7 @@ export const DEFAULT_BOOKING_FILTERS: BookingFilters = {
   status: null,
   resourceId: null,
   includeTest: false,
+  calendarOptions: { colour: "status", showCancelled: false },
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -58,7 +62,7 @@ export function parseBookingFilters(params: SearchParams): BookingFilters {
   const status = single(params, "status");
   const from = single(params, "from");
   const to = single(params, "to");
-  const filters: Omit<BookingFilters, "phoneView" | "calendar" | "date"> = {
+  const filters: Omit<BookingFilters, "phoneView" | "calendar" | "date" | "calendarOptions"> = {
     range: (BOOKING_RANGES as readonly string[]).includes(range ?? "") ? (range as BookingRange) : "upcoming",
     from: from && isLocalDate(from) ? from : null,
     to: to && isLocalDate(to) ? to : null,
@@ -75,11 +79,12 @@ export function parseBookingFilters(params: SearchParams): BookingFilters {
     ...filters,
     calendar: isCalendarView(view) ? view : null,
     date: date && isLocalDate(date) ? date : null,
+    calendarOptions: { colour: single(params, "colour") === "service" ? "service" : "status", showCancelled: single(params, "cancelled") === "1" },
   };
 }
 
 /** Whether anything but the defaults is chosen for the list (a phone then opens on it). */
-function hasListFilters(filters: Omit<BookingFilters, "phoneView" | "calendar" | "date">): boolean {
+function hasListFilters(filters: Omit<BookingFilters, "phoneView" | "calendar" | "date" | "calendarOptions">): boolean {
   return (
     filters.range !== "upcoming" ||
     filters.status !== null ||
@@ -110,6 +115,8 @@ export function bookingFiltersQuery(filters: BookingFilters): string {
   if (filters.calendar) {
     params.set("view", filters.calendar);
     if (filters.date) params.set("date", filters.date);
+    if (filters.calendarOptions.colour === "service") params.set("colour", "service");
+    if (filters.calendarOptions.showCancelled) params.set("cancelled", "1");
   } else if (filters.phoneView !== impliedView) {
     params.set("view", filters.phoneView);
   }

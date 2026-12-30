@@ -29,6 +29,9 @@ BOOKING_TITLES: Mapping[StaffBookingChange, LocalizedText] = {
     StaffBookingChange.CANCELLED: owner_text(
         "notifications.staff_alert.booking_titles.cancelled"
     ),
+    StaffBookingChange.CALENDAR_CONFLICT: owner_text(
+        "notifications.staff_alert.booking_titles.calendar_conflict"
+    ),
 }
 BOOKING_DETAIL: LocalizedText = owner_text("notifications.staff_alert.booking_detail")
 LINK_LINE: LocalizedText = owner_text("notifications.staff_alert.link_line")

@@ -1,8 +1,9 @@
 """
 Drafts of legal texts (docs/legal/drafts): translations into the other
-cabinet language, and the next DPA version in English for the lawyer. Both
-are marked needs_review, numbered like the English text in force, keep the
-generated sections' markers, and are never served or accepted.
+cabinet language, marked needs_review, numbered like their English text,
+keeping the generated sections' markers, and never served or accepted. The
+DPA version drafted for the Article 28 annex's gaps is now the one in force
+(PRIV-01), and closes them.
 """
 
 import re
@@ -37,9 +38,6 @@ DRAFTS: list[Path] = sorted(
     for path in DRAFTS_DIRECTORY.glob("*.md")
     if DRAFT_FILE.match(path.name) and not path.name.endswith(".en.md")
 )
-# The next DPA version, drafted for the lawyer (PRIV-01): Article 28(3)(a)
-# in clause 2.3 and the cabinet's closure in clause 13.3.
-NEXT_DPA: Path = DRAFTS_DIRECTORY / "dpa-2026-11-03.en.md"
 
 
 def english_of(draft: Path) -> Path:
@@ -86,23 +84,25 @@ def clause(text: str, number: str) -> str:
     return " ".join(match.group(1).split())
 
 
-def test_the_next_dpa_version_is_a_draft_numbered_like_the_one_in_force() -> None:
-    text: str = NEXT_DPA.read_text(encoding="utf-8")
-    in_force: str = (
+def dpa_in_force() -> str:
+    return (
         DEFAULT_LEGAL_DOCUMENTS_DIRECTORY / f"dpa-{DEFAULT_DPA_DOCUMENT_VERSION}.en.md"
     ).read_text(encoding="utf-8")
 
-    assert "needs_review" in "\n".join(text.splitlines()[:6])
-    assert f"Changes from version {DEFAULT_DPA_DOCUMENT_VERSION}" in text
-    assert NEXT_DPA.name.removeprefix("dpa-")[:10] > DEFAULT_DPA_DOCUMENT_VERSION
-    assert SECTION.findall(text) == SECTION.findall(in_force)
-    assert CLAUSE.findall(text) == CLAUSE.findall(in_force)
+
+def test_the_dpa_in_force_is_published_with_its_changes_and_markers() -> None:
+    text: str = dpa_in_force()
+
+    assert "needs_review" not in text
+    assert "Changes from version 2026-10-06" in text
     for marker in GENERATED_MARKERS:
         assert marker in text, marker
 
 
-def test_the_next_dpa_version_closes_the_annexs_gaps() -> None:
-    text: str = NEXT_DPA.read_text(encoding="utf-8")
+def test_the_dpa_in_force_closes_the_annexs_gaps() -> None:
+    """The draft written for the annex's gaps was published as the DPA in force."""
+
+    text: str = dpa_in_force()
 
     # Article 28(3)(a): a legal requirement to process otherwise is told first.
     instructions = clause(text, "2.3")
@@ -118,16 +118,11 @@ def test_the_next_dpa_version_closes_the_annexs_gaps() -> None:
     assert "the mechanism of each sub-processor" in clause(text, "7.2")
 
 
-def test_the_next_dpa_version_is_not_served_or_published() -> None:
+def test_no_english_draft_of_a_published_version_is_left() -> None:
     published: str = (DEFAULT_LEGAL_DOCUMENTS_DIRECTORY / "published.json").read_text(
         encoding="utf-8"
     )
 
-    assert NEXT_DPA.name not in published
-    assert not (DEFAULT_LEGAL_DOCUMENTS_DIRECTORY / NEXT_DPA.name).exists()
-    assert (
-        LegalDocumentRegistry().find_dpa(
-            DpaDocumentVersion(NEXT_DPA.name[4:14]), LanguageTag("en")
-        )
-        is None
-    )
+    for path in DRAFTS_DIRECTORY.glob("*.en.md"):
+        assert path.name not in published, path.name
+        assert not (DEFAULT_LEGAL_DOCUMENTS_DIRECTORY / path.name).exists()

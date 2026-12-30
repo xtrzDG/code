@@ -5,7 +5,6 @@
 
 import type { Schema } from "@/api/types";
 
-import { guessCountryCode } from "./countries";
 
 export type PlanQuote = Schema<"PlanQuote">;
 
@@ -28,32 +27,21 @@ export function acceptLanguageTags(header: string | null | undefined): string[] 
 }
 
 /**
- * The country whose prices the page shows. A country the visitor picked
- * (?country=) is always shown. Otherwise the page guesses only among the
- * countries with a price book (`priced`: the plans are billed in their own
- * currency), so nobody lands on prices that are mere conversions: the
- * country a hosting proxy reports for the visitor, else one guessed from
- * the browser languages, else Georgia (the first market) or the first
- * priced country.
+ * The country whose prices the public site shows: the one the visitor picked
+ * (`?country=`), otherwise the United States. The site is international and
+ * never guesses a country from the visitor's address or browser language, so
+ * every visitor sees the same launch prices in US dollars unless they choose
+ * another country.
  */
-export function pickLandingCountry(options: {
-  requested?: string | null;
-  available: readonly string[];
-  priced?: readonly string[];
-  geoCountry?: string | null;
-  acceptLanguage?: string | null;
-}): string | null {
+const DEFAULT_LANDING_COUNTRY = "US";
+
+export function pickLandingCountry(options: { requested?: string | null; available: readonly string[] }): string | null {
   const available = new Set(options.available.map((code) => code.toUpperCase()));
   const requested = options.requested?.trim().toUpperCase();
   if (requested && available.has(requested)) {
     return requested;
   }
-  const priced = (options.priced ?? options.available).filter((code) => available.has(code.toUpperCase()));
-  const geo = options.geoCountry?.trim().toUpperCase();
-  if (geo && priced.some((code) => code.toUpperCase() === geo)) {
-    return geo;
-  }
-  return guessCountryCode(acceptLanguageTags(options.acceptLanguage), priced) ?? options.available[0]?.toUpperCase() ?? null;
+  return available.has(DEFAULT_LANDING_COUNTRY) ? DEFAULT_LANDING_COUNTRY : null;
 }
 
 /** The free trial every plan shares ("14 days free on every plan"), or null when they differ or have none. */

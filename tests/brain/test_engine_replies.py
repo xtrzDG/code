@@ -134,10 +134,13 @@ def test_booking_flow_runs_tool_rounds_and_stores_everything() -> None:
     assert len(reply.created_booking_ids) == 1
     assert reply.is_handed_off is False
     assert reply.text is not None
-    assert reply.text.endswith("на имя Нино.")
+    assert "Бронь подтверждена · пт, 2 окт. 2026" in reply.text
+    assert reply.text.endswith("19:30 · Гостей: 4")
+    assert "Нино" not in reply.text
     contact = world.contacts()[0]
     command = world.bookings.commands[0]
     assert isinstance(command, CreateBookingCommand)
+    assert command.contact_name == "Нино"
     assert command.business_id == world.business.id
     assert command.contact_id == contact.id
     assert command.conversation_id == reply.conversation_id

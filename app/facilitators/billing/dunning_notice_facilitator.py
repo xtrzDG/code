@@ -26,8 +26,8 @@ class DunningNoticeFacilitator(OwnerBillingNotices, DunningNoticeFacilitatorCont
     every billing message reaches them (OwnerBillingNotices).
 
     A declined retry names the amount and the next retry or, after the
-    last one, asks to pay or update the card; both say until when full
-    service lasts. A payment that went through says thanks. Every notice
+    last one, asks to pay (paying saves the card paid with); both say
+    until when full service lasts. A payment that went through says thanks. Every notice
     ends with a signed link to the billing page. Each address gets one
     notice per retry however often it is queued (its outbox ids derive
     from the invoice, the attempt and the kind); one failing recipient

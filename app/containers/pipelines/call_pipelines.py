@@ -29,6 +29,9 @@ class CallPipelinesContainer(containers.DeclarativeContainer):
         calls.update_call_settings_orchestrator
     )
     list_text_backs_pipeline = orchestrator_pipeline(calls.list_text_backs_orchestrator)
+    enable_phone_answering_pipeline = orchestrator_pipeline(
+        calls.enable_phone_answering_orchestrator
+    )
     get_phone_line_pipeline = orchestrator_pipeline(calls.get_phone_line_orchestrator)
     search_phone_numbers_pipeline = orchestrator_pipeline(
         calls.search_phone_numbers_orchestrator

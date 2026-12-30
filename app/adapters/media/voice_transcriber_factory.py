@@ -8,6 +8,7 @@ from app.adapters.media.unavailable_voice_transcriber_adapter import (
 )
 from app.contracts.channel_media import VoiceTranscriberContract
 from app.contracts.llm_clients import OpenAiTranscriptionClientContract
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.assistants import LlmProvider
 
@@ -15,6 +16,7 @@ from app.schemas.constants.assistants import LlmProvider
 def build_voice_transcriber(
     settings: AppSettings,
     client: OpenAiTranscriptionClientContract,
+    signal_counter: SignalCounterAdapterContract | None = None,
 ) -> VoiceTranscriberContract:
     """
     OpenAI's speech-to-text in the EU project (LLM_TRANSCRIBE_MODEL);
@@ -25,4 +27,4 @@ def build_voice_transcriber(
     if settings.llm_provider is LlmProvider.SCRIPTED:
         return UnavailableVoiceTranscriberAdapter()
 
-    return OpenAiVoiceTranscriberAdapter(client)
+    return OpenAiVoiceTranscriberAdapter(client, signal_counter)

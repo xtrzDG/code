@@ -21,6 +21,7 @@ from app.schemas.typings.monitoring.constrained_integers import (
     AlertThreshold,
 )
 from app.schemas.typings.monitoring.strings import AlertDetailText
+from app.use_cases.admin.alerts import ai_account_checks
 from app.use_cases.admin.alerts.alert_texts import describe_duration, describe_percent
 from app.use_cases.admin.alerts.data_task_alert_checks import DataTaskAlertChecks
 from app.use_cases.admin.alerts.spend_alert_checks import SpendAlertChecks
@@ -39,10 +40,7 @@ type AlertCheck = Callable[[PlatformAlertRule, Microseconds], AlertObservation]
 
 
 class PlatformAlertChecks:
-    """
-    The platform alert rules' checks (counts, signals, pulses, spend, data
-    tasks, `extra_checks` burn rates); a check that fails is skipped, logged.
-    """
+    """Evaluate platform rules and log a check that could not run."""
 
     def __init__(
         self,
@@ -142,13 +140,16 @@ class PlatformAlertChecks:
         errors = self._signals.read(PlatformSignal.LLM_ERROR, now)
         called: int = int(calls.current) + int(calls.previous)
         failed: int = min(called, int(errors.current) + int(errors.previous))
-        return observe_rate(
+        observation = observe_rate(
             rule,
             failed,
             called,
             f"{failed} of {called} model calls failed in the last "
             f"{int(rule.window_minutes)}-{2 * int(rule.window_minutes)} minutes "
             f"({describe_percent(failed, called)}).",
+        )
+        return ai_account_checks.include_account_blocks(
+            observation, self._signals, now, ai_account_checks.MODEL_ACCOUNTS
         )
 
     def _handoff_spike(
@@ -164,7 +165,6 @@ class PlatformAlertChecks:
         last_hour: int = int(self._activity.count_handoffs(hour))
         last_week: int = int(self._activity.count_handoffs(week))
         multiple: int = int(rule.threshold)
-        # Above `multiple` times the hourly mean, compared in whole numbers.
         spike_from: int = max(
             int(rule.volume_floor), -(-multiple * last_week // WEEK_HOURS)
         )

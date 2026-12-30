@@ -60,6 +60,7 @@ export function useMoveGestures({
   forwardKey,
   scroller,
   moves = "time",
+  across = "places",
 }: {
   onMove: (booking: BookingView, target: MoveTarget) => Promise<boolean>;
   /** The grid's scrolling box, scrolled while a booking is dragged near its edges. */
@@ -70,6 +71,8 @@ export function useMoveGestures({
   bounds: { firstMinute: number; lastMinute: number; firstDate: string; lastDate: string };
   /** The arrow that points to the next place in reading order ("ArrowLeft" right to left). */
   forwardKey: "ArrowRight" | "ArrowLeft";
+  /** What the side arrows move a time booking to: the place beside (the day) or the day beside (the week). */
+  across?: "places" | "days";
 }) {
   const [preview, setPreview] = useState<MovePreview | null>(null);
   const origin = (booking: BookingView) => placeOf(booking, moves === "nights");
@@ -246,7 +249,7 @@ export function useMoveGestures({
         return;
       }
       event.preventDefault();
-      const next = keyboardTarget(pending?.target ?? origin(booking), event.key, places, bounds, forwardKey);
+      const next = keyboardTarget(pending?.target ?? origin(booking), event.key, places, bounds, forwardKey, across);
       if (next) {
         setCancelled(false);
         setPreview(isSameSpot(booking, next) ? null : { booking, target: next, source: "keys" });

@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 
 import { expect, test } from "./support/fixtures";
-import { en, it } from "./support/messages";
+import { CABINET_LANGUAGES, LOCALE_NATIVE_NAMES } from "../src/i18n/config";
+import { en, it, ru } from "./support/messages";
 
 /** The user menu at the bottom of the sidebar holds the language. */
 async function chooseLanguage(
@@ -68,4 +69,30 @@ test("switches the interface language from the user menu and keeps it", async ({
       exact: true,
     }),
   ).toHaveAttribute("aria-current", "page");
+});
+
+test("offers the five interface languages and switches to Russian", async ({
+  page,
+  owner,
+}) => {
+  await page.goto(`/b/${owner.businessId}/overview`);
+  await page.getByRole("button", { name: en.account.menu }).click();
+  const picker = page.getByRole("combobox", { name: en.language.label });
+  // Each language in its own name, in the switcher's order.
+  await expect(picker.locator("option")).toHaveText(
+    CABINET_LANGUAGES.map((locale) => LOCALE_NATIVE_NAMES[locale]),
+  );
+
+  await picker.selectOption({ label: LOCALE_NATIVE_NAMES.ru });
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(
+    page
+      .getByRole("navigation", { name: ru.nav.mainNavigation })
+      .getByRole("link", { name: ru.navigation.sections.bookings, exact: true }),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await chooseLanguage(page, ru.account.menu, ru.language.label, "en");
 });

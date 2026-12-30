@@ -91,8 +91,8 @@ def test_every_owner_who_wants_it_gets_it_and_staff_never_do() -> None:
     assert count == 2  # the first owner's e-mail, the phone owner's device
     [email] = scene.world.notifier.notifications
     assert str(email.contact.address) == "owner@example.com"
-    # The first owner reads Russian, which the catalog lacks: English.
-    assert str(email.text).startswith("Your assistant last week · Salobie Bia")
+    # The first owner reads Russian.
+    assert str(email.text).startswith("Ваш помощник на прошлой неделе · Salobie Bia")
     [push] = scene.world.push_queue.queued
     assert push.user_id == phone_owner.id
     assert str(push.brief.title) == (

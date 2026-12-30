@@ -81,9 +81,9 @@ def test_linked_chats_get_details_and_others_the_brief_with_a_signed_link() -> N
     assert email.startswith(
         "[en] A customer needs a person\nSalobie Bia · Complaint\nOpen: "
     )
-    # Russian is not in the catalog: the SMS ends with the English link line.
+    # The SMS ends with the link line in the contact's language.
     assert sms.startswith("[ru] A customer needs a person\n")
-    assert "\nOpen: https://" in sms
+    assert "\nОткрыть: https://" in sms
     assert "+995" not in email and "Tooth" not in sms
     link = email.rsplit(" ", 1)[1]
     assert link.startswith(f"{CABINET}/n/")

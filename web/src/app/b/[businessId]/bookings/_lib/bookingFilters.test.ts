@@ -104,8 +104,15 @@ describe("the calendar in the address", () => {
     expect(bookingFiltersQuery({ ...DEFAULT_BOOKING_FILTERS, calendar: "nights" })).toBe("view=nights");
   });
 
+  it("keeps the colours by service and the cancelled bookings in the URL", () => {
+    const filters = parseBookingFilters({ view: "month", colour: "service", cancelled: "1" });
+    expect([filters.calendar, filters.calendarOptions]).toEqual(["month", { colour: "service", showCancelled: true }]);
+    expect(bookingFiltersQuery(filters)).toBe("view=month&colour=service&cancelled=1");
+    expect(parseBookingFilters({ view: "day", colour: "rainbow" }).calendarOptions).toEqual({ colour: "status", showCancelled: false });
+  });
+
   it("ignores an unknown view or date and goes back to the list", () => {
-    const filters = parseBookingFilters({ view: "month", date: "2026-02-30" });
+    const filters = parseBookingFilters({ view: "year", date: "2026-02-30" });
     expect([filters.calendar, filters.date, filters.phoneView]).toEqual([null, null, "today"]);
     expect(bookingFiltersQuery({ ...DEFAULT_BOOKING_FILTERS, calendar: null, date: "2026-10-07" })).toBe("");
   });

@@ -33,6 +33,27 @@ function cardRegion(page: Page) {
   return page.getByRole("region", { name: texts.title });
 }
 
+test("self-setup is free and team setup has the same one-time price with monthly or annual billing", async ({ page, owner }) => {
+  await page.goto(`/b/${owner.businessId}/settings/billing`);
+  const plans = page.getByRole("region", { name: en.billing.plans.title, exact: true });
+  const small = plans.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Small", exact: true }) });
+  for (const period of ["monthly", "annual"] as const) {
+    const radio = page.getByRole("radio", { name: new RegExp(`^${en.billing.periodNames[period]}`) });
+    await plans.locator("label").filter({ has: radio }).click();
+    await expect(radio).toBeChecked();
+    await expect(small.getByText(en.billing.plans.overage.replace("{price}", "€0.35"), { exact: true })).toBeVisible();
+    await expect(small.getByText(en.billing.plans.setupFee.replace("{price}", "€65.00"), { exact: true })).toBeVisible();
+    await small.getByRole("button", { name: en.billing.subscribe.subscribe, exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    const options = dialog.getByRole("group", { name: en.billing.setupOptions.legend });
+    await expect(options.getByRole("radio", { name: new RegExp(en.billing.setupOptions.self_serve.title) })).toBeChecked();
+    await expect(options.getByText(en.billing.setupOptions.free, { exact: true })).toBeVisible();
+    await expect(options.getByText(en.billing.setupOptions.oneTime.replace("{price}", "€65.00"), { exact: true })).toBeVisible();
+    await dialog.getByRole("button", { name: en.common.cancel, exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+});
+
 test("a trial owner without a card is asked to save one that charges nothing now", async ({ page, request, owner }) => {
   await startTrial(request, owner);
   await page.goto(`/b/${owner.businessId}/settings/billing`);

@@ -2,6 +2,7 @@
 
 from app.adapters.llm.routing_llm_adapter import RoutingLlmAdapter
 from app.contracts.llm import LlmAdapterContract
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.contracts.resilience import CircuitBreakerContract
 from app.schemas.configurations.app_settings import AppSettings
 from app.schemas.constants.environment import DeploymentEnvironment
@@ -14,6 +15,7 @@ def build_routing_llm_adapter(
     anthropic_adapter: LlmAdapterContract,
     scripted_adapter: LlmAdapterContract,
     circuit_breaker: CircuitBreakerContract,
+    signal_counter: SignalCounterAdapterContract | None = None,
 ) -> RoutingLlmAdapter:
     """
     OpenAI and Anthropic always; the scripted model (fixed answers) only
@@ -28,5 +30,6 @@ def build_routing_llm_adapter(
         anthropic_adapter=anthropic_adapter,
         scripted_adapter=None if is_production else scripted_adapter,
         circuit_breaker=circuit_breaker,
+        signal_counter=signal_counter,
         fallback_model_id=usable_fallback_model_id(settings),
     )

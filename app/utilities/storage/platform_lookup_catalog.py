@@ -1,7 +1,8 @@
 """
 The declared lookup fields of the platform's own collections: the worker's
 pulse and queue, incidents and maintenance runs, the status page, exchange
-rates, growth analytics, platform access, passkeys, the closures and
+rates, growth analytics (and the paid invoices its outreach page lists),
+platform access, passkeys, the closures and
 deletion ledger that decide when a business's data leaves (1220), and the
 published versions of the niche templates' texts (1221). Part of
 DOCUMENT_LOOKUP_FIELDS (`document_lookup_catalog`), which explains the
@@ -12,6 +13,7 @@ from collections.abc import Mapping
 
 from app.schemas.dto.storage_queries import DocumentLookupField
 from app.schemas.typings.storage.constrained_strings import DocumentCollectionName
+from app.utilities.storage.analytics_collections import ANALYTICS_LOOKUP_FIELDS
 from app.utilities.storage.business_closure_collections import (
     BUSINESS_CLOSURE_LOOKUP_FIELDS,
 )
@@ -73,20 +75,9 @@ PLATFORM_LOOKUP_FIELDS: Mapping[
         text_field("pair"),
         integer_field("rate_day"),
     ),
-    # Growth analytics (1074): owners' steps by name within a time range;
-    # Web Vitals counted per vital within a time range, grouped by route
-    # and device and bucketed by value, and purged by age.
-    DocumentCollectionName("product_events"): (
-        text_field("name"),
-        integer_field("occurred_at"),
-    ),
-    DocumentCollectionName("web_vital_samples"): (
-        text_field("metric"),
-        filter_field("route"),
-        filter_field("device_class"),
-        integer_field("value"),
-        integer_field("created_at"),
-    ),
+    # Growth analytics (1074, 1268): product events, Web Vitals, campaign
+    # visits and the paid invoices of the outreach page.
+    **ANALYTICS_LOOKUP_FIELDS,
     # Platform access (1103): an admin by sign-in phone or e-mail, the
     # admins of a role (is a SUPER admin recorded?); the open support
     # grants of a business (its banner) or of everywhere (the job that

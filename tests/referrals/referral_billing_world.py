@@ -67,7 +67,7 @@ class ReferredWorld:
         receipt = testbed.deliver_flitt_callback(
             {
                 **testbed.callback_parameters(
-                    order, "approved", payment_id=payment_id, amount=51700
+                    order, "approved", payment_id=payment_id, amount=106900
                 ),
                 "order_id": f"{order.id}_{payment_id}",
                 "parent_order_id": str(order.id),

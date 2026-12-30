@@ -27,6 +27,7 @@ from tests.e2e.harness import Workshop, bearer, start_workshop
 from tests.e2e.harness_settings import E2E_ENVIRONMENT
 from tests.e2e.workshop_container import OverridableProvider, replace_provider
 from tests.operations.fake_google import FakeGoogle
+from tests.platform.authorization_accounting import document_path_values
 from tests.platform.authorization_billing import billing_path_values
 from tests.platform.authorization_calendars import calendar_path_values
 from tests.platform.authorization_customers import customer_path_values
@@ -114,7 +115,6 @@ def open_authorization_world(
 
     def install_edges(container: AppContainer) -> None:
         replace_provider(container.utilities.storage_scope, storage_scope)
-        # The contract, not the OpenAI-backed class: override directly.
         cast(OverridableProvider, container.adapters.menu_extraction_adapter).override(
             providers.Object(EmptyMenuExtractor())
         )
@@ -218,6 +218,7 @@ def discover_path_values(
     for seeded in (
         value_path_values,
         billing_path_values,
+        document_path_values,
         privacy_path_values,
         deposit_path_values,
     ):

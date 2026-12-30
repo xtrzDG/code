@@ -42,34 +42,43 @@ MODEL_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
     SubprocessorEntry(
         key=key("openai"),
         name=texts(
-            "OpenAI (EU data residency project)",
-            "OpenAI (проект с хранением данных в ЕС)",
-            "OpenAI (ევროკავშირში მონაცემების შენახვის პროექტი)",
+            "OpenAI",
+            "OpenAI",
+            "OpenAI",
         ),
         purpose=texts(
             "Language model that writes the assistant's replies, checks them "
             "against the Client's facts, summarises conversations, transcribes "
-            "customers' voice notes and grades the assistant's automatic checks "
-            "and a small sample of real conversations",
+            "customers' voice notes, grades the assistant's automatic checks "
+            "and a small sample of real conversations, and reads the documents "
+            "an owner uploads when the Client uses Documents",
             "Языковая модель, которая пишет ответы помощника, сверяет их с "
             "фактами Клиента, кратко пересказывает разговоры, расшифровывает "
-            "голосовые сообщения клиентов и оценивает автоматические проверки "
-            "помощника и небольшую выборку настоящих разговоров",
+            "голосовые сообщения клиентов, оценивает автоматические проверки "
+            "помощника и небольшую выборку настоящих разговоров и читает "
+            "документы, которые загружает владелец, если Клиент пользуется "
+            "разделом «Документы»",
             "ენობრივი მოდელი, რომელიც ასისტენტის პასუხებს წერს, ადარებს მათ "
             "კლიენტის ფაქტებს, მოკლედ აჯამებს საუბრებს, გადაჰყავს ტექსტად "
-            "მომხმარებლების ხმოვანი შეტყობინებები და აფასებს ასისტენტის "
-            "ავტომატურ შემოწმებებსა და რეალური საუბრების მცირე შერჩევას",
+            "მომხმარებლების ხმოვანი შეტყობინებები, აფასებს ასისტენტის "
+            "ავტომატურ შემოწმებებსა და რეალური საუბრების მცირე შერჩევას და "
+            "კითხულობს მფლობელის ატვირთულ დოკუმენტებს, თუ კლიენტი "
+            "„დოკუმენტებს“ იყენებს",
         ),
         personal_data=texts(
-            "Messages and voice notes, the Client's knowledge, booking details",
-            "Сообщения и голосовые сообщения, знания Клиента, данные броней",
+            "Messages and voice notes, the Client's knowledge, booking details, "
+            "uploaded documents",
+            "Сообщения и голосовые сообщения, знания Клиента, данные броней, "
+            "загруженные документы",
             "შეტყობინებები და ხმოვანი შეტყობინებები, კლიენტის ცოდნა, "
-            "ჯავშნების მონაცემები",
+            "ჯავშნების მონაცემები, ატვირთული დოკუმენტები",
         ),
         location=texts(
-            "EU (data residency)",
-            "ЕС (хранение в ЕС)",
-            "ევროკავშირი (შენახვა ევროკავშირში)",
+            "EU data residency where enabled for the Provider's project; "
+            "otherwise the United States",
+            "Хранение в ЕС, если оно включено для проекта Поставщика; иначе США",
+            "ევროკავშირში შენახვა, თუ ის მომწოდებლის პროექტისთვის ჩართულია; "
+            "სხვა შემთხვევაში აშშ",
         ),
         client_modules=modules("openai"),
         flows=ORIGINAL_OPENAI_FLOWS,
@@ -87,18 +96,33 @@ MODEL_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "ElevenLabs (განთავსება ევროკავშირში)",
         ),
         purpose=texts(
-            "Voice agent: speech recognition and speech synthesis on calls",
-            "Голосовой агент: распознавание и синтез речи в звонках",
-            "ხმოვანი აგენტი: მეტყველების ამოცნობა და სინთეზი ზარებში",
+            "Voice agent: speech recognition, speech synthesis and the agent's "
+            "language model on calls (Google Gemini by default, run by "
+            "ElevenLabs as its own sub-processor)",
+            "Голосовой агент: распознавание и синтез речи и языковая модель "
+            "агента в звонках (по умолчанию Google Gemini, которую ElevenLabs "
+            "использует как свой субобработчик)",
+            "ხმოვანი აგენტი: მეტყველების ამოცნობა, სინთეზი და აგენტის ენობრივი "
+            "მოდელი ზარებში (ნაგულისხმევად Google Gemini, რომელსაც ElevenLabs "
+            "საკუთარ ქვედამმუშავებლად იყენებს)",
         ),
         personal_data=texts(
             "Call audio, transcripts, caller number",
             "Аудио звонков, расшифровки, номер звонящего",
             "ზარების აუდიო, ტრანსკრიპტები, აბონენტის ნომერი",
         ),
-        location=texts("EU", "ЕС", "ევროკავშირი"),
+        location=texts(
+            "EU residency environment; ElevenLabs' own sub-processors under its terms",
+            "Среда размещения в ЕС; собственные субобработчики ElevenLabs — на "
+            "её условиях",
+            "ევროკავშირში განთავსების გარემო; ElevenLabs-ის საკუთარი "
+            "ქვედამმუშავებლები — მისი პირობებით",
+        ),
         client_modules=modules("elevenlabs"),
-        transfer_mechanisms=[TransferMechanism.EEA_PROCESSING],
+        transfer_mechanisms=[
+            TransferMechanism.EEA_PROCESSING,
+            TransferMechanism.STANDARD_CONTRACTUAL_CLAUSES,
+        ],
         added_on=ORIGINAL_LIST_DATE,
     ),
     SubprocessorEntry(
@@ -205,9 +229,9 @@ MODEL_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
     SubprocessorEntry(
         key=key("openai_knowledge_search"),
         name=texts(
-            "OpenAI (EU data residency project, knowledge search)",
-            "OpenAI (проект с хранением данных в ЕС, поиск по знаниям)",
-            "OpenAI (ევროკავშირში მონაცემების შენახვის პროექტი, ცოდნაში ძიება)",
+            "OpenAI (knowledge search)",
+            "OpenAI (поиск по знаниям)",
+            "OpenAI (ცოდნაში ძიება)",
         ),
         purpose=texts(
             "Embeddings that let the assistant find the Client's knowledge by "
@@ -231,9 +255,11 @@ MODEL_SUBPROCESSORS: tuple[SubprocessorEntry, ...] = (
             "კლიენტის ცოდნა",
         ),
         location=texts(
-            "EU (data residency)",
-            "ЕС (хранение в ЕС)",
-            "ევროკავშირი (შენახვა ევროკავშირში)",
+            "EU data residency where enabled for the Provider's project; "
+            "otherwise the United States",
+            "Хранение в ЕС, если оно включено для проекта Поставщика; иначе США",
+            "ევროკავშირში შენახვა, თუ ის მომწოდებლის პროექტისთვის ჩართულია; "
+            "სხვა შემთხვევაში აშშ",
         ),
         client_modules=modules("openai"),
         flows=[ProcessorFlow.KNOWLEDGE_EMBEDDINGS],

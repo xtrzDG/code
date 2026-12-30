@@ -225,6 +225,12 @@ class PackageUsagePercent(BaseConstrainedTypedInt):
     ge = 0
 
 
+class QuoteFactor(BaseConstrainedTypedInt):
+    """A positive fixed-point coefficient used for a quote."""
+
+    ge = 1
+
+
 class TrialDays(BaseConstrainedTypedInt):
     """Length of the free trial (concept: 14 days)."""
 

@@ -88,7 +88,7 @@ def test_the_notice_names_who_closed_and_the_local_deletion_day() -> None:
     assert "Il 4 novembre 2026" in italian
 
 
-@pytest.mark.parametrize("language", ["ru", "pt"])
+@pytest.mark.parametrize("language", ["de", "pt"])
 def test_a_language_the_catalog_lacks_reads_english(language: str) -> None:
     assert notice(ClosureNoticeKind.REOPENED_PAID, language).startswith(
         "Mtsvane Ezo is open again"

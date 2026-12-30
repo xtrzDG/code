@@ -5,6 +5,7 @@ import type { UserMembershipView } from "@/api/types";
 import {
   brandTotals,
   buildBrandInvite,
+  sharedLocationCountry,
   groupMemberships,
   ownedFreeBusinesses,
   parsePriceMinor,
@@ -140,6 +141,16 @@ describe("where a location's customers came from", () => {
 });
 
 describe("brand invitations", () => {
+  it("uses a country only when all brand locations share it", () => {
+    expect(sharedLocationCountry([])).toBe("");
+    expect(sharedLocationCountry([{ country_code: "CA" }, { country_code: "CA" }])).toBe("CA");
+    expect(sharedLocationCountry([{ country_code: "US" }, { country_code: "CA" }])).toBe("");
+    const international = buildBrandInvite(invite({ countryHint: "" }));
+    expect(international.ok && international.body.phone_number).toBe("+995 555 77 00 01");
+    if (international.ok) expect(international.body).not.toHaveProperty("country_hint");
+    expect(buildBrandInvite(invite({ countryHint: "", phone: "555 77 00 01" }))).toEqual({ ok: false, problems: { contact: "country" } });
+  });
+
   it("sends a manager's locations and a phone number", () => {
     const built = buildBrandInvite(invite({ displayName: " Nino " }));
 

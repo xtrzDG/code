@@ -42,7 +42,7 @@ def test_missed_renewal_becomes_past_due_after_a_day() -> None:
     assert str(contact.name) == "Giulia"
     assert str(contact.language) == "it"
     assert str(text) == (
-        "Trattoria: il pagamento di 175,00\xa0€ per il nuovo periodo non è "
+        "Trattoria: il pagamento di 369,00\xa0€ per il nuovo periodo non è "
         "arrivato. Paga in Fatturazione. L'assistente mantiene il servizio "
         "completo fino al 23 novembre 2026; dopo, raccoglierà solo le richieste."
     )
@@ -59,7 +59,7 @@ def test_renewal_paid_ahead_moves_the_period_on_time() -> None:
     testbed.clock.move_to(subscription.period_end)
     testbed.clock.advance(hours=-3)
     testbed.deliver_flitt_callback(
-        testbed.callback_parameters(order, "approved", payment_id=2, amount=17500)
+        testbed.callback_parameters(order, "approved", payment_id=2, amount=36900)
     )
     assert testbed.subscription(business.id).period_end == subscription.period_end
 
@@ -179,7 +179,7 @@ def test_unpaid_overage_makes_the_subscription_past_due() -> None:
     testbed.record_usage(
         business.id,
         UsageKind.VOICE_SECONDS,
-        500 * 60,
+        2700 * 60,
         occurred_at=period.period_start,
     )
     testbed.clock.move_to(period.period_end)
@@ -188,7 +188,7 @@ def test_unpaid_overage_makes_the_subscription_past_due() -> None:
     testbed.deliver_flitt_callback(
         {
             **testbed.callback_parameters(
-                order, "approved", payment_id=2, amount=51700
+                order, "approved", payment_id=2, amount=106900
             ),
             "order_id": f"{order.id}_2",
             "parent_order_id": str(order.id),

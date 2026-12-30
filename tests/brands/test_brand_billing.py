@@ -29,9 +29,9 @@ def test_a_further_location_pays_the_additional_location_price() -> None:
     plans = PlanRegistry()
 
     for plan_key, full, further in (
-        (PlanKey.CHAT, 9900, 6900),
-        (PlanKey.VOICE_AND_CHAT, 17500, 12500),
-        (PlanKey.PLUS, 34900, 24900),
+        (PlanKey.CHAT, 14900, 13900),
+        (PlanKey.VOICE_AND_CHAT, 36900, 33900),
+        (PlanKey.PLUS, 114900, 105900),
     ):
         monthly = BillingPeriod.MONTHLY
         assert price_subscription(plans, plan_key, monthly, EUR).amount_minor == full
@@ -43,10 +43,10 @@ def test_a_further_location_pays_the_additional_location_price() -> None:
     plus_in_lari = price_subscription(
         plans, PlanKey.PLUS, BillingPeriod.MONTHLY, GEL, True
     )
-    assert (plus_in_lari.amount_minor, plus_in_lari.currency_code) == (73500, GEL)
+    assert (plus_in_lari.amount_minor, plus_in_lari.currency_code) == (307900, GEL)
     # A year is twelve further-location months less the annual discount.
     annual = price_subscription(plans, PlanKey.PLUS, BillingPeriod.ANNUAL, EUR, True)
-    assert annual.amount_minor == 253980
+    assert annual.amount_minor == 1080180
 
 
 def test_without_a_location_price_in_the_currency_the_plan_price_is_billed() -> None:

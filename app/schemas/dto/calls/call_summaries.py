@@ -23,6 +23,7 @@ from app.schemas.typings.bookings.constrained_integers import (
 )
 from app.schemas.typings.businesses.strings import BusinessName
 from app.schemas.typings.calls.booleans import (
+    HasSpokenCallTranscript,
     IsCallRemembered,
     IsCallSummaryGenerated,
     WantsCallMemory,
@@ -124,6 +125,7 @@ class CallReportTextInput(ImmutableDTO):
     duration_seconds: CallDurationSeconds | None = None
     outcome: CallOutcome | None = None
     summary: CallSummaryText | None = None
+    has_spoken_transcript: HasSpokenCallTranscript = False
     booking: CallBookingNote | None = None
     unverified_values: list[UnverifiedReplyValue] = Field(
         default_factory=list[UnverifiedReplyValue]

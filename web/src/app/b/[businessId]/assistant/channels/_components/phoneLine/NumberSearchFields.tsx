@@ -26,6 +26,7 @@ export function NumberSearchFields({
   onChange,
   countries,
   selfServeCountries,
+  hasOffers,
   isSearching,
   onSearch,
 }: {
@@ -33,6 +34,7 @@ export function NumberSearchFields({
   onChange: (change: Partial<NumberSearchForm>) => void;
   countries: readonly CountryListItem[];
   selfServeCountries: readonly string[];
+  hasOffers: boolean;
   isSearching: boolean;
   onSearch: () => void;
 }) {
@@ -101,7 +103,7 @@ export function NumberSearchFields({
         )}
       </Field>
       <div className="sm:col-span-2">
-        <Button type="submit" isLoading={isSearching} loadingText={t("phoneNumbers.dialog.searching")} fullWidth>
+        <Button type="submit" variant={hasOffers ? "secondary" : "primary"} isLoading={isSearching} loadingText={t("phoneNumbers.dialog.searching")} fullWidth>
           {t("phoneNumbers.dialog.search")}
         </Button>
       </div>

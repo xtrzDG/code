@@ -116,6 +116,17 @@ def test_local_days_follow_daylight_saving() -> None:
     )
 
 
+def test_usage_window_keeps_the_second_occurrence_of_its_start() -> None:
+    timezone = TimezoneName("America/New_York")
+    # 06:30 UTC is the second 01:30 on the day the clocks turn back.
+    start = local("UTC", 2026, 11, 1, 6, 30)
+    end = local("UTC", 2026, 12, 1, 6, 30)
+    subscription = build_subscription(start, end)
+
+    assert find_usage_window(subscription, start, timezone) == (start, end)
+    assert add_local_days(start, 0, timezone) == start
+
+
 def test_billing_periods_are_one_or_twelve_months() -> None:
     timezone = TimezoneName("Asia/Tokyo")
     start: Microseconds = local("Asia/Tokyo", 2026, 10, 1, 9, 0)

@@ -20,17 +20,17 @@ workaround. *Low*: comfort or insight only.
 | Vendor | Gets | Criticality | Location and safeguard | DPA | Reports to keep on file |
 | --- | --- | --- | --- | --- | --- |
 | Render | all data of the service (hosting, Postgres, cron) | critical | Frankfurt; Render Services (US) under SCCs for support access | Render's online DPA; dated copy to file | SOC 2 Type II |
-| OpenAI (EU project) | messages, voice notes, knowledge, booking details | critical | EU data residency | OpenAI's DPA (OpenAI Ireland) with SCCs; dated copy to file, zero data retention to request | SOC 2 Type II |
+| OpenAI (EU project) | messages, voice notes, knowledge, booking details, uploaded owner documents | critical | EU data residency where the project has it; otherwise the US under the SCCs of OpenAI's DPA | OpenAI's DPA (OpenAI Ireland) with SCCs; dated copy to file, zero data retention to request | SOC 2 Type II |
 | Anthropic | knowledge (autotests); messages only after a switch; scrubbed samples from 2026-11-05 | high | US; SCCs of Anthropic's commercial DPA | online DPA; dated copy to file | SOC 2 Type II, ISO 27001 |
-| ElevenLabs | call audio, transcripts, caller numbers | high | EU residency environment | DPA with the EU residency terms; to file | SOC 2 Type II |
-| Zadarma | caller and called numbers, audio in transit | high | to confirm in the contract (EU entity expected) | to sign | to request |
+| ElevenLabs | call audio, transcripts, caller numbers | high | EU residency environment; ElevenLabs' own sub-processors (the agent's language model, Google Gemini by default) under its DPA and SCCs | DPA with the EU residency terms; to file | SOC 2 Type II |
+| Zadarma | caller and called numbers, audio in transit | high | the provider's EU entity where available; otherwise SCCs | to sign | to request |
 | Twilio | phone numbers, SMS contents, the voice fallback | high | US and Ireland; Twilio's Binding Corporate Rules, DPF | Twilio's online DPA; dated copy to file | ISO 27001, SOC 2 Type II |
 | Meta (WhatsApp, Instagram, Messenger) | messages, user ids, WhatsApp numbers | high | Meta Platforms Ireland; onward to the US under DPF and SCCs | Meta's Data Processing Terms (accepted with the platform terms) | none issued for the platform terms |
 | Telegram | messages, user ids of the Telegram channel; ops alerts | high | outside the EEA; no safeguard offered | none offered: the business turns the channel on, the DPIA support pack names the risk | none |
-| E-mail provider (SMTP) | owners' addresses, notices with customer names | high | an EU provider to choose before launch | to sign | to request |
+| E-mail provider (SMTP) | owners' addresses, notices with customer names | high | the provider's EU region where available; otherwise SCCs | to sign | to request |
 | Stripe | billing data of the businesses, deposits (cards never reach us) | high | Stripe Payments Europe (Ireland); onward under DPF and SCCs | online DPA; dated copy to file | PCI DSS Level 1, SOC 2 Type II |
 | Flitt | billing data where Flitt is the PSP | high | Georgia; SCCs | to sign (SCCs annexed) | PCI DSS certificate |
-| Object storage (EU) | recordings, files, encrypted backups | high | an EU provider other than Render | to sign | to request |
+| Object storage (EU) | recordings, files, encrypted backups | high | Cloudflare R2 (recordings, documents, exports) and a provider other than Render (backups); EU jurisdiction where set, otherwise SCCs | to sign | to request |
 | Google (Calendar) | booking times, customer names in events | medium | Google Ireland; onward under DPF and SCCs | Google Cloud's data processing terms; dated copy to file | ISO 27001, SOC 2 Type II |
 | Cloudflare (Turnstile) | IP address and browser signals on risky sign-ins | medium | global network; DPF and SCCs | Cloudflare's online DPA; dated copy to file | ISO 27001, SOC 2 Type II |
 | Langfuse | prompts and replies (30 days) | low | EU region (Germany) | online DPA; dated copy to file | SOC 2 Type II, ISO 27001 |
@@ -84,7 +84,7 @@ mechanism against the vendor's current DPA and the official DPF list
 | Vendor | Mechanism | Recorded | Evidence on file |
 | --- | --- | --- | --- |
 | Render | SCCs (support access from the US) | 2026-11-03 | dated DPA copy; transfer impact assessment (TIA): to write |
-| OpenAI | SCCs in OpenAI Ireland's DPA (access from the US to the EU project) | 2026-11-03 | dated DPA copy; TIA: to write; screenshot of the project's EU residency setting |
+| OpenAI | SCCs of OpenAI's DPA (processing in the US, or access from the US to an EU project) | 2026-12-13 | dated DPA copy; TIA: to write; screenshot of the project's residency setting |
 | Anthropic | SCCs of the commercial DPA | 2026-11-03 | dated DPA copy; TIA: to write |
 | Twilio | Binding Corporate Rules; DPF | 2026-11-03 | dated DPF list screenshot: to file; BCR approval reference |
 | Meta | DPF; SCCs | 2026-11-03 | dated DPF list screenshot: to file; TIA: to write |
@@ -95,7 +95,10 @@ mechanism against the vendor's current DPA and the official DPF list
 | Cloudflare (Turnstile) | DPF; SCCs | 2026-11-03 | dated DPF list screenshot: to file |
 | Sentry | DPF; SCCs (support access from the US) | 2026-11-03 | dated DPF list screenshot: to file |
 | Web push services (Google, Mozilla, Apple) | none offered: browser infrastructure, end-to-end encrypted notices | 2026-11-03 | none |
-| Zadarma | to be confirmed in the contract | 2026-11-03 | the contract naming the processing location: to sign |
+| Zadarma | SCCs where the processing is outside the EEA | 2026-12-13 | the contract naming the processing location: to sign; TIA: to write |
+| ElevenLabs | SCCs of ElevenLabs' DPA for its own sub-processors (the agent's language model) | 2026-12-13 | dated DPA copy; TIA: to write |
+| E-mail provider | SCCs where the provider processes outside the EEA | 2026-12-13 | the provider's DPA: to sign; TIA: to write |
+| Object storage | SCCs where a bucket is outside the EU jurisdiction | 2026-12-13 | dated DPA copies; TIA: to write; the buckets' jurisdiction settings |
 
 ## Exit plans
 

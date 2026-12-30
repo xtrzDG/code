@@ -25,14 +25,18 @@ def test_catalog_lists_all_niches_in_the_requested_language() -> None:
     french = harness.list_niche_templates.run(
         NicheCatalogQuery(language=LanguageTag("fr"))
     )
+    german = harness.list_niche_templates.run(
+        NicheCatalogQuery(language=LanguageTag("de"))
+    )
 
     assert len(italian.niches) == 16
     assert italian.niches[0].name == "Ristoranti e bar"
     assert fallback.language == "en"
     assert fallback.niches[0].name == "Restaurants and cafes"
-    # Languages the catalog lacks read English, former cabinet ones included.
-    assert russian.niches[0].name == "Restaurants and cafes"
-    assert french.niches[0].name == "Restaurants and cafes"
+    assert russian.niches[0].name == "Рестораны и кафе"
+    assert french.niches[0].name == "Restaurants et cafés"
+    # A language the catalog lacks reads English.
+    assert german.niches[0].name == "Restaurants and cafes"
 
 
 def test_catalog_carries_each_niches_typical_check_in_euro() -> None:

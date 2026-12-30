@@ -22,8 +22,8 @@ export type CreateIncidentBody = RequestBody<"/v1/admin/incidents", "post">;
 export const INCIDENT_KINDS: readonly IncidentKind[] = ["outage", "degradation", "data_breach"];
 export const INCIDENT_SEVERITIES: readonly IncidentSeverity[] = ["sev1", "sev2", "sev3"];
 
-/** The languages owners read a notice in; English is the fallback every notice needs. */
-export const NOTICE_LANGUAGES = ["en", "it"] as const;
+/** The languages owners read a notice in (CABINET_LANGUAGES); English is the fallback every notice needs. */
+export const NOTICE_LANGUAGES = ["en", "es", "ru", "fr", "it"] as const;
 export type NoticeLanguage = (typeof NOTICE_LANGUAGES)[number];
 
 export const NOTICE_FIELDS = ["nature", "subject_categories", "record_categories", "likely_consequences", "measures"] as const;
@@ -105,7 +105,7 @@ export function emptyIncidentForm(nowMicros: number): IncidentForm {
     businesses: "",
     subjectCount: "",
     recordCount: "",
-    notices: { en: emptyNotice(), it: emptyNotice() },
+    notices: { en: emptyNotice(), es: emptyNotice(), ru: emptyNotice(), fr: emptyNotice(), it: emptyNotice() },
     announce: false,
     announcement: { ...emptyAnnouncementForm(), level: "outage", components: ["chat", "meta", "telegram"] },
   };

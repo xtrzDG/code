@@ -14,6 +14,7 @@ from app.adapters.llm.menu_extraction.menu_media_content import (
 )
 from app.contracts.brain import MenuExtractionAdapterContract
 from app.contracts.llm_clients import OpenAiResponsesClientContract
+from app.contracts.monitoring import SignalCounterAdapterContract
 from app.contracts.web_fetching import SafeHttpFetcherContract
 from app.schemas.dto.menu_import import MenuExtraction, MenuExtractionRequest
 from app.schemas.exceptions.application_errors import (
@@ -21,6 +22,7 @@ from app.schemas.exceptions.application_errors import (
     ValidationFailedError,
 )
 from app.schemas.typings.assistants.constrained_strings import LlmModelId
+from app.utilities.monitoring.ai_provider_signals import count_openai_call
 
 
 class MenuExtractionAdapter(MenuExtractionAdapterContract):
@@ -46,7 +48,9 @@ class MenuExtractionAdapter(MenuExtractionAdapterContract):
         client: OpenAiResponsesClientContract,
         model_id: LlmModelId,
         page_fetcher: SafeHttpFetcherContract,
+        signal_counter: SignalCounterAdapterContract | None = None,
     ) -> None:
+        self._signals = signal_counter
         self._client: OpenAiResponsesClientContract = client
         self._model_id: LlmModelId = model_id
         self._page_fetcher: SafeHttpFetcherContract = page_fetcher
@@ -62,15 +66,16 @@ class MenuExtractionAdapter(MenuExtractionAdapterContract):
                 ),
             }
         )
-        response: Response = self._client.create_response(
-            model=str(self._model_id),
-            instructions=EXTRACTION_INSTRUCTIONS,
-            input_items=[{"role": "user", "content": content}],
-            tools=[],
-            reasoning_effort=REASONING_EFFORT,
-            max_output_tokens=MAX_OUTPUT_TOKENS,
-            text_format=TEXT_FORMAT,
-        )
+        with count_openai_call(self._signals):
+            response: Response = self._client.create_response(
+                model=str(self._model_id),
+                instructions=EXTRACTION_INSTRUCTIONS,
+                input_items=[{"role": "user", "content": content}],
+                tools=[],
+                reasoning_effort=REASONING_EFFORT,
+                max_output_tokens=MAX_OUTPUT_TOKENS,
+                text_format=TEXT_FORMAT,
+            )
         if response.status == "incomplete" or response.error is not None:
             raise ExternalServiceError("The menu could not be read completely.")
 

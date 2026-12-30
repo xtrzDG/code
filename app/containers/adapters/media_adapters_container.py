@@ -46,6 +46,7 @@ class MediaAdaptersContainer(containers.DeclarativeContainer):
     clients: ClientsContainer = DependenciesContainer()  # type: ignore[assignment]
     config: ConfigContainer = DependenciesContainer()  # type: ignore[assignment]
     # The LlmAdapterContract it decorates (a Dependency checks no type).
+    signal_counter: Dependency[object] = Dependency()
     llm_adapter: Dependency[object] = Dependency()
 
     media_storage: Singleton[MediaStorageAdapterContract] = Singleton(
@@ -82,6 +83,7 @@ class MediaAdaptersContainer(containers.DeclarativeContainer):
         build_voice_transcriber,
         settings=config.app_settings,
         client=clients.openai_transcription_client,
+        signal_counter=signal_counter,
     )
     # Photos customers sent, read from the storage for every request.
     media_llm_adapter: Singleton[MediaResolvingLlmAdapter] = Singleton(

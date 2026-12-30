@@ -1,0 +1,134 @@
+{
+  "audited_fields": 7,
+  "auto_fields": {
+    "amount_minor": 1500,
+    "category": "supplies",
+    "currency": "GEL",
+    "document_date": "2026-12-12",
+    "due_date": "2026-12-12",
+    "expiry_date": "2026-12-12",
+    "subtotal_minor": 1500,
+    "tax_id": "Sample TaxIdentifier",
+    "tax_minor": 1500,
+    "vendor": "Example supplier"
+  },
+  "auto_kind": "receipt",
+  "business_id": "business_b86edc3f-5031-4b21-b849-d44f004c6741",
+  "correct_fields": 7,
+  "created_at": 1790000000000000,
+  "duplicate_of": "accdoc_7b41965b-ab96-48b3-89e6-3fb852b19c51",
+  "fields": {
+    "amount_minor": 1500,
+    "category": "supplies",
+    "currency": "GEL",
+    "document_date": "2026-12-12",
+    "due_date": "2026-12-12",
+    "expiry_date": "2026-12-12",
+    "subtotal_minor": 1500,
+    "tax_id": "Sample TaxIdentifier",
+    "tax_minor": 1500,
+    "vendor": "Example supplier"
+  },
+  "history": [
+    {
+      "action": "uploaded",
+      "actor_id": "user_36bfb99c-384d-4b3f-96c1-3c93d3c01bd5",
+      "after": {
+        "amount_minor": 1500,
+        "category": "supplies",
+        "currency": "GEL",
+        "document_date": "2026-12-12",
+        "due_date": "2026-12-12",
+        "expiry_date": "2026-12-12",
+        "subtotal_minor": 1500,
+        "tax_id": "Sample TaxIdentifier",
+        "tax_minor": 1500,
+        "vendor": "Example supplier"
+      },
+      "answer": "Sample DocumentValue",
+      "answered_field": "total",
+      "at": 1790000000000000,
+      "before": {
+        "amount_minor": 1500,
+        "category": "supplies",
+        "currency": "GEL",
+        "document_date": "2026-12-12",
+        "due_date": "2026-12-12",
+        "expiry_date": "2026-12-12",
+        "subtotal_minor": 1500,
+        "tax_id": "Sample TaxIdentifier",
+        "tax_minor": 1500,
+        "vendor": "Example supplier"
+      },
+      "fields": [
+        "Sample DocumentValue"
+      ],
+      "include_in_spend": true,
+      "kind": "receipt",
+      "state": "uploading"
+    }
+  ],
+  "id": "accdoc_c5f70046-63cd-4f69-b3c1-7af7d90ea106",
+  "include_in_spend": true,
+  "kind": "receipt",
+  "media_type": "image/jpeg",
+  "month": "2026-12",
+  "original_hash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "owner_confirmed": true,
+  "priority": 1,
+  "question": {
+    "field": "total",
+    "has_crop": true,
+    "options": [
+      {
+        "key": "first",
+        "value": "Sample DocumentValue"
+      }
+    ]
+  },
+  "readings": [
+    {
+      "currencies": [
+        "GEL"
+      ],
+      "evidence": {
+        "total": {
+          "bottom": 1,
+          "left": 1,
+          "page": 1,
+          "right": 1,
+          "top": 1
+        }
+      },
+      "fields": {
+        "amount_minor": 1500,
+        "category": "supplies",
+        "currency": "GEL",
+        "document_date": "2026-12-12",
+        "due_date": "2026-12-12",
+        "expiry_date": "2026-12-12",
+        "subtotal_minor": 1500,
+        "tax_id": "Sample TaxIdentifier",
+        "tax_minor": 1500,
+        "vendor": "Example supplier"
+      },
+      "has_printed_money": true,
+      "kind": "receipt"
+    }
+  ],
+  "reminded_due": "2026-12-12",
+  "reminded_expiry": "2026-12-12",
+  "replaces_document_id": "accdoc_ad180013-2552-4f3c-92d7-7321c89b5227",
+  "resolved": {
+    "total": "Sample DocumentValue"
+  },
+  "reviewed_at": 1790000000000000,
+  "schema_version": "1",
+  "spend_amount": 1500,
+  "spend_category": "supplies",
+  "spend_currency": "GEL",
+  "state": "uploading",
+  "updated_at": 1790000000000000,
+  "upload_fingerprint": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "vendor_key": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+}

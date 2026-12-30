@@ -17,6 +17,13 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # Babel 2.19's CLDR data changes the minor-unit digits of HUF, IDR, COP
+    # and RSD, so every stored amount in them would be misread
+    # (tests/localization/test_currency_digits_frozen.py). It stays below
+    # 2.19 until those amounts are migrated.
+    ignore:
+      - dependency-name: babel
+        versions: [">=2.19"]
     groups:
       python-runtime:
         dependency-type: production

@@ -54,6 +54,7 @@ name = Use-case packages are independent; what several of them need lives in app
 # of app.use_cases.shared, which import no use-case package themselves.
 type = independence
 modules =
+    app.use_cases.accounting
     app.use_cases.admin
     app.use_cases.assistants
     app.use_cases.autotests

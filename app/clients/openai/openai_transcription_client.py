@@ -4,6 +4,7 @@ from collections.abc import Callable
 import openai
 from openai.types.audio import Transcription
 
+from app.clients.openai.openai_account_errors import check_openai_account
 from app.contracts.llm_clients import OpenAiTranscriptionClientContract
 from app.schemas.exceptions.application_errors import ExternalServiceError
 from app.schemas.exceptions.media_errors import TranscriptionNotConfiguredError
@@ -62,6 +63,7 @@ class OpenAiTranscriptionClient(OpenAiTranscriptionClientContract):
                 keywords=keywords if keywords else openai.omit,
             )
         except openai.APIStatusError as error:
+            check_openai_account(error)
             raise ExternalServiceError(
                 f"OpenAI transcription returned HTTP {error.status_code}."
             ) from error

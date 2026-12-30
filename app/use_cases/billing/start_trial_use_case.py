@@ -27,6 +27,8 @@ from app.schemas.exceptions.application_errors import (
 )
 from app.use_cases.shared.billing_records import is_trial_available
 from app.use_cases.shared.brand_billing import is_additional_location
+from app.use_cases.shared.custom_volume import resolve_volume
+from app.use_cases.shared.subscription_pricing import select_subscription_currency
 from app.use_cases.shared.trial_subscriptions import open_trial_subscription
 from app.utilities.analytics.billing_event_drafts import billing_event
 
@@ -104,6 +106,17 @@ class StartTrialUseCase(UseCaseContract[StartTrialCommand, BillingOverview]):
             input_data.request.billing_period,
             now,
             is_additional_location(self._business_repo, business),
+            resolve_volume(
+                self._plan_registry,
+                self._business_repo,
+                business,
+                select_subscription_currency(
+                    self._plan_registry, plan_key, business.currency_code
+                ),
+                plan_key,
+                input_data.request.billing_period,
+                input_data.request.custom_volume,
+            ),
         )
         self._product_events.record(
             billing_event(ProductEventName.TRIAL_STARTED, trial, input_data.user_id)

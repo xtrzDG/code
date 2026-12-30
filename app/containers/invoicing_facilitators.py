@@ -40,6 +40,8 @@ class InvoicingFacilitatorsContainer(containers.DeclarativeContainer):
         tax_policy_registry=registries.tax_policy_registry,
         seller=config.app_settings.provided.seller,
         wall_clock=time_provider.microsecond_wall_clock,
+        stripe_seller=config.app_settings.provided.stripe_seller,
+        payment_provider_registry=registries.payment_provider_registry,
     )
     billing_document_facilitator: Singleton[BillingDocumentFacilitator] = Singleton(
         BillingDocumentFacilitator,

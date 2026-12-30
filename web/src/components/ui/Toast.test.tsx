@@ -44,6 +44,16 @@ describe("Toast", () => {
     expect(screen.queryByText("Booking cancelled")).toBeNull();
   });
 
+  it("keeps Undo at full opacity from the first frame of a new toast", () => {
+    renderInLocale(<Grab />);
+    show((api) => api.success("First notification"));
+    show((api) => api.undoable("Booking moved", () => undefined));
+
+    const card = screen.getByRole("button", { name: "Undo" }).closest('[role="status"]');
+    expect(card).toBeInstanceOf(HTMLElement);
+    expect(getComputedStyle(card!).opacity || "1").toBe("1");
+  });
+
   it("takes Undo away once its window has run out", () => {
     const onUndo = vi.fn();
     renderInLocale(<Grab />);

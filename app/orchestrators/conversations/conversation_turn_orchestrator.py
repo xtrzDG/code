@@ -168,7 +168,9 @@ class ConversationTurnOrchestrator(ConversationTurnOrchestratorContract):
         if generated.failure is not None:
             handoff_text, engine_handoff_id = self._hand_over(turn, generated)
             # A deposit the turn asked still reaches the customer with its link.
-            text = with_payment_lines(handoff_text, generated.payment_lines)
+            text = with_payment_lines(
+                handoff_text, [*generated.reservation_lines, *generated.payment_lines]
+            )
             if engine_handoff_id is not None:
                 handoff_ids.append(engine_handoff_id)
 

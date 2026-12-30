@@ -71,7 +71,9 @@ class ClaimCheckFacilitator(ClaimCheckFacilitatorContract):
                         self._llm_adapter.build_user_text_turn(
                             MessageText(
                                 build_verifier_question(
-                                    request.claims, request.evidence
+                                    request.claims,
+                                    request.evidence,
+                                    request.customer_details,
                                 )
                             )
                         )

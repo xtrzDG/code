@@ -23,9 +23,9 @@ class BookingUnit(StrEnum):
 class BookingStatus(StrEnum):
     """
     Lifecycle of a booking. PENDING_DEPOSIT: the place is held while the
-    customer pays a deposit (W19, written once the release gate
-    `booking_deposits` opens; until then such a booking is PENDING with a
-    deposit that waits).
+    customer pays a deposit (W19; written since the release gate
+    `booking_deposits` opened, before that such a booking was PENDING with
+    a deposit that waits).
     """
 
     PENDING = "pending"
@@ -99,6 +99,7 @@ class BookingRefusalCode(StrEnum):
     TOO_SOON = "too_soon"
     TIME_REQUIRED = "time_required"
     TAKEN = "taken"
+    CALENDAR_UNVERIFIED = "calendar_unverified"
     PARTY_TOO_LARGE = "party_too_large"
     NO_SEATING_RESOURCE = "no_seating_resource"
     # A service, package or room type no name or id matches, or several.

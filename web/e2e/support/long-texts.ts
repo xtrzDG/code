@@ -102,6 +102,7 @@ export function checkLongTexts(direction: Direction): void {
             ));
         }
         await test.step("create", () => expectFits(page, "/create", direction));
+        await test.step("full setup", () => expectFits(page, "/create?step=business", direction));
         await test.step("businesses", () =>
           expectFits(page, "/businesses", direction));
       });

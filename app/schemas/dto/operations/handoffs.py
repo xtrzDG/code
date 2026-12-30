@@ -111,3 +111,4 @@ class ReopenHandoffCommand(ImmutableDTO):
     business_id: BusinessId
     actor_id: UserId
     handoff_id: HandoffId
+    expected_resolved_at: Microseconds | None = None

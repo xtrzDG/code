@@ -21,6 +21,7 @@ const view = (patch: Partial<StaffLinkView>): StaffLinkView => ({
   target: "notifications",
   expires_at: 1,
   is_expired: false,
+  opens_documents: false,
   ...patch,
 });
 
@@ -45,6 +46,18 @@ describe("notification links", () => {
     expect(businessIdOfLinkToken(token(3))).toBeNull();
     expect(businessIdOfLinkToken(`${token().slice(0, 60)}!@#$%^&`)).toBeNull();
     expect(businessIdOfLinkToken("A".repeat(65))).toBeNull();
+  });
+
+  it("open document exceptions only for a current overview link resolved for documents", () => {
+    const business = `/b/business_${BUSINESS_UUID}`;
+    expect(linkTargetPath(view({ target: "overview", opens_documents: true }))).toBe(
+      `${business}/settings/documents#document-exceptions`,
+    );
+    expect(linkTargetPath(view({ target: "overview", opens_documents: true, is_expired: true }))).toBe(`${business}/overview`);
+    expect(linkTargetPath(view({ target: "notifications", opens_documents: true }))).toBe(`${business}/settings/notifications`);
+    const legacy = view({ target: "overview" });
+    Reflect.deleteProperty(legacy, "opens_documents");
+    expect(linkTargetPath(legacy)).toBe(`${business}/overview`);
   });
 
   it("open the page of their target", () => {

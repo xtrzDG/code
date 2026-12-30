@@ -22,4 +22,11 @@ class VoiceCheckRationale(BaseTypedString):
     """The voice platform's reason for the result of one simulated call."""
 
 
+class VoiceWaitFiller(BaseTypedString):
+    """
+    A short phrase the voice agent says in one language while its answer is
+    late ("One sec…"): the voice platform's soft-timeout message.
+    """
+
+
 # Keep abc order for all non example types, if possible.

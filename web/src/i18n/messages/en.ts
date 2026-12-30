@@ -1,3 +1,4 @@
+import { documentsEn } from "./sections/documents/en";
 import { insightsEn } from "./sections/insights";
 import { contentEn } from "./sections/content";
 import { workspaceEn } from "./sections/workspace";
@@ -81,6 +82,7 @@ export const en = {
     methodEmail: "E-mail",
     country: "Country",
     phone: "Phone number",
+    phoneWithCountry: "Choose a country or enter the full number with its country code.",
     phonePlaceholder: "Number without the country code",
     phoneHint: "Any format works: with or without +{code}.",
     email: "E-mail",
@@ -205,6 +207,7 @@ export const en = {
   ...setupFlowEn,
   ...assistantFlowEn,
   ...securityFlowEn,
+  ...documentsEn,
   ...helpEn,
   ...siteEn,
   ...customersSectionEn,

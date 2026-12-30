@@ -4,10 +4,14 @@ from typed_time_provider import Microseconds
 
 from app.contracts.jobs import PeriodicJobOperator
 from app.schemas.constants.jobs import JobLane
+from app.schemas.dto.jobs import DailyJobStart
 from app.schemas.typings.platform.booleans import IsProcessLocalJob
 from app.schemas.typings.platform.constrained_integers import JobIntervalSeconds
 from app.schemas.typings.platform.constrained_strings import JobName, JobPeriodKey
-from app.utilities.jobs.periodic_runs import compute_period_key
+from app.utilities.jobs.periodic_runs import (
+    compute_period_key,
+    daily_start_period_key,
+)
 
 
 @dataclass(frozen=True)
@@ -25,6 +29,9 @@ class PeriodicJobSpec:
     jobs (reminders, the inbox sweeper) go with the workers that answer
     customers, batch work with the batch worker; a process-local job runs
     in every worker whatever its lane.
+
+    `daily_start` makes a daily job due from a local hour instead of UTC
+    midnight: its period is the local day whose start hour last passed.
     """
 
     name: JobName
@@ -32,8 +39,12 @@ class PeriodicJobSpec:
     operator: PeriodicJobOperator
     is_process_local: IsProcessLocalJob = False
     lane: JobLane = JobLane.DEFAULT
+    daily_start: DailyJobStart | None = None
 
     def period_key(self, now: Microseconds) -> JobPeriodKey:
         """The date of a daily job, the ISO week of a weekly one, else the interval."""
+
+        if self.daily_start is not None:
+            return daily_start_period_key(self.daily_start, now)
 
         return compute_period_key(self.interval_seconds, now)

@@ -3,12 +3,13 @@
  * /api/csp-report: the old `report-uri` form (application/csp-report, one
  * {"csp-report": {...}}) and the Reporting API's (application/reports+json,
  * an array of {type: "csp-violation", body: {...}}). Each becomes a small
- * violation without personal data: the page's path (no query, no booking
- * key), the directive, what was blocked (a keyword such as "inline", or an
- * origin and path), where the code was. No sample, no referrer, no policy.
+ * violation without personal data: the page's path (no query, no key of a
+ * booking or notification link), the directive, what was blocked (a keyword
+ * such as "inline", or an origin and path), where the code was. No sample,
+ * no referrer, no policy.
  */
 
-import { withoutBookingToken } from "@/lib/bookingPage/paths";
+import { withoutLinkKeys } from "@/lib/monitoring/scrub";
 
 /** A report is a few hundred bytes; a batch of the Reporting API a few kilobytes. */
 export const MAX_CSP_REPORT_BYTES = 16 * 1024;
@@ -62,7 +63,7 @@ function address(value: unknown): string | null {
   try {
     const url = new URL(raw);
     const kept = url.protocol === "http:" || url.protocol === "https:" ? `${url.origin}${url.pathname}` : url.protocol;
-    return withoutBookingToken(kept).slice(0, MAX_TEXT_LENGTH);
+    return withoutLinkKeys(kept).slice(0, MAX_TEXT_LENGTH);
   } catch {
     return null;
   }
@@ -74,7 +75,7 @@ function documentPath(value: unknown): string | null {
     return null;
   }
   try {
-    return withoutBookingToken(new URL(raw).pathname).slice(0, MAX_TEXT_LENGTH);
+    return withoutLinkKeys(new URL(raw).pathname).slice(0, MAX_TEXT_LENGTH);
   } catch {
     return null;
   }

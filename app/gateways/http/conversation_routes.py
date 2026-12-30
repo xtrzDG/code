@@ -275,6 +275,7 @@ def build_conversation_router(
 
     @router.post(
         "/v1/businesses/{business_id}/test-chat",
+        dependencies=[Depends(idempotent)],
         openapi_extra=describe_json_body(OwnerTestChatRequest),
     )
     def owner_test_chat(

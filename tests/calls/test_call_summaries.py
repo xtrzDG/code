@@ -129,6 +129,7 @@ class TestCallSummary:
         assert call.summarized_at is not None
         [text] = staff_texts(setup)
         assert str(text.text).split("\n")[2] == "Esito: informazioni fornite"
+        assert "Il riepilogo IA non è disponibile" in text.text
 
     def test_an_unreadable_answer_leaves_no_summary(self) -> None:
         setup = build_voice_setup()

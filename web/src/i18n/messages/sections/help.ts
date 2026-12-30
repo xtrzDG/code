@@ -23,6 +23,21 @@ import { changelogIt } from "./help/changelog.it";
 import { coachMarksIt } from "./help/coachMarks.it";
 import { helpCenterIt } from "./help/helpCenter.it";
 import { platformStatusIt } from "./help/platformStatus.it";
+import { adminStatusEs } from "./help/adminStatus.es";
+import { changelogEs } from "./help/changelog.es";
+import { coachMarksEs } from "./help/coachMarks.es";
+import { helpCenterEs } from "./help/helpCenter.es";
+import { platformStatusEs } from "./help/platformStatus.es";
+import { adminStatusRu } from "./help/adminStatus.ru";
+import { changelogRu } from "./help/changelog.ru";
+import { coachMarksRu } from "./help/coachMarks.ru";
+import { helpCenterRu } from "./help/helpCenter.ru";
+import { platformStatusRu } from "./help/platformStatus.ru";
+import { adminStatusFr } from "./help/adminStatus.fr";
+import { changelogFr } from "./help/changelog.fr";
+import { coachMarksFr } from "./help/coachMarks.fr";
+import { helpCenterFr } from "./help/helpCenter.fr";
+import { platformStatusFr } from "./help/platformStatus.fr";
 
 export const helpEn = {
   helpCenter: helpCenterEn,
@@ -38,4 +53,28 @@ export const helpIt: Translation<typeof helpEn> = {
   changelog: changelogIt,
   platformStatus: platformStatusIt,
   adminStatus: adminStatusIt,
+};
+
+export const helpEs: Translation<typeof helpEn> = {
+  helpCenter: helpCenterEs,
+  coachMarks: coachMarksEs,
+  changelog: changelogEs,
+  platformStatus: platformStatusEs,
+  adminStatus: adminStatusEs,
+};
+
+export const helpRu: Translation<typeof helpEn> = {
+  helpCenter: helpCenterRu,
+  coachMarks: coachMarksRu,
+  changelog: changelogRu,
+  platformStatus: platformStatusRu,
+  adminStatus: adminStatusRu,
+};
+
+export const helpFr: Translation<typeof helpEn> = {
+  helpCenter: helpCenterFr,
+  coachMarks: coachMarksFr,
+  changelog: changelogFr,
+  platformStatus: platformStatusFr,
+  adminStatus: adminStatusFr,
 };

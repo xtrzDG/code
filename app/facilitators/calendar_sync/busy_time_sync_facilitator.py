@@ -1,9 +1,11 @@
 import logging
+from collections.abc import Sequence
 from zoneinfo import ZoneInfo
 
 from typed_time_provider import Microseconds, WallClock
 
 from app.contracts.calendar_sync import (
+    BookingConflictNoticeFacilitatorContract,
     BusyTimeSyncFacilitatorContract,
     CalendarBusyTimesRepoContract,
     ResourceCalendarLinkRepoContract,
@@ -21,6 +23,11 @@ from app.facilitators.calendar_sync.busy_time_reads import (
     BusyTimeReads,
     busy_times_document,
 )
+from app.facilitators.calendar_sync.busy_time_refreshes import (
+    booking_due_by,
+    read_due_again,
+    stale_due_by,
+)
 from app.facilitators.calendar_sync.google_busy_reader import GoogleBusyReader
 from app.facilitators.calendar_sync.ical_busy_reader import IcalBusyReader
 from app.facilitators.calendar_sync.sync_outcomes import (
@@ -36,7 +43,10 @@ from app.schemas.constants.calendar_sync import (
     BusyTimeSource,
     CalendarSyncProblem,
 )
-from app.schemas.domain.calendar_sync import ResourceCalendarLinkDocument
+from app.schemas.domain.calendar_sync import (
+    CalendarBusyTimesDocument,
+    ResourceCalendarLinkDocument,
+)
 from app.schemas.domain.resources import ResourceDocument
 from app.schemas.dto.calendar_sync.busy_reads import (
     BookingSystemCredentials,
@@ -46,22 +56,21 @@ from app.schemas.dto.calendar_sync.busy_reads import (
     GoogleCalendarList,
 )
 from app.schemas.exceptions.calendar_sync_errors import BusyTimeSourceError
+from app.schemas.typings.bookings.prefixed_id import ResourceId
 from app.schemas.typings.businesses.prefixed_id import BusinessId
-from app.schemas.typings.calendar_sync.booleans import HasLinkedCalendars
+from app.schemas.typings.calendar_sync.booleans import (
+    AreBusyTimesReadAgain,
+    HasLinkedCalendars,
+)
 from app.schemas.typings.calendar_sync.constrained_floats import BusyTimeFetchSeconds
 from app.schemas.typings.calendar_sync.constrained_strings import CalendarFeedUrl
 from app.schemas.typings.calendar_sync.prefixed_id import IcalImportFeedId
-from app.utilities.calendar_sync.busy_windows import (
-    STALE_AFTER_SECONDS,
-    busy_window,
-)
+from app.utilities.calendar_sync.busy_windows import busy_window
 from app.utilities.calendar_sync.calendar_sync_keys import busy_times_id_of
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
 MICROSECONDS_PER_SECOND: int = 1_000_000
 UNEXPECTED_MESSAGE: str = "Unexpected error while reading busy times."
-# A source is not read with less time than this left of the budget.
-MIN_READ_SECONDS: float = 0.2
 
 
 class BusyTimeSyncFacilitator(BusyTimeSyncFacilitatorContract):
@@ -71,7 +80,9 @@ class BusyTimeSyncFacilitator(BusyTimeSyncFacilitatorContract):
     and keeps what each made busy (`calendar_busy_times`, the latest read
     wins). A source that fails keeps the busy times read before and records
     the reason; one unlinked during the read is forgotten again. The next
-    read is due one sync period later.
+    read is due one sync period later. What a read brings is checked
+    against the resource's bookings (`conflict_notices`): the owner hears
+    of a booked time a calendar outside took since.
     """
 
     def __init__(
@@ -84,8 +95,12 @@ class BusyTimeSyncFacilitator(BusyTimeSyncFacilitatorContract):
         google: GoogleBusyReader,
         ical: IcalBusyReader,
         booking_systems: BookingSystemBusyReader,
+        conflict_notices: BookingConflictNoticeFacilitatorContract,
         wall_clock: WallClock[Microseconds],
     ) -> None:
+        self._conflict_notices: BookingConflictNoticeFacilitatorContract = (
+            conflict_notices
+        )
         self._link_repo: ResourceCalendarLinkRepoContract = link_repo
         self._busy_times_repo: CalendarBusyTimesRepoContract = busy_times_repo
         self._resource_repo: ResourceRepoContract = resource_repo
@@ -97,38 +112,53 @@ class BusyTimeSyncFacilitator(BusyTimeSyncFacilitatorContract):
     def sync_resource(
         self, resource: ResourceDocument, timeout: BusyTimeFetchSeconds
     ) -> ResourceCalendarLinkDocument | None:
-        link: ResourceCalendarLinkDocument | None = self._link_repo.get(
-            resource.business_id, resource.id
-        )
-        if link is None:
-            return None
-
-        now: Microseconds = self._wall_clock.now_unix()
-        zone: ZoneInfo = self._reads.zone_of(resource.business_id)
-        outcomes: list[SourceOutcome] = [
-            self._read(resource, link, source, feed_id, read, now)
-            for source, feed_id, read in self._reads.reads_of(
-                resource, link, zone, timeout
-            )
-        ]
-        updated: ResourceCalendarLinkDocument | None = self._link_repo.update(
-            resource.business_id,
-            resource.id,
-            lambda stored: record_outcomes(stored, outcomes, now),
-        )
-        if updated is not None:
-            self._forget_unlinked(updated, outcomes)
-
-        return updated
+        return self._sync(resource, timeout)[0]
 
     def refresh_stale(
         self, business_id: BusinessId, timeout: BusyTimeFetchSeconds
     ) -> HasLinkedCalendars:
         try:
-            return self._refresh_stale(business_id, float(timeout))
+            links: list[ResourceCalendarLinkDocument] = (
+                self._link_repo.list_by_business(business_id)
+            )
+            read_due_again(
+                links,
+                stale_due_by(int(self._wall_clock.now_unix())),
+                timeout,
+                self._wall_clock,
+                self._sync_link,
+            )
+            return len(links) > 0
         except Exception:  # noqa: BLE001 - availability is shown with what is cached
             LOGGER.exception("Refreshing stale busy times of %s failed.", business_id)
             return True
+
+    def refresh_for_booking(
+        self,
+        business_id: BusinessId,
+        resource_ids: Sequence[ResourceId] | None,
+        timeout: BusyTimeFetchSeconds,
+    ) -> AreBusyTimesReadAgain:
+        try:
+            return read_due_again(
+                [
+                    link
+                    for link in self._link_repo.list_by_business(business_id)
+                    if resource_ids is None or link.resource_id in resource_ids
+                ],
+                booking_due_by(int(self._wall_clock.now_unix())),
+                timeout,
+                self._wall_clock,
+                self._sync_link,
+                is_for_booking=True,
+            )
+        except Exception:  # noqa: BLE001 - a booking is checked with what is cached
+            LOGGER.exception(
+                "Busy times of %s not read again before a booking; the cached "
+                "ones are used.",
+                business_id,
+            )
+            return False
 
     def list_google_calendars(
         self, business_id: BusinessId, timeout: BusyTimeFetchSeconds
@@ -187,10 +217,11 @@ class BusyTimeSyncFacilitator(BusyTimeSyncFacilitatorContract):
                 ),
             )
 
-        self._busy_times_repo.store_if_newer(
-            busy_times_document(resource, source, feed_id, periods, window, now)
+        busy_times: CalendarBusyTimesDocument = busy_times_document(
+            resource, source, feed_id, periods, window, now
         )
-        return SourceOutcome(source, feed_id, succeeded(now, len(periods)))
+        self._busy_times_repo.store_if_newer(busy_times)
+        return SourceOutcome(source, feed_id, succeeded(now, len(periods)), busy_times)
 
     def _forget_unlinked(
         self, link: ResourceCalendarLinkDocument, outcomes: list[SourceOutcome]
@@ -205,28 +236,47 @@ class BusyTimeSyncFacilitator(BusyTimeSyncFacilitatorContract):
         if stale_ids:
             self._busy_times_repo.delete(link.business_id, stale_ids)
 
-    def _refresh_stale(
-        self, business_id: BusinessId, budget: float
-    ) -> HasLinkedCalendars:
-        started: int = int(self._wall_clock.now_unix())
-        stale_before: int = started - STALE_AFTER_SECONDS * MICROSECONDS_PER_SECOND
-        links: list[ResourceCalendarLinkDocument] = self._link_repo.list_by_business(
-            business_id
+    def _sync(
+        self, resource: ResourceDocument, timeout: BusyTimeFetchSeconds
+    ) -> tuple[ResourceCalendarLinkDocument | None, list[SourceOutcome]]:
+        link: ResourceCalendarLinkDocument | None = self._link_repo.get(
+            resource.business_id, resource.id
         )
-        for link in links:
-            if link.next_sync_at is None or int(link.next_sync_at) > stale_before:
-                continue
+        if link is None:
+            return None, []
 
-            spent: float = (
-                int(self._wall_clock.now_unix()) - started
-            ) / MICROSECONDS_PER_SECOND
-            remaining: float = budget - spent
-            resource: ResourceDocument | None = self._resource_repo.get(
-                business_id, link.resource_id
+        now: Microseconds = self._wall_clock.now_unix()
+        zone: ZoneInfo = self._reads.zone_of(resource.business_id)
+        outcomes: list[SourceOutcome] = [
+            self._read(resource, link, source, feed_id, read, now)
+            for source, feed_id, read in self._reads.reads_of(
+                resource, link, zone, timeout
             )
-            if remaining < MIN_READ_SECONDS:
-                break
-            if resource is not None:
-                self.sync_resource(resource, BusyTimeFetchSeconds(remaining))
+        ]
+        updated: ResourceCalendarLinkDocument | None = self._link_repo.update(
+            resource.business_id,
+            resource.id,
+            lambda stored: record_outcomes(stored, outcomes, now),
+        )
+        if updated is not None:
+            self._forget_unlinked(updated, outcomes)
+            self._conflict_notices.notice_conflicts(
+                resource,
+                updated,
+                [
+                    outcome.busy_times
+                    for outcome in outcomes
+                    if outcome.busy_times is not None
+                    and is_still_linked(updated, outcome)
+                ],
+            )
 
-        return len(links) > 0
+        return updated, outcomes
+
+    def _sync_link(
+        self, link: ResourceCalendarLinkDocument, timeout: BusyTimeFetchSeconds
+    ) -> list[SourceOutcome] | None:
+        resource: ResourceDocument | None = self._resource_repo.get(
+            link.business_id, link.resource_id
+        )
+        return None if resource is None else self._sync(resource, timeout)[1]

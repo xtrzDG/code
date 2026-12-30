@@ -6,6 +6,7 @@ from typing import Any
 from app.schemas.typings.localization.constrained_strings import CurrencyCode
 from app.utilities.conversations.offer_payloads import major_units
 from app.utilities.conversations.tool_payloads import (
+    SERVICE_LENGTH_NOTE,
     render_availability,
     render_booking,
     render_price_lookup,
@@ -38,6 +39,9 @@ def test_availability_without_a_service_lists_the_bookable_ones_with_ids() -> No
         "Levan",
     }
     assert "service" not in payload
+    # The times are those of the usual length: the service is checked again.
+    assert payload["slots"]
+    assert payload["note"] == SERVICE_LENGTH_NOTE
 
 
 def test_availability_of_a_service_names_it_and_its_masters() -> None:
@@ -52,6 +56,7 @@ def test_availability_of_a_service_names_it_and_its_masters() -> None:
         {"resource_id": str(salon.mariam.id), "name": "Mariam"}
     ]
     assert "bookable_services" not in payload
+    assert "note" not in payload
     assert payload["business_today"] == "2026-10-05"
     assert {slot["resource_name"] for slot in payload["slots"]} == {"Mariam"}
 

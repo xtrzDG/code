@@ -70,6 +70,7 @@ class WidgetGreetingView(ImmutableDTO):
     language: LanguageTag
     text: WidgetGreetingText
     direction: TextDirection
+    disclosure: WidgetGreetingText | None = None
 
 
 class WidgetStarterQuestionView(ImmutableDTO):
@@ -103,7 +104,7 @@ class WidgetConfigView(ImmutableDTO):
     default one for it; None without CABINET_BASE_URL), linked from the
     footer; `contact_links` are the other channels, offered on the hosted
     chat page. `powered_by_url` is the footer's "Powered by" link with the
-    business's referral code (None when a Plus owner switched it off).
+    business's referral code (None when the owner switched it off).
     `attachments` says which photos and voice notes the visitor may send
     and how large or long they may be. `business_phone_number` is the
     business's public phone (its profile), offered when the chat cannot

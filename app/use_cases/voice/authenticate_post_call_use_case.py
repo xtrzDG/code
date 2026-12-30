@@ -10,8 +10,9 @@ class AuthenticatePostCallUseCase(
 ):
     """
     Check the signature of a post-call webhook (HMAC with the platform's
-    webhook secret, at most 30 minutes old) and read the finished call.
-    Events that are not a finished call transcript read as None.
+    webhook secret, at most 30 minutes old) and read the finished call,
+    logging its timings once, as it arrives. Events that are not a
+    finished call transcript read as None.
     """
 
     def __init__(
@@ -27,4 +28,10 @@ class AuthenticatePostCallUseCase(
             input_data,
             self._wall_clock.now_unix(),
         )
-        return self._voice_webhook_adapter.parse_post_call(input_data.body)
+        report: FinishedCallReport | None = self._voice_webhook_adapter.parse_post_call(
+            input_data.body
+        )
+        if report is not None:
+            self._voice_webhook_adapter.log_call_timings(input_data.body)
+
+        return report

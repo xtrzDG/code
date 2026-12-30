@@ -58,9 +58,22 @@ jobs:
           persist-credentials: false
 
       - name: Install uv and Python 3.14
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+
+      # Docker Hub turns the runners away at times (429 "too many failed
+      # login attempts" for anonymous pulls): the daemon pulls Docker Hub
+      # images through Google's mirror of it first, with the same names and
+      # digests, and falls back to Docker Hub itself.
+      - name: Pull Docker Hub images through mirror.gcr.io
+        run: |
+          config=/etc/docker/daemon.json
+          current="$(sudo cat "$config" 2>/dev/null || echo '{}')"
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"$current" \
+            | sudo tee "$config" > /dev/null
+          sudo systemctl restart docker
+          docker info --format '{{.RegistryConfig.Mirrors}}'
 
       - name: Start Postgres, the migrations, the API and the cabinet
         run: |

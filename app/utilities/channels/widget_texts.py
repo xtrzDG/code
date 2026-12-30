@@ -75,6 +75,18 @@ def find_language_value(
     return None
 
 
+def greeting_disclosure(
+    language: LanguageTag, business_name: str, greeting: str
+) -> str | None:
+    """The exact localized AI introduction already visible at the start."""
+    template = find_language_value(AI_DISCLOSURE, language)
+    if template is None:
+        return None
+
+    line = fill_business_name(str(template), business_name)
+    return line if greeting.startswith(line) else None
+
+
 def build_widget_greeting(language: LanguageTag, business_name: str) -> str | None:
     """
     The greeting in the language (the full one, else the AI disclosure), or

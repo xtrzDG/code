@@ -12,10 +12,12 @@ from app.schemas.constants.help import HelpTopic
 from app.schemas.dto.help import HelpArticleRecord
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 
-REQUIRED_LANGUAGES: tuple[str, ...] = ("en", "it")
-TRANSLATED_LANGUAGES: tuple[str, ...] = ("it",)
-# Drafted by the team; a native speaker has not read them yet.
-NEEDS_REVIEW_LANGUAGES: tuple[str, ...] = ("it",)
+# The cabinet languages, as the registry lists its folders (sorted).
+REQUIRED_LANGUAGES: tuple[str, ...] = ("en", "es", "fr", "it", "ru")
+TRANSLATED_LANGUAGES: tuple[str, ...] = ("es", "fr", "it", "ru")
+# Drafted by the team (Italian) or by translators (Spanish, Russian and
+# French); a native speaker has not read them yet.
+NEEDS_REVIEW_LANGUAGES: tuple[str, ...] = ("es", "fr", "it", "ru")
 HELP_DIRECTORY: Path = Path(__file__).resolve().parents[2] / "docs" / "help"
 # The articles the cabinet's pages open ("?") and the package promises.
 REQUIRED_SLUGS: frozenset[str] = frozenset(

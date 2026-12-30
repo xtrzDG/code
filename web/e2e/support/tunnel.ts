@@ -76,10 +76,20 @@ export async function answerHours(page: Page): Promise<void> {
 /** Step 5: the owner's own e-mail in one tap. */
 export async function answerPeople(page: Page, email: string): Promise<void> {
   await expectStep(page, en.tunnelTeam.people.title);
-  // Without a person Continue explains why it cannot go on.
+  // Only an explicit address can advance. An empty manual form still refuses.
+  await expect(page.getByRole("button", { name: en.tunnel.continue, exact: true })).toHaveCount(0);
+  const other = page.getByText(en.tunnelTeam.people.someoneElse, { exact: true });
+  await other.click();
   await pressContinue(page);
   await expect(page.getByText(en.tunnelTeam.people.errors.none)).toBeVisible();
-  await page.getByRole("button", { name: new RegExp(`${en.tunnelTeam.people.me} ${en.tunnelTeam.people.by.email}`) }).click();
+  await other.click();
+  await page.getByRole("button", { name: `${en.tunnelTeam.people.emailAndContinue} ${email}`, exact: true }).click();
+  await expect(page).toHaveURL(/step=channels$/);
+  // Press Back as soon as the URL changes, even while the previous screen
+  // is fading out. It must return only one step and read the saved recipient.
+  await page.getByRole("button", { name: en.tunnel.back, exact: true }).click();
+  await expect(page).toHaveURL(/step=people$/);
+  await expectStep(page, en.tunnelTeam.people.title);
   const current = page.getByRole("region", { name: en.tunnelTeam.people.current });
   await expect(current.getByText(email)).toBeVisible();
   await pressContinue(page);

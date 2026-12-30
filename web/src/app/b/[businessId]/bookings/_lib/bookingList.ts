@@ -57,7 +57,7 @@ export function bookingActions(status: BookingStatus, hasStarted = true): Bookin
 }
 
 export interface BookingActionLayout {
-  /** The one main button: confirm a request, else mark it completed once it started, else edit. */
+  /** The one main button: confirm a request, complete a visit, move an upcoming visit or edit a finished one. */
   primary: BookingActionKey | "edit";
   /** The rest, under "More", the destructive cancel last. */
   more: (BookingActionKey | "edit")[];
@@ -66,7 +66,7 @@ export interface BookingActionLayout {
 const MORE_ORDER: readonly (BookingActionKey | "edit")[] = ["complete", "noShow", "reschedule", "edit", "cancel"];
 
 export function bookingActionLayout(actions: BookingActions): BookingActionLayout {
-  const primary = actions.confirm ? "confirm" : actions.complete ? "complete" : "edit";
+  const primary = actions.confirm ? "confirm" : actions.complete ? "complete" : actions.reschedule ? "reschedule" : "edit";
   const more = MORE_ORDER.filter((key) => key !== primary && (key === "edit" || actions[key]));
   return { primary, more };
 }

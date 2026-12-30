@@ -15,6 +15,8 @@
  * lazily loaded ones). Pure: the scripts that use it read and hash files.
  */
 
+import { runInNewContext } from "node:vm";
+
 /** The App Router routes of the payment pages, as the build names them. */
 export const PAYMENT_PAGES = ["/b/[businessId]/settings/billing", "/c/[slug]"];
 
@@ -30,15 +32,25 @@ export function routeManifestPaths(route) {
   };
 }
 
-/** The JSON object a `page_client-reference-manifest.js` assigns for the route's page. */
+/**
+ * The object a `page_client-reference-manifest.js` assigns for the route's
+ * page. The file is a script of the build (Next.js 16.5 writes it as a
+ * small program that rebuilds the object from shared string tables), so it
+ * runs in an empty context with nothing but `globalThis` and a time limit,
+ * and the result is copied out as plain data.
+ */
 export function parseClientManifest(text, route) {
-  const marker = `__RSC_MANIFEST[${JSON.stringify(`${route}/page`)}] = `;
-  const start = text.indexOf(marker);
-  const end = text.lastIndexOf("}");
-  if (start < 0 || end < start) {
+  const sandbox = {};
+  try {
+    runInNewContext(text, sandbox, { timeout: 1000 });
+  } catch {
+    // An unreadable file is reported like a missing manifest below.
+  }
+  const manifest = sandbox.__RSC_MANIFEST?.[`${route}/page`];
+  if (typeof manifest !== "object" || manifest === null) {
     throw new Error(`payment pages: no client manifest for ${route} (did the build's format change?)`);
   }
-  return JSON.parse(text.slice(start + marker.length, end + 1));
+  return JSON.parse(JSON.stringify(manifest));
 }
 
 /** The scripts a route's documents load first, from its two build manifests. */

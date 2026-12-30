@@ -188,3 +188,30 @@ test("a notification contact saved after the list changed elsewhere is refused a
   await expect(page.getByText("anna@example.com")).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Levan" })).toBeVisible();
 });
+
+test("one tap removes a quick reply and Undo restores every translation", async ({ owner, page, request }) => {
+  const url = `${API_URL}/v1/businesses/${owner.businessId}/quick-replies`;
+  const headers = { authorization: `Bearer ${owner.token}` };
+  const data = {
+    shortcut: "parking",
+    title: "Parking",
+    variants: [
+      { language: "de", text: "Der Eingang ist neben dem Park." },
+      { language: "en", text: "The entrance is by the park." },
+    ],
+  };
+  const saved = await request.post(url, { headers, data });
+  expect(saved.ok(), await saved.text()).toBe(true);
+  await page.goto(`/b/${owner.businessId}/settings/quick-replies`);
+  await page.getByRole("button", { name: en.quickReplies.deleteLabel.replace("{title}", data.title) }).click();
+  const undo = page.getByRole("button", { name: en.common.undo, exact: true });
+  await expect(undo).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText(en.quickReplies.emptyTitle)).toBeVisible();
+  const deleted = await request.get(url, { headers });
+  expect((await deleted.json()).items ?? []).toEqual([]);
+  await undo.click();
+  await expect(page.getByRole("heading", { name: data.title })).toBeVisible();
+  const restored = await request.get(url, { headers });
+  expect((await restored.json()).items).toMatchObject([{ ...data, variants: expect.arrayContaining(data.variants) }]);
+});

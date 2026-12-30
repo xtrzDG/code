@@ -8,7 +8,7 @@ import { formatNumber } from "@/lib/format";
 import {
   byteSize,
   durationParts,
-  type AlertState,
+  type DashboardAlert,
   type AlertUnit,
   type JobDeathReason,
   type JobLane,
@@ -68,7 +68,7 @@ export function useSystemFormat() {
       return t(`adminSystem.bytes.${unit}`, { value: formatNumber(value, locale, { maximumFractionDigits: 1 }) });
     },
     /** "Now 7%, fires above 5%". */
-    alertFigure: (alert: Pick<AlertState, "figure" | "threshold" | "unit">) =>
+    alertFigure: (alert: Pick<DashboardAlert, "figure" | "threshold" | "unit">) =>
       t("adminSystem.alerts.figure", { figure: figure(alert.figure, alert.unit), threshold: figure(alert.threshold, alert.unit) }),
   };
 }

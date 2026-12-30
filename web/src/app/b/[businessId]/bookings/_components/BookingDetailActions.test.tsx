@@ -28,6 +28,24 @@ describe("BookingDetailActions: ending the guest's booking links", () => {
     vi.mocked(api.POST).mockReset();
   });
 
+  it.each(["en", "es", "fr", "ru", "it"] as const)("moves an upcoming visit directly and keeps editing available (%s)", async (locale) => {
+    const { t } = textsIn(locale);
+    const setDialog = vi.fn();
+    renderInLocale(<BookingDetailActions booking={ahead} page={{ ...page, setDialog }} />, { locale });
+
+    await userEvent.click(screen.getByRole("button", { name: t("bookings.actions.reschedule") }));
+    expect(setDialog).toHaveBeenCalledWith({ kind: "reschedule", booking: ahead });
+    await userEvent.click(screen.getByRole("button", { name: t("bookings.actions.more") }));
+    const choices = await screen.findAllByRole("menuitem");
+    expect(choices.map((item) => item.textContent)).toEqual([
+      t("bookings.actions.edit"),
+      t("bookings.actions.revokeLinks"),
+      t("bookings.actions.cancel"),
+    ]);
+    await userEvent.click(screen.getByRole("menuitem", { name: t("bookings.actions.edit") }));
+    expect(setDialog).toHaveBeenLastCalledWith({ kind: "edit", booking: ahead });
+  });
+
   it.each(["en", "it"] as const)("ends the links sent so far from More and says so (%s)", async (locale) => {
     const { t } = textsIn(locale);
     vi.mocked(api.POST).mockImplementation((() => ok(undefined)) as never);

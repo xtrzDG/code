@@ -118,7 +118,7 @@ describe("buildIncidentBody", () => {
   });
 
   it("makes a breach SEV1 and sends the complete notices only", () => {
-    const form = breach({ notices: { en: notice("en"), it: { ...notice("it"), measures: "" } } });
+    const form = breach({ notices: { ...breach().notices, en: notice("en"), it: { ...notice("it"), measures: "" } } });
 
     const built = buildIncidentBody(form, NOW);
     expect(built.ok).toBe(false);
@@ -138,7 +138,7 @@ describe("buildIncidentBody", () => {
 
   it("needs the English notice and both counts for a breach", () => {
     const built = buildIncidentBody(
-      breach({ subjectCount: "", recordCount: "1.5", notices: { en: notice(""), it: notice("it") } }),
+      breach({ subjectCount: "", recordCount: "1.5", notices: { ...breach().notices, en: notice(""), it: notice("it") } }),
       NOW,
     );
 

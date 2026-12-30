@@ -16,7 +16,8 @@ type StatusComponent = Schema<"StatusComponent">;
 export type CreateAnnouncementBody = RequestBody<"/v1/admin/announcements", "post">;
 export type UpdateAnnouncementBody = RequestBody<"/v1/admin/announcements/{announcement_id}", "patch">;
 
-export const ANNOUNCEMENT_LANGUAGES = ["en", "it"] as const;
+/** The cabinet's languages (CABINET_LANGUAGES); English is required, the others optional. */
+export const ANNOUNCEMENT_LANGUAGES = ["en", "es", "ru", "fr", "it"] as const;
 type AnnouncementLanguage = (typeof ANNOUNCEMENT_LANGUAGES)[number];
 
 /** The API's limits. */
@@ -46,12 +47,12 @@ export interface AnnouncementErrors {
 export const NO_ERRORS: AnnouncementErrors = { texts: {} };
 
 export function emptyAnnouncementForm(): AnnouncementForm {
-  return { level: "degraded", components: [], texts: { en: "", it: "" }, startsAt: "", expectedEnd: "" };
+  return { level: "degraded", components: [], texts: { en: "", es: "", ru: "", fr: "", it: "" }, startsAt: "", expectedEnd: "" };
 }
 
 /** The form of a published announcement, to update it. */
 export function formFromAnnouncement(announcement: AdminAnnouncement): AnnouncementForm {
-  const texts = { en: "", it: "" };
+  const texts = { en: "", es: "", ru: "", fr: "", it: "" };
   for (const message of announcement.messages) {
     if ((ANNOUNCEMENT_LANGUAGES as readonly string[]).includes(message.language)) {
       texts[message.language as AnnouncementLanguage] = message.text;

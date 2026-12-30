@@ -23,6 +23,8 @@ def test_booking_lifecycle_through_the_cabinet() -> None:
     booking = created.json()["booking"]
     assert booking["contact_phone_number"] == "+995599123456"
     assert booking["status"] == "confirmed"
+    # Added in the cabinet; the channel is where the customer reached staff.
+    assert (booking["is_added_by_staff"], booking["source_channel"]) == (True, "phone")
     assert "Levan" in created.json()["confirmation_text"]
 
     listed = api.get("/bookings", **{"from": "2026-10-06", "to": "2026-10-06"})

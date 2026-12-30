@@ -3,6 +3,15 @@
 from enum import StrEnum
 
 
+class PhoneAnswerAction(StrEnum):
+    """The next owner action for a held line; absent once it answers or is released."""
+
+    ENABLE = "enable"
+    PUBLISH = "publish"
+    BILLING = "billing"
+    RECONNECT = "reconnect"
+
+
 class PhoneNumberProvider(StrEnum):
     """
     The carrier a number is rented from. Twilio sells numbers through its

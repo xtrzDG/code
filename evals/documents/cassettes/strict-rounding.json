@@ -1,0 +1,68 @@
+{
+  "source_sha256": "85b3934db1f0979c8100f90a08f6bb65e97d9134b59d9bf990739e07f9a9ef35",
+  "schema_sha256": "b8885e76591ea3a2f09fa30d2819423757abc23570c054db09fa1eaa173c5905",
+  "readings": {
+    "primary": {
+      "model": "gpt-5-mini-2025-08-07",
+      "instructions_sha256": "e5910a3d855de57295de86b8a2ddb135bed6631138387d24540cee1546a4e357",
+      "response": {
+        "id": "resp_strict_rounding_primary",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-mini-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_primary",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"receipt\", \"vendor\": \"HARBOR THREAD CO\", \"document_date\": \"2026-12-09\", \"currency\": \"USD\", \"total\": \"21.01\", \"subtotal\": \"20.00\", \"tax\": \"1.00\", \"category\": \"supplies\", \"tax_id\": null, \"due_date\": null, \"expiry_date\": null, \"currencies\": [\"USD\"], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    },
+    "verifier": {
+      "model": "gpt-5-nano-2025-08-07",
+      "instructions_sha256": "25e26bea8e5acde88d73e1594c362672585634f5f114cca75af1d2814daf6878",
+      "response": {
+        "id": "resp_strict_rounding_verifier",
+        "object": "response",
+        "created_at": 1797033600,
+        "model": "gpt-5-nano-2025-08-07",
+        "status": "completed",
+        "error": null,
+        "incomplete_details": null,
+        "output": [
+          {
+            "type": "message",
+            "id": "msg_verifier",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "{\"kind\": \"receipt\", \"vendor\": \"Harbor Thread Co\", \"document_date\": \"2026-12-09\", \"currency\": \"USD\", \"total\": \"21.010\", \"subtotal\": \"20\", \"tax\": \"1\", \"category\": \"supplies\", \"tax_id\": null, \"due_date\": null, \"expiry_date\": null, \"currencies\": [\"USD\"], \"evidence\": []}",
+                "annotations": []
+              }
+            ]
+          }
+        ],
+        "parallel_tool_calls": true,
+        "tool_choice": "auto",
+        "tools": []
+      }
+    }
+  }
+}

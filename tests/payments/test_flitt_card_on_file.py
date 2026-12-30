@@ -5,10 +5,12 @@ import pytest
 from app.schemas.constants.billing import SubscriptionStatus
 from app.schemas.constants.payments import (
     PaymentProvider,
+    PaymentStatus,
     PaymentWebhookOutcome,
 )
 from app.schemas.constants.users import BusinessMemberRole
 from app.schemas.domain.businesses import BusinessMember
+from app.schemas.dto.billing_cabinet import CancelSubscriptionCommand
 from app.schemas.exceptions.application_errors import AccessDeniedError, ConflictError
 from app.schemas.typings.billing.strings import PaymentProviderReference
 from app.utilities.billing.billing_periods import to_local_calendar_day
@@ -29,6 +31,12 @@ from tests.payments.payment_world import (
     reload,
     save_card,
     setup_order,
+)
+from tests.payments.test_dunning_retries import (
+    DAY_HOURS,
+    build_declined_charge,
+    retries,
+    run_dunning,
 )
 
 
@@ -109,6 +117,54 @@ def test_updating_the_card_replaces_the_running_charges() -> None:
     summary = subscription.payment_method_summary
     assert summary is not None
     assert (str(summary.brand), str(summary.last_digits)) == ("MASTERCARD", "4444")
+
+
+def test_a_card_page_finished_after_cancelling_stays_refused() -> None:
+    world, first_order = build_active_subscription()
+    order = setup_order(world)
+    world.testbed.cancel_subscription.run(
+        CancelSubscriptionCommand(user_id=world.owner.id, business_id=world.business.id)
+    )
+
+    # One callback brings the card and the verification's own status.
+    assert confirm_card(world, order) is PaymentWebhookOutcome.IGNORED
+
+    stored = reload(world, order)
+    assert stored.status is PaymentStatus.EXPIRED
+    assert stored.is_initial_payment_settled
+    assert stored.sealed_card_token is None
+    assert world.testbed.flitt.stopped_orders == [str(first_order.id), str(order.id)]
+    assert world.testbed.subscription(world.business.id).provider_reference is None
+
+
+def test_a_new_card_is_kept_when_the_old_card_s_retry_pays_meanwhile() -> None:
+    world, running, declined = build_declined_charge()
+    world.testbed.clock.advance(hours=DAY_HOURS - 2)
+    # The owner replaces the card while the declined month is retried: its
+    # charges start after that month.
+    page = setup_order(world)
+    world.testbed.clock.advance(hours=2)
+    assert run_dunning(world) == 1
+    [retry] = retries(world, declined)
+    world.testbed.deliver_flitt_callback(
+        {
+            **world.testbed.callback_parameters(
+                running,
+                "approved",
+                payment_id=6,
+                amount=int(running.recurring_amount_minor),
+            ),
+            "order_id": str(retry.id),
+        }
+    )
+    world.testbed.clock.advance(hours=1)
+
+    # The retry paid the month the new card's first charge comes after.
+    assert confirm_card(world, page) is PaymentWebhookOutcome.APPLIED
+    assert world.testbed.subscription(world.business.id).provider_reference == (
+        PaymentProviderReference(str(page.id))
+    )
+    assert world.testbed.flitt.stopped_orders == [str(running.id)]
 
 
 def test_a_card_of_replaced_charges_never_becomes_the_card_on_file() -> None:

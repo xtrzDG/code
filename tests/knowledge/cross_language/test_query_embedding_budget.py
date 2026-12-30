@@ -61,6 +61,7 @@ def silent_endpoint() -> Iterator[str]:
     server = socket.socket()
     server.bind(("127.0.0.1", 0))
     server.listen(16)
+    server.settimeout(0.1)
     held: list[socket.socket] = []
     stop = threading.Event()
 
@@ -68,6 +69,8 @@ def silent_endpoint() -> Iterator[str]:
         while not stop.is_set():
             try:
                 connection, _ = server.accept()
+            except TimeoutError:
+                continue
             except OSError:
                 return
             held.append(connection)
@@ -76,11 +79,11 @@ def silent_endpoint() -> Iterator[str]:
     thread.start()
     yield f"http://127.0.0.1:{server.getsockname()[1]}/v1"
     stop.set()
-    server.shutdown(socket.SHUT_RDWR)
+    thread.join(timeout=5)
     server.close()
     for connection in held:
         connection.close()
-    thread.join(timeout=5)
+    assert not thread.is_alive()
 
 
 def search_with(world: CrossLanguageWorld, embedder: TextEmbedderContract) -> None:

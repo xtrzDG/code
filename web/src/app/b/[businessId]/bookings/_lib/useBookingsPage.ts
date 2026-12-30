@@ -7,8 +7,7 @@ import { queryKeys } from "@/api/queryKeys";
 import { useCursorPage } from "@/api/useCursorPage";
 import { useMutation } from "@/api/useMutation";
 import { useQuery } from "@/api/useQuery";
-import type { CalendarView } from "@/components/bookings/calendar/_lib/calendarTypes";
-import type { CalendarDraft } from "@/components/bookings/calendar/BookingCalendar";
+import type { CalendarDraft, CalendarOptions, CalendarView } from "@/components/bookings/calendar/_lib/calendarTypes";
 import { useBusiness } from "@/components/business/BusinessContext";
 import { useToday } from "@/components/insights/useToday";
 import type { BookingPage, BookingView } from "@/components/insights/types";
@@ -25,6 +24,7 @@ import { useTodayBookings } from "./useTodayBookings";
 export type BookingDialog =
   | { kind: "none" }
   | { kind: "create"; initial?: Partial<BookingFormValues> }
+  | { kind: "quick"; initial: Partial<BookingFormValues> }
   | { kind: "details" | "edit" | "reschedule" | "cancel" | "noShow"; booking: BookingView }
   | { kind: "message"; title: string; text: string };
 
@@ -101,16 +101,28 @@ export function useBookingsPage(initialFilters: BookingFilters) {
   };
   const setPhoneView = (phoneView: PhoneBookingsView) => setFilters({ ...filters, phoneView, calendar: null });
   /** Opens the calendar (a view, a date, test bookings or not); `view: null` goes back to the list. */
-  const showCalendar = (change: { view?: CalendarView | null; anchor?: string; includeTest?: boolean }) =>
+  const showCalendar = (change: {
+    view?: CalendarView | null;
+    anchor?: string;
+    includeTest?: boolean;
+    options?: Partial<CalendarOptions>;
+  }) =>
     setFilters({
       ...filters,
       calendar: change.view === undefined ? filters.calendar : change.view,
       date: change.anchor ?? filters.date,
       includeTest: change.includeTest ?? filters.includeTest,
+      calendarOptions: { ...filters.calendarOptions, ...change.options },
     });
-  /** A new booking started on the calendar: its date, time and place filled in. */
+  /**
+   * A new booking started on the calendar: its date, time and place filled
+   * in; a slot of the time grids opens the quick form, a night the full one.
+   */
   const createAt = (draft: CalendarDraft) =>
-    setDialog({ kind: "create", initial: { date: draft.date, time: draft.time ?? "", resourceId: draft.resourceId } });
+    setDialog({
+      kind: draft.time ? "quick" : "create",
+      initial: { date: draft.date, time: draft.time ?? "", resourceId: draft.resourceId },
+    });
 
   const replaceBooking = (updated: BookingView) => replaceInLists(businessId, updated);
 

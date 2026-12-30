@@ -9,6 +9,7 @@
  * profile open the section that edits their step now.
  */
 
+import { berlinDate } from "./support/calendar";
 import { signInAsDemoOwner } from "./support/demo";
 import { WEB_URL } from "./support/env";
 import { expect, test } from "./support/fixtures";
@@ -26,6 +27,41 @@ import {
 import { expectTime, timeValue, typeTime } from "./support/timeField";
 
 const LANGUAGES: Record<string, Messages> = { en, it };
+
+test("a day off opens from weekly hours and closes only the selected date", async ({ page, owner }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const hours = `/b/${owner.businessId}/assistant/profile/hours`;
+  const exceptions = en.knowledge.exceptions;
+  const editor = page.getByRole("dialog", { name: exceptions.addTitle });
+  const openDayOff = async () => {
+    await page.goto(hours);
+    await page.getByRole("link", { name: en.profileEdit.hours.addDayOff }).click();
+    await expect(editor).toBeVisible();
+  };
+
+  await openDayOff();
+  await editor.getByRole("button", { name: en.common.cancel }).click();
+  await page.reload();
+  await expect(editor).toBeHidden();
+  await expect(page.getByText(exceptions.emptyTitle, { exact: true })).toBeVisible();
+
+  await openDayOff();
+  const date = berlinDate(5);
+  await editor.getByLabel(exceptions.date, { exact: false }).fill(date);
+  await editor.getByLabel(exceptions.note, { exact: false }).fill("Staff training");
+  const saved = page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/schedule-exceptions"));
+  await editor.getByRole("button", { name: exceptions.add, exact: true }).click();
+  const response = await saved;
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toMatchObject({ date, is_closed_all_day: true, resource_id: null });
+  await expect(editor).toBeHidden();
+  const savedRow = page.getByRole("listitem").filter({ hasText: "Staff training" });
+  await expect(savedRow).toBeFocused();
+  await expect(savedRow).toBeInViewport({ ratio: 1 });
+  await page.reload();
+  await expect(editor).toBeHidden();
+  await expect(page.getByText("Staff training", { exact: true })).toBeVisible();
+});
 
 for (const [locale, messages] of Object.entries(LANGUAGES)) {
   test(`a new closing time saves itself and waits in the banner (${locale})`, async ({ page, context, request }) => {

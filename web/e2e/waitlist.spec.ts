@@ -40,7 +40,9 @@ test("the demo restaurant's waitlist by list, and a guest taken off it", async (
   await expect(page.getByRole("button", { name: new RegExp(waitlist.remove) })).toHaveCount(0);
 
   await filter(waitlist.filters.ended).check({ force: true });
-  await expect(entries.first().getByText(waitlist.endReasons.no_answer)).toBeVisible();
+  // A previous removal can be newer than the guest who did not answer.
+  const noAnswer = entries.filter({ has: page.getByText(waitlist.endReasons.no_answer, { exact: true }) });
+  await expect(noAnswer).toBeVisible();
 
   await filter(waitlist.filters.active).check({ force: true });
   await expect(entries).toHaveCount(waiting);
@@ -48,10 +50,18 @@ test("the demo restaurant's waitlist by list, and a guest taken off it", async (
   const name = (await last.getAttribute("aria-label")) ?? "";
   await last.getByRole("button", { name: new RegExp(waitlist.remove) }).click();
   const dialog = page.getByRole("dialog", { name: waitlist.removeTitle.replace("{name}", name) });
+  const guest = dialog.getByRole("heading").locator("[data-user-content]");
+  await expect(guest).toHaveText(name);
+  await expect(guest).toHaveAttribute("dir", "auto");
   await dialog.getByRole("button", { name: waitlist.removeConfirm }).click();
   await expect(page.getByText(waitlist.removed)).toBeVisible();
   await expect(entries).toHaveCount(waiting - 1);
   await expect(page.getByRole("article", { name })).toHaveCount(0);
+
+  await filter(waitlist.filters.ended).check({ force: true });
+  const removed = page.getByRole("article", { name, exact: true });
+  await expect(removed.getByText(waitlist.endReasons.removed, { exact: true })).toBeVisible();
+  await expect(noAnswer).toBeVisible();
 });
 
 test("the owner turns the return-visit message on, and the choices stay", async ({ page, owner }) => {

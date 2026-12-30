@@ -5,18 +5,51 @@ business owners accept in the cabinet (Settings → Data protection). The API
 serves it at `GET /v1/legal/dpa/<version>?language=<tag>` (requested language,
 then its base language, then English) and links it from
 `GET /v1/businesses/{id}/dpa` as `document_url`. The version in force is
-`DPA_DOCUMENT_VERSION` (default `2026-10-06`); a version without a text cannot be
+`DPA_DOCUMENT_VERSION` (default `2026-12-14`); a version without a text cannot be
 accepted.
 
-The published texts are in English only. An Italian translation draft of the
-DPA (not served, not accepted, marked needs_review) waits in `drafts/` for a
-native-Italian lawyer, with the steps to publish it.
+The English texts are the legally binding ones. An Italian translation draft
+of the DPA (not served, not accepted, marked needs_review) waits in `drafts/`
+for a native-Italian lawyer, with the steps to publish it.
 
-**These texts are templates.** Before production the operator must have them
-reviewed by a lawyer for its own jurisdiction and its clients' countries, fill in
-every field in square brackets (operator details, sub-processor locations,
-notice periods, backups, governing law) and keep a published translation in
-line with the English text. A changed text is a new version: add new files
+## Courtesy translations
+
+The site and the cabinet speak English, Spanish, Russian, French and Italian
+(`CABINET_LANGUAGES`). A legal text may have a translation beside its English
+file: `<doc>-<date>.<language>.md` with the same date as the English version
+it translates (`privacy-2026-10-05.es.md` translates
+`privacy-2026-10-05.en.md`; for the DPA, `dpa-<version>.<language>.md`).
+
+- The API serves the translation of the version in force when one exists
+  (`?language=` or Accept-Language, then the base language, then English);
+  without one, the English text, and the page says it is shown in English.
+- A translation is a courtesy translation. Every translated page
+  (`/es/privacy`, `/ru/dpa`, …), the sign-in page's dialog and the cabinet's
+  DPA reader show at the top, in the reader's language, that the English
+  version is the legally binding one and prevails in case of any difference,
+  with a link (or a switch) to the English text
+  (`legalPages.document.translation` in the dictionaries,
+  `web/src/components/legal/CourtesyTranslationNotice.tsx`). English pages
+  show no notice.
+- The DPA an owner accepts is the English text of its version: the
+  acceptance records the version, never the language read.
+- **A new English version needs new translation files.** A translation
+  belongs to one dated version: when the English text gets a new date, the
+  old translations stay with the old version and the new version reads in
+  English until a translation with the new date is added. Never edit or
+  rename a published translation; add the new file and record it with
+  `scripts.publish_legal_texts` like any other published file.
+- A translation keeps the English text's structure: the same sections, the
+  same square-bracket fields while they exist, and for the DPA the generated
+  sub-processor and security-measure blocks between the same markers.
+
+**Completed texts.** From 2026-12-14 the terms, privacy policy, cookie
+statement and DPA in force name the operator, the governing law and every
+period, and have no field in square brackets (the earlier versions stay
+as they were). They were written from templates and are not legal advice:
+the operator should still have them reviewed by a lawyer for its own
+jurisdiction and its clients' countries, and keep every published
+translation in line with the English text. A changed text is a new version: add new files
 with a new date and set
 `DPA_DOCUMENT_VERSION`, so owners accept it again. The texts are built into the
 image and `docs/**` changes do not trigger a build on Render, so set the new
@@ -95,7 +128,8 @@ Every module in `app/clients/` must be named by an entry or listed in
 ## Terms, privacy policy, cookie statement
 
 `terms-<date>.<language>.md`, `privacy-<date>.<language>.md` and
-`cookies-<date>.<language>.md` (English today) are served at
+`cookies-<date>.<language>.md` (English, and the courtesy translations
+above) are served at
 `GET /v1/legal/{terms|privacy|cookies}?language=<tag>[&version=<date>]`. The
 version in force is the file with the latest date that is not after today
 (UTC); a file with a later date is announced as `upcoming_version` and takes
@@ -108,5 +142,6 @@ public site's banner (`aw_consent`, `web/src/server/consentCookie.ts`); a new
 cookie that needs consent must also be added to the banner's text, and
 `CONSENT_VERSION` raised so the banner asks again.
 
-The same rule applies as for the DPA: these are templates with fields in square
-brackets, listed as a launch blocker in [`docs/LAUNCH.md`](../LAUNCH.md).
+The same rule applies as for the DPA: the versions before 2026-12-14 are
+templates with fields in square brackets, listed in the launch blocker of
+[`docs/LAUNCH.md`](../LAUNCH.md); the versions of 2026-12-14 have none.

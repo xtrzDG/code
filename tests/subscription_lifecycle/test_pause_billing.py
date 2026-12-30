@@ -7,6 +7,11 @@ from app.schemas.constants.businesses import ServiceMode
 from app.schemas.constants.subscription_lifecycle import SubscriptionEventKind
 from app.schemas.domain.businesses import BusinessDocument
 from app.schemas.dto.billing_cabinet import StartCheckoutCommand, StartCheckoutRequest
+from app.schemas.dto.payment_methods import (
+    PaymentMethodQuery,
+    StartCardSetupCommand,
+    StartCardSetupRequest,
+)
 from app.schemas.exceptions.application_errors import ConflictError
 from app.schemas.typings.localization.constrained_strings import LanguageTag
 from app.utilities.billing.billing_periods import (
@@ -71,7 +76,7 @@ def test_billing_while_paused_bills_each_month_at_fifteen_percent() -> None:
     assert world.business(business.id).service_mode is ServiceMode.LEADS_ONLY
     [first_month] = pause_invoices(world, business)
     assert first_month.status is InvoiceStatus.ISSUED
-    assert int(first_month.subtotal_minor or first_month.amount_minor) == 7755
+    assert int(first_month.subtotal_minor or first_month.amount_minor) == 16035
     assert first_month.period_start == paused.pause_starts_at
     assert first_month.period_end == paused.period_end
     assert any(
@@ -120,8 +125,40 @@ def test_a_paid_pause_month_keeps_the_pause_and_automatic_charges_start_after_it
     )
     paused = world.current(business)
     assert paused.status is SubscriptionStatus.PAUSED
+    # A page opened during the pause fits it: its charges are kept.
+    assert str(paused.provider_reference) == str(
+        world.flitt.checkout_orders[-1]["order_id"]
+    )
     assert world.business(business.id).service_mode is ServiceMode.LEADS_ONLY
     assert pause_invoices(world, business)[0].status is InvoiceStatus.PAID
+
+
+def test_a_pause_month_left_unpaid_is_paid_later_at_its_share_of_the_price() -> None:
+    world = LifecycleWorld()
+    owner, business = world.paying_business()
+    pause(world, owner, business, months=2)
+    reach_pause_start(world, business)
+    reach_period_end(world, business)
+    assert world.run_pause_job() == 1
+    months = pause_invoices(world, business)
+    assert [month.status for month in months] == [InvoiceStatus.ISSUED] * 2
+    pause_until = world.current(business).pause_until
+    assert pause_until is not None
+
+    # In the second month the owner pays both: the first one ended unpaid.
+    pay_open_invoices(world, owner, business, payment_id=7)
+
+    sent = world.flitt.checkout_orders[-1]
+    assert int(str(sent["amount"])) == sum(int(month.amount_minor) for month in months)
+    assert [month.status for month in pause_invoices(world, business)] == [
+        InvoiceStatus.PAID
+    ] * 2
+    recurring = sent["recurring_data"]
+    assert isinstance(recurring, dict)
+    assert recurring["start_time"] == str(
+        to_local_calendar_day(pause_until, business.timezone)
+    )
+    assert world.current(business).status is SubscriptionStatus.PAUSED
 
 
 def test_auto_resume_brings_full_service_back_when_the_pause_ends() -> None:
@@ -153,7 +190,7 @@ def test_auto_resume_brings_full_service_back_when_the_pause_ends() -> None:
     world.clock.advance(days=1, hours=1)
     enforce(world)
     renewal = world.invoices(business.id)[-1]
-    assert int(renewal.subtotal_minor or renewal.amount_minor) == 51700
+    assert int(renewal.subtotal_minor or renewal.amount_minor) == 106900
     assert renewal.period_start == pause_until
     assert world.current(business).status is SubscriptionStatus.PAST_DUE
     assert world.business(business.id).service_mode is ServiceMode.FULL
@@ -190,3 +227,27 @@ def test_a_scheduled_pause_leaves_nothing_to_pay_at_full_price() -> None:
         )
 
     assert len(world.invoices(business.id)) == issued
+
+
+def test_no_card_is_saved_while_a_pause_is_scheduled() -> None:
+    # The pause stopped the automatic charges: a card saved now would start
+    # full-price charges when the pause starts.
+    world = LifecycleWorld()
+    owner, business = world.paying_business()
+    pause(world, owner, business, months=2)
+    opened = len(world.flitt.checkout_orders)
+
+    view = world.payments.get_payment_method.run(
+        PaymentMethodQuery(user_id=owner.id, business_id=business.id)
+    )
+
+    assert not view.can_save_card
+    with pytest.raises(ConflictError):
+        world.payments.start_card_setup.run(
+            StartCardSetupCommand(
+                user_id=owner.id,
+                business_id=business.id,
+                request=StartCardSetupRequest(),
+            )
+        )
+    assert len(world.flitt.checkout_orders) == opened

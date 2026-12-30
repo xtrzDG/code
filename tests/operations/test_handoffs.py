@@ -49,8 +49,14 @@ def test_handoff_in_opening_hours_notifies_staff_and_silences_the_bot() -> None:
         "Telefono: +972 50-234-5678",
         "Canale: Telegram",
     ]
-    # Russian is not in the catalog: that contact reads the English details.
-    assert texts["ru"].startswith("[High] A customer needs a person · Tel Aviv Smile")
+    assert texts["ru"].splitlines() == [
+        "[Срочно] Клиенту нужен человек · Tel Aviv Smile",
+        "Причина: Жалоба",
+        "Tooth still hurts after the filling.",
+        "Имя: Yossi",
+        "Телефон: +972 50-234-5678",
+        "Канал: Telegram",
+    ]
     # E-mail gets the brief: urgency and reason, no summary, name or phone.
     assert texts["en"] == (
         "Urgent: a customer needs a person\nTel Aviv Smile · Complaint"

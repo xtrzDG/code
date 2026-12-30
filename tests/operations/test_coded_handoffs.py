@@ -28,6 +28,11 @@ ITALIAN_SUMMARY: str = (
     "risultano nei dati della tua attività (250 ₪, 19:30). "
     f"Il messaggio del cliente: “{QUESTION}”"
 )
+RUSSIAN_SUMMARY: str = (
+    "Помощник не отправил ответ с цифрами или утверждениями, которых нет в "
+    "данных вашего заведения (250 ₪, 19:30). "
+    f"Сообщение клиента: «{QUESTION}»"
+)
 
 
 def hand_off_coded(fixture: HandoffFixture) -> None:
@@ -101,8 +106,7 @@ def test_every_staff_contact_reads_it_in_their_own_language() -> None:
         for contact, text in fixture.world.notifier.sent
     }
     assert ITALIAN_SUMMARY in texts["it"].splitlines()
-    # Russian is not in the catalog: that contact reads the English summary.
-    assert ENGLISH_SUMMARY in texts["ru"].splitlines()
+    assert RUSSIAN_SUMMARY in texts["ru"].splitlines()
     assert "The AI model" not in texts["ru"] + texts["it"]
 
 

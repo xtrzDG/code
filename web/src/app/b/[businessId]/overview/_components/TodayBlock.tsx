@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * The first block of the Overview on a phone: what waits today, one row
+ * The first block of the Overview: what waits today, one row
  * each, with its number, opening where it is handled. Owners see who waits
  * for a person, today's bookings and questions without an answer; staff
  * see who waits, their own conversations, today's bookings and new
  * requests (they cannot open the knowledge). Counts only: nothing here is
- * an audited view of customer data. Large screens keep their tiles.
+ * an audited view of customer data. Staff keep their queue on large screens.
  */
 
 import Link from "next/link";
@@ -41,11 +41,11 @@ function Row({ row }: { row: TodayRow }) {
   const Icon = row.icon;
   const isWaiting = row.isUrgent && (row.count ?? 0) > 0;
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         href={row.href}
         data-today-row={row.key}
-        className="flex min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-muted active:bg-surface-muted"
+        className="flex h-full min-h-14 items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-muted active:bg-surface-muted"
       >
         <span
           aria-hidden
@@ -140,7 +140,7 @@ export function TodayBlock({ unansweredQuestions, className }: { unansweredQuest
         <span className="text-xs text-ink-subtle">{formatLocalDate(today, locale, { weekday: "short", day: "numeric", month: "short" })}</span>
       </header>
       {!isOwner ? <p className="sr-only">{t("overviewPhone.today.staffHint")}</p> : null}
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-line lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {rows.map((row) => (
           <Row key={row.key} row={row} />
         ))}

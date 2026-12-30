@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.containers.operators.operators_container import OperatorsContainer
 from app.gateways.http.apply_changes_routes import build_apply_changes_router
+from app.gateways.http.first_answer_call_routes import build_first_answer_call_router
 from app.gateways.http.idempotency.idempotency_wiring import idempotency_of
 from app.gateways.http.security_nudge_routes import build_security_nudge_router
 from app.gateways.http.setup_guide_routes import build_setup_guide_router
@@ -27,6 +28,11 @@ def build_launch_routers(
             skip_setup_step_operator=setup.skip_setup_step_operator(),
             celebrate_milestone_operator=setup.celebrate_milestone_operator(),
             get_starter_answers_operator=setup.get_starter_answers_operator(),
+            idempotent=idempotency_of(operators, current_user),
+        ),
+        build_first_answer_call_router(
+            current_user=current_user,
+            preview=setup.first_answer_call_operator(),
             idempotent=idempotency_of(operators, current_user),
         ),
         build_setup_guide_router(

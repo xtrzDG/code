@@ -19,6 +19,7 @@ import { startTransition, useMemo, useState, type ReactNode } from "react";
 import type { CurrentUserView } from "@/api/types";
 import { CommandPaletteProvider } from "@/components/CommandPaletteProvider";
 import type { PaletteSearchScope } from "@/components/CommandPaletteSearch";
+import { PageDetails } from "./PhonePageInfo";
 import { AnnouncementBanner } from "@/components/help/AnnouncementBanner";
 import { HelpLink } from "@/components/help/HelpLink";
 import { HelpProvider } from "@/components/help/HelpProvider";
@@ -109,7 +110,11 @@ export function ShellFrame({
   // One element per help article: a new one on every redraw of the shell would redraw every page that reads it.
   const pageHelp = useMemo(() => (helpSlug ? <HelpLink slug={helpSlug} /> : null), [helpSlug]);
   const tabItems = items.filter((item) => item.inTabBar);
-  const moreItems = items.filter((item) => !item.inTabBar);
+  // Settings and Accountant own their local navigation. Keep all destinations in the palette.
+  const menuItems = items.map((item) =>
+    item.key === "settings" || item.key === "accountant" ? { ...item, pages: undefined } : item,
+  );
+  const moreItems = menuItems.filter((item) => !item.inTabBar);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -118,10 +123,10 @@ export function ShellFrame({
   };
 
   return (
-    <HelpProvider>
     <CommandPaletteProvider links={items.filter((item) => !item.secondary)} searchScope={searchScope}>
     <PageHelpProvider help={pageHelp}>
     <PhoneChromeProvider hasTopBar={showPhoneTopBar} hasFabSlot={showTabBar}>
+    <HelpProvider pageSlug={helpSlug} details={<PageDetails />}>
     <div
       data-shell-frame=""
       data-collapsed={collapsed || undefined}
@@ -140,7 +145,7 @@ export function ShellFrame({
         className="fixed inset-y-0 start-0 z-20 hidden w-(--sidebar-width) border-e border-line bg-canvas transition-[width] duration-(--motion-base) ease-(--ease-emphasized) lg:block"
       >
         <Sidebar
-          items={items}
+          items={menuItems}
           top={
             switcher || ring ? (
               <>
@@ -199,9 +204,9 @@ export function ShellFrame({
         me={me}
       />
     </div>
+    </HelpProvider>
     </PhoneChromeProvider>
     </PageHelpProvider>
     </CommandPaletteProvider>
-    </HelpProvider>
   );
 }

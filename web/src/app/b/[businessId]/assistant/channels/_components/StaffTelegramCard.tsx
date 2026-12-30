@@ -123,7 +123,7 @@ export function StaffTelegramCard({ canManage }: { canManage: boolean }) {
                 )}
               </Field>
             </div>
-            <Button type="submit" isLoading={create.isPending} loadingText={t("channels.telegramLink.creating")}>
+            <Button variant="secondary" type="submit" isLoading={create.isPending} loadingText={t("channels.telegramLink.creating")}>
               {t("channels.telegramLink.create")}
             </Button>
           </form>

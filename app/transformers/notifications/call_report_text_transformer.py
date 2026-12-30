@@ -17,6 +17,7 @@ from app.transformers.notifications.call_report_texts import (
     MISSED_REASON_LABELS,
     REASON_LINE,
     RESULT_LINE,
+    SUMMARY_UNAVAILABLE,
     UNVERIFIED_LINE,
 )
 from app.transformers.notifications.message_rendering import render, resolve_label
@@ -74,6 +75,13 @@ class CallReportTextTransformer(TransformerContract[CallReportTextInput, Message
                 resolver, CALL_OUTCOME_LABELS, input_data.outcome, language
             )
             lines.append(render(resolver, RESULT_LINE, language, {"outcome": outcome}))
+
+        if (
+            input_data.summary is None
+            and input_data.has_spoken_transcript
+            and input_data.missed_reason is None
+        ):
+            lines.append(render(resolver, SUMMARY_UNAVAILABLE, language, {}))
 
         if input_data.booking is not None:
             lines.append(

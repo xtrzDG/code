@@ -5,6 +5,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, status
 
 from app.contracts.operator_contract import OperatorContract
+from app.gateways.http.idempotency.idempotency_dependency import (
+    NO_IDEMPOTENCY,
+    IdempotencyDependency,
+)
 from app.gateways.http.language_negotiation import parse_language_parameter
 from app.gateways.http.openapi_error_contract import standard_error_responses
 from app.gateways.http.paging_query import parse_page_request
@@ -68,6 +72,7 @@ def build_knowledge_router(
     suggest_aliases_operator: OperatorContract[
         SuggestKnowledgeAliasesCommand, KnowledgeItemDetails
     ],
+    idempotent: IdempotencyDependency = NO_IDEMPOTENCY,
 ) -> APIRouter:
     """
     Routes of the knowledge base: menu, services, rooms, packages, FAQ, rules.
@@ -122,6 +127,7 @@ def build_knowledge_router(
         "/v1/businesses/{business_id}/knowledge",
         status_code=status.HTTP_201_CREATED,
         openapi_extra=describe_json_body(KnowledgeItemInput),
+        dependencies=[Depends(idempotent)],
     )
     def create_knowledge_item(
         business_id: str,
